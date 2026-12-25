@@ -1,6 +1,6 @@
-fail: waiting for Ben's OK on the switch between the two bodies
+fail: waiting for Ben's OK on the Hercules body and the switch
 
-Ben passed the stage with the earlier body, which had only David's head. Ben then asked for the whole body to be David, with no sling or tree stump and both arms straight. They also asked for more exact muscle areas, and then for better shins. Ben likes this David. Ben then asked for a way to pick the muscle figure instead, so the earlier body is back as a second choice. All of this is on the branch `claude/amazing-darwin-zn55hn` only. Write `pass` when Ben says the switch works.
+Ben passed the stage with the earlier body, which had only David's head. Ben then asked for the whole body to be David, with no sling or tree stump and both arms straight. They also asked for more exact muscle areas, and then for better shins. Ben likes this David. Ben then asked for a way to pick a muscle body instead, made from a statue like one in a photo they sent. That is now a statue of Hercules. Ben asked for nothing but the body, standing straight, with the muscle detail kept. Ben also said the abs color was slightly off, so the abs were traced again on both bodies. All of this is on the branch `claude/amazing-darwin-zn55hn` only. Write `pass` when Ben says it is right.
 
 Ben tried the first version and said it was good for now, but the head looked creepy. They asked for a head like the statue of David. It is in.
 
@@ -18,7 +18,7 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
   - With no WebGL, a list of all 25 muscles shows.
   - If the phone drops the 3D drawing, the body is drawn again.
 - Layout looked at in 390, 375 and 430 px wide windows.
-- The GitHub Pages deploy worked with the earlier body. The David body and the switch are not online yet.
+- The GitHub Pages deploy worked with the earlier body. The David body, the Hercules body and the switch are not online yet.
 
 ## Not tested
 
@@ -35,9 +35,12 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
 - `BodyId` is `david` or `muscle`. `App.tsx` holds the picked one, and `lib/bodyChoice.ts` remembers it in localStorage. Pass it to every `BodyView`.
 - `loadBody(id)` downloads a shape, then `createBodyViewer(canvas, shape, options)` draws it.
 - The David body is a scan of Michelangelo's statue, stored whole in `mesh.js`. It is not mirrored, because the statue is not symmetrical. The muscle areas were traced on the statue's own muscle lines.
-- The muscle figure is the body Ben passed earlier, unchanged, in `mesh-muscle.js`. That file holds half a body, which is mirrored, and a whole head.
-- `faceAngle` has one value for each body, because they stand differently. Use `faceAngle[body]`. The sling and tree stump were removed, and the left arm is a mirrored copy of the right one, because Ben wanted both arms straight.
-- David uses 54,751 points and the muscle figure 61,751. The limit is 65,535.
+- The Muscle body is a scan of the Farnese Hercules, stored whole in `mesh-muscle.js`. The skin that was hidden behind the club and lion skin was rebuilt, partly by copying his right side. His left hand comes from a scan of another statue. His right hand covers part of the lower back.
+- Both body files now have the same format, so the old code for half a body is gone from `BodyViewer.js`.
+- The Hercules scan is CC BY-NC-SA 4.0. The app must stay free, with no ads. See `_shared/credits.md`.
+- `faceAngle` has one value for each body, because they stand differently. Use `faceAngle[body]`.
+- On David, the sling and tree stump were removed, and the left arm is a mirrored copy of the right one, because Ben wanted both arms straight.
+- David uses 54,751 points and Hercules 55,462. The limit is 65,535.
 - `BodyView` takes `body`, `levels`, `turn`, `label`, `onPick` and `onFail`. To turn the body, pass a new `turn` object, even for the same angle.
 - `App.tsx` holds the chosen muscle, so it survives a tab change. `BodyTab` is unmounted on the Plan tab.
 - The body starts 64 px down, below the title. In the mockup they overlap, but long names like Front shoulders covered the face. The Exercise and Week switch will need room next to those long names.

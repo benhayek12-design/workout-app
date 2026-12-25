@@ -27,16 +27,9 @@ const cache = new WeakMap(); // vertex data, built once per shape and shared by 
 function geometry(shape) {
   if (cache.has(shape)) return cache.get(shape);
   const dec = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
-  // david is a whole body. muscle is half a body, drawn twice with one side mirrored, and a whole head (h).
-  const halves = shape.h ? [[shape, 1], [shape, -1], [shape.h, 1]] : [[shape, 1]];
-  const parts = halves.map(([m, side]) => ({ side, P: dec(m.p, Int16Array), N: dec(m.n, Int8Array), C: dec(m.c, Uint8Array), I: dec(m.i, Uint8Array), K: dec(m.k, Uint8Array), Q: dec(m.w, Uint8Array), F: dec(m.f, Uint16Array) }));
-  const count = parts.reduce((n, p) => n + p.I.length, 0); // must stay under 65536
-  const V = new Float32Array(count * 10), E = new Uint16Array(parts.reduce((n, p) => n + p.F.length, 0));
-  let v = 0, e = 0;
-  for (const { side, P, N, C, I, K, Q, F } of parts) {
-    for (let i = 0, first = v; i < F.length; i++) E[e++] = F[i] + first;
-    for (let i = 0; i < I.length; i++) V.set([side * P[i * 3] / 1e4, P[i * 3 + 1] / 1e4, P[i * 3 + 2] / 1e4, side * N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127, C[i] / 255, I[i], Q[i] / 255, K[i]], v++ * 10);
-  }
+  const P = dec(shape.p, Int16Array), N = dec(shape.n, Int8Array), C = dec(shape.c, Uint8Array), I = dec(shape.i, Uint8Array), K = dec(shape.k, Uint8Array), Q = dec(shape.w, Uint8Array), E = dec(shape.f, Uint16Array);
+  const count = I.length, V = new Float32Array(count * 10); // must stay under 65536 points
+  for (let i = 0; i < count; i++) V.set([P[i * 3] / 1e4, P[i * 3 + 1] / 1e4, P[i * 3 + 2] / 1e4, N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127, C[i] / 255, I[i], Q[i] / 255, K[i]], i * 10);
   const made = { V, E, count };
   cache.set(shape, made);
   return made;

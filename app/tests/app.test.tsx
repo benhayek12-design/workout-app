@@ -90,7 +90,7 @@ test('a list of all 25 muscles shows if the 3D body fails', async () => {
   expect(button('Calves').getAttribute('aria-pressed')).toBe('true');
 });
 
-test('the app opens with David and remembers a switch to the muscle figure', async () => {
+test('the app opens with David and remembers a switch to the muscle body', async () => {
   await open();
   expect(shape()).toBe('david');
   expect(button('David').getAttribute('aria-pressed')).toBe('true');
@@ -115,7 +115,7 @@ test('switching bodies keeps the muscle and turns to its angle on the new body',
   await press('Muscle');
   expect(title()).toBe('Side shoulders');
   expect(viewer.setLevels).toHaveBeenLastCalledWith({ side_delts: 1 });
-  expect(createBodyViewer.mock.lastCall![2].yaw).toBe(0.8);
+  expect(createBodyViewer.mock.lastCall![2].yaw).toBe(-1.3);
   await press('David');
   expect(createBodyViewer.mock.lastCall![2].yaw).toBe(1.3);
 });

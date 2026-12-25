@@ -12,5 +12,6 @@ A free iPhone workout app with a 3D body. Tap a muscle to see its exercises. Che
 
 - Exercise data by [RepDB](https://repdb.co). [License](https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md)
 - David body made from [a scan of Michelangelo's David](https://commons.wikimedia.org/wiki/File:David_%28Michelangelo%29.stl) by Scan the World, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: simplified, groin smoothed, sling and tree stump removed, left arm replaced by a mirrored right arm, muscle areas added.
-- Muscle figure, and the muscle areas on both bodies, adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
-- Head of the muscle figure adapted from a scan of Michelangelo's David by SMK, Statens Museum for Kunst, public domain.
+- Muscle areas on the David body adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
+- Muscle body made from [a scan of the Farnese Hercules](https://www.myminifactory.com/object/3d-print-hercules-fernese-at-the-jardin-des-tuileries-paris-7290) by Scan the World, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Changed: simplified, stood up straight, groin smoothed, club, lion skin, rock and apples removed, the skin they hid rebuilt, muscle shape made a little stronger, new platform, muscle areas added. Not for commercial use.
+- Left hand of the Hercules body adapted from a scan of the Artemision Bronze by SMK, Statens Museum for Kunst, public domain.

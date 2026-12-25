@@ -33,7 +33,7 @@ Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 - **Leg exercises:** hack squat, single-leg calf raise and heel-to-toe walk count as leg exercises too.
 - **Pictures:** 35 exercises have a start and an end picture. Neck hold, farmer's walk and heel-to-toe walk have one still.
 - **Scoring example:** Forearms 1.2 is now Upper forearms 1.4 and Inner forearms 1.2. The scoring rule is the same.
-- **Body:** there are now two, and you pick one on the Body tab. David is made from a scan of Michelangelo's statue, with the sling and tree stump removed and both arms down. Muscle is the muscular figure with David's head. The credits name everyone whose work was used.
+- **Body:** there are now two, and you pick one on the Body tab. David is made from a scan of Michelangelo's statue, with the sling and tree stump removed and both arms down. Muscle is made from a scan of a very muscular statue of Hercules, with everything but the body removed. The Hercules scan may not be used to make money, so the app has to stay free, with no ads. The credits name everyone whose work was used.
 - **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.
 
 The four plans still have the same exercises and sets, and each one trains all 25 muscles.
