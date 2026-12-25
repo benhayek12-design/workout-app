@@ -5,7 +5,7 @@ The user picks one of three statues on the Body tab. To build one, follow `stage
 | Character | Button and `BodyId` | File | Status |
 |---|---|---|---|
 | The statue of David | David, `david` | `mesh.js` | original statue approved. Short trunks and marble finish awaiting review |
-| A very muscular male statue | Muscle, `muscle` | `mesh-muscle.js` | version 2 with a revised chest and neck profile on SMK KAS224, awaiting Ben’s review |
+| A very muscular male statue | Muscle, `muscle` | `mesh-muscle.js` | version 2 of SMK KAS224 with a slimmer neck, revised jawline and repaired right foot, awaiting Ben’s review |
 | A female statue | Female, `female` | `mesh-female.js` | to do. Nothing is built yet |
 
 David is always the first one shown. Add `female` to `BodyId` and show its button only when its file is ready.

@@ -1,5 +1,14 @@
 fail: Both marble finishes and the revised Muscle profiles await Ben’s review. Female has not been started.
 
+## Muscle · Jawline, neck and toes · December 25, 2026
+
+- Lifted the area under the chin, tucked the throat back and narrowed the middle of the neck by about 14%. Kept the previous chest profile.
+- Rebuilt the front of the statue’s right foot, on the viewer’s left from the front. Fitted the other foot’s toe shapes to the existing arch and stance. The opposite foot and both heels are unchanged.
+- Verified that the figure and platform are closed, with 65,010 points and 130,016 triangles in total. Blender found no self-intersections in the edited areas. The replacement points retain the ankles and feet assignment. The group names and viewing angles are unchanged.
+- Compared both statues from the front, back and both sides. Rendered Muscle at 12 angles. All 23 automated tests and the production build passed. Vite reported the existing size warning for the separate 3.61 MB Muscle download (2.37 MB compressed).
+- All 25 Muscle taps selected the correct label in Chromium. Inspected the highlights on the neck, chest and both feet. Turns at 33°, −58° and −90°, switching to the back and switching back to David completed without WebGL errors at 390 × 690 and 3× pixel density. The four main David views matched the previous build pixel for pixel.
+- Review on a physical iPhone is still pending.
+
 ## Muscle · Chest and neck profile · December 25, 2026
 
 - Brought the collarbones forward and drew the lower chest back to reduce the abrupt curve above the ribs. Moved the head forward 15.5 mm, angled the neck into the shoulders and rounded the underside of the jaw into the throat. Updated the local surface normals and shadows.
