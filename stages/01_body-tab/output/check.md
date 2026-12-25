@@ -1,5 +1,16 @@
 fail: Muscle awaits Ben’s review and Female has not been started
 
+## Muscle version 2 · Prototype match · December 25, 2026
+
+Ben compared the phone view with the approved no-props image. The previous head tilted up, the highlights looked metallic and the abdominal lines were too deep. This revision is for review on `claude/amazing-darwin-zn55hn`.
+
+- Adjusted the gaze, neck width, shoulder slopes, chest, waist, split hems and stance. Corrected the winding of the stone base. The exported figure and base are closed, outward-facing surfaces with 65,309 points and 130,614 triangles in total.
+- Mapped the selected front and rear designs onto the SMK-derived mesh. The optional `stone` JPEG contains the two texture regions. Each `uv` entry has three normalized Uint16 values for texture coordinates and signed coverage. The shader uses the carved geometry for side lighting. The profiles, hands and feet are still approximations.
+- Compared the front render to the approved design on black and checked both profiles, three additional angles and the back. The Body tab keeps its grey background. David’s four comparison renders matched pixel for pixel.
+- All 23 tests and the production build passed. Vite reported a size warning for the lazy Muscle asset, now 2.97 MB or 1.93 MB compressed. The other body does not request it.
+- Chromium touch tests at 390 × 844 selected all 25 correct labels. At 355 × 594 and 3× pixel density, verified the texture loaded, checked neck and chest highlights, restored WebGL after context loss and forced an image decode failure to check the untextured fallback.
+- Physical iPhone and Safari review remains with Ben. Keep the character open until approved.
+
 ## Muscle version 2 · Render revision · December 25, 2026
 
 Ben’s phone recording showed a seam around the neck and soft body detail. This revision stays on `claude/amazing-darwin-zn55hn` for review.
