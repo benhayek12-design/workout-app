@@ -2,7 +2,7 @@
 
 A free iPhone workout app with a 3D body. Tap a muscle to see its exercises. Check off your sets and the muscles you worked turn red.
 
-**Status:** stage 01 (the 3D Body tab) is built and waiting for a test on an iPhone. The other screens are not built yet.
+**Status:** stage 01 (the 3D Body tab) is done. The other screens are not built yet.
 
 - New here: read [START-HERE.md](START-HERE.md)
 - AI tools: read [AGENTS.md](AGENTS.md)

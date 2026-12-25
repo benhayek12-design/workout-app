@@ -1,8 +1,8 @@
-fail: waiting for Ben's OK on the David head and the new muscle areas
+pass
 
 Ben tried the first version and said it was good for now, but the head looked creepy. They asked for a head like the statue of David. It is in.
 
-Ben then asked for outer quads, ankles and feet, and every type of forearm muscle. They are in too, so the body now has 25 muscles. If Ben likes both changes, make the first line `pass`.
+Ben then asked for outer quads, ankles and feet, and every type of forearm muscle. They are in too, so the body now has 25 muscles. Ben then passed the stage.
 
 ## Tested (December 25, 2026)
 
@@ -18,7 +18,7 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
 ## Not tested
 
 - The David head and the new muscle areas on a real iPhone. Safe areas and full screen also still need a test from the Home Screen.
-- The deploy workflow. It runs for the first time when this work reaches `main` and Pages is on.
+- The deploy workflow had not run yet when this was written. It runs on every push to `main`.
 
 ## For the next stage
 
