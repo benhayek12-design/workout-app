@@ -1,0 +1,39 @@
+# Scoring rules - how muscles turn red
+
+`muscle score = sum of (sets done x set value x % worked / 100)` for the week, Monday to Sunday.
+
+| Set | Set value |
+|---|---|
+| any High rep set | 1 |
+| High intensity set, leg exercise | 1 |
+| High intensity set, any other exercise | 2 |
+| warm-up | not logged |
+
+- Score 0 is grey-white. Score 10 or more is full red. The level is `score / 10`, never above 1.
+- **Exercise** view: the level is `% worked / 100`.
+- The numbers live in `data/settings.json`. Read them from there. Do not type them into code.
+- Never save a score. Work it out from the log each time.
+
+## Sets for each mode
+
+| Exercise | High rep | High intensity |
+|---|---|---|
+| leg | the plan's number | the same number |
+| big, not leg | the plan's number | 2 |
+| small, not leg | the plan's number | 1 |
+
+`leg` and `size` are fields on each exercise. These are starting numbers. The user can edit them.
+
+## Reps for each mode
+
+Big: 12 to 15, or 5 to 8. Small: 15 to 20, or 8 to 12. If the exercise has `holdSeconds`, show that time in place of reps.
+
+## Examples to test against
+
+High rep, 4 sets of `pull-up` and 3 sets of `cable-row`: lats 5.8, mid_back 5.4, biceps 3.0, forearms 1.2, rear_delts 1.2.
+
+High intensity, 2 sets of `pull-up`: lats 4.0. The same as 4 High rep sets.
+
+Full-week scores for every plan are in `data/expected-scores.json`. Round to 1 decimal before comparing.
+
+Red shows how much planned work was done. It does not measure muscle growth or strength.

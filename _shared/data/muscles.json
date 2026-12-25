@@ -1,0 +1,23 @@
+[
+  {"id":"chest","name":"Chest","faceAngle":0},
+  {"id":"front_delts","name":"Front shoulders","faceAngle":0},
+  {"id":"side_delts","name":"Side shoulders","faceAngle":0.8},
+  {"id":"rear_delts","name":"Rear shoulders","faceAngle":2.7},
+  {"id":"biceps","name":"Biceps","faceAngle":0.4},
+  {"id":"triceps","name":"Triceps","faceAngle":2.6},
+  {"id":"forearms","name":"Forearms","faceAngle":0.4},
+  {"id":"abs","name":"Abs","faceAngle":0},
+  {"id":"obliques","name":"Obliques","faceAngle":0.7},
+  {"id":"traps","name":"Traps","faceAngle":3.14},
+  {"id":"mid_back","name":"Mid back","faceAngle":3.14},
+  {"id":"lats","name":"Lats","faceAngle":2.7},
+  {"id":"lower_back","name":"Lower back","faceAngle":3.14},
+  {"id":"glutes","name":"Glutes","faceAngle":2.8},
+  {"id":"hip_abductors","name":"Outer hips","faceAngle":1.1},
+  {"id":"quads","name":"Quads","faceAngle":0},
+  {"id":"adductors","name":"Inner thighs","faceAngle":0.35},
+  {"id":"hamstrings","name":"Hamstrings","faceAngle":2.9},
+  {"id":"calves","name":"Calves","faceAngle":2.8},
+  {"id":"shins","name":"Shins","faceAngle":0.4},
+  {"id":"neck","name":"Neck","faceAngle":0}
+]

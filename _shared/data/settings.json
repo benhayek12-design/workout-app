@@ -1,0 +1,35 @@
+{
+  "fullRedScore": 10,
+  "weekStartsOn": "Mon",
+  "warmupSets": 1,
+  "modes": {
+    "high_rep": {
+      "label": "High rep",
+      "reps": {
+        "big": "12 to 15",
+        "small": "15 to 20"
+      },
+      "setValue": {
+        "leg": 1,
+        "other": 1
+      },
+      "setsRule": "use the sets number in the plan"
+    },
+    "high_intensity": {
+      "label": "High intensity",
+      "reps": {
+        "big": "5 to 8",
+        "small": "8 to 12"
+      },
+      "setValue": {
+        "leg": 1,
+        "other": 2
+      },
+      "sets": {
+        "leg": "same as plan",
+        "big": 2,
+        "small": 1
+      }
+    }
+  }
+}
