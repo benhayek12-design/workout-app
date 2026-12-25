@@ -1,0 +1,127 @@
+:root {
+  --ground: #dde1e4;
+  --surface: #ffffff;
+  --ink: #171b1f;
+  --quiet: #5c666e;
+  --line: #d5dadd;
+  --fill: #e6eaec;
+  --red: #c4101f;
+  --heading: 'Barlow Semi Condensed', system-ui, sans-serif;
+  --text: 'Barlow', system-ui, sans-serif;
+  --side: 20px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden; /* the page itself never scrolls or bounces */
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 16px/1.4 var(--text);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation; /* no double-tap zoom */
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.page-title {
+  font: 700 40px/1 var(--heading);
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+.button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #c3c9cd;
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 500;
+}
+
+.button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* Bottom tabs */
+
+.tabs {
+  display: flex;
+  padding: 0 max(var(--side), env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(var(--side), env(safe-area-inset-left));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.tab {
+  flex: 1;
+  min-height: 56px;
+  margin-top: -1px;
+  border: 0;
+  border-top: 3px solid transparent;
+  background: none;
+  color: var(--quiet);
+}
+
+.tab[aria-current='page'] {
+  border-top-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Plan tab. Empty until stage 04. */
+
+.plan-tab {
+  height: 100%;
+  padding: calc(env(safe-area-inset-top) + 20px) var(--side) 20px;
+  background: var(--surface);
+}
+
+.plan-tab .quiet {
+  margin-top: 8px;
+}

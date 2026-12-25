@@ -1,0 +1,211 @@
+[
+ {
+  "id": "full-body",
+  "name": "Full Body",
+  "goodFor": "Fewer gym days, everything trained often",
+  "days": [
+   {
+    "id": "a",
+    "name": "A",
+    "weekday": "Mon",
+    "exercises": [
+     { "exerciseId": "dumbbell-bench-press", "sets": 3 },
+     { "exerciseId": "cable-row", "sets": 3 },
+     { "exerciseId": "leg-press", "sets": 3 },
+     { "exerciseId": "leg-curl", "sets": 3 },
+     { "exerciseId": "lateral-raise", "sets": 3 },
+     { "exerciseId": "cable-crunch", "sets": 3 },
+     { "exerciseId": "neck-hold", "sets": 3 },
+     { "exerciseId": "tibialis-raise", "sets": 3 }
+    ]
+   },
+   {
+    "id": "b",
+    "name": "B",
+    "weekday": "Wed",
+    "exercises": [
+     { "exerciseId": "shoulder-press", "sets": 3 },
+     { "exerciseId": "lat-pulldown", "sets": 3 },
+     { "exerciseId": "romanian-deadlift", "sets": 3 },
+     { "exerciseId": "hip-adduction", "sets": 3 },
+     { "exerciseId": "incline-curl", "sets": 3 },
+     { "exerciseId": "rope-pushdown", "sets": 3 },
+     { "exerciseId": "calf-raise", "sets": 3 }
+    ]
+   },
+   {
+    "id": "c",
+    "name": "C",
+    "weekday": "Fri",
+    "exercises": [
+     { "exerciseId": "chest-press", "sets": 3 },
+     { "exerciseId": "pull-up", "sets": 3 },
+     { "exerciseId": "split-squat", "sets": 3 },
+     { "exerciseId": "hip-abduction", "sets": 3 },
+     { "exerciseId": "reverse-pec-deck", "sets": 3 },
+     { "exerciseId": "dumbbell-shrug", "sets": 3 },
+     { "exerciseId": "russian-twist", "sets": 3 },
+     { "exerciseId": "back-extension", "sets": 3 }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "push-pull-legs",
+  "name": "Push / Pull / Legs",
+  "goodFor": "Three longer days with a clear focus",
+  "days": [
+   {
+    "id": "push",
+    "name": "Push",
+    "weekday": "Mon",
+    "exercises": [
+     { "exerciseId": "dumbbell-bench-press", "sets": 4 },
+     { "exerciseId": "shoulder-press", "sets": 3 },
+     { "exerciseId": "cable-fly", "sets": 3 },
+     { "exerciseId": "lateral-raise", "sets": 4 },
+     { "exerciseId": "rope-pushdown", "sets": 3 },
+     { "exerciseId": "cable-crunch", "sets": 3 }
+    ]
+   },
+   {
+    "id": "pull",
+    "name": "Pull",
+    "weekday": "Wed",
+    "exercises": [
+     { "exerciseId": "pull-up", "sets": 4 },
+     { "exerciseId": "cable-row", "sets": 3 },
+     { "exerciseId": "reverse-pec-deck", "sets": 3 },
+     { "exerciseId": "incline-curl", "sets": 3 },
+     { "exerciseId": "dumbbell-shrug", "sets": 3 },
+     { "exerciseId": "neck-hold", "sets": 3 },
+     { "exerciseId": "russian-twist", "sets": 3 }
+    ]
+   },
+   {
+    "id": "legs",
+    "name": "Legs",
+    "weekday": "Fri",
+    "exercises": [
+     { "exerciseId": "leg-press", "sets": 4 },
+     { "exerciseId": "romanian-deadlift", "sets": 4 },
+     { "exerciseId": "hip-abduction", "sets": 3 },
+     { "exerciseId": "hip-adduction", "sets": 3 },
+     { "exerciseId": "calf-raise", "sets": 4 },
+     { "exerciseId": "tibialis-raise", "sets": 3 },
+     { "exerciseId": "back-extension", "sets": 3 }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "push-pull-legs-core",
+  "name": "Push / Pull / Legs + Core",
+  "goodFor": "Four shorter days",
+  "days": [
+   {
+    "id": "push",
+    "name": "Push",
+    "weekday": "Mon",
+    "exercises": [
+     { "exerciseId": "dumbbell-bench-press", "sets": 4 },
+     { "exerciseId": "shoulder-press", "sets": 3 },
+     { "exerciseId": "lateral-raise", "sets": 4 },
+     { "exerciseId": "rope-pushdown", "sets": 3 }
+    ]
+   },
+   {
+    "id": "pull",
+    "name": "Pull",
+    "weekday": "Wed",
+    "exercises": [
+     { "exerciseId": "pull-up", "sets": 4 },
+     { "exerciseId": "cable-row", "sets": 3 },
+     { "exerciseId": "reverse-pec-deck", "sets": 3 },
+     { "exerciseId": "incline-curl", "sets": 3 }
+    ]
+   },
+   {
+    "id": "legs",
+    "name": "Legs",
+    "weekday": "Fri",
+    "exercises": [
+     { "exerciseId": "leg-press", "sets": 4 },
+     { "exerciseId": "romanian-deadlift", "sets": 4 },
+     { "exerciseId": "hip-abduction", "sets": 3 },
+     { "exerciseId": "calf-raise", "sets": 4 }
+    ]
+   },
+   {
+    "id": "core",
+    "name": "Core",
+    "weekday": "Sat",
+    "exercises": [
+     { "exerciseId": "cable-crunch", "sets": 3 },
+     { "exerciseId": "russian-twist", "sets": 3 },
+     { "exerciseId": "hip-adduction", "sets": 3 },
+     { "exerciseId": "tibialis-raise", "sets": 3 },
+     { "exerciseId": "neck-hold", "sets": 3 }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "upper-lower",
+  "name": "Upper / Lower",
+  "goodFor": "The most weekly sets",
+  "days": [
+   {
+    "id": "upper-1",
+    "name": "Upper 1",
+    "weekday": "Mon",
+    "exercises": [
+     { "exerciseId": "dumbbell-bench-press", "sets": 4 },
+     { "exerciseId": "cable-row", "sets": 4 },
+     { "exerciseId": "lateral-raise", "sets": 3 },
+     { "exerciseId": "incline-curl", "sets": 3 },
+     { "exerciseId": "rope-pushdown", "sets": 3 },
+     { "exerciseId": "neck-hold", "sets": 3 }
+    ]
+   },
+   {
+    "id": "lower-1",
+    "name": "Lower 1",
+    "weekday": "Tue",
+    "exercises": [
+     { "exerciseId": "leg-press", "sets": 4 },
+     { "exerciseId": "romanian-deadlift", "sets": 3 },
+     { "exerciseId": "hip-abduction", "sets": 3 },
+     { "exerciseId": "calf-raise", "sets": 4 },
+     { "exerciseId": "cable-crunch", "sets": 3 }
+    ]
+   },
+   {
+    "id": "upper-2",
+    "name": "Upper 2",
+    "weekday": "Thu",
+    "exercises": [
+     { "exerciseId": "shoulder-press", "sets": 3 },
+     { "exerciseId": "pull-up", "sets": 4 },
+     { "exerciseId": "cable-fly", "sets": 3 },
+     { "exerciseId": "reverse-pec-deck", "sets": 3 },
+     { "exerciseId": "dumbbell-shrug", "sets": 3 },
+     { "exerciseId": "wrist-curl", "sets": 3 }
+    ]
+   },
+   {
+    "id": "lower-2",
+    "name": "Lower 2",
+    "weekday": "Fri",
+    "exercises": [
+     { "exerciseId": "split-squat", "sets": 3 },
+     { "exerciseId": "leg-curl", "sets": 3 },
+     { "exerciseId": "hip-adduction", "sets": 3 },
+     { "exerciseId": "back-extension", "sets": 3 },
+     { "exerciseId": "tibialis-raise", "sets": 3 },
+     { "exerciseId": "russian-twist", "sets": 3 }
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,54 @@
+.body-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.body-tab-header {
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + 20px);
+  left: var(--side);
+  pointer-events: none;
+}
+
+/* Starts below the title, so long names like Front shoulders never cover the face. */
+.body-view {
+  position: absolute;
+  inset: calc(env(safe-area-inset-top) + 64px) 0 0;
+}
+
+.body-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* swipes turn the body and never scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.turn-buttons {
+  position: absolute;
+  right: 16px;
+  bottom: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+/* Shown only when the 3D body cannot be drawn. */
+.muscle-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  height: 100%;
+  padding: calc(env(safe-area-inset-top) + 96px) var(--side) 20px;
+  overflow-y: auto;
+  align-content: start;
+  list-style: none;
+}
+
+.muscle-list .button {
+  width: 100%;
+}
