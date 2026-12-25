@@ -1,5 +1,13 @@
 fail: Both marble finishes and the revised Muscle profiles await Ben’s review. Female has not been started.
 
+## Body tab · Statue review · December 25, 2026
+
+- Review opens at the current angle on David or Muscle. Drag to rotate, pinch to zoom up to 10× or pan with two fingers. The zoom buttons and Move support one-handed use. Tap the zoom number to fit the statue.
+- Pick a color to draw or tap a spot. Each marked angle keeps its own drawing in the camera plane. Tap its angle to restore the view. Undo and redo include clearing an angle. Done restores the workout controls. Drafts stay in memory for each statue across tab changes until the app reloads.
+- Save prepares a PNG of the current view with the name, angle and zoom. Download it or use the system share sheet where supported. Nothing is uploaded by the app. The mesh files and muscle definitions are unchanged.
+- Tested pinch zoom while drawing, multiple colors, undo, redo, clearing, restoring marked angles, switching bodies and switching tabs in Chromium. Checked 320, 375, 390 and 430 px widths and 844 × 390 landscape. A 390 × 690 viewport at 3× exported a 1170 × 1575 PNG. Returning to muscle selection worked without WebGL errors. All 25 Muscle taps returned the expected labels.
+- All 28 automated tests and the production build passed. Vite still warns about the separate Muscle asset. Physical iPhone gestures and the native share sheet await review.
+
 ## Muscle · Jawline, neck and toes · December 25, 2026
 
 - Lifted the area under the chin, tucked the throat back and narrowed the middle of the neck by about 14%. Kept the previous chest profile.

@@ -13,12 +13,13 @@ interface BodyViewProps {
   /** Read out by VoiceOver. */
   label: string;
   onPick?: (muscle: MuscleId) => void;
+  onReady?: (viewer: BodyViewer | null) => void;
   /** Called if the 3D body cannot be shown. Show a list of muscles instead. */
   onFail?: (why: BodyFailure) => void;
 }
 
 /** The 3D body. It fills its parent. */
-export function BodyView({ body, levels, turn, label, onPick, onFail }: BodyViewProps) {
+export function BodyView({ body, levels, turn, label, onPick, onFail, onReady }: BodyViewProps) {
   const holder = useRef<HTMLDivElement>(null);
   const viewer = useRef<BodyViewer | null>(null);
   // Goes up by one to draw the body again after iOS drops the drawing (it can do so in the background).
@@ -47,6 +48,7 @@ export function BodyView({ body, levels, turn, label, onPick, onFail }: BodyView
             onPick: (muscle) => latest.current.onPick?.(muscle),
           });
           viewer.current.setLevels(latest.current.levels);
+          onReady?.(viewer.current);
           setShown(body);
         } catch {
           latest.current.onFail?.('draw');
@@ -62,9 +64,10 @@ export function BodyView({ body, levels, turn, label, onPick, onFail }: BodyView
       canvas.removeEventListener('webglcontextlost', lost);
       viewer.current?.destroy();
       viewer.current = null;
+      onReady?.(null);
       canvas.remove();
     };
-  }, [body, restarts]);
+  }, [body, restarts, onReady]);
 
   useEffect(() => viewer.current?.setLevels(levels), [levels]);
   useEffect(() => viewer.current?.turnTo(turn.angle), [turn]);

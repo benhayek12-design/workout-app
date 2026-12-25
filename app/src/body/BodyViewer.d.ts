@@ -4,11 +4,17 @@ import type { BodyId, MuscleId } from '../types';
 /** 0 = grey-white, 1 = full red. A muscle you leave out is 0. */
 export type MuscleLevels = Partial<Record<MuscleId, number>>;
 
+export interface ReviewCamera { yaw: number; x: number; y: number; zoom: number }
+export function pixelsPerUnit(w: number, h: number, zoom: number): number;
+
 export interface BodyViewer {
   setLevels(levels: MuscleLevels): void;
   /** Turns the short way round. Use faceAngle[body] from muscles.json. 0 = front, 3.14 = back. */
   turnTo(angle: number): void;
   getYaw(): number;
+  /** Override the camera for markup, or return to the normal body view. */
+  setReview(camera: ReviewCamera | null, inMotion?: boolean): void;
+  snapshot(): HTMLCanvasElement;
   /** Call this when the component unmounts. */
   destroy(): void;
 }

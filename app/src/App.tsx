@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BodyTab } from './features/explore/BodyTab';
+import type { ReviewDraft } from './features/explore/review';
 import { PlanTab } from './features/plan/PlanTab';
 import { bodyChoice } from './lib/bodyChoice';
 import type { BodyId, MuscleId } from './types';
@@ -16,6 +17,7 @@ export function App() {
   // Kept here so the chosen muscle is still chosen after a visit to the Plan tab.
   const [muscle, setMuscle] = useState<MuscleId | null>(null);
   const [body, setBody] = useState<BodyId>(bodyChoice.getBody);
+  const [reviews, setReviews] = useState<Partial<Record<BodyId, ReviewDraft>>>({});
 
   function pickBody(id: BodyId) {
     setBody(id);
@@ -26,7 +28,8 @@ export function App() {
     <div className="app">
       <main className="screen">
         {tab === 'body' ? (
-          <BodyTab selected={muscle} onSelect={setMuscle} body={body} onBody={pickBody} />
+          <BodyTab selected={muscle} onSelect={setMuscle} body={body} onBody={pickBody}
+            draft={reviews[body]} onReview={(draft) => setReviews({ ...reviews, [body]: draft })} />
         ) : (
           <PlanTab />
         )}

@@ -40,7 +40,7 @@ void main() {
   lateral=profileUV;
   A=k.x;
   K=mix(c[int(k.y+.5)],c[int(k.w+.5)],smoothstep(.12,.88,k.z));
-  gl_Position=vec4(q.x*v.x,(q.y-v.z)*v.y,-q.z,1.);
+  gl_Position=vec4((q.x-v.w)*v.x,(q.y-v.z)*v.y,-q.z,1.);
 }`;
 
 // Both stones use the same light rig. Sample the grain in unrotated model
@@ -206,7 +206,7 @@ function stillFrame(gl, program, buffer) {
   const fbo = gl.createFramebuffer(), colour = gl.createTexture(), depth = gl.createRenderbuffer();
   let w = 0, h = 0, failed = !fbo || !colour || !depth;
   function begin(width, height) {
-    const H = Math.min(limit, Math.round(height * 2.25));
+    const H = Math.min(limit, Math.floor(limit * height / width), Math.round(height * 2.25));
     if (failed || H < height * 1.15) return false;
     const W = Math.round(width * H / height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -256,12 +256,18 @@ function stillFrame(gl, program, buffer) {
   return { begin, finish, release };
 }
 
+// Project annotations in the same units as the orthographic camera.
+export function pixelsPerUnit(w, h, zoom) {
+  return h * zoom / Math.max(1.9, 0.86 * h / w);
+}
+
 export function createBodyViewer(canvas, shape, options = {}) {
   const groups = shape.g; // index 0 is 'skin'
   const gl = canvas.getContext('webgl', { antialias: false, alpha: true });
   if (!gl) throw new Error('WebGL is not available');
   const { V, E, count, uv, profileUV } = geometry(shape);
   let yaw = options.yaw ?? 0, levels = {}, raf = 0, turnRaf = 0, drag = null, U, dead = false;
+  let review = null, moving = false;
 
   let resources = [], attributes = [], pr, still, lost = false, lastW = 0, lastH = 0;
   function program(vertex, fragment) {
@@ -327,7 +333,8 @@ export function createBodyViewer(canvas, shape, options = {}) {
   }
 
   const frame = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight, H = Math.max(1.9, 0.86 * h / w);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const H = h / pixelsPerUnit(w, h, review?.zoom ?? 1);
     return { w, h, H, W: H * w / h };
   };
   function draw() {
@@ -342,9 +349,10 @@ export function createBodyViewer(canvas, shape, options = {}) {
 
     // Native resolution during motion. Take the extra samples once the
     // gesture or the animated turn ends. Keep exactly the same projection.
-    const left = Math.max(0, Math.floor((W - .86 * W / f.W) / 2));
+    // A panned close-up can occupy either edge of the viewport.
+    const left = review ? 0 : Math.max(0, Math.floor((W - .86 * W / f.W) / 2));
     const width = W - 2 * left;
-    const refine = !turnRaf && !drag && still.begin(width, H);
+    const refine = !turnRaf && !drag && !moving && still.begin(width, H);
     if (!refine) gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -353,7 +361,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
     for (const bind of attributes) bind();
     gl.uniform1f(U.density, H / f.H);
     gl.uniform1f(U.yaw, yaw);
-    gl.uniform4f(U.v, 2 / f.W * (refine ? W / width : 1), 2 / f.H, 0.9, 0);
+    gl.uniform4f(U.v, 2 / f.W * (refine ? W / width : 1), 2 / f.H, review?.y ?? 0.9, review?.x ?? 0);
     gl.uniform3fv(U.c, groups.flatMap((g) => tint(levels[g])));
     gl.drawElements(gl.TRIANGLES, E.length, gl.UNSIGNED_SHORT, 0);
     if (refine) still.finish(left, width, H);
@@ -372,6 +380,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
   }
   const on = {
     pointerdown(e) {
+      if (review) return;
       cancelAnimationFrame(turnRaf);
       turnRaf = 0;
       drag = { x: e.clientX, yaw, moved: 0 };
@@ -401,6 +410,28 @@ export function createBodyViewer(canvas, shape, options = {}) {
   return {
     setLevels(next) { levels = next; redraw(); },
     getYaw: () => yaw,
+    setReview(camera, inMotion = false) {
+      cancelAnimationFrame(turnRaf);
+      turnRaf = 0;
+      drag = null;
+      review = camera;
+      moving = inMotion;
+      if (camera) yaw = camera.yaw;
+      redraw();
+    },
+    snapshot() {
+      if (dead || lost || gl.isContextLost()) throw new Error('Body unavailable');
+      // Read the freshly drawn frame in this task, before WebGL discards it.
+      cancelAnimationFrame(raf);
+      draw();
+      const image = document.createElement('canvas');
+      image.width = canvas.width;
+      image.height = canvas.height;
+      const ctx = image.getContext('2d');
+      if (!ctx) throw new Error('Image unavailable');
+      ctx.drawImage(canvas, 0, 0);
+      return image;
+    },
     turnTo(target) {
       cancelAnimationFrame(turnRaf);
       turnRaf = 0;

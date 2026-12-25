@@ -5,7 +5,7 @@ import { App } from '../src/App';
 import type { MuscleId } from '../src/types';
 
 // jsdom has no WebGL, so a stand-in takes the place of the 3D body.
-const viewer = { setLevels: vi.fn(), turnTo: vi.fn(), getYaw: () => 0, destroy: vi.fn() };
+const viewer = { setLevels: vi.fn(), turnTo: vi.fn(), getYaw: () => 0, setReview: vi.fn(), destroy: vi.fn() };
 const { createBodyViewer, loadBody } = vi.hoisted(() => ({ createBodyViewer: vi.fn(), loadBody: vi.fn() }));
 vi.mock('../src/body/BodyViewer.js', () => ({ createBodyViewer, loadBody }));
 
@@ -32,6 +32,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   page.remove();
+  vi.unstubAllGlobals();
 });
 
 const open = () => act(async () => root.render(<App />));
@@ -85,9 +86,34 @@ test('a list of all 25 muscles shows if the 3D body fails', async () => {
   });
   await open();
   expect(page.querySelectorAll('.muscle-list li')).toHaveLength(25);
+  expect(button('Review')).toBeUndefined();
   await press('Calves');
   expect(title()).toBe('Calves');
   expect(button('Calves').getAttribute('aria-pressed')).toBe('true');
+});
+
+test('review hides workout shading, uses the existing viewer and restores the selected muscle', async () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  try {
+    await open();
+    await press('Muscle');
+    tapMuscle('chest');
+    await press('Review');
+    expect(viewer.setLevels).toHaveBeenLastCalledWith({});
+    expect(viewer.setReview).toHaveBeenLastCalledWith({ x: 0, y: 0.9, zoom: 1, yaw: 0 }, false);
+    expect(page.querySelector('.review-pad')).not.toBeNull();
+    expect(button('Back')).toBeUndefined();
+    await press('Draw');
+    expect(button('Draw').getAttribute('aria-pressed')).toBe('true');
+    await press('Done');
+    expect(title()).toBe('Chest');
+    expect(viewer.setLevels).toHaveBeenLastCalledWith({ chest: 1 });
+    expect(viewer.setReview).toHaveBeenLastCalledWith(null);
+    expect(createBodyViewer).toHaveBeenCalledTimes(2);
+  } finally {
+    context.mockRestore();
+  }
 });
 
 test('the app opens with David and remembers a switch to the muscle body', async () => {

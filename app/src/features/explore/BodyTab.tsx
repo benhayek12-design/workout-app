@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
 import { BodyView, type BodyFailure } from '../../body/BodyView';
+import type { BodyViewer } from '../../body/BodyViewer.js';
+import { Icon, StatueReview } from './StatueReview';
+import type { ReviewDraft } from './review';
 import muscleData from '../../data/muscles.json';
 import type { BodyId, Muscle, MuscleId } from '../../types';
 import './BodyTab.css';
@@ -17,12 +20,18 @@ interface BodyTabProps {
   onSelect: (muscle: MuscleId) => void;
   body: BodyId;
   onBody: (body: BodyId) => void;
+  draft?: ReviewDraft;
+  onReview: (draft: ReviewDraft) => void;
 }
 
-export function BodyTab({ selected, onSelect, body, onBody }: BodyTabProps) {
+const unshaded = {};
+
+export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: BodyTabProps) {
   const muscle = MUSCLES.find((m) => m.id === selected);
   const [turn, setTurn] = useState({ angle: muscle?.faceAngle[body] ?? FRONT });
   const [failure, setFailure] = useState<BodyFailure | null>(null);
+  const [viewer, setViewer] = useState<BodyViewer | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const levels = useMemo(() => (selected ? { [selected]: 1 } : {}), [selected]);
 
   function pick(id: MuscleId) {
@@ -49,11 +58,11 @@ export function BodyTab({ selected, onSelect, body, onBody }: BodyTabProps) {
   );
 
   return (
-    <div className="body-tab">
-      <header className="body-tab-header" aria-live="polite">
+    <div className={reviewing ? 'body-tab reviewing' : 'body-tab'}>
+      {!reviewing && <header className="body-tab-header" aria-live="polite">
         <h1 className="page-title">{muscle?.name ?? 'Body'}</h1>
         {!muscle && <p className="quiet">Tap a muscle</p>}
-      </header>
+      </header>}
 
       {failure ? (
         <div className="muscle-list">
@@ -77,21 +86,30 @@ export function BodyTab({ selected, onSelect, body, onBody }: BodyTabProps) {
         <>
           <BodyView
             body={body}
-            levels={levels}
+            levels={reviewing ? unshaded : levels}
             turn={turn}
-            label={muscle ? `3D body, ${muscle.name} shaded` : '3D body'}
-            onPick={pick}
-            onFail={setFailure}
+            label={!reviewing && muscle ? `3D body, ${muscle.name} shaded` : '3D body'}
+            onPick={reviewing ? undefined : pick}
+            onReady={setViewer}
+            onFail={(why) => { setReviewing(false); setFailure(why); }}
           />
-          <div className="turn-buttons">
-            <button type="button" className="button" onClick={() => setTurn({ angle: FRONT })}>
-              Front
+          {reviewing ? (
+            <StatueReview viewer={viewer} draft={draft} name={BODIES.find((b) => b.id === body)!.label}
+              done={(next) => { onReview(next); setReviewing(false); }} />
+          ) : <>
+            <button type="button" className="button open-review" disabled={!viewer} onClick={() => setReviewing(true)}>
+              <Icon name="Draw" />Review
             </button>
-            <button type="button" className="button" onClick={() => setTurn({ angle: BACK })}>
-              Back
-            </button>
-          </div>
-          {bodyButtons}
+            <div className="turn-buttons">
+              <button type="button" className="button" onClick={() => setTurn({ angle: FRONT })}>
+                Front
+              </button>
+              <button type="button" className="button" onClick={() => setTurn({ angle: BACK })}>
+                Back
+              </button>
+            </div>
+            {bodyButtons}
+          </>}
         </>
       )}
     </div>
