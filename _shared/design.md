@@ -12,7 +12,7 @@ Match `mockups/body-tab.png` and `mockups/plan-tab.png` for layout and style. Th
 | fill | `#E6EAEC` | picture background, empty bars |
 | red | `#C4101F` | checkboxes |
 
-- The body looks like a statue, and its head is Michelangelo's David. Do not use a smooth or plain face. Ben rejected that.
+- The body is Michelangelo's David, the whole statue, with its base and tree stump. The groin is smooth, the sling is gone, and both arms hang down. Ben asked for that. Do not use a smooth or plain face. Ben rejected that.
 - Muscle reds come from `levelColor()` in `BodyViewer.js`. Do not make up a second red scale.
 - Headings: Barlow Semi Condensed, 700. Text: Barlow, 400 to 600. Bundle the fonts with the app so they work offline.
 - Page title 40 px. Card title 22 px. Text 14 to 16 px. Nothing under 12 px.

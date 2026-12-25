@@ -22,15 +22,9 @@ let cache; // vertex data, built once and shared by every viewer
 function geometry() {
   if (cache) return cache;
   const dec = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
-  // The file holds half a body, drawn twice with one side mirrored, and a whole head (h).
-  const parts = [[MESH, 1], [MESH, -1], [MESH.h, 1]].map(([m, side]) => ({ side, P: dec(m.p, Int16Array), N: dec(m.n, Int8Array), C: dec(m.c, Uint8Array), I: dec(m.i, Uint8Array), K: dec(m.k, Uint8Array), Q: dec(m.w, Uint8Array), F: dec(m.f, Uint16Array) }));
-  const count = parts.reduce((n, p) => n + p.I.length, 0); // must stay under 65536
-  const V = new Float32Array(count * 10), E = new Uint16Array(parts.reduce((n, p) => n + p.F.length, 0));
-  let v = 0, e = 0;
-  for (const { side, P, N, C, I, K, Q, F } of parts) {
-    for (let i = 0; i < F.length; i++) E[e++] = F[i] + v;
-    for (let i = 0; i < I.length; i++) V.set([side * P[i * 3] / 1e4, P[i * 3 + 1] / 1e4, P[i * 3 + 2] / 1e4, side * N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127, C[i] / 255, I[i], Q[i] / 255, K[i]], v++ * 10);
-  }
+  const P = dec(MESH.p, Int16Array), N = dec(MESH.n, Int8Array), C = dec(MESH.c, Uint8Array), I = dec(MESH.i, Uint8Array), K = dec(MESH.k, Uint8Array), Q = dec(MESH.w, Uint8Array), E = dec(MESH.f, Uint16Array);
+  const count = I.length, V = new Float32Array(count * 10); // count must stay under 65536
+  for (let i = 0; i < count; i++) V.set([P[i * 3] / 1e4, P[i * 3 + 1] / 1e4, P[i * 3 + 2] / 1e4, N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127, C[i] / 255, I[i], Q[i] / 255, K[i]], i * 10);
   return (cache = { V, E, count });
 }
 
