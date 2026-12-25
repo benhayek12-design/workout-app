@@ -4,8 +4,8 @@ The user picks one of three statues on the Body tab. To build one, follow `stage
 
 | Character | Button and `BodyId` | File | Status |
 |---|---|---|---|
-| The statue of David | David, `david` | `mesh.js` | original statue approved. Short trunks fitted, awaiting review |
-| A very muscular male statue | Muscle, `muscle` | `mesh-muscle.js` | version 2 with revised profiles and surface details on SMK KAS224, awaiting Ben’s review |
+| The statue of David | David, `david` | `mesh.js` | original statue approved. Short trunks and marble finish awaiting review |
+| A very muscular male statue | Muscle, `muscle` | `mesh-muscle.js` | version 2 with revised profiles, continuous side trim and marble finish on SMK KAS224, awaiting Ben’s review |
 | A female statue | Female, `female` | `mesh-female.js` | to do. Nothing is built yet |
 
 David is always the first one shown. Add `female` to `BodyId` and show its button only when its file is ready.
@@ -21,7 +21,7 @@ David is always the first one shown. Add `female` to `BodyId` and show its butto
 
 ## David
 
-Michelangelo's whole statue on its rock base. The sling and tree stump are gone, and his left arm is a mirrored copy of the right one, because Ben wanted both arms straight. The shorts follow the tilt of David’s hips and leave room for his hand. Keep his original stance and the same stone lighting.
+Michelangelo's whole statue on its rock base. The sling and tree stump are gone, and his left arm is a mirrored copy of the right one, because Ben wanted both arms straight. The shorts follow the tilt of David’s hips and leave room for his hand. Keep his original stance. Both statues use the same marble grain and studio lighting.
 
 ## Muscle
 

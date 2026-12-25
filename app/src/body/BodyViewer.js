@@ -27,7 +27,7 @@ attribute vec4 k;
 uniform float yaw;
 uniform vec4 v;
 uniform vec3 c[${groups}];
-varying vec3 N,K,rest,atlas,lateral;
+varying vec3 N,K,position,atlas,lateral;
 varying float plinth;
 varying float A;
 void main() {
@@ -35,7 +35,7 @@ void main() {
   vec3 q=vec3(p.x*a+p.z*b,p.y,-p.x*b+p.z*a);
   N=vec3(n.x*a+n.z*b,n.y,-n.x*b+n.z*a);
   plinth=step(.999,uv.z);
-  rest=n;
+  position=p;
   atlas=uv;
   lateral=profileUV;
   A=k.x;
@@ -43,50 +43,101 @@ void main() {
   gl_Position=vec4(q.x*v.x,(q.y-v.z)*v.y,-q.z,1.);
 }`;
 
-const FRAG = `precision mediump float;
-varying vec3 N,K;
-varying float A;
-void main() {
-  vec3 n = normalize(N);
-  float d = clamp(dot(n,normalize(vec3(-.45,.6,.75))),0.,1.);
-  float f = clamp(dot(n,normalize(vec3(.8,.1,.4))),0.,1.);
-  float s = (.30+.70*d+.12*f)*(.38+.62*A);
-  gl_FragColor = vec4(K*s+.05*pow(d,18.),1.);
-}`;
-
-// The first UV set uses signed weights for the front and back. The second
-// covers the sides and wraps the waistband. Both sets are fixed to the mesh.
-// The remaining weight uses the carved relief in hard-to-see areas.
-const STONE_FRAG = `
+// Both stones use the same light rig. Sample the grain in unrotated model
+// space, so it sticks to the sculpture through the whole turn.
+const surface = (textured) => `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
-uniform sampler2D stone;
-varying vec3 N,K,rest,atlas,lateral;
-varying float plinth;
+varying vec3 N,K,position;
 varying float A;
-void main() {
-  vec3 n = normalize(N);
-  vec3 local = normalize(rest);
-  float side = clamp(atlas.z * 2. - 1., -1., 1.);
-  vec2 uv = vec2(side < 0. ? 1. - atlas.x : atlas.x, atlas.y);
-  float tone = texture2D(stone,vec2(uv.x*.8,uv.y)).r;
-  float trim = texture2D(stone,lateral.xy).r;
-  float primary = abs(side);
-  float secondary = clamp(lateral.z,0.,1.-primary);
+uniform sampler2D grain;
+uniform float density;
+${textured ? `
+uniform sampler2D stone;
+varying vec3 atlas,lateral;
+varying float plinth;
+// The two UV channels store signed relief about mid-grey. The light
+// source is shared with David and follows the actual 3D normals.
+float relief(vec2 uv) {
+  return (texture2D(stone,uv).r-.502)*.571;
+}
+float detail() {
+  float side=clamp(2.*atlas.z-1.,-1.,1.);
+  float face=abs(side);
+  float profile=clamp(lateral.z,0.,1.-face);
+  vec2 uv=vec2((side<0. ? 1.-atlas.x : atlas.x)*.8,atlas.y);
+  return relief(uv)*face + relief(lateral.xy)*profile;
+}
+` : ''}
 
-  // Only the light changes as the statue turns. Adjust for the illumination
-  // already present in the stone texture, using its original surface normals.
-  float light = (.51 + .278*n.z + .246*n.y - .092*n.x) * (.24 + .76*A);
-  float direct = 1. + .24*(n.z-abs(local.z)) - .054*(n.x-sign(side)*local.x);
-  float crossLight = 1. + .222*(n.z-abs(local.x)) - .054*(n.x+sign(local.x)*local.z);
-  float marble = light*(1.-primary-secondary)
-               + tone*primary*direct + trim*secondary*crossLight;
-  if (plinth > .5) marble = tone * (.806+.194*n.z+.13*n.y);
-  gl_FragColor = vec4(K*vec3(1.052,1.036,1.024)*marble,1.);
+// Red and green store adjacent z slices of the same periodic volume.
+// Hardware filtering interpolates the other two axes in a single read.
+float field(vec3 p) {
+  vec3 cell=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  vec2 uv=mod(cell.xy+vec2(37.,17.)*cell.z,256.)+f.xy;
+  vec2 pair=texture2D(grain,(uv+.5)/256.).rg;
+  return mix(pair.r,pair.g,f.z)-.5;
+}
+float marble(vec3 p) {
+  vec3 q=vec3(.84*p.x+.54*p.y, .84*p.y-.54*p.x, p.z);
+  float cloud=field(q*8.2);
+  float drift=field(q*26.);
+  float fleck=field(q*78.);
+  float sand=field(q*237.);
+  float crystal=field(q*625.);
+  float fault=q.y*6.2 + q.z*1.55 + cloud*.86 + drift*.31 + fleck*.094 + sand*.029;
+  float line=abs(fract(fault)-.5);
+  float vein=(1.-smoothstep(.0,.023+8./density,line))+.47*(1.-smoothstep(.01,.105,line));
+  float mottling=cloud*.020+drift*.017+fleck*.014+sand*.025+crystal*.044;
+  return mottling - vein*(.022+.033*drift);
+}
+void main() {
+  vec3 n=normalize(N);
+  float key=dot(n,vec3(-.420,.616,.666));
+  float fill=dot(n,vec3(.797,.229,.559));
+  float edge=max(dot(n,vec3(.581,.712,-.393)),0.);
+  float wrap=max(0.,.8*key+.2);
+  float occlusion=.32+.68*clamp(A,0.,1.);
+  float light=.298+.548*wrap+.136*max(fill,0.)+.208*edge*edge+.016*n.y;
+  float sheen=pow(max(0.,dot(n,vec3(-.29,.403,.868))),17.);
+  float stoneLight=(light+.030*sheen)*occlusion;
+  ${textured ? `
+  float carving=detail();
+  stoneLight+=carving*(.51+.40*occlusion);
+  if (plinth>.5) stoneLight=.45+.16*n.z+.18*n.y+.69*carving;
+  ` : ''}
+  float textureLight=marble(position);
+  float value=stoneLight+textureLight*(.44+.82*stoneLight);
+  vec3 white=mix(vec3(1.017,1.020,1.031),vec3(1.057,1.035,1.018),smoothstep(.31,.90,stoneLight));
+  gl_FragColor=vec4(K*value*white,1.);
 }`;
+
+// A small deterministic noise texture keeps the mineral detail independent
+// of the resolution and avoids another download.
+function mineralTexture(gl) {
+  const pixels = new Uint8Array(256 * 256 * 4);
+  let seed = 8317;
+  for (let i = 0; i < pixels.length; i += 4) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    pixels[i] = seed >>> 24;
+  }
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+    pixels[(y * 256 + x) * 4 + 1] = pixels[(((y + 17) & 255) * 256 + ((x + 37) & 255)) * 4];
+  }
+  const texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  gl.activeTexture(gl.TEXTURE0);
+  return texture;
+}
+
 const GREY = [0.95, 0.96, 0.97], PALE = [1, 0.74, 0.7], DEEP = [0.86, 0.05, 0.1];
 
 function tint(level) {
@@ -114,30 +165,152 @@ function geometry(shape) {
   return made;
 }
 
+// Render only the central 0.86 m occupied by the figure and base. Reuse
+// a depth buffer and colour texture across turns. The screen retains its
+// native pixel size for gestures, even when the resting view is supersampled.
+function stillFrame(gl, program, buffer) {
+  const limit = Math.min(3840, gl.getParameter(gl.MAX_TEXTURE_SIZE), gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+  const pass = program(`
+    attribute vec2 corner;
+    varying vec2 uv;
+    void main() {
+      uv=corner*.5+.5;
+      gl_Position=vec4(corner,0.,1.);
+    }`, `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    uniform sampler2D frame;
+    uniform vec2 pixel;
+    varying vec2 uv;
+
+    void main() {
+      // Four bilinear samples integrate the high-resolution pixel footprint.
+      // Keep edges premultiplied so filtering never produces a dark outline.
+      vec2 d=pixel*.25;
+      vec4 centre=.25*(texture2D(frame,uv+d)+texture2D(frame,uv-d)
+                      +texture2D(frame,uv+vec2(d.x,-d.y))+texture2D(frame,uv+vec2(-d.x,d.y)));
+      vec2 x=vec2(pixel.x,0.), y=vec2(0.,pixel.y);
+      vec4 ring=.25*(texture2D(frame,uv+x)+texture2D(frame,uv-x)
+                    +texture2D(frame,uv+y)+texture2D(frame,uv-y));
+      vec3 relief=clamp(.30*(centre.rgb-ring.rgb),vec3(-.028),vec3(.028));
+      gl_FragColor=vec4(centre.rgb+relief*step(.999,ring.a*centre.a),centre.a);
+    }`);
+  const corners = buffer(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]));
+  const slot = gl.getAttribLocation(pass, 'corner');
+  const pixel = gl.getUniformLocation(pass, 'pixel');
+  gl.useProgram(pass);
+  gl.uniform1i(gl.getUniformLocation(pass, 'frame'), 2);
+  const fbo = gl.createFramebuffer(), colour = gl.createTexture(), depth = gl.createRenderbuffer();
+  let w = 0, h = 0, failed = !fbo || !colour || !depth;
+  function begin(width, height) {
+    const H = Math.min(limit, Math.round(height * 2.25));
+    if (failed || H < height * 1.15) return false;
+    const W = Math.round(width * H / height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    if (w !== W || h !== H) {
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, colour);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colour, 0);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, W, H);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+      gl.activeTexture(gl.TEXTURE0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        failed = true;
+        release();
+        return false;
+      }
+      w = W;
+      h = H;
+    }
+    gl.viewport(0, 0, w, h);
+    return true;
+  }
+  function finish(left, width, height) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(left, 0, width, height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(pass);
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+    gl.enableVertexAttribArray(slot);
+    gl.vertexAttribPointer(slot, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(pixel, 1 / width, 1 / height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disableVertexAttribArray(slot);
+  }
+  function release() {
+    gl.deleteFramebuffer(fbo);
+    gl.deleteTexture(colour);
+    gl.deleteRenderbuffer(depth);
+  }
+  return { begin, finish, release };
+}
+
 export function createBodyViewer(canvas, shape, options = {}) {
   const groups = shape.g; // index 0 is 'skin'
-  const gl = canvas.getContext('webgl', { antialias: true, alpha: true });
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: true });
   if (!gl) throw new Error('WebGL is not available');
   const { V, E, count, uv, profileUV } = geometry(shape);
   let yaw = options.yaw ?? 0, levels = {}, raf = 0, turnRaf = 0, drag = null, U, dead = false;
 
+  let resources = [], attributes = [], pr, still, lost = false, lastW = 0, lastH = 0;
+  function program(vertex, fragment) {
+    const result = gl.createProgram();
+    resources.push(() => gl.deleteProgram(result));
+    for (const [type, src] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      gl.attachShader(result, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(result);
+    if (!gl.getProgramParameter(result, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(result));
+    return result;
+  }
+
+  function buffer(target, data) {
+    const b = gl.createBuffer();
+    resources.push(() => gl.deleteBuffer(b));
+    gl.bindBuffer(target, b);
+    gl.bufferData(target, data, gl.STATIC_DRAW);
+    return b;
+  }
+
   function setup() {
-    const pr = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, vert(groups.length)], [gl.FRAGMENT_SHADER, uv ? STONE_FRAG : FRAG]]) { const h = gl.createShader(type); gl.shaderSource(h, src); gl.compileShader(h); gl.attachShader(pr, h); }
-    gl.linkProgram(pr); gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, E, gl.STATIC_DRAW);
-    for (const [name, size, off] of [['p', 3, 0], ['n', 3, 12], ['k', 4, 24]]) { const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 40, off); }
+    pr = program(vert(groups.length), surface(!!uv));
+    gl.useProgram(pr);
+    const vertices = buffer(gl.ARRAY_BUFFER, V);
+    buffer(gl.ELEMENT_ARRAY_BUFFER, E);
+    function attribute(name, data, size, type, stride, offset) {
+      const slot = gl.getAttribLocation(pr, name);
+      attributes.push(() => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, data);
+        gl.enableVertexAttribArray(slot);
+        gl.vertexAttribPointer(slot, size, type, type === gl.UNSIGNED_SHORT, stride, offset);
+      });
+      resources.push(() => gl.disableVertexAttribArray(slot));
+    }
+    attribute('p', vertices, 3, gl.FLOAT, 40, 0);
+    attribute('n', vertices, 3, gl.FLOAT, 40, 12);
+    attribute('k', vertices, 4, gl.FLOAT, 40, 24);
     if (uv) {
-      for (const [name, coords] of [['uv', uv], ['profileUV', profileUV]]) {
-        const loc = gl.getAttribLocation(pr, name);
-        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-        gl.bufferData(gl.ARRAY_BUFFER, coords, gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, 3, gl.UNSIGNED_SHORT, true, 0, 0);
-      }
+      attribute('uv', buffer(gl.ARRAY_BUFFER, uv), 3, gl.UNSIGNED_SHORT, 0, 0);
+      attribute('profileUV', buffer(gl.ARRAY_BUFFER, profileUV), 3, gl.UNSIGNED_SHORT, 0, 0);
+      const atlas = gl.createTexture();
+      resources.push(() => gl.deleteTexture(atlas));
       gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.bindTexture(gl.TEXTURE_2D, atlas);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -145,20 +318,47 @@ export function createBodyViewer(canvas, shape, options = {}) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shape.image);
       gl.uniform1i(gl.getUniformLocation(pr, 'stone'), 0);
     }
-    U = { yaw: gl.getUniformLocation(pr, 'yaw'), v: gl.getUniformLocation(pr, 'v'), c: gl.getUniformLocation(pr, 'c') };
-    gl.enable(gl.DEPTH_TEST);
+    const mineral = mineralTexture(gl);
+    resources.push(() => gl.deleteTexture(mineral));
+    gl.uniform1i(gl.getUniformLocation(pr, 'grain'), 1);
+    U = Object.fromEntries(['density', 'yaw', 'v', 'c'].map(k => [k, gl.getUniformLocation(pr, k)]));
+    still = stillFrame(gl, program, buffer);
+    resources.push(still.release);
   }
-  const frame = () => { const w = canvas.clientWidth, h = canvas.clientHeight, H = Math.max(1.9, 0.86 * h / w); return { w, h, H, W: H * w / h }; };
+
+  const frame = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight, H = Math.max(1.9, 0.86 * h / w);
+    return { w, h, H, W: H * w / h };
+  };
   function draw() {
     raf = 0;
-    const f = frame(); if (dead || !f.w || !f.h) return;
-    const dpr = Math.min(shape.carvedStone ? 3 : 2, window.devicePixelRatio || 1), W = Math.round(f.w * dpr), H = Math.round(f.h * dpr);
+    const f = frame();
+    if (dead || lost || !f.w || !f.h) return;
+    lastW = f.w;
+    lastH = f.h;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const W = Math.round(f.w * dpr), H = Math.round(f.h * dpr);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform1f(U.yaw, yaw); gl.uniform4f(U.v, 2 / f.W, 2 / f.H, 0.9, 0); gl.uniform3fv(U.c, groups.flatMap((g) => tint(levels[g])));
+
+    // Native resolution during motion. Take the extra samples once the
+    // gesture or the animated turn ends. Keep exactly the same projection.
+    const left = Math.max(0, Math.floor((W - .86 * W / f.W) / 2));
+    const width = W - 2 * left;
+    const refine = !turnRaf && !drag && still.begin(width, H);
+    if (!refine) gl.viewport(0, 0, W, H);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(pr);
+    for (const bind of attributes) bind();
+    gl.uniform1f(U.density, H / f.H);
+    gl.uniform1f(U.yaw, yaw);
+    gl.uniform4f(U.v, 2 / f.W * (refine ? W / width : 1), 2 / f.H, 0.9, 0);
+    gl.uniform3fv(U.c, groups.flatMap((g) => tint(levels[g])));
     gl.drawElements(gl.TRIANGLES, E.length, gl.UNSIGNED_SHORT, 0);
+    if (refine) still.finish(left, width, H);
   }
-  const redraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  const redraw = () => { if (!dead && !raf) raf = requestAnimationFrame(draw); };
 
   function muscleAt(clientX, clientY) {
     const r = canvas.getBoundingClientRect(), f = frame();
@@ -171,16 +371,31 @@ export function createBodyViewer(canvas, shape, options = {}) {
     return null;
   }
   const on = {
-    pointerdown(e) { cancelAnimationFrame(turnRaf); drag = { x: e.clientX, yaw, moved: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch { /* not capturable */ } },
+    pointerdown(e) {
+      cancelAnimationFrame(turnRaf);
+      turnRaf = 0;
+      drag = { x: e.clientX, yaw, moved: 0 };
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+    },
     pointermove(e) { if (!drag) return; const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); if (drag.moved > 6) { yaw = drag.yaw + dx / canvas.clientWidth * 4.2; redraw(); } },
-    pointerup(e) { if (drag && drag.moved <= 6) { const m = muscleAt(e.clientX, e.clientY); if (m) options.onPick?.(m); } drag = null; },
-    pointercancel() { drag = null; },
-    webglcontextlost(e) { e.preventDefault(); },
-    webglcontextrestored() { setup(); redraw(); },
+    pointerup(e) {
+      if (drag && drag.moved <= 6) {
+        const m = muscleAt(e.clientX, e.clientY);
+        if (m) options.onPick?.(m);
+      }
+      drag = null;
+      redraw();
+    },
+    pointercancel() { drag = null; redraw(); },
+    webglcontextlost(e) { e.preventDefault(); lost = true; resources = []; attributes = []; },
+    webglcontextrestored() { lost = false; setup(); redraw(); },
   };
   for (const k in on) canvas.addEventListener(k, on[k]);
   canvas.style.touchAction = 'pan-y'; // left and right spins the body, up and down scrolls the page
-  const ro = new ResizeObserver(redraw); ro.observe(canvas);
+  const ro = new ResizeObserver(() => {
+    if (lastW !== canvas.clientWidth || lastH !== canvas.clientHeight) redraw();
+  });
+  ro.observe(canvas);
   setup(); redraw();
 
   return {
@@ -188,12 +403,27 @@ export function createBodyViewer(canvas, shape, options = {}) {
     getYaw: () => yaw,
     turnTo(target) {
       cancelAnimationFrame(turnRaf);
+      turnRaf = 0;
       const from = yaw, d = Math.atan2(Math.sin(target - from), Math.cos(target - from));
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { yaw = target; redraw(); return; }
       const t0 = performance.now();
-      const step = (t) => { const k = Math.min(1, Math.max(0, (t - t0) / 420)); yaw = from + d * (1 - (1 - k) ** 3); redraw(); if (k < 1) turnRaf = requestAnimationFrame(step); };
+      const step = (t) => {
+        const k = Math.min(1, Math.max(0, (t - t0) / 420));
+        yaw = from + d * (1 - (1 - k) ** 3);
+        turnRaf = k < 1 ? requestAnimationFrame(step) : 0;
+        redraw();
+      };
       turnRaf = requestAnimationFrame(step);
     },
-    destroy() { dead = true; cancelAnimationFrame(raf); cancelAnimationFrame(turnRaf); ro.disconnect(); for (const k in on) canvas.removeEventListener(k, on[k]); },
+    destroy() {
+      dead = true;
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(turnRaf);
+      ro.disconnect();
+      for (const k in on) canvas.removeEventListener(k, on[k]);
+      if (!lost) gl.useProgram(null);
+      for (const dispose of resources) dispose();
+      resources = [];
+    },
   };
 }

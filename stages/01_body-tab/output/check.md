@@ -1,4 +1,14 @@
-fail: David’s shorts and Muscle await Ben’s review and Female has not been started
+fail: Both marble finishes and the revised Muscle profiles await Ben’s review. Female has not been started.
+
+## David and Muscle · Stone detail and rotation · December 25, 2026
+
+- Both statues now use the same studio light and fine mineral grain fixed to the 3D surface. Recalculated the contact shadows from 220 directions. David retains all 65,505 original points including his shorts.
+- Adjusted Muscle’s chest, rib cage, lumbar curve, knees and feet. The largest displacement was 8.8 mm. The profile detail now contributes local contrast under the same light as the front. The trim follows both side splits. Both parts of the mesh remain closed with 65,309 points and 130,614 triangles in total. Both figures retain their original muscle assignments.
+- The viewer renders at up to 3× display density during motion. When still, it draws the central strip containing the statue at up to 3,840 pixels tall, then filters it to screen size. A 390 × 690 Chromium viewport at 3× used a 1,738 × 3,840 intermediate buffer and a 1,170 × 1,710 canvas for both statues. This improves edge quality. The scan and the source photographs still limit fine anatomical detail.
+- Checked a full turn at 20° intervals, plus 57°, 117° and −129° from the phone screenshots. Compared David and Muscle from the front, back and both sides. Tested restoration after WebGL context loss and drew a highlighted chest without the optional texture or high-resolution buffer.
+- All 50 taps in Chromium selected the correct label, 25 per statue. Inspected chest, side shoulder, mid back, glute and quad highlights on both.
+- All 23 automated tests and the production build passed. The lazy Muscle download triggered the existing size warning at 3.63 MB, or 2.39 MB compressed.
+- The profile remains a reconstruction. Physical iPhone appearance and rotation speed still need review.
 
 ## David · Short trunks · December 25, 2026
 
