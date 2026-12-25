@@ -7,6 +7,8 @@
 - Buttons for the other exercises of that muscle sit under the card.
 - Front and Back buttons turn the body.
 - David, Muscle and Female buttons pick which body to show. A button shows only when its statue is built. The phone remembers the choice. Every other body in the app, such as the plan preview, uses the same choice.
+- **Review** opens the selected statue at the current angle. Rotate, move, zoom up to 10× and draw in color. Tap a marked angle to return to it. Undo, redo and clear work on drawings. **Done** returns to muscle selection. Marks stay in memory per statue until reload and never change workout data.
+- **Save** creates a PNG of the current marked view with the statue name, angle and zoom. Download or share each view separately. The app sends nothing automatically.
 - A switch shows **Exercise** (shades the muscles the open exercise works) or **Week** (shades what was checked off this week).
 - It works with no plan chosen.
 

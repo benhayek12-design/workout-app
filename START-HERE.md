@@ -1,16 +1,14 @@
 # Start here - how to use this folder (for Ben)
 
-The plan is finished. Stage 01, the 3D Body tab, is built and online at https://benhayek12-design.github.io/workout-app/. The Muscle and Female statues still need work. Stages 02 to 06 are not started.
+Stage 01 is open. Muscle and David are working drafts. Female and stages 02 to 06 have not started. The [live app](https://benhayek12-design.github.io/workout-app/) follows `main`. Use the branch preview to review the latest work.
 
-## Next: the Muscle and Female statues
+## Paste this into the next chat
 
-Start a new chat, attach the photo of the statue you like, and paste this:
+> @GitHub Work only on `benhayek12-design/workout-app` branch `claude/amazing-darwin-zn55hn`. Read `AGENTS.md`, then `stages/01_body-tab/characters.md` and the latest review in `stages/01_body-tab/output/check.md`. Refine Muscle’s existing head and neck at 337°, 328° and 48°. Preserve the front view, body and David. Show matching before/after views and let me test the branch. Stop for my review. Neither statue is final. Leave `main` untouched.
 
-> Work from the branch `claude/amazing-darwin-zn55hn`, not from `main`. Read AGENTS.md, then follow `stages/01_body-tab/characters.md`. Start with the Muscle statue. Show me free scans to pick from, then stop. Do not put anything on `main` until I say so.
+The [head review](stages/01_body-tab/output/check.md) includes all three views. For new feedback, open **Body → Muscle → Review**, zoom, rotate and draw. Tap each marked angle and **Save** its PNG before reloading. Attach the saved views to the chat.
 
-When you like Muscle, do the same for the Female statue.
-
-## With an AI that can open folders (Claude Code, Codex, Gemini CLI, Cursor)
+## After Stage 01 passes
 
 1. Open this whole folder in the tool.
 2. Say: **"Read AGENTS.md. Do stage 02, then stop."** Use the number of the next stage.
@@ -41,7 +39,7 @@ Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 - **Leg exercises:** hack squat, single-leg calf raise and heel-to-toe walk count as leg exercises too.
 - **Pictures:** 35 exercises have a start and an end picture. Neck hold, farmer's walk and heel-to-toe walk have one still.
 - **Scoring example:** Forearms 1.2 is now Upper forearms 1.4 and Inner forearms 1.2. The scoring rule is the same.
-- **Body:** there will be three statues, and you pick one on the Body tab: David, a very muscular man, and a woman. David is done. The muscular one in the app now is only a placeholder. All three must be free to use. The rules are in `_shared/characters.md`.
+- **Body** has two selectable marble statues with short split-hem trunks and a zoomable review tool. The [character rules](_shared/characters.md) cover both drafts and the planned female statue.
 - **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.
 
 The four plans still have the same exercises and sets, and each one trains all 25 muscles.

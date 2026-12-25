@@ -2,11 +2,15 @@
 
 Vite, React and TypeScript. The rules and the folder map are in [../_shared/tech.md](../_shared/tech.md).
 
+## Test the character branch
+
+Use `claude/amazing-darwin-zn55hn` for the current drafts. In `app/`, run `npm ci` then `npm run dev`. Open **Body → Muscle → Review** and check the [marked angles](../stages/01_body-tab/output/check.md). GitHub Pages follows `main`.
+
 ## Publish it on GitHub Pages
 
 The app is online at **https://benhayek12-design.github.io/workout-app/**. Every change to `main` publishes by itself:
 
-1. Merge the work into `main`. This runs the tests, builds the app and publishes it. It takes a few minutes.
+1. Only merge into `main` after Ben explicitly authorizes it. This runs the tests, builds the app and publishes it. It takes a few minutes.
 2. Open the **Actions** tab and wait for a green check on **Deploy to GitHub Pages**. If the tests or the build fail, the old version stays online.
 
 This is already set up. If publishing ever stops working, check these two settings on github.com:

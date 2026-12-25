@@ -12,7 +12,8 @@ Match `mockups/body-tab.png` and `mockups/plan-tab.png` for layout and style. Th
 | fill | `#E6EAEC` | picture background, empty bars |
 | red | `#C4101F` | checkboxes |
 
-- There are three characters: David, Muscle and Female. The user picks one with the buttons at the bottom left of the Body tab. David is the first one shown. What each must look like is in `characters.md`.
+- The bottom-left buttons select David or Muscle. Default to David and restore a saved choice. Female is planned. See [character status](characters.md).
+- Both statues share studio lighting and fine marble grain that stays fixed as the body turns. Review uses its own color palette for annotations. Keep the workout highlights separate.
 - Muscle reds come from `levelColor()` in `BodyViewer.js`. Do not make up a second red scale.
 - Headings: Barlow Semi Condensed, 700. Text: Barlow, 400 to 600. Bundle the fonts with the app so they work offline.
 - Page title 40 px. Card title 22 px. Text 14 to 16 px. Nothing under 12 px.

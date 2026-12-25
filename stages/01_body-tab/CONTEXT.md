@@ -1,6 +1,6 @@
 # 01_body-tab - set up the app and show the 3D body
 
-The app is built. What is left is the Muscle and Female statues. For those, follow [characters.md](characters.md) instead of this file.
+The Body tab is built. For the open statue review, follow [characters.md](characters.md). Start with Muscle’s head and neck. David also awaits approval. Female has not started. The steps below describe the original setup.
 
 One job: start the project and make the body spin and answer taps on a real iPhone.
 

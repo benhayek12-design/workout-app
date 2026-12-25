@@ -2,6 +2,8 @@
 
 This folder holds the finished plan for a free iPhone workout app and builds it in six stages. The working app comes out in `app/`.
 
+Work on `claude/amazing-darwin-zn55hn`. Leave `main` and the live site untouched until Ben explicitly approves publication.
+
 ## Where things live
 
 | Folder | What it holds |
@@ -17,7 +19,7 @@ This folder holds the finished plan for a free iPhone workout app and builds it 
 | If | Go to | Then stop at |
 |---|---|---|
 | asked to do a stage | that stage's `CONTEXT.md` in `stages/` | its Check |
-| asked to work on a character, statue or body | [characters.md](stages/01_body-tab/characters.md) | its Check |
+| asked to work on a character, statue or body | [characters.md](stages/01_body-tab/characters.md) and the [latest review](stages/01_body-tab/output/check.md) | Ben’s visual review |
 | asked to start or continue | the lowest stage in [CONTEXT.md](CONTEXT.md) that is not complete | its Check |
 | asked for status | `stages/*/output/check.md` | report which stages pass |
 | asked to change a rule or name | the file in `_shared/`, then the code | the stage's Check |

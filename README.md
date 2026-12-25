@@ -2,7 +2,7 @@
 
 A free iPhone workout app with a 3D body. Tap a muscle to see its exercises. Check off your sets and the muscles you worked turn red.
 
-**Status:** stage 01 (the 3D Body tab) is done and online at https://benhayek12-design.github.io/workout-app/. Two more statues, one very muscular and one female, are still to come. The other screens are not built yet.
+**Stage 01 is in review.** The Body tab on this branch has two working drafts, Muscle and David. [Muscle’s head and neck](stages/01_body-tab/output/check.md) are next. Female and the other screens are pending. The [live app](https://benhayek12-design.github.io/workout-app/) follows `main`.
 
 - New here: read [START-HERE.md](START-HERE.md)
 - AI tools: read [AGENTS.md](AGENTS.md)

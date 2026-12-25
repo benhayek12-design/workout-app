@@ -1,4 +1,22 @@
-fail: Both marble finishes and the revised Muscle profiles await Ben’s review. Female has not been started.
+fail: Muscle’s head and neck need another pass. Neither Muscle nor David is final. Female has not started.
+
+## Muscle head review · December 25, 2026
+
+**Start here on `claude/amazing-darwin-zn55hn`.** The top row reproduces the three angles Ben marked. The bottom row adds both profiles and the front. All six are renders of the current app at `abfabbf` shown at equal scale. The table gives the original phone zoom.
+
+![Muscle at 337°, 328° and 48° above the 270°, 0° and 90° comparisons](../references/muscle-head-abfabbf.jpg)
+
+| Marked view | What looks wrong | What to aim for |
+|---|---|---|
+| 337° · 5.6× | Heavy upper lids and faint lower lids make the eyes look almost shut. The cheeks narrow abruptly into a small, squared chin. | A calm, alert expression in carved stone. Keep the curls and facial identity. Give the eyelids and cheek-to-jaw transition clearer shape. |
+| 328° · 2.9× | A dark triangular plane on the viewer’s right makes the underside of the chin look like a separate bulge. The throat looks full just below it. | Follow the jaw from the ear to the chin. The underside should curve back into the throat without a second ridge or a sharp notch. |
+| 48° · 2.9× | The chin projects forward over a nearly horizontal ledge. The neck cuts inward under the jaw, then widens quickly toward the shoulders. The head looks pushed forward. | Check ear and chin placement over the shoulders. Keep a readable jaw angle and a gradual transition from throat to collarbones. |
+
+**Fix the jaw-to-throat curve first.** Both profiles show a nearly flat underside meeting the throat at a sharp corner. In a temporary render with the relief texture and baked shadows disabled and normals recalculated from the mesh, the corner remained. Shading deepens the shadow, but the silhouette itself needs work. Earlier edits moved the head forward 15.5 mm, lifted the chin underside, drew the throat back and narrowed mid-neck by about 14%. Inspect that local contour and head placement before considering any further change in overall neck width.
+
+**Next pass** should stay on Muscle’s head and neck. Preserve the front proportions, chest, stance, shorts, repaired right toes and David. Compare before and after at the three marked views, at 0° and both profiles, then watch a full turn at phone size. Show the branch preview and stop for Ben’s review. The 316° button is visible in the screenshots, but no separate image of that angle was supplied here.
+
+This review changed documentation only. All 28 tests and the production build passed. The existing Vite size warning for the Muscle mesh remains. Earlier entries below record previous versions.
 
 ## Body tab · Statue review · December 25, 2026
 
@@ -137,8 +155,8 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
 - Both body files now have the same format, so the old code for half a body is gone from `BodyViewer.js`.
 - `faceAngle` has one value for each body, because they stand differently. Use `faceAngle[body]`.
 - On David, the sling and tree stump were removed, and the left arm is a mirrored copy of the right one, because Ben wanted both arms straight.
-- David uses 54,751 points and Muscle uses 65,309. The limit is 65,535.
-- `BodyView` takes `body`, `levels`, `turn`, `label`, `onPick` and `onFail`. To turn the body, pass a new `turn` object, even for the same angle.
+- David including shorts uses 65,505 points and Muscle uses 65,010. Keep each under 65,536.
+- `BodyView` takes `body`, `levels`, `turn`, `label`, `onPick`, `onReady` and `onFail`. Review uses the viewer passed to `onReady`. To turn the body, pass a new `turn` object, even for the same angle.
 - `App.tsx` holds the chosen muscle, so it survives a tab change. `BodyTab` is unmounted on the Plan tab.
 - The body starts 64 px down, below the title. In the mockup they overlap, but long names like Front shoulders covered the face. The Exercise and Week switch will need room next to those long names.
 - Before a muscle is tapped, the title is "Body" with "Tap a muscle" below it.
