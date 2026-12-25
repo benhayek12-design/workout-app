@@ -1,4 +1,12 @@
-fail: Muscle awaits Ben’s review and Female has not been started
+fail: David’s shorts and Muscle await Ben’s review and Female has not been started
+
+## David · Short trunks · December 25, 2026
+
+- Fitted short split-hem trunks to David’s tilted hips. The hems follow each thigh and clear the lowered hand. The original statue keeps its shape, surface normals and muscle assignments.
+- The added garment forms a closed surface with 10,754 points and 21,504 triangles. David now uses 65,505 points and 131,108 triangles, within the 16-bit index limit.
+- All 25 muscle taps returned the right label in Chromium. Checked the highlights on the shorts for the glutes, outer hips, quads and inner thighs.
+- Compared both statues from the front, back and both sides. All four Muscle renders matched the previous build pixel for pixel. Switching from David to Muscle and back and opening the rear view worked without WebGL errors at 390 × 690 with 3× pixel density.
+- All 23 tests passed and the production build succeeded. Review on a physical iPhone is still pending.
 
 ## Muscle version 2 · Three-quarter views · December 25, 2026
 
