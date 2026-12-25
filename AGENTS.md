@@ -17,6 +17,7 @@ This folder holds the finished plan for a free iPhone workout app and builds it 
 | If | Go to | Then stop at |
 |---|---|---|
 | asked to do a stage | that stage's `CONTEXT.md` in `stages/` | its Check |
+| asked to work on a character, statue or body | [characters.md](stages/01_body-tab/characters.md) | its Check |
 | asked to start or continue | the lowest stage in [CONTEXT.md](CONTEXT.md) that is not complete | its Check |
 | asked for status | `stages/*/output/check.md` | report which stages pass |
 | asked to change a rule or name | the file in `_shared/`, then the code | the stage's Check |
@@ -24,7 +25,7 @@ This folder holds the finished plan for a free iPhone workout app and builds it 
 ## Rules for every stage
 
 1. Do one stage, then stop. Ben tests it before the next one starts.
-2. Read only the files listed under Inputs. Do not open `_shared/body/mesh.js` or `mesh-muscle.js`. They are almost 4 MB of shape data.
+2. Read only the files listed under Inputs. Do not open the `mesh` files in `_shared/body/`. They are millions of letters of shape data.
 3. Use the exact names in `_shared/contract.ts`. Do not invent new ones.
 4. `_shared/` wins over the mockups. The mockups show the look only. Their exercises and numbers are old.
 5. Add to the code in `app/`. Do not start over or rewrite another stage's work.

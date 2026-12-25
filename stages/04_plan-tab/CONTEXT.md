@@ -13,7 +13,7 @@ One job: make the Plan tab work from choosing a plan to red muscles.
 - Reference (every run): `../../_shared/contract.ts`
 - Reference (every run): `../../_shared/mockups/plan-tab.png`
 
-Do NOT load: `mesh.js`, `mesh-muscle.js`, `storage.ts` internals beyond its functions, stage 05 and 06 rules in product.md.
+Do NOT load: the `mesh` files, `storage.ts` internals beyond its functions, stage 05 and 06 rules in product.md.
 
 ## Process
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.

@@ -11,6 +11,8 @@ The flow in one line: body, then cards and scoring, then the plan, then extras, 
 | [05_custom-plans](stages/05_custom-plans/CONTEXT.md) | edit plans, swap, build your own | 04 |
 | [06_history-and-offline](stages/06_history-and-offline/CONTEXT.md) | past weeks, backup, offline use | 05 |
 
+Stage 01 has one open job: the Muscle and Female statues, in [characters.md](stages/01_body-tab/characters.md).
+
 Stages 02 and 03 can run at the same time with two different AIs. They touch different files.
 
 Factory (stable): `_shared/`

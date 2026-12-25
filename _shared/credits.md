@@ -10,6 +10,7 @@ Show these on the About page in Settings and in `app/README.md`.
 
 Rules:
 
+- Every body scan must be free to use: public domain, CC0, CC BY or CC BY-SA. The Hercules scan is not, so it will be replaced. Then its line, the left hand line and their rules below go too.
 - RepDB pictures may be used inside an app for free with that visible link. Do not repost them as a picture set or dataset. License: `https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md`
 - `mesh.js` (David) is shared under CC BY-SA 4.0. Changed versions must keep that license and both credits.
 - `mesh-muscle.js` (Hercules) is shared under CC BY-NC-SA 4.0. Changed versions must keep that license and the credit.

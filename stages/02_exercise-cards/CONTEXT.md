@@ -11,7 +11,7 @@ One job: show a full exercise card for every muscle on the Body tab.
 - Reference (every run): `../../_shared/contract.ts`
 - Reference (every run): `../../_shared/mockups/body-tab.png`
 
-Do NOT load: plan data, scoring rules, `mesh.js`, `mesh-muscle.js`. Read only the first two entries of `app/src/data/exercises.json` to see the shape.
+Do NOT load: plan data, scoring rules, the `mesh` files. Read only the first two entries of `app/src/data/exercises.json` to see the shape.
 
 ## Process
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.

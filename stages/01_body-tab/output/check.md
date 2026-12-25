@@ -1,6 +1,8 @@
-fail: waiting for Ben's OK on the Hercules body and the switch
+fail: the Muscle and Female statues are not done
 
-Ben passed the stage with the earlier body, which had only David's head. Ben then asked for the whole body to be David, with no sling or tree stump and both arms straight. They also asked for more exact muscle areas, and then for better shins. Ben likes this David. Ben then asked for a way to pick a muscle body instead, made from a statue like one in a photo they sent. That is now a statue of Hercules. Ben asked for nothing but the body, standing straight, with the muscle detail kept. Ben also said the abs color was slightly off, so the abs were traced again on both bodies. All of this is on the branch `claude/amazing-darwin-zn55hn` only. Write `pass` when Ben says it is right.
+Ben passed the stage with the earlier body, which had only David's head. Ben then asked for the whole body to be David, with no sling or tree stump and both arms straight. They also asked for more exact muscle areas, and then for better shins. Ben likes this David. Ben then asked for a way to pick a muscle body instead, made from a statue like one in a photo they sent. That is now a statue of Hercules. Ben asked for nothing but the body, standing straight, with the muscle detail kept. Ben also said the abs color was slightly off, so the abs were traced again on both bodies. Ben did not like the Hercules. It looks too smooth, like clay. It stays in the app only as a placeholder.
+
+Ben now wants three characters, all free to use: David, a muscular statue and a female statue. The plan is in `../characters.md`. All of this is on the branch `claude/amazing-darwin-zn55hn` only. Write `pass` when Ben has approved both new statues.
 
 Ben tried the first version and said it was good for now, but the head looked creepy. They asked for a head like the statue of David. It is in.
 
@@ -37,7 +39,7 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
 - The David body is a scan of Michelangelo's statue, stored whole in `mesh.js`. It is not mirrored, because the statue is not symmetrical. The muscle areas were traced on the statue's own muscle lines.
 - The Muscle body is a scan of the Farnese Hercules, stored whole in `mesh-muscle.js`. The skin that was hidden behind the club and lion skin was rebuilt, partly by copying his right side. His left hand comes from a scan of another statue. His right hand covers part of the lower back.
 - Both body files now have the same format, so the old code for half a body is gone from `BodyViewer.js`.
-- The Hercules scan is CC BY-NC-SA 4.0. The app must stay free, with no ads. See `_shared/credits.md`.
+- The Hercules scan is CC BY-NC-SA 4.0, which is not free enough. It has to be replaced. Until then the app must stay free, with no ads.
 - `faceAngle` has one value for each body, because they stand differently. Use `faceAngle[body]`.
 - On David, the sling and tree stump were removed, and the left arm is a mirrored copy of the right one, because Ben wanted both arms straight.
 - David uses 54,751 points and Hercules 55,462. The limit is 65,535.

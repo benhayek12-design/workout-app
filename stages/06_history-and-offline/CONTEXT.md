@@ -12,7 +12,7 @@ One job: finish the app so it is safe to rely on at the gym.
 - Reference (every run): `../../_shared/tech.md`
 - Reference (every run): `../../_shared/credits.md`
 
-Do NOT load: `mesh.js`, `mesh-muscle.js`, plan data.
+Do NOT load: the `mesh` files, plan data.
 
 ## Process
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.
