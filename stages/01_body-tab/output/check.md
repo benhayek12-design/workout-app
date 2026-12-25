@@ -1,5 +1,16 @@
 fail: Muscle awaits Ben’s review and Female has not been started
 
+## Muscle version 2 · Three-quarter views · December 25, 2026
+
+Phone screenshots showed a second nose, a dark patch on the shoulder blade and a broken waistband. The renderer had blended front, back and side details according to the viewing angle. Those details now stay on the same parts of the sculpture as it turns.
+
+- Both texture weights are fixed on the mesh. The first UV set retains signed front and back coverage. The second now addresses the full texture so the band can wrap around the hips. Areas hidden by the arms use the carved surface for shading.
+- Raised the side splits and carried the folds around the shorts. The exported mesh has the same 65,309 points, 130,614 triangles, muscle assignments and viewing angles. The figure and platform are closed, with no collapsed or reversed triangles from this edit.
+- Reviewed 16 angles, including the three views from the screenshots. All 25 labels passed touch checks in Chromium. The final material adjustment kept the same geometry and hit areas.
+- Checked the built app at 390 × 690 and 3× pixel density at 57°, 117° and −129°. The texture loaded with no WebGL errors. Compared the four main views with David. All four David renders matched the earlier build pixel for pixel.
+- All 23 tests passed and the production build succeeded. Vite warned about the separate 3.57 MB Muscle asset, 2.35 MB compressed.
+- The profile and hidden areas remain reconstructions. Keep this character open until Ben checks the rotation on his phone.
+
 ## Muscle version 2 · Side proportions · December 25, 2026
 
 Ben preferred the updated front but flagged the side view on his phone. This pass changes depth on the same 3D mesh. It keeps the front outline, the 25 muscle assignments and the viewing angles.

@@ -28,13 +28,13 @@ uniform float yaw;
 uniform vec4 v;
 uniform vec3 c[${groups}];
 varying vec3 N,K,rest,atlas,lateral;
-varying float profile;
+varying float plinth;
 varying float A;
 void main() {
   float a=cos(yaw), b=sin(yaw);
   vec3 q=vec3(p.x*a+p.z*b,p.y,-p.x*b+p.z*a);
   N=vec3(n.x*a+n.z*b,n.y,-n.x*b+n.z*a);
-  profile=b*b;
+  plinth=step(.999,uv.z);
   rest=n;
   atlas=uv;
   lateral=profileUV;
@@ -54,9 +54,9 @@ void main() {
   gl_FragColor = vec4(K*s+.05*pow(d,18.),1.);
 }`;
 
-// The stone atlas has two 512px front/back regions and a 256px side region.
-// Both UV sets store coverage in the third component. Hidden surfaces
-// use diffuse lighting to keep details on the limb they belong to.
+// The first UV set uses signed weights for the front and back. The second
+// covers the sides and wraps the waistband. Both sets are fixed to the mesh.
+// The remaining weight uses the carved relief in hard-to-see areas.
 const STONE_FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -65,33 +65,26 @@ precision mediump float;
 #endif
 uniform sampler2D stone;
 varying vec3 N,K,rest,atlas,lateral;
-varying float profile;
+varying float plinth;
 varying float A;
 void main() {
   vec3 n = normalize(N);
   vec3 local = normalize(rest);
-  float side = atlas.z * 2. - 1.;
+  float side = clamp(atlas.z * 2. - 1., -1., 1.);
   vec2 uv = vec2(side < 0. ? 1. - atlas.x : atlas.x, atlas.y);
   float tone = texture2D(stone,vec2(uv.x*.8,uv.y)).r;
-  float flank = texture2D(stone,vec2(.8+lateral.x*.2,lateral.y)).r;
+  float trim = texture2D(stone,lateral.xy).r;
+  float primary = abs(side);
+  float secondary = clamp(lateral.z,0.,1.-primary);
 
-  // A broad overhead light with a soft fill. The atlas already includes
-  // the shadows in the reference pose, so only add the change as it turns.
-  float light = .493 + .298*n.z + .258*n.y - .096*n.x;
-  float change = .24*(n.z-abs(local.z)) - .072*(n.x-sign(side)*local.x);
-  float coverage = abs(side) * (1. - profile*(.945-.45*abs(local.z)));
-  // At a grazing angle the viewer sees the carved relief most clearly.
-  // Use diffuse light there instead of stretching shadows from the atlas.
-  float marble = mix(A*light, tone*(1.+change), coverage);
-  // At a full profile the projected texture already carries the shadows.
-  // Fade by surface angle only as the body turns out of profile.
-  float facing = smoothstep(.04,.48,n.z);
-  float weight = clamp(lateral.z,0.,1.) * smoothstep(.04,.96,profile)
-               * mix(facing,1.,smoothstep(.8,.99,profile));
-  float turn = .22*(n.z-abs(local.x)) - .056*(n.x+sign(local.x)*local.z);
-  marble = mix(marble,flank*(1.+turn*(1.-profile)),weight);
-  // Full coverage marks the continuous cylindrical UVs of the plinth.
-  if (atlas.z > .999) marble = tone * (.806+.194*n.z+.13*n.y);
+  // Only the light changes as the statue turns. Adjust for the illumination
+  // already present in the stone texture, using its original surface normals.
+  float light = (.51 + .278*n.z + .246*n.y - .092*n.x) * (.24 + .76*A);
+  float direct = 1. + .24*(n.z-abs(local.z)) - .054*(n.x-sign(side)*local.x);
+  float crossLight = 1. + .222*(n.z-abs(local.x)) - .054*(n.x+sign(local.x)*local.z);
+  float marble = light*(1.-primary-secondary)
+               + tone*primary*direct + trim*secondary*crossLight;
+  if (plinth > .5) marble = tone * (.806+.194*n.z+.13*n.y);
   gl_FragColor = vec4(K*vec3(1.052,1.036,1.024)*marble,1.);
 }`;
 const GREY = [0.95, 0.96, 0.97], PALE = [1, 0.74, 0.7], DEEP = [0.86, 0.05, 0.1];
