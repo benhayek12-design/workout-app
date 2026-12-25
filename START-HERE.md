@@ -1,13 +1,13 @@
 # Start here - how to use this folder (for Ben)
 
-The plan is finished. No code is written yet, except the 3D body.
+The plan is finished. Stage 01, the 3D Body tab, is built and online at https://benhayek12-design.github.io/workout-app/. Stages 02 to 06 are not started.
 
 ## With an AI that can open folders (Claude Code, Codex, Gemini CLI, Cursor)
 
 1. Open this whole folder in the tool.
-2. Say: **"Read AGENTS.md. Do stage 01, then stop."**
-3. Test it on your iPhone.
-4. If it works, say: **"Stage 01 passed. Write the check file."**
+2. Say: **"Read AGENTS.md. Do stage 02, then stop."** Use the number of the next stage.
+3. Test it on your iPhone. The online app updates each time work is merged into `main`.
+4. If it works, say: **"Stage 02 passed. Write the check file."**
 5. Move to the next stage. You can use a different AI each time, because everything it needs is in the folder.
 
 ## With a chat-only AI (no folder access)
@@ -20,9 +20,23 @@ Only stages 02 and 03 can overlap. Give each AI its own copy of the folder. When
 
 ## What is here
 
-- `blueprint.pdf`: the full plan with drawings, for you to read. It is a copy from December 23, 2026. The AIs use `_shared/`, which holds the same plan in smaller files.
+- `blueprint.pdf`: the full plan with drawings, for you to read. It is a copy from December 23, 2026, and some of it has changed. See the list below. The AIs use `_shared/`, which is up to date.
 - `_shared/data/`: all 38 exercises and the four plans, ready to use.
 - `app/public/pictures/`: all 73 exercise pictures.
+
+## Changed since the blueprint
+
+Where they differ, `_shared/` is right and `blueprint.pdf` is old.
+
+- **Muscles:** 25, not 21. Forearms is now Inner forearms, Outer forearms and Upper forearms. Outer quads and Ankles and feet are new.
+- **Exercises:** 38, not 31. New: farmer's walk, reverse wrist curl, cross-body hammer curl, reverse curl, hack squat, single-leg calf raise and heel-to-toe walk.
+- **Leg exercises:** hack squat, single-leg calf raise and heel-to-toe walk count as leg exercises too.
+- **Pictures:** 35 exercises have a start and an end picture. Neck hold, farmer's walk and heel-to-toe walk have one still.
+- **Scoring example:** Forearms 1.2 is now Upper forearms 1.4 and Inner forearms 1.2. The scoring rule is the same.
+- **Body:** the head is now Michelangelo's David. The credits also thank SMK, the museum that made the scan.
+- **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.
+
+The four plans still have the same exercises and sets, and each one trains all 25 muscles.
 
 ## To change something later
 

@@ -4,14 +4,15 @@ Vite, React and TypeScript. The rules and the folder map are in [../_shared/tech
 
 ## Publish it on GitHub Pages
 
-Do steps 1 and 2 once, in this order, before the first publish.
+The app is online at **https://benhayek12-design.github.io/workout-app/**. Every change to `main` publishes by itself:
 
-1. **Make the repository public.** Free GitHub Pages only works on a public repository, and anyone can then read everything in it. On github.com open the repository, then **Settings > General**. At the bottom, choose **Change visibility** and pick public.
-2. **Turn on Pages.** Open **Settings > Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. **Merge the work into `main`.** This starts the publish. It takes a few minutes.
-4. Open the **Actions** tab and wait for a green check on **Deploy to GitHub Pages**. If it is red because steps 1 or 2 were missing, fix them, open the failed run and choose **Re-run all jobs**.
+1. Merge the work into `main`. This runs the tests, builds the app and publishes it. It takes a few minutes.
+2. Open the **Actions** tab and wait for a green check on **Deploy to GitHub Pages**. If the tests or the build fail, the old version stays online.
 
-The app is then at **https://benhayek12-design.github.io/workout-app/**. Every later change to `main` publishes by itself.
+This is already set up. If publishing ever stops working, check these two settings on github.com:
+
+- **Settings > General > Change visibility:** the repository must be public. Free GitHub Pages needs that, and anyone can read everything in it.
+- **Settings > Pages > Build and deployment:** **Source** must be **GitHub Actions**.
 
 If the repository is ever renamed, change `base` in `vite.config.ts` to match.
 
@@ -46,4 +47,4 @@ To see it on an iPhone on the same Wi-Fi, use `npm run dev -- --host` and open t
 - Body model adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
 - Head adapted from [a scan of Michelangelo's David](https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645) by SMK, Statens Museum for Kunst, public domain.
 
-The rules for using both are in [../_shared/credits.md](../_shared/credits.md).
+The rules for using them are in [../_shared/credits.md](../_shared/credits.md).
