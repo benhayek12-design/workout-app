@@ -11,5 +11,6 @@ A free iPhone workout app with a 3D body. Tap a muscle to see its exercises. Che
 ## Credits
 
 - Exercise data by [RepDB](https://repdb.co). [License](https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md)
-- Body made from [a scan of Michelangelo's David](https://commons.wikimedia.org/wiki/File:David_%28Michelangelo%29.stl) by Scan the World, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: simplified, groin smoothed, sling and tree stump removed, left arm replaced by a mirrored right arm, muscle areas added.
-- Muscle areas adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
+- David body made from [a scan of Michelangelo's David](https://commons.wikimedia.org/wiki/File:David_%28Michelangelo%29.stl) by Scan the World, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: simplified, groin smoothed, sling and tree stump removed, left arm replaced by a mirrored right arm, muscle areas added.
+- Muscle figure, and the muscle areas on both bodies, adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
+- Head of the muscle figure adapted from a scan of Michelangelo's David by SMK, Statens Museum for Kunst, public domain.

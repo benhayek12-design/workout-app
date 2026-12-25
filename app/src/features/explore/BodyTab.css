@@ -28,23 +28,49 @@
   -webkit-touch-callout: none;
 }
 
-.turn-buttons {
+.body-loading {
   position: absolute;
-  right: 16px;
+  inset: 45% 0 auto;
+  text-align: center;
+}
+
+.turn-buttons,
+.body-buttons {
+  position: absolute;
   bottom: 20px;
   display: grid;
   gap: 8px;
 }
 
-/* Shown only when the 3D body cannot be drawn. */
+.turn-buttons {
+  right: 16px;
+}
+
+.body-buttons {
+  left: 16px;
+}
+
+/* Shown only when the 3D body cannot be shown. */
 .muscle-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
   height: 100%;
   padding: calc(env(safe-area-inset-top) + 96px) var(--side) 20px;
   overflow-y: auto;
-  align-content: start;
+}
+
+.muscle-list p {
+  margin-bottom: 16px;
+}
+
+.muscle-list .body-buttons {
+  position: static;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 24px;
+}
+
+.muscle-list ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
   list-style: none;
 }
 

@@ -1,6 +1,6 @@
-fail: waiting for Ben's OK on the full David body
+fail: waiting for Ben's OK on the switch between the two bodies
 
-Ben passed the stage with the earlier body, which had only David's head. Ben then asked for the whole body to be David, with no sling or tree stump and both arms straight. They also asked for more exact muscle areas. It is in, on the branch `claude/amazing-darwin-zn55hn` only. If Ben likes it, make the first line `pass`.
+Ben passed the stage with the earlier body, which had only David's head. Ben then asked for the whole body to be David, with no sling or tree stump and both arms straight. They also asked for more exact muscle areas, and then for better shins. Ben likes this David. Ben then asked for a way to pick the muscle figure instead, so the earlier body is back as a second choice. All of this is on the branch `claude/amazing-darwin-zn55hn` only. Write `pass` when Ben says the switch works.
 
 Ben tried the first version and said it was good for now, but the head looked creepy. They asked for a head like the statue of David. It is in.
 
@@ -8,15 +8,17 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
 
 ## Tested (December 25, 2026)
 
-- `npm test`: 17 tests pass. `npm run build` passes.
+- `npm test`: 23 tests pass. `npm run build` passes.
 - The built app in Chromium with touch, at 390 x 844:
   - Up and down swipes leave the body exactly the same. Side swipes turn it and do not select a muscle.
-  - Tapping each of the 25 muscles on the new David body names the right one.
+  - Tapping each of the 25 muscles names the right one, on both bodies.
+  - David shows first. Muscle switches the body and keeps the chosen muscle. The choice is kept after a visit to the Plan tab and after the page is opened again.
+  - Only the picked body is downloaded. If the download fails, a message and the muscle list show, and tapping the body's button tries again.
   - Front and Back work. The chosen muscle is kept after a visit to the Plan tab.
   - With no WebGL, a list of all 25 muscles shows.
   - If the phone drops the 3D drawing, the body is drawn again.
 - Layout looked at in 390, 375 and 430 px wide windows.
-- The GitHub Pages deploy worked with the earlier body. The new David body is not online yet.
+- The GitHub Pages deploy worked with the earlier body. The David body and the switch are not online yet.
 
 ## Not tested
 
@@ -30,10 +32,13 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
 - The four plans have the same exercises and sets as before. None of the seven new exercises is in a plan. Outer forearms gets the least work, about one set a week.
 - Neck hold, farmer's walk and heel-to-toe walk have one still picture. They show a time from `holdSeconds` in place of reps.
 - The new % worked values are estimates, like the old ones.
-- The body is a scan of Michelangelo's David, stored whole in `mesh.js`. It is no longer mirrored, because the statue is not symmetrical. The muscle areas were traced on the statue's own muscle lines.
-- `faceAngle` values are set for David's pose. The sling and tree stump were removed, and the left arm is a mirrored copy of the right one, because Ben wanted both arms straight.
-- The body uses 54,751 points. The limit is 65,535.
-- `BodyView` takes `levels`, `turn`, `label`, `onPick` and `onFail`. To turn the body, pass a new `turn` object, even for the same angle.
+- `BodyId` is `david` or `muscle`. `App.tsx` holds the picked one, and `lib/bodyChoice.ts` remembers it in localStorage. Pass it to every `BodyView`.
+- `loadBody(id)` downloads a shape, then `createBodyViewer(canvas, shape, options)` draws it.
+- The David body is a scan of Michelangelo's statue, stored whole in `mesh.js`. It is not mirrored, because the statue is not symmetrical. The muscle areas were traced on the statue's own muscle lines.
+- The muscle figure is the body Ben passed earlier, unchanged, in `mesh-muscle.js`. That file holds half a body, which is mirrored, and a whole head.
+- `faceAngle` has one value for each body, because they stand differently. Use `faceAngle[body]`. The sling and tree stump were removed, and the left arm is a mirrored copy of the right one, because Ben wanted both arms straight.
+- David uses 54,751 points and the muscle figure 61,751. The limit is 65,535.
+- `BodyView` takes `body`, `levels`, `turn`, `label`, `onPick` and `onFail`. To turn the body, pass a new `turn` object, even for the same angle.
 - `App.tsx` holds the chosen muscle, so it survives a tab change. `BodyTab` is unmounted on the Plan tab.
 - The body starts 64 px down, below the title. In the mockup they overlap, but long names like Front shoulders covered the face. The Exercise and Week switch will need room next to those long names.
 - Before a muscle is tapped, the title is "Body" with "Tap a muscle" below it.

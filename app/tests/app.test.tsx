@@ -6,21 +6,25 @@ import type { MuscleId } from '../src/types';
 
 // jsdom has no WebGL, so a stand-in takes the place of the 3D body.
 const viewer = { setLevels: vi.fn(), turnTo: vi.fn(), getYaw: () => 0, destroy: vi.fn() };
-const createBodyViewer = vi.hoisted(() => vi.fn());
-vi.mock('../src/body/BodyViewer.js', () => ({ createBodyViewer }));
+const { createBodyViewer, loadBody } = vi.hoisted(() => ({ createBodyViewer: vi.fn(), loadBody: vi.fn() }));
+vi.mock('../src/body/BodyViewer.js', () => ({ createBodyViewer, loadBody }));
 
 let page: HTMLElement;
 let root: Root;
 
 const title = () => page.querySelector('h1')?.textContent;
 const button = (name: string) => [...page.querySelectorAll('button')].find((b) => b.textContent === name)!;
-const press = (name: string) => act(() => button(name).click());
-const tapMuscle = (id: MuscleId) => act(() => createBodyViewer.mock.lastCall![1].onPick(id));
+const press = (name: string) => act(async () => button(name).click());
+/** Which body is on screen. */
+const shape = () => createBodyViewer.mock.lastCall![1];
+const tapMuscle = (id: MuscleId) => act(() => createBodyViewer.mock.lastCall![2].onPick(id));
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.clearAllMocks();
+  localStorage.clear();
   createBodyViewer.mockReturnValue(viewer);
+  loadBody.mockImplementation((id: string) => Promise.resolve(id)); // the name stands in for the shape
   page = document.body.appendChild(document.createElement('div'));
   root = createRoot(page);
 });
@@ -30,58 +34,111 @@ afterEach(() => {
   page.remove();
 });
 
-const open = () => act(() => root.render(<App />));
+const open = () => act(async () => root.render(<App />));
 
 test.each([
   ['chest', 'Chest', 0],
   ['lats', 'Lats', 2.7],
   ['quads', 'Quads', 0],
   ['calves', 'Calves', 2.8],
-] as const)('tapping %s names it, shades it and turns the body to it', (id, name, angle) => {
-  open();
+] as const)('tapping %s names it, shades it and turns the body to it', async (id, name, angle) => {
+  await open();
   tapMuscle(id);
   expect(title()).toBe(name);
   expect(viewer.setLevels).toHaveBeenLastCalledWith({ [id]: 1 });
   expect(viewer.turnTo).toHaveBeenLastCalledWith(angle);
 });
 
-test('Front and Back turn the body, even when pressed twice', () => {
-  open();
-  press('Back');
+test('Front and Back turn the body, even when pressed twice', async () => {
+  await open();
+  await press('Back');
   expect(viewer.turnTo).toHaveBeenLastCalledWith(Math.PI);
-  press('Front');
+  await press('Front');
   expect(viewer.turnTo).toHaveBeenLastCalledWith(0);
   viewer.turnTo.mockClear();
-  press('Front'); // the user may have dragged the body since
+  await press('Front'); // the user may have dragged the body since
   expect(viewer.turnTo).toHaveBeenCalledWith(0);
 });
 
-test('leaving the Body tab destroys the viewer and coming back keeps the muscle', () => {
-  open();
+test('leaving the Body tab destroys the viewer and coming back keeps the muscle', async () => {
+  await open();
   tapMuscle('lats');
-  press('Plan');
+  await press('Plan');
   expect(title()).toBe('Plan');
   expect(viewer.destroy).toHaveBeenCalledTimes(1);
-  press('Body');
+  await press('Body');
   expect(title()).toBe('Lats');
-  expect(createBodyViewer.mock.lastCall![1].yaw).toBe(2.7);
+  expect(createBodyViewer.mock.lastCall![2].yaw).toBe(2.7);
 });
 
-test('the body is drawn again if iOS drops the drawing', () => {
-  open();
-  act(() => void page.querySelector('canvas')!.dispatchEvent(new Event('webglcontextlost')));
+test('the body is drawn again if iOS drops the drawing', async () => {
+  await open();
+  await act(async () => void page.querySelector('canvas')!.dispatchEvent(new Event('webglcontextlost')));
   expect(viewer.destroy).toHaveBeenCalledTimes(1);
   expect(createBodyViewer).toHaveBeenCalledTimes(2);
   expect(page.querySelectorAll('canvas')).toHaveLength(1);
 });
 
-test('a list of all 25 muscles shows if the 3D body fails', () => {
+test('a list of all 25 muscles shows if the 3D body fails', async () => {
   createBodyViewer.mockImplementation(() => {
     throw new Error('no WebGL');
   });
-  open();
-  expect(page.querySelectorAll('.muscle-list button')).toHaveLength(25);
-  press('Calves');
+  await open();
+  expect(page.querySelectorAll('.muscle-list li')).toHaveLength(25);
+  await press('Calves');
   expect(title()).toBe('Calves');
   expect(button('Calves').getAttribute('aria-pressed')).toBe('true');
+});
+
+test('the app opens with David and remembers a switch to the muscle figure', async () => {
+  await open();
+  expect(shape()).toBe('david');
+  expect(button('David').getAttribute('aria-pressed')).toBe('true');
+  expect(loadBody).not.toHaveBeenCalledWith('muscle'); // not downloaded until it is picked
+
+  await press('Muscle');
+  expect(shape()).toBe('muscle');
+  expect(button('Muscle').getAttribute('aria-pressed')).toBe('true');
+  expect(page.querySelectorAll('canvas')).toHaveLength(1);
+
+  act(() => root.unmount());
+  root = createRoot(page);
+  loadBody.mockClear();
+  await open();
+  expect(shape()).toBe('muscle');
+  expect(loadBody).not.toHaveBeenCalledWith('david');
+});
+
+test('switching bodies keeps the muscle and turns to its angle on the new body', async () => {
+  await open();
+  tapMuscle('side_delts');
+  await press('Muscle');
+  expect(title()).toBe('Side shoulders');
+  expect(viewer.setLevels).toHaveBeenLastCalledWith({ side_delts: 1 });
+  expect(createBodyViewer.mock.lastCall![2].yaw).toBe(0.8);
+  await press('David');
+  expect(createBodyViewer.mock.lastCall![2].yaw).toBe(1.3);
+});
+
+test('a slow download is ignored once the user picks the other body', async () => {
+  let arrive = (_: string) => {};
+  loadBody.mockImplementationOnce(() => new Promise((done) => (arrive = done)));
+  await open();
+  expect(page.textContent).toContain('Loading the body');
+  await press('Muscle');
+  expect(page.textContent).not.toContain('Loading the body');
+  await act(async () => arrive('david'));
+  expect(createBodyViewer).toHaveBeenCalledTimes(1);
+  expect(shape()).toBe('muscle');
+});
+
+test('a failed download shows the list, and another tap tries again', async () => {
+  await open();
+  loadBody.mockRejectedValueOnce(new Error('offline'));
+  await press('Muscle');
+  expect(page.textContent).toContain('The body did not load');
+  expect(page.querySelectorAll('.muscle-list li')).toHaveLength(25);
+  await press('Muscle');
+  expect(page.querySelector('.muscle-list')).toBeNull();
+  expect(shape()).toBe('muscle');
 });

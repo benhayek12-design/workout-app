@@ -12,7 +12,7 @@ One job: let Ben enter his real routine.
 - Reference (every run): `../../_shared/contract.ts`
 - Reference (every run): `../../_shared/credits.md`
 
-Do NOT load: `mesh.js`, scoring rules, expected scores.
+Do NOT load: `mesh.js`, `mesh-muscle.js`, scoring rules, expected scores.
 
 ## Process
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.

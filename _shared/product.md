@@ -6,6 +6,7 @@
 - Tapping a muscle selects it, turns the body to face it, and shows its first exercise card below.
 - Buttons for the other exercises of that muscle sit under the card.
 - Front and Back buttons turn the body.
+- David and Muscle buttons pick which body to show. The phone remembers the choice. Every other body in the app, such as the plan preview, uses the same choice.
 - A switch shows **Exercise** (shades the muscles the open exercise works) or **Week** (shades what was checked off this week).
 - It works with no plan chosen.
 

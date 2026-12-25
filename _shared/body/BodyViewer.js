@@ -1,9 +1,14 @@
 // Draws the 3D body in a <canvas>. No other library needed. Uses WebGL.
 // See BodyViewer.d.ts for the functions. Do not add workout logic here.
-import MESH from './mesh.js';
 
-const GROUPS = MESH.g; // index 0 is 'skin'
-const VERT = `attribute vec3 p,n;attribute vec4 k;uniform float yaw;uniform vec4 v;uniform vec3 c[${GROUPS.length}];varying vec3 N,K;varying float A;void main(){float a=cos(yaw),b=sin(yaw);vec3 q=vec3(p.x*a+p.z*b,p.y,-p.x*b+p.z*a);N=vec3(n.x*a+n.z*b,n.y,-n.x*b+n.z*a);A=k.x;K=mix(c[int(k.y+.5)],c[int(k.w+.5)],smoothstep(.12,.88,k.z));gl_Position=vec4(q.x*v.x,(q.y-v.z)*v.y,-q.z,1.);}`;
+// Each body is its own download, so only the picked one is fetched.
+const SHAPES = { david: () => import('./mesh.js'), muscle: () => import('./mesh-muscle.js') };
+
+export async function loadBody(id) {
+  return (await SHAPES[id]()).default;
+}
+
+const vert = (groups) => `attribute vec3 p,n;attribute vec4 k;uniform float yaw;uniform vec4 v;uniform vec3 c[${groups}];varying vec3 N,K;varying float A;void main(){float a=cos(yaw),b=sin(yaw);vec3 q=vec3(p.x*a+p.z*b,p.y,-p.x*b+p.z*a);N=vec3(n.x*a+n.z*b,n.y,-n.x*b+n.z*a);A=k.x;K=mix(c[int(k.y+.5)],c[int(k.w+.5)],smoothstep(.12,.88,k.z));gl_Position=vec4(q.x*v.x,(q.y-v.z)*v.y,-q.z,1.);}`;
 const FRAG = 'precision mediump float;varying vec3 N,K;varying float A;void main(){vec3 n=normalize(N);float d=clamp(dot(n,normalize(vec3(-.45,.6,.75))),0.,1.);float f=clamp(dot(n,normalize(vec3(.8,.1,.4))),0.,1.);float s=(.30+.70*d+.12*f)*(.38+.62*A);gl_FragColor=vec4(K*s+.05*pow(d,18.),1.);}';
 const GREY = [0.95, 0.96, 0.97], PALE = [1, 0.74, 0.7], DEEP = [0.86, 0.05, 0.1];
 
@@ -18,25 +23,35 @@ export function levelColor(level) {
   return 'rgb(' + tint(level).map((x) => Math.round(x * 235)).join(',') + ')';
 }
 
-let cache; // vertex data, built once and shared by every viewer
-function geometry() {
-  if (cache) return cache;
+const cache = new WeakMap(); // vertex data, built once per shape and shared by every viewer
+function geometry(shape) {
+  if (cache.has(shape)) return cache.get(shape);
   const dec = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
-  const P = dec(MESH.p, Int16Array), N = dec(MESH.n, Int8Array), C = dec(MESH.c, Uint8Array), I = dec(MESH.i, Uint8Array), K = dec(MESH.k, Uint8Array), Q = dec(MESH.w, Uint8Array), E = dec(MESH.f, Uint16Array);
-  const count = I.length, V = new Float32Array(count * 10); // count must stay under 65536
-  for (let i = 0; i < count; i++) V.set([P[i * 3] / 1e4, P[i * 3 + 1] / 1e4, P[i * 3 + 2] / 1e4, N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127, C[i] / 255, I[i], Q[i] / 255, K[i]], i * 10);
-  return (cache = { V, E, count });
+  // david is a whole body. muscle is half a body, drawn twice with one side mirrored, and a whole head (h).
+  const halves = shape.h ? [[shape, 1], [shape, -1], [shape.h, 1]] : [[shape, 1]];
+  const parts = halves.map(([m, side]) => ({ side, P: dec(m.p, Int16Array), N: dec(m.n, Int8Array), C: dec(m.c, Uint8Array), I: dec(m.i, Uint8Array), K: dec(m.k, Uint8Array), Q: dec(m.w, Uint8Array), F: dec(m.f, Uint16Array) }));
+  const count = parts.reduce((n, p) => n + p.I.length, 0); // must stay under 65536
+  const V = new Float32Array(count * 10), E = new Uint16Array(parts.reduce((n, p) => n + p.F.length, 0));
+  let v = 0, e = 0;
+  for (const { side, P, N, C, I, K, Q, F } of parts) {
+    for (let i = 0, first = v; i < F.length; i++) E[e++] = F[i] + first;
+    for (let i = 0; i < I.length; i++) V.set([side * P[i * 3] / 1e4, P[i * 3 + 1] / 1e4, P[i * 3 + 2] / 1e4, side * N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127, C[i] / 255, I[i], Q[i] / 255, K[i]], v++ * 10);
+  }
+  const made = { V, E, count };
+  cache.set(shape, made);
+  return made;
 }
 
-export function createBodyViewer(canvas, options = {}) {
+export function createBodyViewer(canvas, shape, options = {}) {
+  const groups = shape.g; // index 0 is 'skin'
   const gl = canvas.getContext('webgl', { antialias: true, alpha: true });
   if (!gl) throw new Error('WebGL is not available');
-  const { V, E, count } = geometry();
+  const { V, E, count } = geometry(shape);
   let yaw = options.yaw ?? 0, levels = {}, raf = 0, turnRaf = 0, drag = null, U, dead = false;
 
   function setup() {
     const pr = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const h = gl.createShader(type); gl.shaderSource(h, src); gl.compileShader(h); gl.attachShader(pr, h); }
+    for (const [type, src] of [[gl.VERTEX_SHADER, vert(groups.length)], [gl.FRAGMENT_SHADER, FRAG]]) { const h = gl.createShader(type); gl.shaderSource(h, src); gl.compileShader(h); gl.attachShader(pr, h); }
     gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, E, gl.STATIC_DRAW);
@@ -51,7 +66,7 @@ export function createBodyViewer(canvas, options = {}) {
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(f.w * dpr), H = Math.round(f.h * dpr);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform1f(U.yaw, yaw); gl.uniform4f(U.v, 2 / f.W, 2 / f.H, 0.9, 0); gl.uniform3fv(U.c, GROUPS.flatMap((g) => tint(levels[g])));
+    gl.uniform1f(U.yaw, yaw); gl.uniform4f(U.v, 2 / f.W, 2 / f.H, 0.9, 0); gl.uniform3fv(U.c, groups.flatMap((g) => tint(levels[g])));
     gl.drawElements(gl.TRIANGLES, E.length, gl.UNSIGNED_SHORT, 0);
   }
   const redraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
@@ -62,7 +77,7 @@ export function createBodyViewer(canvas, options = {}) {
     for (const rad of [0.014, 0.035]) { // exact spot first, then a near miss
       let best = -9, id = 0;
       for (let i = 0; i < count; i++) { const o = i * 10, dx = V[o] * a + V[o + 2] * b - x, dy = V[o + 1] - y; if (dx * dx + dy * dy < rad * rad) { const z = -V[o] * b + V[o + 2] * a; if ((V[o + 7] || rad < 0.02) && z > best) { best = z; id = V[o + 7]; } } }
-      if (id) return GROUPS[id];
+      if (id) return groups[id];
     }
     return null;
   }

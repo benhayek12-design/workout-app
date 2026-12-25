@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { BodyTab } from './features/explore/BodyTab';
 import { PlanTab } from './features/plan/PlanTab';
-import type { MuscleId } from './types';
+import { bodyChoice } from './lib/bodyChoice';
+import type { BodyId, MuscleId } from './types';
 
 const TABS = [
   { id: 'body', label: 'Body' },
@@ -14,11 +15,21 @@ export function App() {
   const [tab, setTab] = useState<TabId>('body');
   // Kept here so the chosen muscle is still chosen after a visit to the Plan tab.
   const [muscle, setMuscle] = useState<MuscleId | null>(null);
+  const [body, setBody] = useState<BodyId>(bodyChoice.getBody);
+
+  function pickBody(id: BodyId) {
+    setBody(id);
+    bodyChoice.saveBody(id);
+  }
 
   return (
     <div className="app">
       <main className="screen">
-        {tab === 'body' ? <BodyTab selected={muscle} onSelect={setMuscle} /> : <PlanTab />}
+        {tab === 'body' ? (
+          <BodyTab selected={muscle} onSelect={setMuscle} body={body} onBody={pickBody} />
+        ) : (
+          <PlanTab />
+        )}
       </main>
       <nav className="tabs" aria-label="Main">
         {TABS.map(({ id, label }) => (

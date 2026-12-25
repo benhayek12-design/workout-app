@@ -10,6 +10,9 @@ export type MuscleId =
 
 export type EquipmentId = 'dumbbells' | 'bench' | 'cable' | 'machine' | 'pull_up_bar' | 'barbell';
 
+/** The 3D body the user picks on the Body tab. david = the statue, muscle = the muscle figure. */
+export type BodyId = 'david' | 'muscle';
+
 /** The switch at the top of the Plan tab. */
 export type Mode = 'high_rep' | 'high_intensity';
 
@@ -17,7 +20,7 @@ export type Weekday = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
 
 // ---------- App files (never change on the phone) ----------
 
-export interface Muscle { id: MuscleId; name: string; faceAngle: number }
+export interface Muscle { id: MuscleId; name: string; faceAngle: Record<BodyId, number> }
 
 export interface Exercise {
   id: string;
@@ -74,6 +77,12 @@ export interface UserSettings {
 export interface Backup { version: 1; savedAt: string; plans: MyPlan[]; log: LogEntry[]; settings: UserSettings }
 
 // ---------- Functions other parts call ----------
+
+/** app/src/lib/bodyChoice.ts. Remembers the picked body on this phone. Not part of a backup. */
+export interface BodyChoice {
+  getBody(): BodyId; // david on first open
+  saveBody(id: BodyId): void;
+}
 
 /** app/src/lib/scoring.ts. Pure functions. No saving, no screen code. */
 export interface Scoring {
