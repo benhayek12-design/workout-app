@@ -1,6 +1,16 @@
 fail: Muscle awaits Ben’s review and Female has not been started
 
-## Muscle version 2 · December 25, 2026
+## Muscle version 2 · Render revision · December 25, 2026
+
+Ben’s phone recording showed a seam around the neck and soft body detail. This revision stays on `claude/amazing-darwin-zn55hn` for review.
+
+- Joined the head, jaw, neck and shoulders into one continuous surface. Straightened the angle of the head and kept the facial features and curls from SMK KAS224. The transition into the shoulders and the areas hidden in the original pose are reconstructed.
+- Refined the torso, arms and legs and transferred surface directions from the detailed sculpture. The figure and platform use 65,309 points and 130,614 triangles in total. Both surfaces are closed after rounding for the app.
+- Muscle uses a separate lighting shader with local shadows and fine stone grain. The canvas now supports up to 3× pixel density on Muscle. David keeps the existing lighting and resolution.
+- All 23 tests and the production build passed. Touch tests on the built app in Chromium at 390 × 844 selected all 25 muscle names correctly. At 390 × 760 with 3× pixel density, checked the neck, chest, abs and side shoulder highlights.
+- Compared the front, back and both profiles beside David. The four David images matched the previous render pixel for pixel. A physical iPhone and Safari still need review on the private test link. Wait for Ben’s approval.
+
+## Muscle version 2 · Initial build · December 25, 2026
 
 Ben chose the second design with no club or lion, relaxed hands, more defined muscles and short, split-hem trunks. The working branch is `claude/amazing-darwin-zn55hn`. David remains the default. Leave this stage open until Ben approves both new characters.
 
@@ -51,7 +61,7 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
 - Both body files now have the same format, so the old code for half a body is gone from `BodyViewer.js`.
 - `faceAngle` has one value for each body, because they stand differently. Use `faceAngle[body]`.
 - On David, the sling and tree stump were removed, and the left arm is a mirrored copy of the right one, because Ben wanted both arms straight.
-- David uses 54,751 points and Muscle uses 64,249. The limit is 65,535.
+- David uses 54,751 points and Muscle uses 65,309. The limit is 65,535.
 - `BodyView` takes `body`, `levels`, `turn`, `label`, `onPick` and `onFail`. To turn the body, pass a new `turn` object, even for the same angle.
 - `App.tsx` holds the chosen muscle, so it survives a tab change. `BodyTab` is unmounted on the Plan tab.
 - The body starts 64 px down, below the title. In the mockup they overlap, but long names like Front shoulders covered the face. The Exercise and Week switch will need room next to those long names.
