@@ -1,5 +1,16 @@
 fail: Muscle awaits Ben’s review and Female has not been started
 
+## Muscle version 2 · Side proportions · December 25, 2026
+
+Ben preferred the updated front but flagged the side view on his phone. This pass changes depth on the same 3D mesh. It keeps the front outline, the 25 muscle assignments and the viewing angles.
+
+- Reshaped the transition from chest to ribs and the curve through the waist and hips. Set the arms farther back beside the thighs and adjusted the knees, calves and heels. Both sides use one generated profile study based on the selected design. The profile is an approximation.
+- The stone texture now includes a 256-pixel side region alongside the original front and back. Each `profileUV` entry stores two normalized Uint16 coordinates and a coverage value. The viewer fades this detail when turning to the front or back. It excludes the hand from the thigh and the forearm from the torso.
+- Verified that all 65,309 points kept their x and y coordinates, both surfaces remain closed and the 130,614 triangles and group data are unchanged. Compared both sides, the front, back and intermediate views. David matched all four previous renders pixel for pixel.
+- All 23 tests passed and the production build succeeded. Vite warned about the separate Muscle download at 3.57 MB, or 2.33 MB compressed.
+- Verified all 25 labels with taps in Chromium at 390 × 844. Checked both profiles at 390 × 690 and 3× pixel density. Checked neck and chest selection, context restoration and the fallback without textures at 355 × 594.
+- Physical iPhone and Safari review is pending. Keep Muscle open for Ben’s approval.
+
 ## Muscle version 2 · Prototype match · December 25, 2026
 
 Ben compared the phone view with the approved no-props image. The previous head tilted up, the highlights looked metallic and the abdominal lines were too deep. This revision is for review on `claude/amazing-darwin-zn55hn`.

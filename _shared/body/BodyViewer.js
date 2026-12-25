@@ -16,18 +16,18 @@ async function withStone(shape) {
 
 export async function loadBody(id) {
   const shape = (await SHAPES[id]()).default;
-  if (!shape.stone || !shape.uv || typeof globalThis.Image?.prototype?.decode !== 'function') return shape;
+  if (!shape.stone || !shape.uv || !shape.profileUV || typeof globalThis.Image?.prototype?.decode !== 'function') return shape;
   if (!textured.has(shape)) textured.set(shape, withStone(shape).catch(() => shape));
   return textured.get(shape);
 }
 
 const vert = (groups) => `
-attribute vec3 p,n,uv;
+attribute vec3 p,n,uv,profileUV;
 attribute vec4 k;
 uniform float yaw;
 uniform vec4 v;
 uniform vec3 c[${groups}];
-varying vec3 N,K,rest,atlas;
+varying vec3 N,K,rest,atlas,lateral;
 varying float profile;
 varying float A;
 void main() {
@@ -37,6 +37,7 @@ void main() {
   profile=b*b;
   rest=n;
   atlas=uv;
+  lateral=profileUV;
   A=k.x;
   K=mix(c[int(k.y+.5)],c[int(k.w+.5)],smoothstep(.12,.88,k.z));
   gl_Position=vec4(q.x*v.x,(q.y-v.z)*v.y,-q.z,1.);
@@ -53,9 +54,9 @@ void main() {
   gl_FragColor = vec4(K*s+.05*pow(d,18.),1.);
 }`;
 
-// The two halves of the atlas carry the front and back of the sculpture.
-// The third UV component encodes signed coverage. Occluded and grazing
-// surfaces use the local stone lighting so features never bleed across them.
+// The stone atlas has two 512px front/back regions and a 256px side region.
+// Both UV sets store coverage in the third component. Hidden surfaces
+// use diffuse lighting to keep details on the limb they belong to.
 const STONE_FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -63,7 +64,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform sampler2D stone;
-varying vec3 N,K,rest,atlas;
+varying vec3 N,K,rest,atlas,lateral;
 varying float profile;
 varying float A;
 void main() {
@@ -71,7 +72,8 @@ void main() {
   vec3 local = normalize(rest);
   float side = atlas.z * 2. - 1.;
   vec2 uv = vec2(side < 0. ? 1. - atlas.x : atlas.x, atlas.y);
-  float tone = texture2D(stone,uv).r;
+  float tone = texture2D(stone,vec2(uv.x*.8,uv.y)).r;
+  float flank = texture2D(stone,vec2(.8+lateral.x*.2,lateral.y)).r;
 
   // A broad overhead light with a soft fill. The atlas already includes
   // the shadows in the reference pose, so only add the change as it turns.
@@ -81,6 +83,13 @@ void main() {
   // At a grazing angle the viewer sees the carved relief most clearly.
   // Use diffuse light there instead of stretching shadows from the atlas.
   float marble = mix(A*light, tone*(1.+change), coverage);
+  // At a full profile the projected texture already carries the shadows.
+  // Fade by surface angle only as the body turns out of profile.
+  float facing = smoothstep(.04,.48,n.z);
+  float weight = clamp(lateral.z,0.,1.) * smoothstep(.04,.96,profile)
+               * mix(facing,1.,smoothstep(.8,.99,profile));
+  float turn = .22*(n.z-abs(local.x)) - .056*(n.x+sign(local.x)*local.z);
+  marble = mix(marble,flank*(1.+turn*(1.-profile)),weight);
   // Full coverage marks the continuous cylindrical UVs of the plinth.
   if (atlas.z > .999) marble = tone * (.806+.194*n.z+.13*n.y);
   gl_FragColor = vec4(K*vec3(1.052,1.036,1.024)*marble,1.);
@@ -106,7 +115,8 @@ function geometry(shape) {
   const count = I.length, V = new Float32Array(count * 10); // must stay under 65536 points
   for (let i = 0; i < count; i++) V.set([P[i * 3] / 1e4, P[i * 3 + 1] / 1e4, P[i * 3 + 2] / 1e4, N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127, C[i] / 255, I[i], Q[i] / 255, K[i]], i * 10);
   const uv = shape.image ? dec(shape.uv, Uint16Array) : null;
-  const made = { V, E, count, uv };
+  const profileUV = shape.image ? dec(shape.profileUV, Uint16Array) : null;
+  const made = { V, E, count, uv, profileUV };
   cache.set(shape, made);
   return made;
 }
@@ -115,7 +125,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
   const groups = shape.g; // index 0 is 'skin'
   const gl = canvas.getContext('webgl', { antialias: true, alpha: true });
   if (!gl) throw new Error('WebGL is not available');
-  const { V, E, count, uv } = geometry(shape);
+  const { V, E, count, uv, profileUV } = geometry(shape);
   let yaw = options.yaw ?? 0, levels = {}, raf = 0, turnRaf = 0, drag = null, U, dead = false;
 
   function setup() {
@@ -126,11 +136,13 @@ export function createBodyViewer(canvas, shape, options = {}) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, E, gl.STATIC_DRAW);
     for (const [name, size, off] of [['p', 3, 0], ['n', 3, 12], ['k', 4, 24]]) { const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 40, off); }
     if (uv) {
-      const loc = gl.getAttribLocation(pr, 'uv');
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 3, gl.UNSIGNED_SHORT, true, 0, 0);
+      for (const [name, coords] of [['uv', uv], ['profileUV', profileUV]]) {
+        const loc = gl.getAttribLocation(pr, name);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, coords, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 3, gl.UNSIGNED_SHORT, true, 0, 0);
+      }
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
