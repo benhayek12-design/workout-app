@@ -1,4 +1,22 @@
-fail: Muscle’s head and neck need another pass. Neither Muscle nor David is final. Female has not started.
+fail: Muscle’s revised head, jaw and neck await Ben’s visual review. Muscle and David are drafts. Female has not started.
+
+## Muscle · Head, jaw and neck · December 25, 2026
+
+**Review on `claude/amazing-darwin-zn55hn` in Body → Muscle → Review.** Compare the [six matching views](../references/muscle-head-comparison.jpg) and the [three phone exports](../references/muscle-head-phone.jpg). The left column is the previous mesh at `a8061cd`, the right column is this draft. The app used the same lighting for both.
+
+| View | Change | What to check on the phone |
+|---|---|---|
+| 337° · 5.6× | Lifted the upper lids slightly, shaped the lower lids and cut shallow irises and pupils into the stone. | Does the gaze feel calm and alert? The eye cuts are a new design choice. |
+| 328° · 2.9× | Rounded the chin corners, carried the jawline into the cheeks and softened the shadow under the jaw. | Does the chin read as one continuous form in motion? |
+| 48° · 2.9× | Set the head 11 mm farther back and curved the underside of the jaw into the throat. Shaped the neck down to the collarbones. | Compare the head position over the shoulders and the curve in both profiles. |
+
+The six views use a 408 × 498 canvas at 4.55×, x 0 and y 1.625. The curls moved with the head. The front outline shifted by less than 0.8 mm per side in sections sampled every 0.5 mm through the neck and jaw. The chest, limbs, shorts, feet, base, muscle assignments, viewing angles, shared lighting and grain are unchanged. David matched his previous front, rear and both side views pixel for pixel.
+
+- Recalculated local normals and contact shadows and reduced the old texture band across the throat. Added 447 neutral points around the eyes. The figure and platform are closed with consistent winding, 65,457 points, 130,910 triangles and valid indices. Blender found the same 788 pre-existing overlapping triangle pairs in both versions, none in the jaw or neck and no new pairs.
+- Reviewed a turn every 15° at full length and at 4.55×. Checked the untextured views and forced the optional JPEG to fail in the app. The neck still highlighted and Review reached 10×.
+- All 28 tests and the production build passed. Vite still warns about the separate Muscle asset (3.63 MB, 2.39 MB compressed). All 25 taps gave their expected labels in Chromium at 390 × 690 and 3× pixel density. Inspected the highlights, including the neck, chest and feet. Tested rotation, pinch, Move, drawing, undo, redo, returning to a marked angle and PNG download.
+
+The profiles remain reconstructions. Physical iPhone and Safari review is pending. Save any marked PNGs before reloading and attach them manually. Wait for Ben’s approval before publishing or moving on.
 
 ## Muscle head review · December 25, 2026
 
