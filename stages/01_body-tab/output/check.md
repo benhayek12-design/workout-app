@@ -1,5 +1,13 @@
 fail: Both marble finishes and the revised Muscle profiles await Ben’s review. Female has not been started.
 
+## Muscle · Chest and neck profile · December 25, 2026
+
+- Brought the collarbones forward and drew the lower chest back to reduce the abrupt curve above the ribs. Moved the head forward 15.5 mm, angled the neck into the shoulders and rounded the underside of the jaw into the throat. Updated the local surface normals and shadows.
+- Compared the front at 656 × 1,469. The silhouette matched at 50% opacity. Only six edge pixels changed opacity, all around the neck. The width coordinates, lower body, triangle indices and muscle assignments are unchanged. Both surfaces remain closed, with 65,309 points and 130,614 triangles in total.
+- Compared the front, back and both sides against David. All four David renders matched the previous version pixel for pixel. Checked the built app at 390 × 690 and 3× pixel density in Chromium, including turns to 33°, −58° and −90°, the back view and switching back to David. No WebGL errors occurred.
+- All 25 Muscle taps returned the right labels. Inspected the chest, neck, front and side shoulder and mid back highlights. All 23 tests passed and the production build succeeded with the existing size warning for the 3.63 MB Muscle download (2.39 MB compressed).
+- The side profile is reconstructed. Ben’s review on a physical iPhone is still pending.
+
 ## David and Muscle · Stone detail and rotation · December 25, 2026
 
 - Both statues now use the same studio light and fine mineral grain fixed to the 3D surface. Recalculated the contact shadows from 220 directions. David retains all 65,505 original points including his shorts.
