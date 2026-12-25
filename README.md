@@ -12,3 +12,4 @@ A free iPhone workout app with a 3D body. Tap a muscle to see its exercises. Che
 
 - Exercise data by [RepDB](https://repdb.co). [License](https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md)
 - Body model adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
+- Head adapted from [a scan of Michelangelo's David](https://www.myminifactory.com/object/3d-print-head-of-michelangelo-s-david-52645) by SMK, Statens Museum for Kunst, public domain.
