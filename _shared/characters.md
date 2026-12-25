@@ -5,16 +5,16 @@ The user picks one of three statues on the Body tab. To build one, follow `stage
 | Character | Button and `BodyId` | File | Status |
 |---|---|---|---|
 | The statue of David | David, `david` | `mesh.js` | done. Ben likes it. Do not change it |
-| A very muscular male statue | Muscle, `muscle` | `mesh-muscle.js` | to do. The Hercules in the app is only a placeholder. Ben rejected it because it looks too smooth, like clay |
+| A very muscular male statue | Muscle, `muscle` | `mesh-muscle.js` | version 2 built from SMK KAS224, awaiting Ben’s review |
 | A female statue | Female, `female` | `mesh-female.js` | to do. Nothing is built yet |
 
 David is always the first one shown. Add `female` to `BodyId` and show its button only when its file is ready.
 
 ## Rules for all three
 
-- **Free to use.** The scan must be public domain, CC0, CC BY or CC BY-SA. Not NC (non-commercial), ND (no changes), personal use only, or unclear. Check the license on the scan's own page. The Hercules scan is NC, so it cannot stay.
+- **Free to use.** The scan must be public domain, CC0, CC BY or CC BY-SA. Not NC (non-commercial), ND (no changes), personal use only, or unclear. Check the license on the scan's own page.
 - **Real carved stone.** It must look like a statue, not clay. Keep the sharp edges, hair, face and muscle lines of the scan. No smooth or plain face.
-- **Only the body.** No club, cloth, animal skin, tree stump, rock or other object. A platform under the feet is fine.
+- **Only the body.** No club, cloth, animal skin, tree stump, rock or other object. A platform under the feet is fine. Muscle wears the short carved trunks Ben chose.
 - **Standing straight.** Not leaning. Both arms hang down and away from the body, so every muscle can be seen and tapped.
 - **Not sexual.** The groin is smooth on all three. The chest of the female statue is smooth or covered.
 - **Same 25 muscles** from `data/muscles.json`. The red follows the carved muscle lines.
@@ -25,7 +25,7 @@ Michelangelo's whole statue on its rock base. The sling and tree stump are gone,
 
 ## Muscle
 
-Ben sent a photo of the look they want: a bearded man with curly hair and very big muscles, seen from the back, with both arms down. It is probably Bandinelli's Hercules and Cacus in Florence. No free scan of that statue was found. Ask Ben for the photo if it is not in the chat.
+Ben chose version 2 of the Lansdowne Hercules design with the arms hanging free, defined muscles, a calm face and short split-hem trunks. The public domain source is SMK’s cast scan KAS224. Use the approved front and back views for the new stance. No club or lion.
 
 ## Female
 

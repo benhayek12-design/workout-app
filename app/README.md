@@ -46,7 +46,6 @@ To see it on an iPhone on the same Wi-Fi, use `npm run dev -- --host` and open t
 - Exercise data by [RepDB](https://repdb.co).
 - David body made from [a scan of Michelangelo's David](https://commons.wikimedia.org/wiki/File:David_%28Michelangelo%29.stl) by Scan the World, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: simplified, groin smoothed, sling and tree stump removed, left arm replaced by a mirrored right arm, muscle areas added.
 - Muscle areas on the David body adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
-- Muscle body made from [a scan of the Farnese Hercules](https://www.myminifactory.com/object/3d-print-hercules-fernese-at-the-jardin-des-tuileries-paris-7290) by Scan the World, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Changed: simplified, stood up straight, groin smoothed, club, lion skin, rock and apples removed, the skin they hid rebuilt, muscle shape made a little stronger, new platform, muscle areas added. Not for commercial use.
-- Left hand of the Hercules body adapted from a scan of the Artemision Bronze by SMK, Statens Museum for Kunst, public domain.
+- Muscle uses the public domain [Lansdowne Hercules scan, KAS224](https://open.smk.dk/artwork/image/KAS224) from SMK, National Gallery of Denmark. The head and body contours were adapted for a new upright pose. The club and lion were removed. The limbs, shorts, base and 25 muscle areas were rebuilt for this design.
 
 The rules for using them are in [../_shared/credits.md](../_shared/credits.md).

@@ -1,14 +1,24 @@
-fail: the Muscle and Female statues are not done
+fail: Muscle awaits Ben’s review and Female has not been started
 
-Ben passed the stage with the earlier body, which had only David's head. Ben then asked for the whole body to be David, with no sling or tree stump and both arms straight. They also asked for more exact muscle areas, and then for better shins. Ben likes this David. Ben then asked for a way to pick a muscle body instead, made from a statue like one in a photo they sent. That is now a statue of Hercules. Ben asked for nothing but the body, standing straight, with the muscle detail kept. Ben also said the abs color was slightly off, so the abs were traced again on both bodies. Ben did not like the Hercules. It looks too smooth, like clay. It stays in the app only as a placeholder.
+## Muscle version 2 · December 25, 2026
 
-Ben now wants three characters, all free to use: David, a muscular statue and a female statue. The plan is in `../characters.md`. All of this is on the branch `claude/amazing-darwin-zn55hn` only. Write `pass` when Ben has approved both new statues.
+Ben chose the second design with no club or lion, relaxed hands, more defined muscles and short, split-hem trunks. The working branch is `claude/amazing-darwin-zn55hn`. David remains the default. Leave this stage open until Ben approves both new characters.
+
+- Source — [Lansdowne Hercules, SMK KAS224](https://open.smk.dk/artwork/image/KAS224). The supplied public domain STL had 4,000,048 triangles. The unedited scan was rendered beside David in grey for comparison.
+- The model keeps the scan’s carved head and fits the scanned body contours to the front and back designs. The sides and areas hidden by the club and lion were reconstructed. The new pose, fingers, toes, shorts and base differ from the museum cast. The side views are estimates.
+- The new mesh uses 64,249 points and 128,464 triangles. Its `c` values include stone shading from the two reference views. The optional `bakedStone` flag reduces the directional light contrast for this mesh only. David keeps its original mesh, lighting and angles.
+- All 25 areas were traced for the new pose. Glutes and outer hips light up on the shorts. The other covered parts of the shorts stay neutral.
+- Checked the front, both sides and back beside David in the WebGL viewer. Muscle has fine carved curls, a more upright stance and softer light on the limbs. Review the reconstructed profiles and neck join on a phone.
+- `npm test` passed all 23 tests. `npm run build` passed. A Chromium touch test on the built app at 390 × 844 selected the correct label for each of the 25 areas. Reviewed the highlight shapes and checked that the two copies of the mesh, viewer and muscle data match.
+- No physical iPhone or Safari test. No deployment or merge. Wait for Ben’s visual review before moving to Female.
+
+## Previous checks, before the replacement
 
 Ben tried the first version and said it was good for now, but the head looked creepy. They asked for a head like the statue of David. It is in.
 
 Ben then asked for outer quads, ankles and feet, and every type of forearm muscle. They are in too, so the body now has 25 muscles. Ben then passed the stage.
 
-## Tested (December 25, 2026)
+### Earlier testing on December 25, 2026
 
 - `npm test`: 23 tests pass. `npm run build` passes.
 - The built app in Chromium with touch, at 390 x 844:
@@ -20,9 +30,9 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
   - With no WebGL, a list of all 25 muscles shows.
   - If the phone drops the 3D drawing, the body is drawn again.
 - Layout looked at in 390, 375 and 430 px wide windows.
-- The GitHub Pages deploy worked with the earlier body. The David body, the Hercules body and the switch are not online yet.
+- The GitHub Pages deploy worked with the earlier body.
 
-## Not tested
+### Not tested
 
 - The AI that built this could not use a real iPhone or Safari. Ben said the stage passed, but did not say which parts were tried on the iPhone.
 - Still worth a look on the iPhone: smooth spinning, taps on the five new areas, and the app opened from the Home Screen, with nothing hidden at the top or bottom.
@@ -37,12 +47,11 @@ Ben then asked for outer quads, ankles and feet, and every type of forearm muscl
 - `BodyId` is `david` or `muscle`. `App.tsx` holds the picked one, and `lib/bodyChoice.ts` remembers it in localStorage. Pass it to every `BodyView`.
 - `loadBody(id)` downloads a shape, then `createBodyViewer(canvas, shape, options)` draws it.
 - The David body is a scan of Michelangelo's statue, stored whole in `mesh.js`. It is not mirrored, because the statue is not symmetrical. The muscle areas were traced on the statue's own muscle lines.
-- The Muscle body is a scan of the Farnese Hercules, stored whole in `mesh-muscle.js`. The skin that was hidden behind the club and lion skin was rebuilt, partly by copying his right side. His left hand comes from a scan of another statue. His right hand covers part of the lower back.
+- The Muscle body in `mesh-muscle.js` is based on SMK KAS224 and the approved version 2 design.
 - Both body files now have the same format, so the old code for half a body is gone from `BodyViewer.js`.
-- The Hercules scan is CC BY-NC-SA 4.0, which is not free enough. It has to be replaced. Until then the app must stay free, with no ads.
 - `faceAngle` has one value for each body, because they stand differently. Use `faceAngle[body]`.
 - On David, the sling and tree stump were removed, and the left arm is a mirrored copy of the right one, because Ben wanted both arms straight.
-- David uses 54,751 points and Hercules 55,462. The limit is 65,535.
+- David uses 54,751 points and Muscle uses 64,249. The limit is 65,535.
 - `BodyView` takes `body`, `levels`, `turn`, `label`, `onPick` and `onFail`. To turn the body, pass a new `turn` object, even for the same angle.
 - `App.tsx` holds the chosen muscle, so it survives a tab change. `BodyTab` is unmounted on the Plan tab.
 - The body starts 64 px down, below the title. In the mockup they overlap, but long names like Front shoulders covered the face. The Exercise and Week switch will need room next to those long names.
