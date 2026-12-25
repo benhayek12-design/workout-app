@@ -44,7 +44,7 @@ To see it on an iPhone on the same Wi-Fi, use `npm run dev -- --host` and open t
 ## Credits
 
 - Exercise data by [RepDB](https://repdb.co).
-- Body made from [a scan of Michelangelo's David](https://commons.wikimedia.org/wiki/File:David_%28Michelangelo%29.stl) by Scan the World, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: simplified, groin smoothed, sling removed, left arm replaced by a mirrored right arm, muscle areas added.
+- Body made from [a scan of Michelangelo's David](https://commons.wikimedia.org/wiki/File:David_%28Michelangelo%29.stl) by Scan the World, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: simplified, groin smoothed, sling and tree stump removed, left arm replaced by a mirrored right arm, muscle areas added.
 - Muscle areas adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
 
 The rules for using them are in [../_shared/credits.md](../_shared/credits.md).
