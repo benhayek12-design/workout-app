@@ -18,3 +18,9 @@ test.skipIf(!existsSync(shared)).each([
 ])('_shared/%s matches app/src/%s', (original, copy) => {
   expect(readFileSync(`${src}/${copy}`).equals(readFileSync(`${shared}/${original}`))).toBe(true);
 });
+
+test('the 3D body has a shape for every muscle in muscles.json', () => {
+  const groups = JSON.parse(readFileSync(`${src}/body/mesh.js`, 'utf8').match(/"g": (\[.*?\])/)![1]!) as string[];
+  const muscles = JSON.parse(readFileSync(`${src}/data/muscles.json`, 'utf8')) as { id: string }[];
+  expect(groups.filter((g) => g !== 'skin').sort()).toEqual(muscles.map((m) => m.id).sort());
+});

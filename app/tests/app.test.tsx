@@ -75,12 +75,12 @@ test('the body is drawn again if iOS drops the drawing', () => {
   expect(page.querySelectorAll('canvas')).toHaveLength(1);
 });
 
-test('a list of all 21 muscles shows if the 3D body fails', () => {
+test('a list of all 25 muscles shows if the 3D body fails', () => {
   createBodyViewer.mockImplementation(() => {
     throw new Error('no WebGL');
   });
   open();
-  expect(page.querySelectorAll('.muscle-list button')).toHaveLength(21);
+  expect(page.querySelectorAll('.muscle-list button')).toHaveLength(25);
   press('Calves');
   expect(title()).toBe('Calves');
   expect(button('Calves').getAttribute('aria-pressed')).toBe('true');

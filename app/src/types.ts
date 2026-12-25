@@ -2,9 +2,11 @@
 // Every AI uses these exact names. If one must change, change it here first, then in app/.
 
 export type MuscleId =
-  | 'chest' | 'front_delts' | 'side_delts' | 'rear_delts' | 'biceps' | 'triceps' | 'forearms'
+  | 'chest' | 'front_delts' | 'side_delts' | 'rear_delts' | 'biceps' | 'triceps'
+  | 'forearm_flexors' | 'forearm_extensors' | 'brachioradialis'
   | 'abs' | 'obliques' | 'traps' | 'mid_back' | 'lats' | 'lower_back' | 'glutes'
-  | 'hip_abductors' | 'quads' | 'adductors' | 'hamstrings' | 'calves' | 'shins' | 'neck';
+  | 'hip_abductors' | 'quads' | 'outer_quads' | 'adductors' | 'hamstrings' | 'calves' | 'shins'
+  | 'ankles_feet' | 'neck';
 
 export type EquipmentId = 'dumbbells' | 'bench' | 'cable' | 'machine' | 'pull_up_bar' | 'barbell';
 

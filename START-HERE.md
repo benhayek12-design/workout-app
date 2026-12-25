@@ -21,8 +21,8 @@ Only stages 02 and 03 can overlap. Give each AI its own copy of the folder. When
 ## What is here
 
 - `blueprint.pdf`: the full plan with drawings, for you to read. It is a copy from December 23, 2026. The AIs use `_shared/`, which holds the same plan in smaller files.
-- `_shared/data/`: all 31 exercises and the four plans, ready to use.
-- `app/public/pictures/`: all 61 exercise pictures.
+- `_shared/data/`: all 38 exercises and the four plans, ready to use.
+- `app/public/pictures/`: all 73 exercise pictures.
 
 ## To change something later
 

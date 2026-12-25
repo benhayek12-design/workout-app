@@ -18,7 +18,7 @@ Do NOT load: `mesh.js`, plan data.
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.
 2. Build Past weeks. Draw each small body as a still picture from one shared viewer. Phones limit how many 3D canvases can be open at once.
 3. Add Save backup and Restore backup to Settings. Ask before a restore replaces data.
-4. Add `vite-plugin-pwa` with `display: standalone`. Save the app, fonts and all 61 pictures for offline use. Add an icon.
+4. Add `vite-plugin-pwa` with `display: standalone`. Save the app, fonts and all 73 pictures for offline use. Add an icon.
 5. Ask the browser to keep the data with `navigator.storage.persist()`.
 6. Run the full test suite, and fix anything earlier stages left open in their check notes.
 

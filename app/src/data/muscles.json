@@ -5,7 +5,9 @@
   {"id":"rear_delts","name":"Rear shoulders","faceAngle":2.7},
   {"id":"biceps","name":"Biceps","faceAngle":0.4},
   {"id":"triceps","name":"Triceps","faceAngle":2.6},
-  {"id":"forearms","name":"Forearms","faceAngle":0.4},
+  {"id":"forearm_flexors","name":"Inner forearms","faceAngle":0},
+  {"id":"forearm_extensors","name":"Outer forearms","faceAngle":2.9},
+  {"id":"brachioradialis","name":"Upper forearms","faceAngle":0.6},
   {"id":"abs","name":"Abs","faceAngle":0},
   {"id":"obliques","name":"Obliques","faceAngle":0.7},
   {"id":"traps","name":"Traps","faceAngle":3.14},
@@ -15,9 +17,11 @@
   {"id":"glutes","name":"Glutes","faceAngle":2.8},
   {"id":"hip_abductors","name":"Outer hips","faceAngle":1.1},
   {"id":"quads","name":"Quads","faceAngle":0},
+  {"id":"outer_quads","name":"Outer quads","faceAngle":0.9},
   {"id":"adductors","name":"Inner thighs","faceAngle":0.35},
   {"id":"hamstrings","name":"Hamstrings","faceAngle":2.9},
   {"id":"calves","name":"Calves","faceAngle":2.8},
   {"id":"shins","name":"Shins","faceAngle":0.4},
+  {"id":"ankles_feet","name":"Ankles and feet","faceAngle":0.5},
   {"id":"neck","name":"Neck","faceAngle":0}
 ]

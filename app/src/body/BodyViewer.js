@@ -3,7 +3,7 @@
 import MESH from './mesh.js';
 
 const GROUPS = MESH.g; // index 0 is 'skin'
-const VERT = 'attribute vec3 p,n;attribute vec4 k;uniform float yaw;uniform vec4 v;uniform vec3 c[22];varying vec3 N,K;varying float A;void main(){float a=cos(yaw),b=sin(yaw);vec3 q=vec3(p.x*a+p.z*b,p.y,-p.x*b+p.z*a);N=vec3(n.x*a+n.z*b,n.y,-n.x*b+n.z*a);A=k.x;K=mix(c[int(k.y+.5)],c[int(k.w+.5)],smoothstep(.12,.88,k.z));gl_Position=vec4(q.x*v.x,(q.y-v.z)*v.y,-q.z,1.);}';
+const VERT = `attribute vec3 p,n;attribute vec4 k;uniform float yaw;uniform vec4 v;uniform vec3 c[${GROUPS.length}];varying vec3 N,K;varying float A;void main(){float a=cos(yaw),b=sin(yaw);vec3 q=vec3(p.x*a+p.z*b,p.y,-p.x*b+p.z*a);N=vec3(n.x*a+n.z*b,n.y,-n.x*b+n.z*a);A=k.x;K=mix(c[int(k.y+.5)],c[int(k.w+.5)],smoothstep(.12,.88,k.z));gl_Position=vec4(q.x*v.x,(q.y-v.z)*v.y,-q.z,1.);}`;
 const FRAG = 'precision mediump float;varying vec3 N,K;varying float A;void main(){vec3 n=normalize(N);float d=clamp(dot(n,normalize(vec3(-.45,.6,.75))),0.,1.);float f=clamp(dot(n,normalize(vec3(.8,.1,.4))),0.,1.);float s=(.30+.70*d+.12*f)*(.38+.62*A);gl_FragColor=vec4(K*s+.05*pow(d,18.),1.);}';
 const GREY = [0.95, 0.96, 0.97], PALE = [1, 0.74, 0.7], DEEP = [0.86, 0.05, 0.1];
 

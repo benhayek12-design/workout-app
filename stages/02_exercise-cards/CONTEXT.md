@@ -25,4 +25,4 @@ Do NOT load: plan data, scoring rules, `mesh.js`. Read only the first two entrie
 - `check.md` -> `output/`
 
 ## Check
-`npm test` and `npm run build` pass. Ben taps all 21 muscles. Each opens a card with a moving picture that matches its name. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.
+`npm test` and `npm run build` pass. Ben taps all 25 muscles. Each opens a card with a moving picture that matches its name. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.

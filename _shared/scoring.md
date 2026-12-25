@@ -30,7 +30,7 @@ Big: 12 to 15, or 5 to 8. Small: 15 to 20, or 8 to 12. If the exercise has `hold
 
 ## Examples to test against
 
-High rep, 4 sets of `pull-up` and 3 sets of `cable-row`: lats 5.8, mid_back 5.4, biceps 3.0, forearms 1.2, rear_delts 1.2.
+High rep, 4 sets of `pull-up` and 3 sets of `cable-row`: lats 5.8, mid_back 5.4, biceps 3.0, brachioradialis 1.4, forearm_flexors 1.2, rear_delts 1.2.
 
 High intensity, 2 sets of `pull-up`: lats 4.0. The same as 4 High rep sets.
 
