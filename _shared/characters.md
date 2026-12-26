@@ -12,7 +12,7 @@ David is the default. Use the saved choice from `bodyChoice.ts` on every screen 
 
 ## Shared muscle data
 
-Use [muscles.json](data/muscles.json) for all 25 names, IDs and viewing angles. [The contract](contract.ts) defines `MuscleId` and `BodyId`. Join exercises, highlights, scores and history by muscle ID. The two meshes can order their groups differently from the JSON list. Use `faceAngle[body]` in radians when turning a statue. Switching statues keeps the selected muscle and scores.
+Use [muscles.json](data/muscles.json) for all 27 names, IDs and viewing angles. [The contract](contract.ts) defines `MuscleId` and `BodyId`. Join exercises, highlights, scores and history by muscle ID. The two meshes can order their groups differently from the JSON list. Use `faceAngle[body]` in radians when turning a statue. Switching statues keeps the selected muscle and scores.
 
 The original blueprint grouped the forearms together and omitted two lower-body groups. Keep these five entries distinct throughout the app.
 
@@ -21,12 +21,14 @@ The original blueprint grouped the forearms together and omitted two lower-body 
 | Inner forearms | `forearm_flexors` | Wrist curl, Farmer's walk |
 | Outer forearms | `forearm_extensors` | Reverse wrist curl |
 | Upper forearms | `brachioradialis` | Hammer curl, Cross-body hammer curl, Reverse curl |
+| Brachialis | `brachialis` | None. It is the strip on the outer upper arm between biceps and triceps. Hammer curls work it most, at 90% |
+| Hip flexors | `hip_flexors` | None. Hanging leg raise works it most, at 90% |
 | Outer quads | `outer_quads` | None. It copies Quads and shows the Quads exercises |
 | Ankles and feet | `ankles_feet` | Heel-to-toe walk |
 
-There are 68 exercises, 132 pictures and four ready-made plans. Each plan covers all 25 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
+There are 68 exercises, 132 pictures and four ready-made plans. Each plan covers all 27 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
 
-The two statues have separately traced red regions. The front of the shorts, hands, kneecaps and base stay neutral. Outer hips and glutes can be selected on the sides and back of the shorts. Tapping uses the visible surface and the same group weights as the red overlay. Use the shared viewer for exercise cards, plan previews, weekly totals and history.
+The two statues have separately traced red regions. Hands, kneecaps, the base and the middle of the shorts stay neutral. Hip flexors is a slanted area on the front outer side of each hip. Outer hips and glutes can be selected on the sides and back of the shorts. Tapping uses the visible surface and the same group weights as the red overlay. Use the shared viewer for exercise cards, plan previews, weekly totals and history.
 
 ## Rules for all three
 
@@ -35,7 +37,7 @@ The two statues have separately traced red regions. The front of the shorts, han
 - **No props.** Keep the stone base. Remove clubs, animal skins, drapery and supports. David and Muscle wear short carved athletic trunks with a gathered waistband and split hems, inspired by Muay Thai shorts.
 - **Standing straight.** Not leaning. Both arms hang down and away from the body, so every muscle can be seen and tapped.
 - **Not sexual.** The groin is smooth on all three. The chest of the female statue is smooth or covered.
-- **Same 25 muscles** from `data/muscles.json`. The red follows the carved muscle lines.
+- **Same 27 muscles** from `data/muscles.json`. The red follows the carved muscle lines.
 
 ## David
 

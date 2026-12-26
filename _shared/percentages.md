@@ -21,7 +21,8 @@ The values in [exercises.json](data/exercises.json) come from a review that Ben 
 1. Every exercise has one main muscle at 100. The exception is Heel-to-toe walk. It is a balance drill, so its main muscle, Ankles and feet, is 40.
 2. Outer quads always copies Quads. No exercise has Outer quads as its main muscle.
 3. Traps means the upper traps. Mid back means the middle traps and rhomboids. Glutes means the gluteus maximus. Inner forearms includes grip.
-4. The review also scored brachialis, serratus anterior, shoulder external rotators and hip flexors. The statues have no areas for them, so they are left out.
-5. After any change, run `python _tools/check_data.py`.
+4. Brachialis and Hip flexors have no main exercise. Their highest score is 90.
+5. The review also scored serratus anterior and shoulder external rotators. The statues have no areas for them, so they are left out.
+6. After any change, run `python _tools/check_data.py`.
 
 The numbers do not measure muscle growth. The About page says they are approximate.

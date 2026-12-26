@@ -31,4 +31,4 @@ Do NOT load: the `mesh` files, `BodyViewer.js`, the exercise or plan data.
 - `check.md` -> `output/`
 
 ## Check
-`npm test` and `npm run build` pass. Ben opens the app on his iPhone. Check all 25 regions on both statues, including the three forearm groups, Outer quads and Ankles and feet. Confirm smooth rotation, no vertical tilt and correct labels for chest, lats, quads and calves on the phone. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.
+`npm test` and `npm run build` pass. Ben opens the app on his iPhone. Check all 27 regions on both statues, including the three forearm groups, Outer quads and Ankles and feet. Confirm smooth rotation, no vertical tilt and correct labels for chest, lats, quads and calves on the phone. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.

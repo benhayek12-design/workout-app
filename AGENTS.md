@@ -28,7 +28,7 @@ Work on `claude/amazing-darwin-zn55hn`. GitHub Pages publishes from `main`. Ben 
 
 1. Do one stage, then stop. Ben tests it before the next one starts.
 2. Read only the files listed under Inputs. Do not open the `mesh` files in `_shared/body/`. They are millions of letters of shape data.
-3. Every stage uses the [shared character rules](_shared/characters.md) and [25 muscle groups](_shared/data/muscles.json). Use the exact IDs in `_shared/contract.ts`.
+3. Every stage uses the [shared character rules](_shared/characters.md) and [27 muscle groups](_shared/data/muscles.json). Use the exact IDs in `_shared/contract.ts`.
 4. `_shared/` wins over the mockups. The mockups show the look only. Their exercises and numbers are old.
 5. Add to the code in `app/`. Do not start over or rewrite another stage's work.
 6. No paid services, login or tracking.

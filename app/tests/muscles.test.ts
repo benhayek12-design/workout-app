@@ -7,9 +7,9 @@ import type { BodyId } from '../src/types';
 const ids = muscles.map(muscle => muscle.id).sort();
 const bodies: BodyId[] = ['david', 'muscle'];
 
-test('both statues have a viewing angle for each of the 25 distinct muscle groups', () => {
-  expect(new Set(ids).size).toBe(25);
-  expect(ids).toHaveLength(25);
+test('both statues have a viewing angle for each of the 27 distinct muscle groups', () => {
+  expect(new Set(ids).size).toBe(27);
+  expect(ids).toHaveLength(27);
   expect(ids).toEqual(expect.arrayContaining([
     'forearm_flexors', 'forearm_extensors', 'brachioradialis', 'outer_quads', 'ankles_feet',
   ]));
@@ -21,7 +21,7 @@ test('both statues have a viewing angle for each of the 25 distinct muscle group
 });
 
 test('each muscle opens a card and all exercise contributions use current IDs', () => {
-  expect([...new Set(exercises.map(exercise => exercise.mainMuscle))].sort()).toEqual(ids.filter(id => id !== 'outer_quads'));
+  expect([...new Set(exercises.map(exercise => exercise.mainMuscle))].sort()).toEqual(ids.filter(id => !['outer_quads', 'brachialis', 'hip_flexors'].includes(id)));
   for (const exercise of exercises) {
     for (const id of Object.keys(exercise.worked)) expect(ids, exercise.id).toContain(id);
     // Heel-to-toe walk is a balance drill with no 100% muscle. Outer quads copies Quads.

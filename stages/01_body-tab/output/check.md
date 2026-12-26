@@ -1,5 +1,13 @@
 fail: Stage 01 remains open for Ben’s iPhone checks and final character review. Publication of both drafts is approved.
 
+## Brachialis and Hip flexors added · waiting for Ben's visual review
+
+Not on `main` yet. See [both areas on David and Muscle](../references/new-muscles.jpg).
+
+- The app now has 27 muscle groups. Brachialis is the strip on the outer upper arm between biceps and triceps. Hip flexors is a slanted area on the front outer side of each hip. The middle of the shorts stays neutral.
+- Only the muscle maps changed. The shape, normals and shadows of both statues are the same as before.
+- All 34 tests, the type check, the build and the data check pass. In mobile Chromium, taps select Brachialis and both hips on each statue. The Brachialis target is about 14 px wide, so check it on an iPhone.
+
 ## Body tab release · December 26, 2026
 
 [Open the app in Safari](https://benhayek12-design.github.io/workout-app/). Ben likes **David** and **Muscle** and approved publishing both to `main`. Keep the two current designs for future work. The reviewed app code is at `0a2fe6a`. Female has not started. Continue on `claude/amazing-darwin-zn55hn` and get approval for the next release.

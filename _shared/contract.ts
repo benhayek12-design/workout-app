@@ -2,10 +2,10 @@
 // Every AI uses these exact names. If one must change, change it here first, then in app/.
 
 export type MuscleId =
-  | 'chest' | 'front_delts' | 'side_delts' | 'rear_delts' | 'biceps' | 'triceps'
+  | 'chest' | 'front_delts' | 'side_delts' | 'rear_delts' | 'biceps' | 'brachialis' | 'triceps'
   | 'forearm_flexors' | 'forearm_extensors' | 'brachioradialis'
   | 'abs' | 'obliques' | 'traps' | 'mid_back' | 'lats' | 'lower_back' | 'glutes'
-  | 'hip_abductors' | 'quads' | 'outer_quads' | 'adductors' | 'hamstrings' | 'calves' | 'shins'
+  | 'hip_abductors' | 'hip_flexors' | 'quads' | 'outer_quads' | 'adductors' | 'hamstrings' | 'calves' | 'shins'
   | 'ankles_feet' | 'neck';
 
 export type EquipmentId = 'dumbbells' | 'bench' | 'cable' | 'machine' | 'pull_up_bar' | 'barbell' | 'dip_station';
@@ -25,7 +25,7 @@ export interface Muscle { id: MuscleId; name: string; faceAngle: Record<BodyId, 
 export interface Exercise {
   id: string;
   name: string;
-  mainMuscle: MuscleId; // never outer_quads, which copies quads
+  mainMuscle: MuscleId; // never outer_quads, brachialis or hip_flexors. See percentages.md
   worked: Partial<Record<MuscleId, number>>; // 1 to 100
   equipment: EquipmentId[]; // all are needed; empty = none needed
   size: 'big' | 'small';

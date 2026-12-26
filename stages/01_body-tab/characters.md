@@ -13,8 +13,8 @@ Read and write the large mesh files by script only. Never paste their contents i
 
 ## Preserve the current statues
 
-- Use each statue’s existing mesh. Both share the marble material, lighting, 25 muscle IDs and red scale. Their weight maps and viewing angles follow their individual poses.
-- Keep taps and highlights aligned. The viewer interpolates primary and secondary group weights on the visible triangle. Only a tap outside the silhouette gets near-miss assistance. Check the three forearm regions separately, plus Outer quads and Ankles and feet. Keep the front of the shorts neutral. Outer hips and glutes are selectable on the sides and back.
+- Use each statue’s existing mesh. Both share the marble material, lighting, 27 muscle IDs and red scale. Their weight maps and viewing angles follow their individual poses.
+- Keep taps and highlights aligned. The viewer interpolates primary and secondary group weights on the visible triangle. Only a tap outside the silhouette gets near-miss assistance. Check the three forearm regions separately, plus Outer quads and Ankles and feet. Keep the middle of the shorts neutral. Hip flexors sits on the front outer side of each hip. Outer hips and glutes are selectable on the sides and back.
 - Edit the source in `_shared/body/` first and copy the changed files exactly to `app/src/body/`. Preserve credits and unrelated details. Run the checks below, show matched views and stop for review.
 
 ## When refining Muscle’s head
@@ -26,7 +26,7 @@ Read and write the large mesh files by script only. Never paste their contents i
 
 ## Check
 
-- In `app/`, run `npm test` and `npm run build`. Verify closed surfaces, valid indices and no new intersections. Check all 25 muscle taps and highlight boundaries, especially the neck, chest and feet.
+- In `app/`, run `npm test` and `npm run build`. Verify closed surfaces, valid indices and no new intersections. Check all 27 muscle taps and highlight boundaries, especially the neck, chest and feet.
 - Compare the marked angles before and after with the same camera and lighting. Inspect the front, both profiles, rear and a full turn at phone size and zoomed in. Check the fallback without the optional texture and compare David with his previous view.
 - Test the red on the Body tab for both statues. Take screenshots there. **Review** hides the red while you inspect the statue. Rotate, move, pinch or use the zoom buttons up to 10×. Draw in color. Tap a marked angle to return to it and save each PNG before reloading. Attach the images manually.
 - Record what changed and what remains at the top of `output/check.md`. Keep the first line `fail: <why>` while review is open. Update the [status table](../../_shared/characters.md) only for confirmed changes. Passing tests alone never finalizes a statue. Wait for Ben before moving on.
@@ -37,7 +37,7 @@ Each module exports a default object after a license comment. Keep the comment. 
 
 | Key | Contents |
 |---|---|
-| `g` | Array of names starting with `skin`, then the 25 muscles in David’s order |
+| `g` | Array of names starting with `skin`, then the 27 muscles in David’s order |
 | `p` | Int16 xyz × 10,000. About 1.81 tall, platform bottom at y 0, front +z |
 | `n`, `c` | Int8 normals × 127 and Uint8 baked shadow |
 | `keyOcclusion` | Optional shadow from the main light at eight angles, 45° apart. Each of 256 four-byte profiles pairs opposite angles in its low and high nibbles. One byte per point selects a profile after the table. |
@@ -50,7 +50,7 @@ After edits to positions, normals or triangles, regenerate the shadows with `ble
 ## Only when starting a new character
 
 1. Show up to three suitable free scans with front and back images, source links, licenses verified on the original pages and a list of areas needing reconstruction. Stop for Ben’s choice.
-2. Render the raw scan beside David in grey. Check its sharpness first. Remove props, adjust the pose locally, trace all 25 muscle areas and assign each viewing angle in `muscles.json`.
+2. Render the raw scan beside David in grey. Check its sharpness first. Remove props, adjust the pose locally, trace all 27 muscle areas and assign each viewing angle in `muscles.json`.
 3. For Female, add `female` to `BodyId` in `contract.ts` and copy to `app/src/types.ts`. Add `mesh-female.js`, then update the viewer, `BodyTab.tsx`, `bodyChoice.ts` and tests including `muscles.test.ts` and `copies.test.ts`. Keep shared files and app copies in sync.
 4. Update `_shared/credits.md`, `README.md`, `app/README.md` and `app/index.html`. Run the checks above for the new character.
 

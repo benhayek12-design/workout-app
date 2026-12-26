@@ -5,7 +5,7 @@
 ## Test the Body tab
 
 1. Choose **David** or **Muscle**. Drag left and right to rotate, then try **Front** and **Back**. Vertical swipes should leave the statue upright.
-2. Tap the chest, lats, quads and calves on each statue. Check the name, the angle and the red outline. Try the edges where the shoulders meet the upper arms and where the shins meet the calves. The front of the shorts should stay clear.
+2. Tap the chest, lats, quads and calves on each statue. Check the name, the angle and the red outline. Try the edges where the shoulders meet the upper arms and where the shins meet the calves. The middle of the shorts should stay clear.
 3. To report a highlight issue, take a screenshot on the Body tab. Note the statue and muscle. **Review** hides the red so you can inspect the stone and draw corrections. Save each marked angle as a PNG before reloading. Attach your screenshots or PNGs to the chat.
 
 The [release notes](stages/01_body-tab/output/check.md) link to matching views of the head, marble and highlights.
@@ -40,7 +40,7 @@ Only stages 02 and 03 can overlap. Give each AI its own copy of the folder. When
 
 Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 
-- **Muscle groups** grew from 21 to 25. Inner forearms, Outer forearms and Upper forearms are separate. Outer quads and Ankles and feet are new. See the [names, IDs and exercises](_shared/characters.md#shared-muscle-data).
+- **Muscle groups** grew from 21 to 27. Inner forearms, Outer forearms and Upper forearms are separate. Outer quads, Ankles and feet, Brachialis and Hip flexors are new. See the [names, IDs and exercises](_shared/characters.md#shared-muscle-data).
 - **Exercises** grew from 31 to 68. The first seven were Farmer's walk, Reverse wrist curl, Cross-body hammer curl, Reverse curl, Hack squat, Single-leg calf raise and Heel-to-toe walk. The next 30 include deadlifts, barbell lifts, dips, push-ups, lunges and planks. The four plans do not use them yet.
 - **Leg exercises:** hack squat, single-leg calf raise and heel-to-toe walk count as leg exercises too.
 - **Pictures** include a start and an end picture for 64 exercises. Side neck hold, Farmer's walk, Heel-to-toe walk and Plank have one still each.
@@ -51,7 +51,7 @@ Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 - **Form tips** are new: three steps and one common mistake for each exercise, shown on the Exercises and Plan tabs. They are drafts in `_shared/data/form-tips.json` until Ben approves the wording.
 - **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.
 
-The four plans still have the same exercises and sets, and each one trains all 25 muscles.
+The four plans still have the same exercises and sets, and each one trains all 27 muscles.
 
 ## To change something later
 

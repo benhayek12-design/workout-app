@@ -24,7 +24,7 @@ def sets_for(e, planned, mode):
 
 
 for m in ids:
-    if m != "outer_quads" and not any(e["mainMuscle"] == m for e in exercises.values()):
+    if m not in ("outer_quads", "brachialis", "hip_flexors") and not any(e["mainMuscle"] == m for e in exercises.values()):
         bad.append(f"no main exercise for {m}")
 for e in exercises.values():
     bad += [f"{e['id']}: unknown muscle {m}" for m in e["worked"] if m not in ids]

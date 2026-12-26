@@ -14,7 +14,7 @@ Match `mockups/body-tab.png` and `mockups/plan-tab.png` for layout and style. Th
 
 - The bottom-left buttons select David or Muscle. Default to David and restore a saved choice. Female is planned. See [character status](characters.md).
 - Preserve the broad warm light, cool fill, soft shadows and fine mineral veins on both statues. Grain and veins stay fixed to the stone during rotation.
-- Use the same 25 red regions in all views, including the three forearm groups, Outer quads and Ankles and feet. Review hides the highlights while drawing and has its own palette.
+- Use the same 27 red regions in all views, including the three forearm groups, Outer quads and Ankles and feet. Review hides the highlights while drawing and has its own palette.
 - Muscle reds come from `levelColor()` in `BodyViewer.js`. Do not make up a second red scale.
 - Headings: Barlow Semi Condensed, 700. Text: Barlow, 400 to 600. Bundle the fonts with the app so they work offline.
 - Page title 40 px. Card title 22 px. Text 14 to 16 px. Nothing under 12 px.
