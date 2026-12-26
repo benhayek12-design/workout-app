@@ -1,3 +1,18 @@
+fail: Ben’s iPhone and visual review of the new characters, Gym Girl’s abs and the male oblique highlights is pending. Keep these changes off main.
+
+## Gym Girl’s abs and the male obliques · Stage 01 review · December 26, 2026
+
+[Before and after in the same light](../references/abs-and-obliques.jpg) · [Body on the phone layout](../references/abs-and-obliques-phone.jpg) · [Both new characters, front and back](../references/marble-athletes.jpg) · [Gym Girl’s back and shorts](../references/gym-girl-comparison.jpg)
+
+- On **Body**, select **Gym Girl → Front**. Open **Review** to zoom in with the red hidden. The paired abdominal contours are carved into the surface. The scoop back, fitted shorts and shared marble material are unchanged. Regenerated normals and contact shading locally and baked the eight light directions again.
+- For **David** and **Muscle**, tap the side of the waist just above the shorts. **Obliques** now follows the waist below the ribs, with two continuous regions that follow each pose. Tap higher on the side of the rib cage for **Serratus anterior**. Verified that both male meshes and their other 27 muscle weights are unchanged.
+- Gym Girl now has 65,330 vertices and 130,664 triangles. Checked indices, closed edges, winding and normals. Blender found no overlapping triangle pairs. Checked all three revised figures at 15° intervals at 1× and 2.2×, including the texture fallback where applicable.
+- All 41 tests, the shared data check, TypeScript and the build passed. All 112 selections returned the expected labels in mobile Chromium. Vite still flags the separate Gym Girl and Muscle downloads.
+
+Confirm the appearance and touch targets on a physical iPhone. The [Meshy attribution check](../../../_shared/credits.md) remains open before any public release.
+
+---
+
 fail: Ben’s iPhone and visual review of Female and Gym Girl is pending. Keep these drafts off main.
 
 ## Female and Gym Girl · Stage 01 review · December 26, 2026
