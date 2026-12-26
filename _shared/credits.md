@@ -13,4 +13,4 @@ Rules:
 - RepDB pictures may be used inside an app for free with that visible link. Do not repost them as a picture set or dataset. License: `https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md`
 - `mesh.js` (David) is shared under CC BY-SA 4.0. Changed versions must keep that license and both credits.
 - Keep the comments at the top of both files.
-- The % worked values were estimated for this app. They are not from RepDB.
+- The % worked values are not from RepDB. Some come from published studies and the rest are estimates. See [percentages.md](percentages.md). Show this on the About page: "Muscle percentages are approximate. Some come from published studies and the rest are estimates."

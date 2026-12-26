@@ -27,13 +27,13 @@ Ben picked a list over swiping and over buttons. The Body sheet and the Exercise
 
 ## Exercises tab
 
-The middle tab. It lists all 38 exercises and needs no plan.
+The middle tab. It lists all 68 exercises and needs no plan.
 
 - A search bar sits at the top. It matches any part of the exercise name, ignores capitals and updates the list with each letter. Keep its text at 16 px or more so iPhone Safari does not zoom in.
 - Two filter buttons sit below it: **All muscles** and **All equipment**. Each opens a sheet of choices. A filter in use turns dark and shows its choice.
 - The muscle sheet has all 25 muscles in five groups. Arms: Biceps, Triceps, Upper forearms, Inner forearms, Outer forearms. Chest and shoulders: Chest, Front shoulders, Side shoulders, Rear shoulders. Back and neck: Traps, Mid back, Lats, Lower back, Neck. Core: Abs, Obliques. Hips and legs: Glutes, Outer hips, Inner thighs, Quads, Outer quads, Hamstrings, Calves, Shins, Ankles and feet.
 - With a muscle chosen, show the exercise list above. With no muscle chosen, group all exercises by main muscle under the same five headings and leave out the %.
-- The equipment sheet has Dumbbells, Bench, Cable, Machine, Pull-up bar, Barbell and No equipment. Pick one at a time. Show exercises that have it in `equipment`. No equipment shows the ones with an empty list.
+- The equipment sheet has Dumbbells, Bench, Cable, Machine, Pull-up bar, Barbell, Dip station and No equipment. Pick one at a time. Show exercises that have it in `equipment`. No equipment shows the ones with an empty list.
 - Search and both filters work together. If nothing matches, say so and offer **Show all exercises**, which clears all three.
 - Tapping a row opens its card. Back returns to the list with the search, filters and scroll position kept.
 - Search and filters reset when the app is reopened. They are separate from the equipment choices in Settings.

@@ -36,6 +36,20 @@ tips = load("form-tips.json")
 bad += [f"form-tips.json: {i} is missing or unknown" for i in sorted(set(tips) ^ set(exercises))]
 bad += [f"{i}: needs three form steps and one mistake" for i, t in tips.items() if len(t["steps"]) != 3 or not all(t["steps"]) or not t["mistake"]]
 
+sources = load("percent-sources.json")
+for x in sources["measured"]:
+    ratios = [n["value"] / n["reference"] for n in x["numbers"]]
+    result = sum(ratios) / len(ratios)
+    if x["combine"] == "multiply":
+        result = 1
+        for r in ratios:
+            result *= r
+    pct = min(100, int(result * 100 / 5 + 0.5) * 5)
+    e = exercises.get(x["exercise"], {"worked": {}})
+    if not pct == x["percent"] == e["worked"].get(x["muscle"]):
+        bad.append(f"{x['exercise']} {x['muscle']}: percent-sources.json gives {pct}, exercises.json has {e['worked'].get(x['muscle'])}")
+    bad += [f"percent-sources.json: unknown study {n['study']}" for n in x["numbers"] if n["study"] not in sources["studies"]]
+
 expected = {}
 for p in plans:
     for mode in cfg["modes"]:

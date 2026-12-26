@@ -33,20 +33,21 @@ Only stages 02 and 03 can overlap. Give each AI its own copy of the folder. When
 ## What is here
 
 - `blueprint.pdf`: the full plan with drawings, for you to read. It is a copy from December 23, 2026, and some of it has changed. A note on page 1 says so, and the full list is below. The AIs use `_shared/`, which is up to date.
-- `_shared/data/`: all 38 exercises and the four plans, ready to use.
-- `app/public/pictures/`: all 73 exercise pictures.
+- `_shared/data/`: all 68 exercises and the four plans, ready to use.
+- `app/public/pictures/`: all 132 exercise pictures.
 
 ## Changed since the blueprint
 
 Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 
 - **Muscle groups** grew from 21 to 25. Inner forearms, Outer forearms and Upper forearms are separate. Outer quads and Ankles and feet are new. See the [names, IDs and exercises](_shared/characters.md#shared-muscle-data).
-- **Exercises** grew from 31 to 38 with Farmer's walk, Reverse wrist curl, Cross-body hammer curl, Reverse curl, Hack squat, Single-leg calf raise and Heel-to-toe walk.
+- **Exercises** grew from 31 to 68. The first seven were Farmer's walk, Reverse wrist curl, Cross-body hammer curl, Reverse curl, Hack squat, Single-leg calf raise and Heel-to-toe walk. The next 30 include deadlifts, barbell lifts, dips, push-ups, lunges and planks. The four plans do not use them yet.
 - **Leg exercises:** hack squat, single-leg calf raise and heel-to-toe walk count as leg exercises too.
-- **Pictures** include a start and an end picture for 35 exercises. Side neck hold, Farmer's walk and Heel-to-toe walk have one still each.
-- **Scoring example:** Forearms 1.2 is now Upper forearms 1.4 and Inner forearms 1.2. The scoring rule is the same.
+- **Pictures** include a start and an end picture for 64 exercises. Side neck hold, Farmer's walk, Heel-to-toe walk and Plank have one still each.
+- **Muscle percentages** now use published studies where one was found. The rest are estimates. See [percentages.md](_shared/percentages.md).
+- **Scoring example:** the exercises and scores changed. Use the one in [scoring.md](_shared/scoring.md). The scoring rule is the same.
 - **Body** has two selectable marble statues with short split-hem trunks and a zoomable review tool. The [character rules](_shared/characters.md) cover both drafts and the planned female statue.
-- **Exercises tab** is new, between Body and Plan. It lists all 38 exercises with a search bar and filters for muscle and equipment. On Body, a tapped muscle now opens a list of exercises instead of one card with buttons. Both are planned for stage 02. See the [product rules](_shared/product.md#exercises-tab).
+- **Exercises tab** is new, between Body and Plan. It lists all 68 exercises with a search bar and filters for muscle and equipment. On Body, a tapped muscle now opens a list of exercises instead of one card with buttons. Both are planned for stage 02. See the [product rules](_shared/product.md#exercises-tab).
 - **Form tips** are new: three steps and one common mistake for each exercise, shown on the Exercises and Plan tabs. They are drafts in `_shared/data/form-tips.json` until Ben approves the wording.
 - **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.
 

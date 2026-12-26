@@ -8,7 +8,7 @@ export type MuscleId =
   | 'hip_abductors' | 'quads' | 'outer_quads' | 'adductors' | 'hamstrings' | 'calves' | 'shins'
   | 'ankles_feet' | 'neck';
 
-export type EquipmentId = 'dumbbells' | 'bench' | 'cable' | 'machine' | 'pull_up_bar' | 'barbell';
+export type EquipmentId = 'dumbbells' | 'bench' | 'cable' | 'machine' | 'pull_up_bar' | 'barbell' | 'dip_station';
 
 /** The 3D body the user picks on the Body tab. 'female' is added when its statue is built. See _shared/characters.md. */
 export type BodyId = 'david' | 'muscle';

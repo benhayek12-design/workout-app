@@ -12,6 +12,7 @@
 - Score 0 is grey-white. Score 10 or more is full red. The level is `score / 10`, never above 1.
 - **Exercise** view: the level is `% worked / 100`.
 - The numbers live in `data/settings.json`. Read them from there. Do not type them into code.
+- [percentages.md](percentages.md) explains the % worked values.
 - Never save a score. Work it out from the log each time.
 
 ## Muscle IDs
@@ -34,7 +35,7 @@ Big: 12 to 15, or 5 to 8. Small: 15 to 20, or 8 to 12. If the exercise has `hold
 
 ## Examples to test against
 
-High rep, 4 sets of `pull-up` and 3 sets of `cable-row`: lats 5.8, mid_back 5.4, biceps 3.0, brachioradialis 1.4, forearm_flexors 1.2, rear_delts 1.2.
+High rep, 4 sets of `pull-up` and 2 sets of `cable-row`: lats 5.7, mid_back 5.2, biceps 3.7, brachioradialis 1.4, forearm_flexors 1.2, rear_delts 0.8.
 
 High intensity, 2 sets of `pull-up`: lats 4.0. The same as 4 High rep sets.
 

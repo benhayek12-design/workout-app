@@ -24,7 +24,7 @@ The original blueprint grouped the forearms together and omitted two lower-body 
 | Outer quads | `outer_quads` | Hack squat |
 | Ankles and feet | `ankles_feet` | Single-leg calf raise, Heel-to-toe walk |
 
-There are 38 exercises, 73 pictures and four ready-made plans. Each plan covers all 25 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
+There are 68 exercises, 132 pictures and four ready-made plans. Each plan covers all 25 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
 
 The two statues have separately traced red regions. The front of the shorts, hands, kneecaps and base stay neutral. Outer hips and glutes can be selected on the sides and back of the shorts. Tapping uses the visible surface and the same group weights as the red overlay. Use the shared viewer for exercise cards, plan previews, weekly totals and history.
 
