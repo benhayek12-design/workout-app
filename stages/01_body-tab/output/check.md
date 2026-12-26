@@ -1,4 +1,18 @@
-fail: David’s new details are waiting for Ben’s iPhone review. The earlier four-character release remains on main.
+fail: David’s heel support and earlier detail changes are waiting for Ben’s iPhone review. The four-character release on main is unchanged.
+
+## Small rock platform under David’s left heel · December 26, 2026
+
+[Compare the heel before and after at 245°, 270° and 40°](../references/david-heel-platform.jpg)
+
+In **Body → David → Review**, turn to **245°** and zoom in on the left heel. Check that it sits on the small rock, that the arch has space beneath it and that the toes remain distinct. Turn to **40°** to see the other side.
+
+- Raised a small section of the existing rock to meet the heel. Adjusted the underside of the heel and recalculated local shading and shadows. The rock stays neutral when **Ankles and feet** is selected.
+- Checked the full statue and the foot every 15° through a full turn. The mesh has 65,094 vertices and 130,200 triangles with valid indices, consistent winding and one closed surface. Blender detected no intersections.
+- All 41 tests, the data check, TypeScript and the production build passed. Mobile Chromium returned the expected results for all 112 muscle taps across the four models. The left toes selected **Ankles and feet**. The base stayed neutral.
+
+The private test app includes this change. Keep the revision on `claude/amazing-darwin-zn55hn` until Ben approves the public release.
+
+---
 
 ## David’s waist, thighs, hands and left foot · December 26, 2026
 
