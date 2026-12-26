@@ -8,6 +8,8 @@ One job: let the user find any exercise from the Body tab or the new Exercises t
 - Working (this run): `../01_body-tab/output/check.md`
 - Working (this run): `../../app/src/features/explore/`
 - Reference (every run): `../../_shared/product.md`
+- Reference (every run): `../../_shared/data/form-tips.json`
+- Reference (every run): `../../_shared/mockups/form-tips.png`
 - Reference (every run): `../../_shared/design.md`
 - Reference (every run): `../../_shared/credits.md`
 - Reference (every run): `../../_shared/contract.ts`
@@ -19,7 +21,7 @@ Do NOT load: plan data, scoring rules, the `mesh` files. Read only the first two
 
 ## Process
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.
-2. Build `components/ExerciseCard.tsx` from the Exercise card rules in product.md. It takes an exercise and has no plan or saving code, because the Plan tab uses it too.
+2. Build `components/ExerciseCard.tsx` from the Exercise card rules in product.md. It takes an exercise and has no plan or saving code, because the Plan tab uses it too. Copy `form-tips.json` to `app/src/data/` and `contract.ts` to `app/src/types.ts`, and add the tips file to `app/tests/copies.test.ts`. Add an optional `tips` input. When it is given, the card shows **How to do it**. The Exercises tab gives it. The Body tab does not. Stop if Ben has not approved the wording of the tips.
 3. Build `components/ExerciseList.tsx` from the Exercise list rules: main exercises first, then Also works.
 4. On the Body tab, a tapped muscle opens the slide-up sheet with that list. A row opens its card. Keep the open exercise when switching David and Muscle. Zoom the statue so the muscle shows above the sheet. Use `faceAngle[body]`. With a card open, shade each worked muscle by `% worked / 100`.
 5. Add the Exercises tab between Body and Plan, with the search bar and the muscle and equipment filters. Follow the Exercises tab rules.
@@ -31,4 +33,4 @@ Do NOT load: plan data, scoring rules, the `mesh` files. Read only the first two
 - `check.md` -> `output/`
 
 ## Check
-`npm test` and `npm run build` pass. Check that each of the 25 groups opens the right list on David and Muscle, and that the muscle stays visible above the sheet. Biceps lists 2 main exercises, then 5 under Also works biceps. In the Exercises tab, Biceps with Dumbbells shows 1 main and 2 also works. Biceps with Barbell shows the no-match message. With no filters, all 38 show. Searching "curl" shows 7, or 4 with Biceps chosen. **Show all exercises** clears the search and both filters. Back keeps the search and filters. Verify Inner, Outer and Upper forearms separately, then Outer quads and Ankles and feet. Side neck hold, Farmer's walk and Heel-to-toe walk have one still each. The other 35 exercises alternate two pictures or show them side by side with Reduce Motion. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.
+`npm test` and `npm run build` pass. Check that each of the 25 groups opens the right list on David and Muscle, and that the muscle stays visible above the sheet. Biceps lists 2 main exercises, then 5 under Also works biceps. In the Exercises tab, Biceps with Dumbbells shows 1 main and 2 also works. Biceps with Barbell shows the no-match message. With no filters, all 38 show. Searching "curl" shows 7, or 4 with Biceps chosen. **Show all exercises** clears the search and both filters. Back keeps the search and filters. **How to do it** opens and closes for all 38 exercises in the Exercises tab and does not show on Body. Verify Inner, Outer and Upper forearms separately, then Outer quads and Ankles and feet. Side neck hold, Farmer's walk and Heel-to-toe walk have one still each. The other 35 exercises alternate two pictures or show them side by side with Reduce Motion. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.

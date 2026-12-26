@@ -36,6 +36,9 @@ export interface Exercise {
   holdSeconds?: Record<Mode, string>; // show this in place of reps
 }
 
+/** form-tips.json is Record<exercise id, FormTips>. Shown on the Exercises and Plan tabs. */
+export interface FormTips { steps: string[]; mistake: string } // three steps
+
 export interface PlanTemplate {
   id: string;
   name: string;

@@ -32,6 +32,10 @@ for e in exercises.values():
     if e["worked"].get(e["mainMuscle"]) != 100:
         bad.append(f"{e['id']}: main muscle is not 100")
 
+tips = load("form-tips.json")
+bad += [f"form-tips.json: {i} is missing or unknown" for i in sorted(set(tips) ^ set(exercises))]
+bad += [f"{i}: needs three form steps and one mistake" for i, t in tips.items() if len(t["steps"]) != 3 or not all(t["steps"]) or not t["mistake"]]
+
 expected = {}
 for p in plans:
     for mode in cfg["modes"]:

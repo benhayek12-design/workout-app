@@ -37,7 +37,7 @@ The middle tab. It lists all 38 exercises and needs no plan.
 - Search and both filters work together. If nothing matches, say so and offer **Show all exercises**, which clears all three.
 - Tapping a row opens its card. Back returns to the list with the search, filters and scroll position kept.
 - Search and filters reset when the app is reopened. They are separate from the equipment choices in Settings.
-- Favorites and step-by-step form tips are not part of this version.
+- Favorites are not part of this version.
 
 ## Exercise card
 
@@ -46,6 +46,7 @@ The same card is used on all three tabs. It shows:
 - the picture, flipping between start and end about once a second, like a GIF. If there is one still, show it. If the user has Reduce Motion on, show start and end side by side.
 - the name, equipment and description
 - each muscle worked, with its % and red shade
+- on the Exercises and Plan tabs only: a **How to do it** button. It starts closed. Tapping it shows three steps, then **Common mistake**. Tapping again hides them. The text comes from `data/form-tips.json`. The Body tab card leaves this out to stay short.
 
 ## Plan tab
 
@@ -55,7 +56,7 @@ The same card is used on all three tabs. It shows:
 - Checking the box logs all sets with today's date and the current mode. Unchecking removes that entry.
 - Boxes clear at the start of each week. The log stays.
 - Never ask how hard a set was or how many reps were left. Ben rejected that.
-- Tapping the exercise name opens its card.
+- Tapping the exercise name opens its card, with **How to do it**.
 
 ## The switch
 

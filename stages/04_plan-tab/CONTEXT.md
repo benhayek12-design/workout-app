@@ -21,7 +21,7 @@ Do NOT load: the `mesh` files, `storage.ts` internals beyond its functions, stag
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.
 2. Build the empty state: no plan is selected on first open.
 3. Build the plan picker: list, body preview, switch, weekdays, Use this plan. Show Build my own as coming soon.
-4. Build the Plan tab: switch, days, sets and reps, warm-up reminder, checkboxes, and the shared exercise card.
+4. Build the Plan tab: switch, days, sets and reps, warm-up reminder, checkboxes, and the shared exercise card with its form tips.
 5. Log on check and remove on uncheck, using `lib/storage.ts`.
 6. Connect Week on the Body tab to this week's scores. The plan preview and Week use the saved David or Muscle choice and the same 25 IDs. Use `levelColor()` for matching red shades outside the viewer.
 7. Add Change plan.
