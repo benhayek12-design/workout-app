@@ -1,6 +1,8 @@
 # Start here - how to use this folder (for Ben)
 
-[Open the live app in Safari](https://benhayek12-design.github.io/workout-app/). The Body tab on `main` includes **David**, **Muscle**, **Female** and **Gym Girl**. Use these four designs across all six stages. Stage 01 is open for iPhone review. Stages 02 to 06 have not started.
+[Open the iPhone review build in Safari](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) to test the latest uploaded draft. Anyone with the link can open it without signing in. If you see “You don’t have access to this portal”, close the old preview and use this link. Save it as your review bookmark.
+
+[Open the approved release](https://benhayek12-design.github.io/workout-app/) for the version on `main`. The two sites remember your character separately. Both have **David**, **Muscle**, **Female** and **Gym Girl**. Stage 01 is open for iPhone review. Stages 02 to 06 have not started.
 
 ## Test the Body tab
 
@@ -13,7 +15,7 @@ For Muscle’s jaw, open **Review** and turn to **344°**. For Gym Girl’s top 
 
 ## Continue in another chat
 
-> @GitHub Work on `benhayek12-design/workout-app` branch `claude/amazing-darwin-zn55hn`. Read `AGENTS.md`, `stages/01_body-tab/characters.md` and the latest entry in `stages/01_body-tab/output/check.md`. Start from the latest published drafts on `main`. Preserve the bottom-left character picker. Use my feedback and attached views, preserve unrelated details and show matching before-and-after views. Let me test the branch. Keep future changes off `main` until I approve them.
+> @GitHub Work on `benhayek12-design/workout-app` branch `claude/amazing-darwin-zn55hn`. Read that branch’s `AGENTS.md`, `stages/01_body-tab/characters.md` and the latest entry in `stages/01_body-tab/output/check.md`. Check `main` for published changes and preserve all newer branch work. Keep the bottom-left character picker. Use my feedback and attached views, preserve unrelated details and show matching before-and-after views. Update the existing iPhone review site, verify it without sign-in and send me its link. Keep changes off `main` until I approve them.
 
 ## After Stage 01 passes
 

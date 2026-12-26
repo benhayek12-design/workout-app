@@ -1,4 +1,19 @@
-fail: Stage 01 awaits the physical iPhone check. Ben approved publishing Female’s revised feet.
+fail: Stage 01 awaits the physical iPhone check. Ben approved publishing Muscle’s revised hands and feet and the iPhone review instructions.
+
+## Muscle’s hands and feet · Stage 01 release · December 26, 2026
+
+[Open Workout in Safari](https://benhayek12-design.github.io/workout-app/). On **Body**, tap the person icon at the bottom left and choose **Muscle → Review**.
+
+- [Hands at 77° (5×) and 274° (5.2×)](../references/muscle-hands.jpg). Check the gap between the ring and little fingers, the rounded fingertips and the curl of the thumbs.
+- [Feet at 61° and 261° (3.3×)](../references/muscle-feet.jpg). Check the individual toes, the space under the arches and the contact between the soles and the sloping base.
+
+Tap **Done** and try each foot. Both should select **Ankles and feet** while the hands and base stay neutral.
+
+Both Muscle copies match `f907ead`. The viewer and the other three statues are unchanged. Blender found no intersections at the hands or feet. The 111 intersecting triangle pairs elsewhere were present before this edit.
+
+For future drafts, follow the [iPhone review instructions](../../../app/README.md#publish-an-iphone-review-build) and verify that the [separate review site](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) serves the tested build without sign-in.
+
+---
 
 ## Female’s feet · Stage 01 release · December 26, 2026
 

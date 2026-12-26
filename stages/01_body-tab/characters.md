@@ -31,6 +31,7 @@ Read and write the large mesh files by script only. Never paste their contents i
 - Compare the marked angles before and after with the same camera and lighting. Inspect the front, both profiles, rear and a full turn at phone size and zoomed in. Check the fallback without the optional texture and compare David with his previous view.
 - Use the person icon to switch characters with a muscle selected. Check that the highlight follows the new pose, the checkmark moves to the chosen name and the choice survives a reload.
 - Test the red on the Body tab for each statue. Take screenshots there. **Review** hides the red while you inspect the statue. Rotate, move, pinch or use the zoom buttons up to 10×. Draw in color. Tap a marked angle to return to it and save each PNG before reloading. Attach the images manually.
+- [Publish and verify the review build](../../app/README.md#publish-an-iphone-review-build) before giving Ben the [no-login iPhone link](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) and matched views. Keep the live release separate and avoid workspace portal links.
 - Record what changed and what remains at the top of `output/check.md`. Keep the first line `fail: <why>` while review is open. Update the [status table](../../_shared/characters.md) only for confirmed changes. Passing tests alone never finalizes a statue. Wait for Ben before moving on.
 
 ## Mesh format

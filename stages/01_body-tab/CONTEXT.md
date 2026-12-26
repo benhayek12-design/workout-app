@@ -31,4 +31,6 @@ Do NOT load: the `mesh` files, `BodyViewer.js`, the exercise or plan data.
 - `check.md` -> `output/`
 
 ## Check
+For the phone test, [publish and verify the draft](../../app/README.md#publish-an-iphone-review-build) on the [iPhone review site](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/). It opens without a workspace login. GitHub Pages stays on the approved release.
+
 `npm test` and `npm run build` pass. Ben opens the app on his iPhone. Check the picker in portrait and landscape, dismissal without selecting a muscle, and restoring the saved character on reload. Check all 28 regions on all four statues, including the three forearm groups, Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Confirm smooth rotation, no vertical tilt and correct labels for chest, lats, quads and calves on the phone. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.

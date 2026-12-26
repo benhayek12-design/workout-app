@@ -4,13 +4,22 @@ Vite, React and TypeScript. The rules and the folder map are in [../_shared/tech
 
 ## Test the Body tab
 
-[Open the current release](https://benhayek12-design.github.io/workout-app/). On **Body**, tap the [person icon at the bottom left](../stages/01_body-tab/references/character-picker.png). Check that the list marks the current character. Tap outside the list or press Escape and confirm the statue stays the same.
+[Open the iPhone review build](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) to test a draft or [open the approved release](https://benhayek12-design.github.io/workout-app/). On **Body**, tap the [person icon at the bottom left](../stages/01_body-tab/references/character-picker.png). Check that the list marks the current character. Tap outside the list or press Escape and confirm the statue stays the same.
 
 Tap a muscle. Use the icon to switch between **David**, **Muscle**, **Female** and **Gym Girl**. The list should close and the same muscle should stay highlighted. Reload and check that the phone remembers the character. Each statue has 28 selectable groups and its own viewing angles. Check the red at the chest, elbows, waist, knees and ankles.
 
 Use **Review** to inspect the unshaded statue, mark an angle and save a PNG. For the red overlay, take a screenshot before entering Review. Choose **Gym Girl → Back → Review** to check the scoop, waistband and hems. For a straight-on view of Muscle’s jaw, choose **Muscle → Review** and rotate to **344°**. All four statues are drafts. See the [release notes and comparisons](../stages/01_body-tab/output/check.md).
 
 Use `claude/amazing-darwin-zn55hn` for further changes. Run `npm ci`, `npm test` and `npm run build` in `app/` before publishing.
+
+## Publish an iPhone review build
+
+Use the existing **Workout · iPhone Review** Site (`workout-review-ben12`). Ben approved public access for anyone with the link. The Site hosts a snapshot and does not follow GitHub pushes automatically.
+
+1. Check the latest working branch, preserve concurrent edits and record the commit being tested. In `app/`, run `npm ci`, `npm test` and `npm run build -- --base=/`. This serves assets from the Site root. Keep the default `/workout-app/` base in Vite for GitHub Pages.
+2. In Sites, find the existing project by its exact [review URL](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) and check its access is public. Replace the Site’s `dist/` with the fresh contents of `app/dist/`. Preserve its `.openai/hosting.json` and project ID. Publish that static version to the same Site and wait for success. Keep credentials, local files and private data out of the published build.
+3. From the workout-app repo root, run `python3 _tools/check_review.py` before rebuilding for Pages. It fetches the hosted HTML and bundled assets without cookies, credentials or redirects and compares them with the local review build. Send Ben the verified URL, the branch commit and the comparison images.
+4. If the page asks for a login, displays a portal error or shows an old build, check the hostname, Site access, deployed version and asset paths. Fix the cause and rerun the check. If blocked, share direct comparison links pinned to the tested GitHub commit and say which check failed. Never substitute a workspace preview URL or deploy to `main` as a workaround.
 
 ## Publish it on GitHub Pages
 
