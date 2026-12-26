@@ -1,4 +1,15 @@
-fail: The Stage 01 physical iPhone check remains open. Ben approved publishing the character picker to main.
+fail: The Stage 01 physical iPhone check remains open. Ben approved publishing Gym Girl’s revised hands and feet to main.
+
+## Gym Girl’s hands and feet · Stage 01 release · December 26, 2026
+
+[Open Workout in Safari](https://benhayek12-design.github.io/workout-app/). On **Body**, tap the person icon at the bottom left and choose **Gym Girl → Review**.
+
+- [Compare the hands at 67°, 265° and 124°](../references/gym-girl-hands.jpg). The fingers now have individual joints, tapered tips and space between them. Check the curl at 8.4×.
+- [Compare the feet at 0°, 34° and 293°](../references/gym-girl-feet.jpg). Check the smaller toes and their contact with the base at 9.8×. Tap **Done** and try each foot. The toes should select **Ankles and feet** while the hands and base stay neutral.
+
+This release takes Gym Girl’s mesh from `5afada1`. The viewer, picker and other three statues are unchanged from `b040744`. The surface is closed with no new intersections. All 43 tests, TypeScript, the production build and the shared data check passed.
+
+---
 
 ## Character picker · Stage 01 release · December 26, 2026
 
