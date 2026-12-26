@@ -1,4 +1,16 @@
-fail: David’s heel support and earlier detail changes are waiting for Ben’s iPhone review. The four-character release on main is unchanged.
+fail: The new character picker is waiting for Ben’s iPhone review and release approval. Keep it off main.
+
+## Character picker · Stage 01 review · December 26, 2026
+
+On **Body**, tap the person icon at the bottom left. [Compare the closed and open picker](../references/character-picker.png). A check marks the current character. Choose David, Muscle, Female or Gym Girl to switch. Tap outside the list, press the icon again or use Escape to close it without changing the body or the selected muscle.
+
+- The new control replaces the four permanent buttons. A failed download still shows all four names for a direct retry. The models, lighting and muscle maps are unchanged.
+- All 43 tests, TypeScript, the production build and the shared data check passed. Vite still flags the existing Muscle and Gym Girl file sizes.
+- In mobile Chromium, checked 320, 375, 390 and 430 px portrait widths and three landscape sizes. Every choice was at least 44 px tall. Verified outside tap, keyboard dismissal, all four switches with Chest selected, Review and restoring Gym Girl on reload.
+
+On iPhone, check the position above the tabs and the tap targets in both orientations. The previously approved release remains on main.
+
+---
 
 ## Small rock platform under David’s left heel · December 26, 2026
 

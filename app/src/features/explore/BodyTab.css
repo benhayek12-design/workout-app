@@ -35,45 +35,81 @@
 }
 
 .turn-buttons,
-.body-buttons {
+.character-picker {
   position: absolute;
   bottom: 8%;
+}
+
+.turn-buttons {
+  right: max(16px, env(safe-area-inset-right));
   display: grid;
   gap: 8px;
 }
 
-.turn-buttons {
-  right: 16px;
+.character-picker {
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 2;
 }
 
-.body-buttons {
-  left: 16px;
+.character-dismiss {
+  position: fixed;
+  inset: 0;
+  touch-action: manipulation;
 }
 
-/* Keep the four choices clear of the lower legs on narrow screens. */
-.body-tab > .body-buttons .button {
-  padding-inline: 10px;
+.character-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.character-toggle svg:first-child { width: 22px; height: 22px; }
+.character-toggle svg:last-child { width: 14px; height: 14px; stroke-width: 3; }
+.character-toggle[aria-expanded='true'] svg:last-child { transform: rotate(180deg); }
+
+.character-picker .body-buttons {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  grid-template-columns: 126px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgb(23 27 31 / 12%);
+}
+
+.character-picker .body-buttons .button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 0;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .character-picker .button:hover:not([aria-pressed='true']) { background: var(--fill); }
 }
 
 @media (max-width: 399px) {
-  .body-tab > .body-buttons {
-    left: 8px;
-  }
+  .character-picker { left: max(8px, env(safe-area-inset-left)); }
+  .turn-buttons { right: max(8px, env(safe-area-inset-right)); }
 
-  .turn-buttons {
-    right: 8px;
-  }
-
-  .body-tab > .body-buttons .button,
   .turn-buttons .button {
     padding-inline: 8px;
     font-size: 14px;
   }
 }
 
-@media (max-height: 450px) {
-  .body-tab > .body-buttons {
-    grid-template-columns: 1fr 1fr;
+@media (max-height: 390px) {
+  .character-picker .body-buttons {
+    grid-template-columns: repeat(2, 112px);
   }
 }
 
@@ -89,7 +125,8 @@
 }
 
 .muscle-list .body-buttons {
-  position: static;
+  display: grid;
+  gap: 8px;
   grid-template-columns: 1fr 1fr;
   margin-bottom: 24px;
 }

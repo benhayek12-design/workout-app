@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { BodyView, type BodyFailure } from '../../body/BodyView';
 import type { BodyViewer } from '../../body/BodyViewer.js';
 import { Icon, StatueReview } from './StatueReview';
@@ -23,6 +23,53 @@ interface BodyTabProps {
 
 const unshaded = {};
 
+function CharacterPicker({ body, onBody, retry }: Pick<BodyTabProps, 'body' | 'onBody'> & { retry?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  function close() {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
+  const choices = (
+    <div className="body-buttons" role="group" aria-label="Characters">
+      {BODIES.map(({ id, label }) => (
+        <button key={id} type="button" className="button" aria-pressed={id === body}
+          onClick={() => { close(); onBody(id); }}>
+          {label}
+          {!retry && id === body && <Icon name="Check" />}
+        </button>
+      ))}
+    </div>
+  );
+
+  // If the model didn't download, keep the retry choices directly accessible.
+  if (retry) return choices;
+
+  return (
+    <div className="character-picker"
+      onKeyDown={(e) => { if (open && e.key === 'Escape') close(); }}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}>
+      {/* Catch outside taps before they reach the muscle picker on the canvas. */}
+      {open && <div className="character-dismiss" aria-hidden="true" onClick={close} />}
+      <button ref={trigger} type="button" className="button character-toggle"
+        aria-label={`Choose character, ${BODIES.find((b) => b.id === body)!.label} selected`}
+        aria-expanded={open}
+        onClick={(e) => {
+          e.currentTarget.focus({ preventScroll: true });
+          setOpen(!open);
+        }}>
+        <Icon name="Person" />
+        <Icon name="Chevron" />
+      </button>
+      {open && choices}
+    </div>
+  );
+}
+
 export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: BodyTabProps) {
   const muscle = MUSCLES.find((m) => m.id === selected);
   const [turn, setTurn] = useState({ angle: muscle?.faceAngle[body] ?? FRONT });
@@ -44,16 +91,6 @@ export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: B
     setTurn((last) => ({ angle: muscle?.faceAngle[id] ?? last.angle }));
   }
 
-  const bodyButtons = (
-    <div className="body-buttons" role="group" aria-label="Choose a body">
-      {BODIES.map(({ id, label }) => (
-        <button key={id} type="button" className="button" aria-pressed={id === body} onClick={() => pickBody(id)}>
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-
   return (
     <div className={reviewing ? 'body-tab reviewing' : 'body-tab'}>
       {!reviewing && <header className="body-tab-header" aria-live="polite">
@@ -66,7 +103,7 @@ export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: B
           {failure === 'download' && (
             <>
               <p>The body did not load. Check your internet, then tap a body to try again.</p>
-              {bodyButtons}
+              <CharacterPicker body={body} onBody={pickBody} retry />
             </>
           )}
           <ul>
@@ -105,7 +142,7 @@ export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: B
                 Back
               </button>
             </div>
-            {bodyButtons}
+            <CharacterPicker body={body} onBody={pickBody} />
           </>}
         </>
       )}

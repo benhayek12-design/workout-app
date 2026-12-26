@@ -8,6 +8,8 @@ import {
 import './StatueReview.css';
 
 const paths = {
+  Person: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
+  Chevron: 'M5 15.5 12 8.5l7 7',
   Draw: 'M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1 1-5ZM14 6l4 4M4 16l4 4',
   Move: 'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',
   Rotate: 'M21 4v6h-6m6 0a9 9 0 1 0-2 8',

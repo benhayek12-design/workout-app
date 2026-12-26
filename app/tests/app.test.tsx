@@ -16,6 +16,12 @@ let root: Root;
 const title = () => page.querySelector('h1')?.textContent;
 const button = (name: string) => [...page.querySelectorAll('button')].find((b) => b.textContent === name)!;
 const press = (name: string) => act(async () => button(name).click());
+const picker = () => page.querySelector<HTMLButtonElement>('button[aria-label^="Choose character"]')!;
+const togglePicker = () => act(async () => picker().click());
+async function chooseCharacter(name: string) {
+  await togglePicker();
+  await press(name);
+}
 /** Which body is on screen. */
 const shape = () => createBodyViewer.mock.lastCall![1];
 const tapMuscle = (id: MuscleId) => act(() => createBodyViewer.mock.lastCall![2].onPick(id));
@@ -98,13 +104,14 @@ test('review hides workout shading, uses the existing viewer and restores the se
   const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   try {
     await open();
-    await press('Muscle');
+    await chooseCharacter('Muscle');
     tapMuscle('chest');
     await press('Review');
     expect(viewer.setLevels).toHaveBeenLastCalledWith({});
     expect(viewer.setReview).toHaveBeenLastCalledWith({ x: 0, y: 0.9, zoom: 1, yaw: 0 }, false);
     expect(page.querySelector('.review-pad')).not.toBeNull();
     expect(button('Back')).toBeUndefined();
+    expect(picker()).toBeNull();
     await press('Draw');
     expect(button('Draw').getAttribute('aria-pressed')).toBe('true');
     await press('Done');
@@ -117,15 +124,53 @@ test('review hides workout shading, uses the existing viewer and restores the se
   }
 });
 
+test('the character icon reveals all four names and marks only the current character', async () => {
+  await open();
+  expect(picker().getAttribute('aria-expanded')).toBe('false');
+  expect(button('David')).toBeUndefined();
+
+  await togglePicker();
+  expect(picker().getAttribute('aria-expanded')).toBe('true');
+  const choices = page.querySelectorAll('[aria-label="Characters"] button');
+  expect([...choices].map(b => b.textContent)).toEqual(['David', 'Muscle', 'Female', 'Gym Girl']);
+  expect([...choices].map(b => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
+  expect(loadBody).toHaveBeenCalledExactlyOnceWith('david');
+
+  await press('Gym Girl');
+  expect(picker().getAttribute('aria-expanded')).toBe('false');
+  expect(document.activeElement).toBe(picker());
+  await togglePicker();
+  expect(button('Gym Girl').getAttribute('aria-pressed')).toBe('true');
+  expect(button('David').getAttribute('aria-pressed')).toBe('false');
+});
+
+test('the icon, an outside tap and Escape dismiss the choices without changing the character', async () => {
+  await open();
+  await togglePicker();
+  await togglePicker();
+  expect(button('Female')).toBeUndefined();
+  await togglePicker();
+  await act(async () => page.querySelector<HTMLElement>('.character-dismiss')!.click());
+  expect(button('Female')).toBeUndefined();
+  await togglePicker();
+  act(() => {
+    button('Female').focus();
+    button('Female').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  });
+  expect(document.activeElement).toBe(picker());
+  expect(button('Female')).toBeUndefined();
+  expect(loadBody).toHaveBeenCalledExactlyOnceWith('david');
+});
+
 test('the app opens with David and remembers a switch to the muscle body', async () => {
   await open();
   expect(shape()).toBe('david');
-  expect(button('David').getAttribute('aria-pressed')).toBe('true');
+  expect(picker().getAttribute('aria-label')).toContain('David');
   expect(loadBody).not.toHaveBeenCalledWith('muscle'); // not downloaded until it is picked
 
-  await press('Muscle');
+  await chooseCharacter('Muscle');
   expect(shape()).toBe('muscle');
-  expect(button('Muscle').getAttribute('aria-pressed')).toBe('true');
+  expect(picker().getAttribute('aria-label')).toContain('Muscle');
   expect(page.querySelectorAll('canvas')).toHaveLength(1);
 
   act(() => root.unmount());
@@ -143,7 +188,7 @@ test.each([
   await open();
   expect(loadBody).not.toHaveBeenCalledWith(id);
   tapMuscle('lats');
-  await press(label);
+  await chooseCharacter(label);
   expect(shape()).toBe(id);
   expect(title()).toBe('Lats');
   expect(viewer.setLevels).toHaveBeenLastCalledWith({ lats: 1 });
@@ -154,6 +199,7 @@ test.each([
   loadBody.mockClear();
   await open();
   expect(loadBody).toHaveBeenCalledExactlyOnceWith(id);
+  await togglePicker();
   expect(button(label).getAttribute('aria-pressed')).toBe('true');
 });
 
@@ -166,11 +212,11 @@ test('an unknown saved body falls back to David', async () => {
 test('switching bodies keeps the muscle and turns to its angle on the new body', async () => {
   await open();
   tapMuscle('side_delts');
-  await press('Muscle');
+  await chooseCharacter('Muscle');
   expect(title()).toBe('Side shoulders');
   expect(viewer.setLevels).toHaveBeenLastCalledWith({ side_delts: 1 });
   expect(createBodyViewer.mock.lastCall![2].yaw).toBe(-1.3);
-  await press('David');
+  await chooseCharacter('David');
   expect(createBodyViewer.mock.lastCall![2].yaw).toBe(1.3);
 });
 
@@ -179,7 +225,7 @@ test('a slow download is ignored once the user picks the other body', async () =
   loadBody.mockImplementationOnce(() => new Promise((done) => (arrive = done)));
   await open();
   expect(page.textContent).toContain('Loading the body');
-  await press('Muscle');
+  await chooseCharacter('Muscle');
   expect(page.textContent).not.toContain('Loading the body');
   await act(async () => arrive('david'));
   expect(createBodyViewer).toHaveBeenCalledTimes(1);
@@ -189,9 +235,10 @@ test('a slow download is ignored once the user picks the other body', async () =
 test('a failed download shows the list, and another tap tries again', async () => {
   await open();
   loadBody.mockRejectedValueOnce(new Error('offline'));
-  await press('Muscle');
+  await chooseCharacter('Muscle');
   expect(page.textContent).toContain('The body did not load');
   expect(page.querySelectorAll('.muscle-list li')).toHaveLength(28);
+  expect(picker()).toBeNull();
   await press('Muscle');
   expect(page.querySelector('.muscle-list')).toBeNull();
   expect(shape()).toBe('muscle');
