@@ -9,24 +9,48 @@ const SHAPES = {
   gym_girl: () => import('./mesh-gym-girl.js'),
 };
 
-// Decode the optional stone atlas once, even when several views request it.
-// Keep the original mesh usable if the browser cannot decode the texture.
-const textured = new WeakMap();
-async function withStone(shape) {
-  const image = new Image();
-  image.src = 'data:image/jpeg;base64,' + shape.stone;
-  await image.decode();
-  return { ...shape, image };
+// Optional high-detail modules stay separate from the normal Body download.
+// A missing or invalid detail module must never prevent the standard statue.
+const DETAIL_SHAPES = import.meta.glob('./mesh*.detail.js');
+const DETAIL_PATH = {
+  david: './mesh.detail.js', muscle: './mesh-muscle.detail.js',
+  female: './mesh-female.detail.js', gym_girl: './mesh-gym-girl.detail.js',
+};
+const textured = new WeakMap(), wrapped = new WeakMap();
+async function decodeImage(data, mime) {
+  try {
+    const image = new Image();
+    image.src = 'data:image/' + mime + ';base64,' + data;
+    await image.decode();
+    return image;
+  } catch { return null; }
 }
-
-export async function loadBody(id) {
-  const shape = (await SHAPES[id]()).default;
-  if (!shape.stone || !shape.uv || !shape.profileUV || typeof globalThis.Image?.prototype?.decode !== 'function') return shape;
-  if (!textured.has(shape)) textured.set(shape, withStone(shape).catch(() => shape));
+async function withTextures(shape) {
+  if (typeof globalThis.Image?.prototype?.decode !== 'function') return shape;
+  const [image, normalImage] = await Promise.all([
+    shape.stone && shape.uv && shape.profileUV ? decodeImage(shape.stone, 'jpeg') : null,
+    shape.normalMap && shape.normalUV && shape.tangent ? decodeImage(shape.normalMap, 'png') : null,
+  ]);
+  // Cap optional maps at 2K to avoid enormous decoded textures on phones.
+  return { ...shape, ...(image ? { image } : {}),
+    ...(normalImage && normalImage.width <= 2048 && normalImage.height <= 2048 ? { normalImage } : {}) };
+}
+function prepare(shape) {
+  if (!shape.stone && !shape.normalMap) return shape;
+  if (!textured.has(shape)) textured.set(shape, withTextures(shape).catch(() => shape));
   return textured.get(shape);
 }
+export async function loadBody(id) {
+  const base = await prepare((await SHAPES[id]()).default);
+  const importer = DETAIL_SHAPES[DETAIL_PATH[id]];
+  if (!importer) return base;
+  if (!wrapped.has(base)) wrapped.set(base, { ...base,
+    loadDetail: async () => prepare((await importer()).default),
+  });
+  return wrapped.get(base);
+}
 
-const vert = (groups) => `
+const vert = (groups, normalMapped) => `
 attribute vec3 p,n,uv,profileUV;
 attribute vec4 k,blocked;
 uniform float yaw;
@@ -36,12 +60,14 @@ varying vec4 K;
 varying vec3 N,position,atlas,lateral;
 varying float plinth;
 varying float A,shadow;
+${normalMapped ? 'attribute vec2 normalUV; attribute vec4 tangent; varying vec2 normalCoord; varying vec4 T;' : ''}
 void main() {
   float a=cos(yaw), b=sin(yaw);
   vec3 q=vec3(p.x*a+p.z*b,p.y,-p.x*b+p.z*a);
   N=vec3(n.x*a+n.z*b,n.y,-n.x*b+n.z*a);
   plinth=step(.999,uv.z);
   position=p;
+  ${normalMapped ? 'normalCoord=normalUV; T=vec4(tangent.x*a+tangent.z*b,tangent.y,-tangent.x*b+tangent.z*a,tangent.w);' : ''}
   atlas=uv;
   lateral=profileUV;
   A=k.x;
@@ -56,7 +82,7 @@ void main() {
 
 // All statues use the same light rig. Sample the grain in unrotated model
 // space, so it sticks to the sculpture through the whole turn.
-const surface = (textured) => `
+const surface = (textured, normalMapped) => `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -67,6 +93,7 @@ varying vec3 N,position;
 varying float A,shadow;
 uniform sampler2D grain;
 uniform float density;
+${normalMapped ? 'uniform sampler2D normalMap; varying vec2 normalCoord; varying vec4 T;' : ''}
 ${textured ? `
 uniform sampler2D stone;
 varying vec3 atlas,lateral;
@@ -124,6 +151,12 @@ float diffuse(float cosine) {
 }
 void main() {
   vec3 n=normalize(N);
+  ${normalMapped ? `
+  vec3 t=normalize(T.xyz-n*dot(n,T.xyz));
+  vec3 bt=cross(n,t)*sign(T.w);
+  vec3 bump=texture2D(normalMap,normalCoord).xyz*2.-1.;
+  n=normalize(t*bump.x+bt*bump.y+n*bump.z);
+  ` : ''}
   float roughness;
   vec3 stoneColor=marble(position,roughness);
   // Match the key direction used by _tools/bake_body_light.py.
@@ -194,27 +227,125 @@ export function levelColor(level) {
   return 'rgb(' + tint(level).map((x) => Math.round(x * 235)).join(',') + ')';
 }
 
-const cache = new WeakMap(); // vertex data, built once per shape and shared by every viewer
-function geometry(shape) {
+const cache = new WeakMap(); // decoded data, shared by viewers
+export const MAX_DETAIL_VERTICES = 262144;
+export const MAX_DETAIL_TRIANGLES = 500000;
+const dec = (s, Type) => {
+  const b = atob(s), u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return new Type(u.buffer);
+};
+
+// Legacy f is Uint16. New detail assets explicitly declare indexBits: 32.
+// Reject invalid data rather than silently wrapping an index at 65535.
+export function decodeBodyGeometry(shape) {
   if (cache.has(shape)) return cache.get(shape);
-  const dec = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
-  const P = dec(shape.p, Int16Array), N = dec(shape.n, Int8Array), C = dec(shape.c, Uint8Array), I = dec(shape.i, Uint8Array), K = dec(shape.k, Uint8Array), Q = dec(shape.w, Uint8Array), E = dec(shape.f, Uint16Array);
-  const count = I.length, V = new Float32Array(count * 10); // must stay under 65536 points
-  for (let i = 0; i < count; i++) V.set([P[i * 3] / 1e4, P[i * 3 + 1] / 1e4, P[i * 3 + 2] / 1e4, N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127, C[i] / 255, I[i], Q[i] / 255, K[i]], i * 10);
-  const uv = shape.image ? dec(shape.uv, Uint16Array) : null;
-  const profileUV = shape.image ? dec(shape.profileUV, Uint16Array) : null;
-  // Expand the palette once. Copy all four packed bytes of a profile together.
-  // Older shapes without a bake receive unobstructed key light.
+  if (shape.indexBits !== undefined && shape.indexBits !== 16 && shape.indexBits !== 32) throw new Error('Unsupported triangle indices');
+  const P = dec(shape.p, Int16Array), N = dec(shape.n, Int8Array), C = dec(shape.c, Uint8Array);
+  const I = dec(shape.i, Uint8Array), K = dec(shape.k, Uint8Array), Q = dec(shape.w, Uint8Array);
+  const E = dec(shape.f, shape.indexBits === 32 ? Uint32Array : Uint16Array);
+  const count = I.length;
+  if (!count || count > MAX_DETAIL_VERTICES || E.length % 3 || E.length > MAX_DETAIL_TRIANGLES * 3 ||
+      P.length !== count * 3 || N.length !== count * 3 || C.length !== count || K.length !== count || Q.length !== count ||
+      (shape.indexBits !== 32 && count > 65536) || !Array.isArray(shape.g) || shape.g.length !== 29 || shape.g[0] !== 'skin') {
+    throw new Error('Invalid body mesh');
+  }
+  const V = new Float32Array(count * 10), present = new Set();
+  for (let i = 0, p = 0, v = 0; i < count; i++, p += 3, v += 10) {
+    if (I[i] >= shape.g.length || K[i] >= shape.g.length) throw new Error('Invalid muscle group');
+    present.add(I[i]);
+    V[v] = P[p] / 1e4; V[v + 1] = P[p + 1] / 1e4; V[v + 2] = P[p + 2] / 1e4;
+    V[v + 3] = N[p] / 127; V[v + 4] = N[p + 1] / 127; V[v + 5] = N[p + 2] / 127;
+    V[v + 6] = C[i] / 255; V[v + 7] = I[i]; V[v + 8] = Q[i] / 255; V[v + 9] = K[i];
+  }
+  for (let i = 0; i < E.length; i++) if (E[i] >= count) throw new Error('Invalid triangle index');
+  if (present.size !== shape.g.length) throw new Error('Incomplete muscle assignment');
+  let uv = shape.image ? dec(shape.uv, Uint16Array) : null;
+  let profileUV = shape.image ? dec(shape.profileUV, Uint16Array) : null;
+  if (uv?.length !== count * 3 || profileUV?.length !== count * 3) { uv = null; profileUV = null; }
+  let normalUV = shape.normalImage ? dec(shape.normalUV, Uint16Array) : null;
+  let tangent = shape.normalImage ? dec(shape.tangent, Int8Array) : null;
+  if (normalUV?.length !== count * 2 || tangent?.length !== count * 4) { normalUV = null; tangent = null; }
   const blocked = new Uint8Array(count * 4);
   if (shape.keyOcclusion) {
     const bytes = dec(shape.keyOcclusion, Uint8Array);
+    if (bytes.length !== 1024 + count) throw new Error('Invalid shadow profile');
     const palette = new Uint32Array(bytes.buffer, 0, 256);
     const profiles = new Uint32Array(blocked.buffer);
     for (let i = 0; i < count; i++) profiles[i] = palette[bytes[palette.byteLength + i]];
   }
-  const made = { V, E, count, uv, profileUV, blocked };
+  const made = { V, E, count, uv, profileUV, normalUV, tangent, blocked };
   cache.set(shape, made);
   return made;
+}
+
+// Index triangles by vertical height once, without changing the visible
+// triangle test or barycentric muscle weights. Rotation never changes y.
+const pickCache = new WeakMap();
+function pickIndex(geometry) {
+  if (pickCache.has(geometry)) return pickCache.get(geometry);
+  const { V, E, count } = geometry;
+  let low = Infinity, high = -Infinity;
+  for (let i = 0; i < count; i++) {
+    const y = V[i * 10 + 1];
+    low = Math.min(low, y); high = Math.max(high, y);
+  }
+  const bins = 96, scale = bins / Math.max(high - low, .001);
+  const bucket = y => Math.min(bins - 1, Math.max(0, Math.floor((y - low) * scale)));
+  const triangles = Array.from({ length: bins }, () => []);
+  const points = Array.from({ length: bins }, () => []);
+  for (let i = 0; i < E.length; i += 3) {
+    const a = V[E[i] * 10 + 1], b = V[E[i + 1] * 10 + 1], c = V[E[i + 2] * 10 + 1];
+    for (let j = bucket(Math.min(a, b, c)); j <= bucket(Math.max(a, b, c)); j++) triangles[j].push(i);
+  }
+  for (let i = 0; i < count; i++) points[bucket(V[i * 10 + 1])].push(i);
+  const index = { bucket, triangles, points };
+  pickCache.set(geometry, index);
+  return index;
+}
+export function pickBodyMuscle(geometry, groups, x, y, yaw) {
+  const { V, E } = geometry;
+  const { bucket, triangles, points } = pickIndex(geometry);
+  const a = Math.cos(yaw), b = Math.sin(yaw);
+  let depth = -Infinity, hit = -1, u = 0, v = 0;
+  for (const i of triangles[bucket(y)]) {
+    const p = E[i] * 10, q = E[i + 1] * 10, t = E[i + 2] * 10;
+    const py = V[p + 1], qy = V[q + 1], ty = V[t + 1];
+    if (y < Math.min(py, qy, ty) || y > Math.max(py, qy, ty)) continue;
+    const px = V[p] * a + V[p + 2] * b;
+    const dx = V[q] * a + V[q + 2] * b - px, dy = qy - py;
+    const ex = V[t] * a + V[t + 2] * b - px, ey = ty - py;
+    const det = dx * ey - dy * ex;
+    if (!det) continue;
+    const k = ((x - px) * ey - (y - py) * ex) / det;
+    const l = ((y - py) * dx - (x - px) * dy) / det;
+    if (k < 0 || l < 0 || k + l > 1) continue;
+    const z = (1 - k - l) * (V[p + 2] * a - V[p] * b)
+            + k * (V[q + 2] * a - V[q] * b) + l * (V[t + 2] * a - V[t] * b);
+    if (z > depth) { depth = z; hit = i; u = k; v = l; }
+  }
+  if (hit >= 0) {
+    const scores = new Float32Array(groups.length), weights = [1 - u - v, u, v];
+    for (let j = 0; j < 3; j++) {
+      const p = E[hit + j] * 10;
+      scores[V[p + 7]] += weights[j] * (1 - V[p + 8]);
+      scores[V[p + 9]] += weights[j] * V[p + 8];
+    }
+    const id = scores.indexOf(Math.max(...scores));
+    return id ? groups[id] : null;
+  }
+  // Only snap silhouette misses. Keep the original tie-break by vertex index.
+  let nearest = .035 ** 2, id = 0, winner = Infinity;
+  for (let j = bucket(y - .035); j <= bucket(y + .035); j++) {
+    for (const i of points[j]) {
+      const p = i * 10, dx = V[p] * a + V[p + 2] * b - x, dy = V[p + 1] - y;
+      const distance = dx * dx + dy * dy;
+      if (distance < nearest || (distance === nearest && winner !== Infinity && i < winner)) {
+        nearest = distance; id = V[p + 7]; winner = i;
+      }
+    }
+  }
+  return id ? groups[id] : null;
 }
 
 // Render only the central 0.86 m occupied by the figure and base. Reuse
@@ -317,11 +448,13 @@ export function createBodyViewer(canvas, shape, options = {}) {
   const groups = shape.g; // index 0 is 'skin'
   const gl = canvas.getContext('webgl', { antialias: false, alpha: true });
   if (!gl) throw new Error('WebGL is not available');
-  const { V, E, count, uv, profileUV, blocked } = geometry(shape);
-  let yaw = options.yaw ?? 0, levels = {}, raf = 0, turnRaf = 0, drag = null, U, dead = false;
+  const baseGeometry = decodeBodyGeometry(shape);
+  let yaw = options.yaw ?? 0, levels = {}, raf = 0, turnRaf = 0, drag = null, dead = false;
   let review = null, moving = false;
 
-  let resources = [], attributes = [], pr, still, lost = false, lastW = 0, lastH = 0;
+  let resources = [], baseMesh, detailMesh, detailShape, still, lost = false, lastW = 0, lastH = 0;
+  let detailTimer = 0, detailRequested = false, detailFailed = false, uintIndices;
+  const wantsDetail = () => !!review && review.zoom >= 2 && !moving && !drag && !turnRaf;
   function program(vertex, fragment) {
     const result = gl.createProgram();
     resources.push(() => gl.deleteProgram(result));
@@ -345,44 +478,104 @@ export function createBodyViewer(canvas, shape, options = {}) {
     return b;
   }
 
-  function setup() {
-    pr = program(vert(groups.length), surface(!!uv));
+  function setupMesh(meshShape, data) {
+    const { V, E, uv, profileUV, normalUV, tangent, blocked } = data;
+    if (E instanceof Uint32Array && !uintIndices) throw new Error('32-bit indices unavailable');
+    const mapped = !!normalUV && gl.getParameter(gl.MAX_VARYING_VECTORS) >= 10 &&
+      gl.getParameter(gl.MAX_VERTEX_ATTRIBS) >= 8;
+    const pr = program(vert(meshShape.g.length, mapped), surface(!!uv, mapped));
     gl.useProgram(pr);
     const vertices = buffer(gl.ARRAY_BUFFER, V);
-    buffer(gl.ELEMENT_ARRAY_BUFFER, E);
-    function attribute(name, data, size, type, stride, offset) {
+    const elements = buffer(gl.ELEMENT_ARRAY_BUFFER, E);
+    const attributes = [], slots = [];
+    function attribute(name, data, size, type, normalized, stride, offset) {
       const slot = gl.getAttribLocation(pr, name);
+      if (slot < 0) return;
+      slots.push(slot);
       attributes.push(() => {
         gl.bindBuffer(gl.ARRAY_BUFFER, data);
         gl.enableVertexAttribArray(slot);
-        gl.vertexAttribPointer(slot, size, type, type === gl.UNSIGNED_SHORT, stride, offset);
+        gl.vertexAttribPointer(slot, size, type, normalized, stride, offset);
       });
-      resources.push(() => gl.disableVertexAttribArray(slot));
     }
-    attribute('p', vertices, 3, gl.FLOAT, 40, 0);
-    attribute('n', vertices, 3, gl.FLOAT, 40, 12);
-    attribute('k', vertices, 4, gl.FLOAT, 40, 24);
-    attribute('blocked', buffer(gl.ARRAY_BUFFER, blocked), 4, gl.UNSIGNED_BYTE, 0, 0);
-    if (uv) {
-      attribute('uv', buffer(gl.ARRAY_BUFFER, uv), 3, gl.UNSIGNED_SHORT, 0, 0);
-      attribute('profileUV', buffer(gl.ARRAY_BUFFER, profileUV), 3, gl.UNSIGNED_SHORT, 0, 0);
-      const atlas = gl.createTexture();
-      resources.push(() => gl.deleteTexture(atlas));
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, atlas);
+    attribute('p', vertices, 3, gl.FLOAT, false, 40, 0);
+    attribute('n', vertices, 3, gl.FLOAT, false, 40, 12);
+    attribute('k', vertices, 4, gl.FLOAT, false, 40, 24);
+    attribute('blocked', buffer(gl.ARRAY_BUFFER, blocked), 4, gl.UNSIGNED_BYTE, false, 0, 0);
+    function texture(image, unit, uniform) {
+      const t = gl.createTexture();
+      resources.push(() => gl.deleteTexture(t));
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, shape.image);
-      gl.uniform1i(gl.getUniformLocation(pr, 'stone'), 0);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.uniform1i(gl.getUniformLocation(pr, uniform), unit);
+      gl.activeTexture(gl.TEXTURE0);
+      return () => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.activeTexture(gl.TEXTURE0);
+      };
     }
+    if (uv) {
+      attribute('uv', buffer(gl.ARRAY_BUFFER, uv), 3, gl.UNSIGNED_SHORT, true, 0, 0);
+      attribute('profileUV', buffer(gl.ARRAY_BUFFER, profileUV), 3, gl.UNSIGNED_SHORT, true, 0, 0);
+      attributes.push(texture(meshShape.image, 0, 'stone'));
+    }
+    if (mapped) {
+      attribute('normalUV', buffer(gl.ARRAY_BUFFER, normalUV), 2, gl.UNSIGNED_SHORT, true, 0, 0);
+      attribute('tangent', buffer(gl.ARRAY_BUFFER, tangent), 4, gl.BYTE, true, 0, 0);
+      attributes.push(texture(meshShape.normalImage, 3, 'normalMap'));
+    }
+    gl.uniform1i(gl.getUniformLocation(pr, 'grain'), 1);
+    const U = Object.fromEntries(['density', 'yaw', 'v', 'c'].map(k => [k, gl.getUniformLocation(pr, k)]));
+    return { pr, U, elements, E, attributes, slots, type: E instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT };
+  }
+  function setup() {
+    uintIndices = gl.getExtension('OES_element_index_uint');
     const mineral = mineralTexture(gl);
     resources.push(() => gl.deleteTexture(mineral));
-    gl.uniform1i(gl.getUniformLocation(pr, 'grain'), 1);
-    U = Object.fromEntries(['density', 'yaw', 'v', 'c'].map(k => [k, gl.getUniformLocation(pr, k)]));
+    baseMesh = setupMesh(shape, baseGeometry);
+    detailMesh = null;
     still = stillFrame(gl, program, buffer);
     resources.push(still.release);
+  }
+  function scheduleDetail() {
+    clearTimeout(detailTimer);
+    if (!shape.loadDetail || !uintIndices || detailRequested || detailFailed || !wantsDetail() || dead || lost) return;
+    // Do not download, decode or upload the high-poly asset during a gesture.
+    detailTimer = setTimeout(async () => {
+      if (!wantsDetail() || dead || lost) return;
+      detailRequested = true;
+      try {
+        const next = await shape.loadDetail();
+        if (dead) return;
+        if (next.g.length !== groups.length || next.g.some((name, i) => name !== groups[i])) throw new Error('Detail muscle IDs do not match');
+        // Delay the expensive decode/upload until the camera rests again.
+        detailShape = next;
+        redraw();
+      } catch { detailFailed = true; }
+    }, 350);
+  }
+  function activeMesh() {
+    if (!wantsDetail() || !detailShape || detailFailed || !uintIndices) return baseMesh;
+    if (!detailMesh) {
+      const start = resources.length;
+      try {
+        detailMesh = setupMesh(detailShape, decodeBodyGeometry(detailShape));
+        if (gl.getError() !== gl.NO_ERROR) throw new Error('Detail upload failed');
+      } catch {
+        // A large texture, invalid mesh or exhausted GPU must not break Body.
+        for (const dispose of resources.splice(start)) dispose();
+        detailMesh = null;
+        detailFailed = true;
+        return baseMesh;
+      }
+    }
+    return detailMesh;
   }
 
   const frame = () => {
@@ -396,77 +589,45 @@ export function createBodyViewer(canvas, shape, options = {}) {
     if (dead || lost || !f.w || !f.h) return;
     lastW = f.w;
     lastH = f.h;
-    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    // Reduce fragment work while rotating/pinching, then restore crisp native
+    // pixels (and the existing still supersampling) after the camera settles.
+    const inMotion = !!turnRaf || !!drag || moving;
+    const dpr = Math.min(inMotion ? 2 : 3, window.devicePixelRatio || 1);
+    const mesh = activeMesh();
     const W = Math.round(f.w * dpr), H = Math.round(f.h * dpr);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
 
-    // Native resolution during motion. Take the extra samples once the
+    // Reduced resolution during motion. Take the extra samples once the
     // gesture or the animated turn ends. Keep exactly the same projection.
     // A panned close-up can occupy either edge of the viewport.
     const left = review ? 0 : Math.max(0, Math.floor((W - .86 * W / f.W) / 2));
     const width = W - 2 * left;
-    const refine = !turnRaf && !drag && !moving && still.begin(width, H);
+    const refine = !inMotion && mesh === baseMesh && still.begin(width, H);
     if (!refine) gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
+    const { pr, U, E, elements, attributes, slots, type } = mesh;
     gl.useProgram(pr);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
     for (const bind of attributes) bind();
     gl.uniform1f(U.density, H / f.H);
     gl.uniform1f(U.yaw, yaw);
     gl.uniform4f(U.v, 2 / f.W * (refine ? W / width : 1), 2 / f.H, review?.y ?? 0.9, review?.x ?? 0);
     gl.uniform4fv(U.c, groups.flatMap((g) => levels[g] > 0 ? [...tint(levels[g]), 1] : [0, 0, 0, 0]));
-    gl.drawElements(gl.TRIANGLES, E.length, gl.UNSIGNED_SHORT, 0);
+    gl.drawElements(gl.TRIANGLES, E.length, type, 0);
+    for (const slot of slots) gl.disableVertexAttribArray(slot);
     if (refine) still.finish(left, width, H);
   }
   const redraw = () => { if (!dead && !raf) raf = requestAnimationFrame(draw); };
 
-  // Pick the frontmost triangle at the actual tap. A nearby vertex can be
-  // closer to the camera but belong to the other side of a muscle boundary.
   function muscleAt(clientX, clientY) {
     const r = canvas.getBoundingClientRect(), f = frame();
     const x = ((clientX - r.left) / r.width - .5) * f.W;
     const y = (.5 - (clientY - r.top) / r.height) * f.H + .9;
-    const a = Math.cos(yaw), b = Math.sin(yaw);
-    let depth = -Infinity, hit = -1, u = 0, v = 0;
-    for (let i = 0; i < E.length; i += 3) {
-      const p = E[i] * 10, q = E[i + 1] * 10, t = E[i + 2] * 10;
-      const py = V[p + 1], qy = V[q + 1], ty = V[t + 1];
-      if (y < Math.min(py, qy, ty) || y > Math.max(py, qy, ty)) continue;
-      const px = V[p] * a + V[p + 2] * b;
-      const dx = V[q] * a + V[q + 2] * b - px, dy = qy - py;
-      const ex = V[t] * a + V[t + 2] * b - px, ey = ty - py;
-      const det = dx * ey - dy * ex;
-      if (!det) continue;
-      const k = ((x - px) * ey - (y - py) * ex) / det;
-      const l = ((y - py) * dx - (x - px) * dy) / det;
-      if (k < 0 || l < 0 || k + l > 1) continue;
-      const z = (1 - k - l) * (V[p + 2] * a - V[p] * b)
-              + k * (V[q + 2] * a - V[q] * b) + l * (V[t + 2] * a - V[t] * b);
-      if (z > depth) { depth = z; hit = i; u = k; v = l; }
-    }
-    if (hit >= 0) {
-      // Use the same primary and secondary weights as the vertex shader.
-      // Skin participates so that fingers, knees and the base stay neutral.
-      const scores = new Float32Array(groups.length);
-      const weights = [1 - u - v, u, v];
-      for (let j = 0; j < 3; j++) {
-        const p = E[hit + j] * 10;
-        scores[V[p + 7]] += weights[j] * (1 - V[p + 8]);
-        scores[V[p + 9]] += weights[j] * V[p + 8];
-      }
-      const id = scores.indexOf(Math.max(...scores));
-      return id ? groups[id] : null;
-    }
-    // Only snap misses outside the silhouette. Prefer proximity in screen
-    // space so a finger just beside a limb cannot select a distant rib.
-    let nearest = .035 ** 2, id = 0;
-    for (let i = 0; i < count; i++) {
-      const p = i * 10, dx = V[p] * a + V[p + 2] * b - x, dy = V[p + 1] - y;
-      const distance = dx * dx + dy * dy;
-      if (distance < nearest) { nearest = distance; id = V[p + 7]; }
-    }
-    return id ? groups[id] : null;
+    // Review does not pick muscles; Body always uses the same base surface
+    // for both its red overlay and the exact visible-triangle tap test.
+    return pickBodyMuscle(baseGeometry, groups, x, y, yaw);
   }
   const on = {
     pointerdown(e) {
@@ -486,8 +647,8 @@ export function createBodyViewer(canvas, shape, options = {}) {
       redraw();
     },
     pointercancel() { drag = null; redraw(); },
-    webglcontextlost(e) { e.preventDefault(); lost = true; resources = []; attributes = []; },
-    webglcontextrestored() { lost = false; setup(); redraw(); },
+    webglcontextlost(e) { e.preventDefault(); lost = true; clearTimeout(detailTimer); resources = []; detailMesh = null; },
+    webglcontextrestored() { lost = false; setup(); scheduleDetail(); redraw(); },
   };
   for (const k in on) canvas.addEventListener(k, on[k]);
   canvas.style.touchAction = 'pan-y'; // left and right spins the body, up and down scrolls the page
@@ -507,6 +668,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
       review = camera;
       moving = inMotion;
       if (camera) yaw = camera.yaw;
+      scheduleDetail();
       redraw();
     },
     snapshot() {
@@ -538,6 +700,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
     },
     destroy() {
       dead = true;
+      clearTimeout(detailTimer);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(turnRaf);
       ro.disconnect();

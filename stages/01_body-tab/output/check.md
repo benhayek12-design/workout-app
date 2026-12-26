@@ -1,4 +1,14 @@
-fail: Stage 01 awaits Ben’s iPhone review of Hercules’ new name and the four statues.
+fail: Stage 01 awaits physical iPhone review of Hercules’ new name, the four statues and the high-detail renderer.
+
+## High-detail viewer support · December 26, 2026
+
+The current four character meshes and their 28 muscle maps are unchanged. The normal Body view continues to use the existing 16-bit files. Optional 32-bit detail files (up to 262,144 vertices / 500,000 triangles) load only after zooming into a stationary Review at 2× or greater; movement and unsupported devices use the original mesh. Normal map support is optional and bounded to 2K. The shared and app viewer copies are changed together.
+
+The renderer caps pixel density at 2× while moving and restores up to 3× when still. Exact triangle hit testing uses height bins rather than scanning the whole body; it still interpolates the existing primary/secondary muscle weights and treats neutral skin as neutral. No high-detail character asset has been supplied yet. The newest character refinements and the Hercules saved ID are preserved.
+
+Local Node smoke test passed: synthetic 16- and 32-bit meshes, all 28 muscle groups and neutral skin from front/back, indices above 65,535, lazy detail loading and standard fallback during motion or without the 32-bit extension. The GPU test used a mock WebGL context, not real Safari. Full app build/test, real iPhone performance and visual comparison remain to be verified. Check Body rotation, all 28 taps on all four characters, selection persistence, Review pinch/zoom and PNG export. Keep Stage 01 open.
+
+---
 
 ## Hercules display name · December 26, 2026
 

@@ -45,8 +45,16 @@ Each module exports a default object after a license comment. Keep the comment. 
 | `n`, `c` | Int8 normals × 127 and Uint8 baked shadow |
 | `keyOcclusion` | Optional shadow from the main light at eight angles, 45° apart. Each of 256 four-byte profiles pairs opposite angles in its low and high nibbles. One byte per point selects a profile after the table. |
 | `i`, `k`, `w` | Uint8 primary group, secondary group and blend weight (0–127) |
-| `f` | Uint16 triangle indices. Keep each statue under 65,536 points |
+| `f`, `indexBits` | Base64 triangle indices. Standard meshes use Uint16 (default) and at most 65,536 vertices; optional detail meshes use Uint32 with `indexBits: 32`, up to 262,144 vertices and 500,000 triangles. |
 | `stone`, `uv`, `profileUV` | Optional JPEG relief and two normalized Uint16 triples per point. Each stores two coordinates and a coverage value for front/back or side detail. Keep weights fixed to the surface as it turns. |
+
+### Optional high-detail assets
+
+Keep the current standard mesh for drawing during rotation, all muscle taps and older devices. A separate `mesh.detail.js`, `mesh-muscle.detail.js`, `mesh-female.detail.js` or `mesh-gym-girl.detail.js` (in both shared and app body folders) is loaded only for Review at 2× or greater after the camera rests for 350 ms. The viewer falls back to the standard mesh during movement, when a detail file is absent or invalid, on download/upload failure, or without the WebGL 32-bit index extension. The detail file must use the same 29-group list in the same order, including neutral skin, and all 28 muscle weights, pose, scale, and shading. It is not a substitute for anatomically accurate geometry. Do not generate detail by subdividing the existing mesh alone.
+
+A Meshy master GLB can be processed in Blender: retain the master outside the app, reduce it to a standard mesh plus a detailed variant, project the approved muscle weights onto each new surface, recalculate normals and eight-angle shadows, and export matching fields. A baked tangent-space normal map can optionally add fine carving to either mesh: `normalMap` is a base64 PNG (maximum 2048 × 2048), `normalUV` is a base64 Uint16 pair per vertex normalized to 0–1, and `tangent` is a base64 Int8 xyz and handedness (±127) per vertex. Use UVs consistent with the image upload orientation. The viewer ignores the normal map on devices with insufficient shader capacity. Check the texture and untextured fallback with the shared marble finish.
+
+The render resolution is capped at 2× display pixel density during motion and returns to up to 3× at rest. The exact triangle hit test uses height bins (yaw does not change height), preserving barycentric weights and skin neutrality. Test physical iPhone 12 Pro and an older supported iPhone before treating performance as verified.
 
 After edits to positions, normals or triangles, regenerate the shadows with `blender -b --factory-startup --python-exit-code 1 --python _tools/bake_body_light.py` from the repo root before copying the modules to the app.
 

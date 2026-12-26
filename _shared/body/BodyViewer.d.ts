@@ -20,7 +20,20 @@ export interface BodyViewer {
 }
 
 /** The shape data of one body. Only createBodyViewer reads it. */
-export interface BodyShape { readonly g: readonly string[] }
+export interface BodyShape {
+  readonly g: readonly string[];
+  readonly indexBits?: 16 | 32;
+  readonly loadDetail?: () => Promise<BodyShape>;
+}
+export interface BodyGeometry {
+  readonly V: Float32Array;
+  readonly E: Uint16Array | Uint32Array;
+  readonly count: number;
+}
+export const MAX_DETAIL_VERTICES: number;
+export const MAX_DETAIL_TRIANGLES: number;
+export function decodeBodyGeometry(shape: BodyShape): BodyGeometry;
+export function pickBodyMuscle(geometry: BodyGeometry, groups: readonly string[], x: number, y: number, yaw: number): MuscleId | null;
 
 /** Gets one body's shape. Only the picked body is downloaded. Fails if it cannot be downloaded. */
 export function loadBody(id: BodyId): Promise<BodyShape>;

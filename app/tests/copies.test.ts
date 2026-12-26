@@ -35,3 +35,22 @@ test.each(meshes)('%s maps every muscle and has a shadow profile for each vertex
   // 256 four-byte profiles, followed by one palette index per vertex.
   expect(Buffer.byteLength(mesh.keyOcclusion, 'base64')).toBe(1024 + count);
 });
+
+test('optional detail meshes have matching shared copies and valid index encoding', () => {
+  for (const file of meshes.map(file => file.replace(/\.js$/, '.detail.js'))) {
+    const sourcePath = resolve(src, 'body', file), sharedPath = resolve(shared, 'body', file);
+    const exists = existsSync(sourcePath);
+    if (existsSync(shared)) expect(exists).toBe(existsSync(sharedPath));
+    if (!exists) continue;
+    const source = readFileSync(sourcePath, 'utf8');
+    if (existsSync(shared)) expect(readFileSync(sharedPath, 'utf8')).toBe(source);
+    const shape = JSON.parse(source.split('export default')[1].trim().replace(/;$/, ''));
+    const base = JSON.parse(readFileSync(resolve(src, 'body', file.replace('.detail.js', '.js')), 'utf8').split('export default')[1].trim().replace(/;$/, ''));
+    expect(shape.g).toEqual(base.g);
+    const count = Buffer.byteLength(shape.p, 'base64') / 6;
+    expect(count).toBeLessThanOrEqual(262144);
+    expect(Buffer.byteLength(shape.f, 'base64') / (shape.indexBits === 32 ? 12 : 6)).toBeLessThanOrEqual(500000);
+    expect(new Set(Buffer.from(shape.i, 'base64'))).toEqual(new Set(shape.g.keys()));
+    if (count > 65536) expect(shape.indexBits).toBe(32);
+  }
+});
