@@ -5,7 +5,7 @@ The flow in one line: body, then cards and scoring, then the plan, then extras, 
 | Stage | Job | Needs |
 |---|---|---|
 | [01_body-tab](stages/01_body-tab/CONTEXT.md) | set up the app and show the 3D body | nothing |
-| [02_exercise-cards](stages/02_exercise-cards/CONTEXT.md) | show exercises for each muscle | 01 |
+| [02_exercise-cards](stages/02_exercise-cards/CONTEXT.md) | show exercises for each muscle and add the Exercises tab | 01 |
 | [03_scoring-and-storage](stages/03_scoring-and-storage/CONTEXT.md) | write the math, plan rules and saving | 01 |
 | [04_plan-tab](stages/04_plan-tab/CONTEXT.md) | pick a plan, check off, turn red | 02 and 03 |
 | [05_custom-plans](stages/05_custom-plans/CONTEXT.md) | edit plans, swap, build your own | 04 |

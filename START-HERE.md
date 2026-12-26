@@ -46,6 +46,7 @@ Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 - **Pictures** include a start and an end picture for 35 exercises. Side neck hold, Farmer's walk and Heel-to-toe walk have one still each.
 - **Scoring example:** Forearms 1.2 is now Upper forearms 1.4 and Inner forearms 1.2. The scoring rule is the same.
 - **Body** has two selectable marble statues with short split-hem trunks and a zoomable review tool. The [character rules](_shared/characters.md) cover both drafts and the planned female statue.
+- **Exercises tab** is new, between Body and Plan. It lists all 38 exercises and filters by muscle and equipment. On Body, a tapped muscle now opens a list of exercises instead of one card with buttons. Both are planned for stage 02. See the [product rules](_shared/product.md#exercises-tab).
 - **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.
 
 The four plans still have the same exercises and sets, and each one trains all 25 muscles.

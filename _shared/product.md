@@ -7,8 +7,9 @@ The published Body tab lets users select David or Muscle, tap any of 25 groups, 
 ## Body tab
 
 - A greyish-white 3D body fills most of the screen. Dragging spins it left and right only.
-- Tapping a muscle shows its name, highlights it and turns to its angle on the selected statue. Stage 02 adds its first exercise card below.
-- Buttons for the other exercises of that muscle sit under the card.
+- Tapping a muscle shows its name, highlights it and turns to its angle on the selected statue. Stage 02 adds a slide-up sheet with the exercises for that muscle.
+- The sheet shows the [exercise list](#exercise-list) for the tapped muscle. Tap a row to open its card in the same sheet. A back button returns to the list at the same scroll position. Closing the sheet shows the full statue again.
+- While the sheet is open, the statue zooms and moves so the tapped muscle stays visible above it. This works for every muscle, not just the upper body.
 - Front and Back buttons turn the body.
 - David and Muscle are available. The phone remembers the choice for the Body tab, plan previews and history. Add Female when that statue is ready. A change of statue keeps the same muscle selection, plan and log.
 - **Review** opens the current angle and temporarily hides the workout highlights. Rotate, move, zoom up to 10× and draw in color. Tap a marked angle to return to it. Undo, redo and clear work on drawings. **Done** returns to muscle selection. Marks stay in memory per statue until reload and never change workout data.
@@ -16,9 +17,30 @@ The published Body tab lets users select David or Muscle, tap any of 25 groups, 
 - A switch shows **Exercise** (shades the muscles the open exercise works) or **Week** (shades what was checked off this week).
 - It works with no plan chosen.
 
+## Exercise list
+
+Ben picked a list over swiping and over buttons. The Body sheet and the Exercises tab share it.
+
+- **Main exercises** come first: every exercise whose `mainMuscle` is the chosen muscle.
+- **Also works [muscle]** comes next: every other exercise with that muscle in `worked`, highest % first. Leave out a heading that has no rows.
+- Each row shows the start picture, the name, the equipment and the % for the chosen muscle. The whole row is one button.
+
+## Exercises tab
+
+The middle tab. It lists all 38 exercises and needs no plan.
+
+- Two filter buttons sit at the top: **All muscles** and **All equipment**. Each opens a sheet of choices. A filter in use turns dark and shows its choice.
+- The muscle sheet has all 25 muscles in five groups. Arms: Biceps, Triceps, Upper forearms, Inner forearms, Outer forearms. Chest and shoulders: Chest, Front shoulders, Side shoulders, Rear shoulders. Back and neck: Traps, Mid back, Lats, Lower back, Neck. Core: Abs, Obliques. Hips and legs: Glutes, Outer hips, Inner thighs, Quads, Outer quads, Hamstrings, Calves, Shins, Ankles and feet.
+- With a muscle chosen, show the exercise list above. With no muscle chosen, group all exercises by main muscle under the same five headings and leave out the %.
+- The equipment sheet has Dumbbells, Bench, Cable, Machine, Pull-up bar, Barbell and No equipment. Pick one at a time. Show exercises that have it in `equipment`. No equipment shows the ones with an empty list.
+- The two filters work together. If nothing matches, say so and offer **Show all equipment**.
+- Tapping a row opens its card. Back returns to the list with the filters and scroll position kept.
+- Filters reset when the app is reopened. They are separate from the equipment choices in Settings.
+- Search, favorites and step-by-step form tips are not part of this version.
+
 ## Exercise card
 
-The same card is used on both tabs. It shows:
+The same card is used on all three tabs. It shows:
 
 - the picture, flipping between start and end about once a second, like a GIF. If there is one still, show it. If the user has Reduce Motion on, show start and end side by side.
 - the name, equipment and description

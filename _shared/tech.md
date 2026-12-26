@@ -13,8 +13,9 @@ app/
     types.ts             copy of _shared/contract.ts
     data/                copies of _shared/data (not expected-scores.json)
     body/                mesh.js, mesh-muscle.js, mesh-female.js (to do), BodyViewer.js, BodyViewer.d.ts, BodyView.tsx
-    components/          ExerciseCard.tsx
+    components/          ExerciseCard.tsx, ExerciseList.tsx
     features/explore/    Body tab
+    features/exercises/  Exercises tab and its filters
     features/plan/       Plan tab
     features/plan-picker/
     features/history/
