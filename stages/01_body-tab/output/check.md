@@ -1,4 +1,19 @@
-fail: Ben’s physical iPhone check is still open. He approved releasing all four characters to main.
+fail: David’s new details are waiting for Ben’s iPhone review. The earlier four-character release remains on main.
+
+## David’s waist, thighs, hands and left foot · December 26, 2026
+
+[Before and after at 15° and 190°](../references/david-marked-views.jpg) · [Right hand and left foot close-ups](../references/david-hand-and-foot.jpg)
+
+On **Body → David → Review**, compare the front at **15° (2.7×)** and back at **190° (2.5×)**. Check the shadows above the waistband and below both hems. Look at his right hand from behind, then move down to his left foot at **310°** and **245°**. On **Body**, try **Outer quads** behind the hand and **Ankles and feet** at the left toes.
+
+- Joined the shorts to the waist and thighs along their carved edges. Rebuilt the curled fingers on both mirrored hands and separated the right hand from the thigh. Reshaped the rock under the left foot so the forefoot rests on the base and the heel and arch clear it. Updated the highlights on the exposed thigh and left foot.
+- Recalculated the surface normals, contact shading and eight light directions. Fitted the shadow palette and contact values together on the revised surfaces to smooth the transitions in rotation. The shared viewer, marble finish and other three character files are unchanged.
+- Checked 64,764 vertices and 129,536 triangles. The model has one closed surface with consistent winding, valid indices, no collapsed faces and no intersections detected by Blender. Inspected a full turn at 15° intervals at phone size and in close-ups. David uses the marble shader without an optional relief image.
+- All 41 tests, the data check, TypeScript and the production build passed. Mobile Chromium returned the expected labels for all 112 muscle selections. The left toes selected **Ankles and feet**. The hands, center of the shorts and base stayed neutral. Vite still flags the size of the separate Muscle and Gym Girl downloads.
+
+This revision is on `claude/amazing-darwin-zn55hn`. Wait for Ben’s approval before publishing it.
+
+---
 
 ## Four characters on the Body tab · December 26, 2026
 
