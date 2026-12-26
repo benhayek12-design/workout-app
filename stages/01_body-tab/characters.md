@@ -1,12 +1,13 @@
 # Character work · Stage 01
 
-Ben approved the [Body tab](https://benhayek12-design.github.io/workout-app/) release with David, Muscle, Female and Gym Girl. Start from these four published drafts. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
+Ben approved the [Body tab](https://benhayek12-design.github.io/workout-app/) release with David, Muscle, Female and Gym Girl. Keep the [bottom-left character picker](references/character-picker.png) and start from these four published drafts. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
 
 ## Inputs
 
 - Start with the **first entry only** in [output/check.md](output/check.md) and its comparison images. Older checks are history.
 - Design and rights — [characters](../../_shared/characters.md), [design](../../_shared/design.md), [credits](../../_shared/credits.md).
 - For implementation — `../../_shared/contract.ts`, `../../_shared/data/muscles.json`, `../../_shared/body/BodyViewer.js`, `../../_shared/body/BodyViewer.d.ts`.
+- For the character picker — `../../app/src/features/explore/BodyTab.tsx`, `../../app/src/features/explore/BodyTab.css` and `../../app/src/lib/bodyChoice.ts`.
 - For review controls if needed — `../../app/src/features/explore/StatueReview.tsx`, `../../app/src/features/explore/ReviewPad.tsx`, `../../app/src/features/explore/review.ts`.
 
 Read and write the large mesh files by script only. Never paste their contents into chat.
@@ -28,6 +29,7 @@ Read and write the large mesh files by script only. Never paste their contents i
 
 - In `app/`, run `npm test` and `npm run build`. Verify closed surfaces, valid indices and no new intersections. Check all 28 muscle taps and highlight boundaries, especially the neck, chest and feet.
 - Compare the marked angles before and after with the same camera and lighting. Inspect the front, both profiles, rear and a full turn at phone size and zoomed in. Check the fallback without the optional texture and compare David with his previous view.
+- Use the person icon to switch characters with a muscle selected. Check that the highlight follows the new pose, the checkmark moves to the chosen name and the choice survives a reload.
 - Test the red on the Body tab for each statue. Take screenshots there. **Review** hides the red while you inspect the statue. Rotate, move, pinch or use the zoom buttons up to 10×. Draw in color. Tap a marked angle to return to it and save each PNG before reloading. Attach the images manually.
 - Record what changed and what remains at the top of `output/check.md`. Keep the first line `fail: <why>` while review is open. Update the [status table](../../_shared/characters.md) only for confirmed changes. Passing tests alone never finalizes a statue. Wait for Ben before moving on.
 
@@ -51,7 +53,7 @@ After edits to positions, normals or triangles, regenerate the shadows with `ble
 
 1. Show up to three suitable free scans with front and back images, source links, licenses verified on the original pages and a list of areas needing reconstruction. Stop for Ben’s choice.
 2. Render the raw scan beside David in grey. Check its sharpness first. Remove props, adjust the pose locally, trace all 28 muscle areas and assign each viewing angle in `muscles.json`.
-3. Add the ID to `BodyId` in `contract.ts` and copy to `app/src/types.ts`. Add the mesh module, then update the viewer, the character choices in `bodyChoice.ts` and tests including `muscles.test.ts` and `copies.test.ts`. Keep shared files and app copies in sync.
+3. Add the ID to `BodyId` in `contract.ts` and copy to `app/src/types.ts`. Add the mesh module, then update the viewer, the shared `BODIES` list in `bodyChoice.ts` and tests including `muscles.test.ts` and `copies.test.ts`. Keep shared files and app copies in sync.
 4. Update `_shared/credits.md`, `README.md`, `app/README.md` and `app/index.html`. Run the checks above for the new character.
 
 <details>

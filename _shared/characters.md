@@ -2,14 +2,14 @@
 
 Ben approved publishing **David**, **Muscle**, **Female** and **Gym Girl** on the Body tab. Preserve each pose, outfit and muscle map, along with the shared marble finish and lighting. All four remain drafts pending the Stage 01 iPhone check. See the [release and review notes](../stages/01_body-tab/output/check.md) and [character guide](../stages/01_body-tab/characters.md).
 
-| Character | Button and `BodyId` | File | Status |
+| Character | Picker label and `BodyId` | File | Status |
 |---|---|---|---|
 | Michelangelo’s David | David, `david` | `mesh.js` | Published draft. Preserve his original stance and tilted waist. |
 | Lansdowne Hercules, concept 2 | Muscle, `muscle` | `mesh-muscle.js` | Published draft. Keep the revised eyes, centered chin, balanced jawline and smooth transition to the neck. |
 | Marble Athlete with a bun | Female, `female` | `mesh-female.js` | Published draft. V-back top and gathered shorts. |
 | Marble Athlete with a ponytail | Gym Girl, `gym_girl` | `mesh-gym-girl.js` | Published draft. Defined abs, scoop back and fitted shorts. |
 
-David is the default. Use the saved choice from `bodyChoice.ts` on every screen that draws a body. The choice stays on the device.
+The [person icon on Body](../stages/01_body-tab/references/character-picker.png) opens the character list. Draw the choices from `BODIES` in [bodyChoice.ts](../app/src/lib/bodyChoice.ts). David is the default. Use the saved choice on every screen that draws a body. The choice stays on the device.
 
 ## Shared muscle data
 
@@ -43,7 +43,7 @@ Each statue has its own red regions. Hands, kneecaps, the base and the middle of
 
 ## David
 
-Michelangelo's whole statue on its rock base. The sling and tree stump are gone, and his left arm is a mirrored copy of the right one, because Ben wanted both arms straight. The shorts follow the tilt of David’s hips and leave room for his hand. Keep his original stance. Keep the highlights aligned with his shoulder and hip angles.
+Michelangelo's whole statue on its rock base. The sling and tree stump are gone, and his left arm is a mirrored copy of the right one, because Ben wanted both arms straight. The shorts follow the tilt of David’s hips and leave room for his hand. Keep his original stance. Keep the highlights aligned with his shoulder and hip angles. Preserve the separate fingers, the shading at the waistband and hems, and the small rock under his left heel. Keep the arch clear and the rock neutral.
 
 ## Muscle
 

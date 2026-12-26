@@ -4,7 +4,9 @@ Vite, React and TypeScript. The rules and the folder map are in [../_shared/tech
 
 ## Test the Body tab
 
-[Open the current release](https://benhayek12-design.github.io/workout-app/). On **Body**, select **David**, **Muscle**, **Female** or **Gym Girl**, turn the statue and tap a muscle. Switch statues to check that the selection carries over. Each statue has 28 selectable groups and its own viewing angles. Check the red at the chest, elbows, waist, knees and ankles.
+[Open the current release](https://benhayek12-design.github.io/workout-app/). On **Body**, tap the [person icon at the bottom left](../stages/01_body-tab/references/character-picker.png). Check that the list marks the current character. Tap outside the list or press Escape and confirm the statue stays the same.
+
+Tap a muscle. Use the icon to switch between **David**, **Muscle**, **Female** and **Gym Girl**. The list should close and the same muscle should stay highlighted. Reload and check that the phone remembers the character. Each statue has 28 selectable groups and its own viewing angles. Check the red at the chest, elbows, waist, knees and ankles.
 
 Use **Review** to inspect the unshaded statue, mark an angle and save a PNG. For the red overlay, take a screenshot before entering Review. Choose **Gym Girl → Back → Review** to check the scoop, waistband and hems. For a straight-on view of Muscle’s jaw, choose **Muscle → Review** and rotate to **344°**. All four statues are drafts. See the [release notes and comparisons](../stages/01_body-tab/output/check.md).
 

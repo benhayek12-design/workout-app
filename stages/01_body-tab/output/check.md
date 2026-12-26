@@ -1,14 +1,14 @@
-fail: The new character picker is waiting for Ben’s iPhone review and release approval. Keep it off main.
+fail: The Stage 01 physical iPhone check remains open. Ben approved publishing the character picker to main.
 
-## Character picker · Stage 01 review · December 26, 2026
+## Character picker · Stage 01 release · December 26, 2026
 
-On **Body**, tap the person icon at the bottom left. [Compare the closed and open picker](../references/character-picker.png). A check marks the current character. Choose David, Muscle, Female or Gym Girl to switch. Tap outside the list, press the icon again or use Escape to close it without changing the body or the selected muscle.
+[Open Workout in Safari](https://benhayek12-design.github.io/workout-app/). On **Body**, tap the person icon at the bottom left. [Compare the closed and open picker](../references/character-picker.png). A check marks the current character. Choose David, Muscle, Female or Gym Girl to switch. Tap outside the list, press the icon again or use Escape to close it without changing the body or the selected muscle.
 
-- The new control replaces the four permanent buttons. A failed download still shows all four names for a direct retry. The models, lighting and muscle maps are unchanged.
+- The picker in `630970b` replaces the four permanent buttons. It preserves David’s hand, shorts, foot and [heel support](../references/david-heel-platform.jpg) updates through `300fece`. A failed download still shows all four names for a direct retry. The picker does not change the models, lighting or muscle maps.
 - All 43 tests, TypeScript, the production build and the shared data check passed. Vite still flags the existing Muscle and Gym Girl file sizes.
 - In mobile Chromium, checked 320, 375, 390 and 430 px portrait widths and three landscape sizes. Every choice was at least 44 px tall. Verified outside tap, keyboard dismissal, all four switches with Chest selected, Review and restoring Gym Girl on reload.
 
-On iPhone, check the position above the tabs and the tap targets in both orientations. The previously approved release remains on main.
+On iPhone, check the picker above the tabs in both orientations. Confirm the 28 muscle targets on all four characters, including the left foot and neutral rock on David. Keep future changes off `main` until Ben approves them.
 
 ---
 
@@ -22,7 +22,7 @@ In **Body → David → Review**, turn to **245°** and zoom in on the left heel
 - Checked the full statue and the foot every 15° through a full turn. The mesh has 65,094 vertices and 130,200 triangles with valid indices, consistent winding and one closed surface. Blender detected no intersections.
 - All 41 tests, the data check, TypeScript and the production build passed. Mobile Chromium returned the expected results for all 112 muscle taps across the four models. The left toes selected **Ankles and feet**. The base stayed neutral.
 
-The private test app includes this change. Keep the revision on `claude/amazing-darwin-zn55hn` until Ben approves the public release.
+Included on `main` in `300fece`.
 
 ---
 
@@ -37,7 +37,7 @@ On **Body → David → Review**, compare the front at **15° (2.7×)** and back
 - Checked 64,764 vertices and 129,536 triangles. The model has one closed surface with consistent winding, valid indices, no collapsed faces and no intersections detected by Blender. Inspected a full turn at 15° intervals at phone size and in close-ups. David uses the marble shader without an optional relief image.
 - All 41 tests, the data check, TypeScript and the production build passed. Mobile Chromium returned the expected labels for all 112 muscle selections. The left toes selected **Ankles and feet**. The hands, center of the shorts and base stayed neutral. Vite still flags the size of the separate Muscle and Gym Girl downloads.
 
-This revision is on `claude/amazing-darwin-zn55hn`. Wait for Ben’s approval before publishing it.
+Included on `main` in `e0c456f`. The subsequent heel support revision is recorded above.
 
 ---
 

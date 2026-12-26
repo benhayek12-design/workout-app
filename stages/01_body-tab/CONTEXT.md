@@ -1,6 +1,6 @@
 # 01_body-tab - set up the app and show the 3D body
 
-Ben approved publishing David, Muscle, Female and Gym Girl on the [Body tab](https://benhayek12-design.github.io/workout-app/). Keep all four designs, the shared marble finish and the separate muscle maps. Stage 01 remains open for the iPhone check.
+Ben approved the [character picker](references/character-picker.png) on the [Body tab](https://benhayek12-design.github.io/workout-app/) for David, Muscle, Female and Gym Girl. Keep all four designs, the shared marble finish and the separate muscle maps. Stage 01 remains open for the iPhone check.
 
 For further character work, follow [characters.md](characters.md) and the [latest check](output/check.md). The setup steps below describe the existing app.
 
@@ -22,8 +22,8 @@ Do NOT load: the `mesh` files, `BodyViewer.js`, the exercise or plan data.
 3. Copy `_shared/contract.ts` to `app/src/types.ts`, the files in `_shared/body/` to `app/src/body/`, and `muscles.json`, `exercises.json`, `plans.json` and `settings.json` to `app/src/data/`. Copy them with commands. Do not retype them.
 4. Write `BodyView.tsx`, a small React wrapper for `createBodyViewer`. Call `destroy()` when it unmounts.
 5. Build the two bottom tabs. The Plan tab is empty for now. Stage 02 adds the Exercises tab between them.
-6. On the Body tab, a tap shows the muscle’s name, shades it and turns to `faceAngle[body]`. Preserve Front, Back, Review and the saved body choice. Switching statues keeps the same muscle selected.
-7. Show a list of muscles if `loadBody` fails or `createBodyViewer` throws.
+6. On the Body tab, a tap shows the muscle’s name, shades it and turns to `faceAngle[body]`. Preserve Front, Back and Review. Use one bottom-left person icon for the character list. Switching statues closes the list, saves the choice and keeps the same muscle selected.
+7. Show a list of muscles if `loadBody` fails or `createBodyViewer` throws. If the download fails, show the four names directly so the user can retry.
 8. Add a GitHub Pages deploy workflow, and write the steps to publish and to add the app to the Home Screen in `app/README.md`.
 
 ## Outputs
@@ -31,4 +31,4 @@ Do NOT load: the `mesh` files, `BodyViewer.js`, the exercise or plan data.
 - `check.md` -> `output/`
 
 ## Check
-`npm test` and `npm run build` pass. Ben opens the app on his iPhone. Check all 28 regions on all four statues, including the three forearm groups, Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Confirm smooth rotation, no vertical tilt and correct labels for chest, lats, quads and calves on the phone. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.
+`npm test` and `npm run build` pass. Ben opens the app on his iPhone. Check the picker in portrait and landscape, dismissal without selecting a muscle, and restoring the saved character on reload. Check all 28 regions on all four statues, including the three forearm groups, Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Confirm smooth rotation, no vertical tilt and correct labels for chest, lats, quads and calves on the phone. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.

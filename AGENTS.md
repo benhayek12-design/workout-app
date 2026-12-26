@@ -2,7 +2,7 @@
 
 This folder holds the finished plan for a free iPhone workout app and builds it in six stages. The working app comes out in `app/`.
 
-Work on `claude/amazing-darwin-zn55hn`. GitHub Pages publishes from `main`. Ben approved the Body tab release with David, Muscle, Female and Gym Girl. Stage 01 remains open for the iPhone check. Keep future changes off `main` until he explicitly approves them. Check [Stage 01 review status](stages/01_body-tab/output/check.md) before continuing.
+Work on `claude/amazing-darwin-zn55hn`. Check the latest `main` for published changes before editing. GitHub Pages publishes from `main`. Ben approved the [bottom-left character picker](stages/01_body-tab/references/character-picker.png) for this release. Keep future changes off `main` until he explicitly approves them. Stage 01 remains open for the iPhone check. Read the [latest review](stages/01_body-tab/output/check.md) before continuing.
 
 ## Where things live
 
@@ -28,7 +28,7 @@ Work on `claude/amazing-darwin-zn55hn`. GitHub Pages publishes from `main`. Ben 
 
 1. Do one stage, then stop. Ben tests it before the next one starts.
 2. Read only the files listed under Inputs. Do not open the `mesh` files in `_shared/body/`. They are millions of letters of shape data.
-3. Every stage uses the [shared character rules](_shared/characters.md) and [28 muscle groups](_shared/data/muscles.json). Use the exact IDs in `_shared/contract.ts`.
+3. Every stage uses the [shared character rules](_shared/characters.md) and [28 muscle groups](_shared/data/muscles.json). Use the exact IDs in `_shared/contract.ts`. Keep the single person icon on Body and the saved character choice across screens.
 4. `_shared/` wins over the mockups. The mockups show the look only. Their exercises and numbers are old.
 5. Add to the code in `app/`. Do not start over or rewrite another stage's work.
 6. No paid services, login or tracking.
