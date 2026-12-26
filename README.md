@@ -1,6 +1,6 @@
 # Workout App
 
-[Open Workout in Safari](https://benhayek12-design.github.io/workout-app/)
+[Test the iPhone draft without sign-in](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) · [Open the approved GitHub Pages release](https://benhayek12-design.github.io/workout-app/)
 
 On **Body**, tap the [person icon at the bottom left](stages/01_body-tab/references/character-picker.png) and choose **David**, **Muscle**, **Female** or **Gym Girl**. A checkmark shows the current character. Drag to rotate the statue or tap one of 28 muscle groups to see its name and red highlight. Open **Review** to zoom up to 10×, draw on the statue and save a marked PNG.
 
