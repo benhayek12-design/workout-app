@@ -1,13 +1,17 @@
 # Product rules - what each screen does
 
+## What is available
+
+The published Body tab lets users select David or Muscle, tap any of 25 groups, rotate and annotate a statue. Both designs are retained for future screens. The [shared character and muscle guide](characters.md) lists the separate forearm and lower-leg groups. Exercise cards, weekly scoring, plans and history are scheduled for later stages.
+
 ## Body tab
 
 - A greyish-white 3D body fills most of the screen. Dragging spins it left and right only.
-- Tapping a muscle selects it, turns the body to face it, and shows its first exercise card below.
+- Tapping a muscle shows its name, highlights it and turns to its angle on the selected statue. Stage 02 adds its first exercise card below.
 - Buttons for the other exercises of that muscle sit under the card.
 - Front and Back buttons turn the body.
-- David, Muscle and Female buttons pick which body to show. A button shows only when its statue is built. The phone remembers the choice. Every other body in the app, such as the plan preview, uses the same choice.
-- **Review** opens the selected statue at the current angle. Rotate, move, zoom up to 10× and draw in color. Tap a marked angle to return to it. Undo, redo and clear work on drawings. **Done** returns to muscle selection. Marks stay in memory per statue until reload and never change workout data.
+- David and Muscle are available. The phone remembers the choice for the Body tab, plan previews and history. Add Female when that statue is ready. A change of statue keeps the same muscle selection, plan and log.
+- **Review** opens the current angle and temporarily hides the workout highlights. Rotate, move, zoom up to 10× and draw in color. Tap a marked angle to return to it. Undo, redo and clear work on drawings. **Done** returns to muscle selection. Marks stay in memory per statue until reload and never change workout data.
 - **Save** creates a PNG of the current marked view with the statue name, angle and zoom. Download or share each view separately. The app sends nothing automatically.
 - A switch shows **Exercise** (shades the muscles the open exercise works) or **Week** (shades what was checked off this week).
 - It works with no plan chosen.

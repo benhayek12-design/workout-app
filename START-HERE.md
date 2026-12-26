@@ -1,19 +1,25 @@
 # Start here - how to use this folder (for Ben)
 
-Stage 01 is open. Muscle and David are working drafts. Female and stages 02 to 06 have not started. The [live app](https://benhayek12-design.github.io/workout-app/) follows `main`. Use the branch preview to review the latest work.
+[Open the live app in Safari](https://benhayek12-design.github.io/workout-app/). The Body tab on `main` includes Muscle’s revised head, the shared marble finish and the updated red muscle maps. Keep David and Muscle as the current designs across all six stages. Both remain drafts. Stage 01 is open for iPhone review. Female and stages 02 to 06 have not started.
 
-## Paste this into the next chat
+## Test the Body tab
 
-> @GitHub Work only on `benhayek12-design/workout-app` branch `claude/amazing-darwin-zn55hn`. Read `AGENTS.md`, then `stages/01_body-tab/characters.md` and the latest review in `stages/01_body-tab/output/check.md`. Refine Muscle’s existing head and neck at 337°, 328° and 48°. Preserve the front view, body and David. Show matching before/after views and let me test the branch. Stop for my review. Neither statue is final. Leave `main` untouched.
+1. Choose **David** or **Muscle**. Drag left and right to rotate, then try **Front** and **Back**. Vertical swipes should leave the statue upright.
+2. Tap the chest, lats, quads and calves on each statue. Check the name, the angle and the red outline. Try the edges where the shoulders meet the upper arms and where the shins meet the calves. The front of the shorts should stay clear.
+3. To report a highlight issue, take a screenshot on the Body tab. Note the statue and muscle. **Review** hides the red so you can inspect the stone and draw corrections. Save each marked angle as a PNG before reloading. Attach your screenshots or PNGs to the chat.
 
-The [head review](stages/01_body-tab/output/check.md) includes all three views. For new feedback, open **Body → Muscle → Review**, zoom, rotate and draw. Tap each marked angle and **Save** its PNG before reloading. Attach the saved views to the chat.
+The [release notes](stages/01_body-tab/output/check.md) link to matching views of the head, marble and highlights.
+
+## Continue in another chat
+
+> @GitHub Work on `benhayek12-design/workout-app` branch `claude/amazing-darwin-zn55hn`. Read `AGENTS.md`, `stages/01_body-tab/characters.md` and the latest entry in `stages/01_body-tab/output/check.md`. Start from the published drafts. Use my feedback and attached views, preserve unrelated details and show matching before-and-after views. Let me test the branch. Keep future changes off `main` until I approve them.
 
 ## After Stage 01 passes
 
 1. Open this whole folder in the tool.
-2. Say: **"Read AGENTS.md. Do stage 02, then stop."** Use the number of the next stage.
-3. Test it on your iPhone. The online app updates each time work is merged into `main`.
-4. If it works, say: **"Stage 02 passed. Write the check file."**
+2. Ask the tool to **read AGENTS.md, do stage 02 and stop**. Use the number of the next stage.
+3. Test the branch on your iPhone. GitHub Pages updates when an approved change reaches `main`.
+4. When it works, confirm that Stage 02 passed and ask the tool to write the check file.
 5. Move to the next stage. You can use a different AI each time, because everything it needs is in the folder.
 
 ## With a chat-only AI (no folder access)
@@ -34,10 +40,10 @@ Only stages 02 and 03 can overlap. Give each AI its own copy of the folder. When
 
 Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 
-- **Muscles:** 25, not 21. Forearms is now Inner forearms, Outer forearms and Upper forearms. Outer quads and Ankles and feet are new.
-- **Exercises:** 38, not 31. New: farmer's walk, reverse wrist curl, cross-body hammer curl, reverse curl, hack squat, single-leg calf raise and heel-to-toe walk.
+- **Muscle groups** grew from 21 to 25. Inner forearms, Outer forearms and Upper forearms are separate. Outer quads and Ankles and feet are new. See the [names, IDs and exercises](_shared/characters.md#shared-muscle-data).
+- **Exercises** grew from 31 to 38 with Farmer's walk, Reverse wrist curl, Cross-body hammer curl, Reverse curl, Hack squat, Single-leg calf raise and Heel-to-toe walk.
 - **Leg exercises:** hack squat, single-leg calf raise and heel-to-toe walk count as leg exercises too.
-- **Pictures:** 35 exercises have a start and an end picture. Neck hold, farmer's walk and heel-to-toe walk have one still.
+- **Pictures** include a start and an end picture for 35 exercises. Side neck hold, Farmer's walk and Heel-to-toe walk have one still each.
 - **Scoring example:** Forearms 1.2 is now Upper forearms 1.4 and Inner forearms 1.2. The scoring rule is the same.
 - **Body** has two selectable marble statues with short split-hem trunks and a zoomable review tool. The [character rules](_shared/characters.md) cover both drafts and the planned female statue.
 - **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.

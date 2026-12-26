@@ -25,7 +25,8 @@ app/
 
 - `types.ts` and `src/data/` are copies. Change the original in `_shared/` first, then copy it again.
 - `lib/bodyChoice.ts` keeps the picked body in localStorage, so it is known before anything is drawn. It is not in a backup.
-- Only the picked body is downloaded. Stage 06 must save all of them for offline use.
+- The viewer loads the selected body on demand. Use the same [muscle IDs and body choice](characters.md) in the Body tab, plan preview and history. Stage 06 must cache both models even if the user has selected only one.
+- Edit the viewer and models in `_shared/body/` and copy changed files exactly to `app/src/body/`. [Character maintenance](../stages/01_body-tab/characters.md) covers the shadow bake, hit testing and review images.
 - Only `lib/storage.ts` touches IndexedDB. `lib/scoring.ts` and `lib/planRules.ts` have no screen code.
 - If a picture is missing, show a plain placeholder. If the 3D body fails, show a list of muscles. If saving fails, tell the user and put the checkbox back.
 - Use the phone's local date, not UTC. A late workout must land on the right day.

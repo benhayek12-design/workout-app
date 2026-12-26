@@ -1,12 +1,16 @@
 # Workout App
 
-A free iPhone workout app with a 3D body. Tap a muscle to see its exercises. Check off your sets and the muscles you worked turn red.
+[Open Workout in Safari](https://benhayek12-design.github.io/workout-app/)
 
-**Stage 01 is in review.** The Body tab on this branch has two working drafts, Muscle and David. [Muscle’s head and neck](stages/01_body-tab/output/check.md) are next. Female and the other screens are pending. The [live app](https://benhayek12-design.github.io/workout-app/) follows `main`.
+Choose **David** or **Muscle** on the Body tab. Drag to rotate the statue or tap one of 25 muscle groups to see its name and red highlight. Open **Review** to zoom up to 10×, draw on the statue and save a marked PNG.
 
-- New here: read [START-HERE.md](START-HERE.md)
-- AI tools: read [AGENTS.md](AGENTS.md)
-- Full plan with drawings: [blueprint.pdf](blueprint.pdf). It is from December 23, 2026. [START-HERE.md](START-HERE.md) lists what changed since.
+**Stage 01 is live and still in review.** Both statues are drafts. The release includes Muscle’s revised head and neck, the shared marble finish and lighting, and more precise muscle selection. The female statue, exercise cards, workout logging and plans are still to come.
+
+- [Characters and muscle groups used across all six stages](_shared/characters.md)
+- [Review notes and comparisons](stages/01_body-tab/output/check.md)
+- [Getting started](START-HERE.md) and [iPhone Home Screen instructions](app/README.md#add-it-to-the-iphone-home-screen)
+- [Instructions for AI tools](AGENTS.md)
+- [Original blueprint](blueprint.pdf) from December 23, 2026. [Changes since the blueprint](START-HERE.md#changed-since-the-blueprint) are tracked separately.
 
 ## Credits
 

@@ -2,7 +2,7 @@
 
 This folder holds the finished plan for a free iPhone workout app and builds it in six stages. The working app comes out in `app/`.
 
-Work on `claude/amazing-darwin-zn55hn`. Leave `main` and the live site untouched until Ben explicitly approves publication.
+Work on `claude/amazing-darwin-zn55hn`. GitHub Pages publishes from `main`. Ben approved the current Body tab release. Keep future changes off `main` until he explicitly approves them. Check [Stage 01 review status](stages/01_body-tab/output/check.md) before continuing.
 
 ## Where things live
 
@@ -12,7 +12,7 @@ Work on `claude/amazing-darwin-zn55hn`. Leave `main` and the live site untouched
 | `stages/` | one folder per stage, each with its instructions |
 | `_shared/` | the rules, names, data, 3D body and mockups. These stay the same in every stage |
 | `app/` | the app's code. Every stage adds to it |
-| `_tools/` | scripts that check the data and the links |
+| `_tools/` | scripts for data checks, link checks and statue lighting |
 
 ## Route by what just happened
 
@@ -28,7 +28,7 @@ Work on `claude/amazing-darwin-zn55hn`. Leave `main` and the live site untouched
 
 1. Do one stage, then stop. Ben tests it before the next one starts.
 2. Read only the files listed under Inputs. Do not open the `mesh` files in `_shared/body/`. They are millions of letters of shape data.
-3. Use the exact names in `_shared/contract.ts`. Do not invent new ones.
+3. Every stage uses the [shared character rules](_shared/characters.md) and [25 muscle groups](_shared/data/muscles.json). Use the exact IDs in `_shared/contract.ts`.
 4. `_shared/` wins over the mockups. The mockups show the look only. Their exercises and numbers are old.
 5. Add to the code in `app/`. Do not start over or rewrite another stage's work.
 6. No paid services, login or tracking.

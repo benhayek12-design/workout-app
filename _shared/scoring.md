@@ -14,6 +14,10 @@
 - The numbers live in `data/settings.json`. Read them from there. Do not type them into code.
 - Never save a score. Work it out from the log each time.
 
+## Muscle IDs
+
+Score the 25 IDs in [muscles.json](data/muscles.json) independently. Keep `forearm_flexors`, `forearm_extensors` and `brachioradialis` separate. Likewise, keep `outer_quads` separate from `quads` and `ankles_feet` separate from `calves` and `shins`. David and Muscle use identical scores. Body choice and review marks never enter the calculation.
+
 ## Sets for each mode
 
 | Exercise | High rep | High intensity |

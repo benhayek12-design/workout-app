@@ -3,6 +3,8 @@
 One job: make the Plan tab work from choosing a plan to red muscles.
 
 ## Inputs
+- Reference (every run): [David, Muscle and the shared muscle rules](../../_shared/characters.md)
+- Reference (every run): `../../_shared/data/muscles.json`
 - Working (this run): `../02_exercise-cards/output/check.md`
 - Working (this run): `../03_scoring-and-storage/output/check.md`
 - Working (this run): `../../app/src/lib/`
@@ -21,7 +23,7 @@ Do NOT load: the `mesh` files, `storage.ts` internals beyond its functions, stag
 3. Build the plan picker: list, body preview, switch, weekdays, Use this plan. Show Build my own as coming soon.
 4. Build the Plan tab: switch, days, sets and reps, warm-up reminder, checkboxes, and the shared exercise card.
 5. Log on check and remove on uncheck, using `lib/storage.ts`.
-6. Connect Week on the Body tab to this week's scores.
+6. Connect Week on the Body tab to this week's scores. The plan preview and Week use the saved David or Muscle choice and the same 25 IDs. Use `levelColor()` for matching red shades outside the viewer.
 7. Add Change plan.
 
 ## Outputs
@@ -29,4 +31,4 @@ Do NOT load: the `mesh` files, `storage.ts` internals beyond its functions, stag
 - `check.md` -> `output/`
 
 ## Check
-`npm test` and `npm run build` pass. On High rep, Ben checks 4 sets of pull-ups and 3 of cable rows. The lats score 5.8 and turn red. Unchecking both turns the body grey. After closing and reopening the app, the plan and boxes are still there. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.
+`npm test` and `npm run build` pass. On High rep, Ben checks 4 sets of pull-ups and 3 of cable rows. The lats score 5.8, Upper forearms 1.4 and Inner forearms 1.2. Outer forearms stays at zero. Switch statues and verify that the same groups show the same levels. Check Outer quads and Ankles and feet in a full plan preview. Unchecking both turns the body grey. After closing and reopening the app, the plan and boxes are still there. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.

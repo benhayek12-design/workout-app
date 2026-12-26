@@ -2,16 +2,17 @@
 
 Vite, React and TypeScript. The rules and the folder map are in [../_shared/tech.md](../_shared/tech.md).
 
-## Test the character branch
+## Test the Body tab
 
-Use `claude/amazing-darwin-zn55hn` for the current drafts. In `app/`, run `npm ci` then `npm run dev`. Open **Body → Muscle → Review** and check the [marked angles](../stages/01_body-tab/output/check.md). GitHub Pages follows `main`.
+[Open the current release](https://benhayek12-design.github.io/workout-app/). On **Body**, switch between David and Muscle, turn each statue and tap a muscle. Each statue has 25 selectable groups and its own viewing angles. Check the red at the chest, elbows, waist, knees and ankles.
+
+Use **Review** to inspect the unshaded statue, mark an angle and save a PNG. For the red overlay, take a screenshot before entering Review. Both statues are drafts. See the [release notes and comparisons](../stages/01_body-tab/output/check.md).
+
+Use `claude/amazing-darwin-zn55hn` for further changes. Run `npm ci`, `npm test` and `npm run build` in `app/` before publishing.
 
 ## Publish it on GitHub Pages
 
-The app is online at **https://benhayek12-design.github.io/workout-app/**. Every change to `main` publishes by itself:
-
-1. Only merge into `main` after Ben explicitly authorizes it. This runs the tests, builds the app and publishes it. It takes a few minutes.
-2. Open the **Actions** tab and wait for a green check on **Deploy to GitHub Pages**. If the tests or the build fail, the old version stays online.
+Only push to `main` with Ben’s explicit approval. Each push runs [Deploy to GitHub Pages](https://github.com/benhayek12-design/workout-app/actions/workflows/deploy.yml), which tests, builds and publishes `app/dist/`. Check that both the build and deploy jobs succeed. If the tests or build fail, the previous release stays online.
 
 This is already set up. If publishing ever stops working, check these two settings on github.com:
 
@@ -22,7 +23,7 @@ If the repository is ever renamed, change `base` in `vite.config.ts` to match.
 
 ## Add it to the iPhone Home Screen
 
-1. Open the address above in **Safari**.
+1. Open [Workout](https://benhayek12-design.github.io/workout-app/) in **Safari**.
 2. Tap the **Share** button. On newer versions of iOS, tap the **...** button first.
 3. Scroll down and tap **Add to Home Screen**.
 4. If you see **Open as Web App**, leave it on. Tap **Add**.

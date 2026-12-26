@@ -1,29 +1,34 @@
 # Character work · Stage 01
 
-Work only on `claude/amazing-darwin-zn55hn`. Leave `main` and the live site untouched until Ben explicitly approves. **Muscle and David are drafts.** Continue Muscle’s existing head and neck first. Female has not started.
+Ben likes David and Muscle and approved the current [Body tab](https://benhayek12-design.github.io/workout-app/) for publication. Keep both designs. Both statues are still drafts. Female has not started. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
 
 ## Inputs
 
-- Start with the **first entry only** in [output/check.md](output/check.md) and its [head views](references/muscle-head-abfabbf.jpg). Older checks are history.
+- Start with the **first entry only** in [output/check.md](output/check.md) and its comparison images. Older checks are history.
 - Design and rights — [characters](../../_shared/characters.md), [design](../../_shared/design.md), [credits](../../_shared/credits.md).
 - For implementation — `../../_shared/contract.ts`, `../../_shared/data/muscles.json`, `../../_shared/body/BodyViewer.js`, `../../_shared/body/BodyViewer.d.ts`.
 - For review controls if needed — `../../app/src/features/explore/StatueReview.tsx`, `../../app/src/features/explore/ReviewPad.tsx`, `../../app/src/features/explore/review.ts`.
 
 Read and write the large mesh files by script only. Never paste their contents into chat.
 
-## Continue Muscle
+## Preserve the current statues
+
+- Use each statue’s existing mesh. Both share the marble material, lighting, 25 muscle IDs and red scale. Their weight maps and viewing angles follow their individual poses.
+- Keep taps and highlights aligned. The viewer interpolates primary and secondary group weights on the visible triangle. Only a tap outside the silhouette gets near-miss assistance. Check the three forearm regions separately, plus Outer quads and Ankles and feet. Keep the front of the shorts neutral. Outer hips and glutes are selectable on the sides and back.
+- Edit the source in `_shared/body/` first and copy the changed files exactly to `app/src/body/`. Preserve credits and unrelated details. Run the checks below, show matched views and stop for review.
+
+## When refining Muscle’s head
 
 1. Use the existing `mesh-muscle.js`. Ben chose concept 2, SMK KAS224 without club or lion. Scan selection is complete. The sides and hidden areas were reconstructed.
-2. Reproduce the marked views before editing. Review shows degrees. Pass radians to `setReview` using `yaw = degrees * Math.PI / 180`. The comparison image uses a 408 × 498 canvas, zoom 4.55, x 0 and y 1.625. Use the zoom values in the review table for the phone comparison.
+2. Reproduce the marked views before editing. Review shows degrees. Pass radians to `setReview` using `yaw = degrees * Math.PI / 180`. The comparison image uses a 408 × 498 canvas, zoom 4.55, x 0 and y 1.625. For the [phone comparison](references/muscle-head-phone.jpg), use 337° at 5.6× and 328° and 48° at 2.9×.
 3. Check the face, jaw underside and throat in rotation. Make local changes and check normals and baked shadows around the edits. Preserve curls, front proportions and the rest of the statue. Avoid smoothing the entire scan or shrinking the whole head and neck. Keep David unchanged.
 4. Preserve both statues’ carved shorts, shared marble grain and lighting. The still view can render up to 3,840 pixels tall internally. This improves edges but cannot restore missing carved detail.
-5. Edit the source in `_shared/body/` first. Copy changed files to `app/src/body/` exactly. Preserve group assignments, per-body `faceAngle` values and credits. Run the checks below, show matching views and stop for review.
 
 ## Check
 
 - In `app/`, run `npm test` and `npm run build`. Verify closed surfaces, valid indices and no new intersections. Check all 25 muscle taps and highlight boundaries, especially the neck, chest and feet.
 - Compare the marked angles before and after with the same camera and lighting. Inspect the front, both profiles, rear and a full turn at phone size and zoomed in. Check the fallback without the optional texture and compare David with his previous view.
-- Let Ben test the branch using **Body → Muscle → Review**. Rotate, move, pinch or use the zoom buttons up to 10×. Draw in color. Tap a marked angle to return to it and save each PNG before reloading. Attach the images manually.
+- Test the red on the Body tab for both statues. Take screenshots there. **Review** hides the red while you inspect the statue. Rotate, move, pinch or use the zoom buttons up to 10×. Draw in color. Tap a marked angle to return to it and save each PNG before reloading. Attach the images manually.
 - Record what changed and what remains at the top of `output/check.md`. Keep the first line `fail: <why>` while review is open. Update the [status table](../../_shared/characters.md) only for confirmed changes. Passing tests alone never finalizes a statue. Wait for Ben before moving on.
 
 ## Mesh format
@@ -46,7 +51,7 @@ After edits to positions, normals or triangles, regenerate the shadows with `ble
 
 1. Show up to three suitable free scans with front and back images, source links, licenses verified on the original pages and a list of areas needing reconstruction. Stop for Ben’s choice.
 2. Render the raw scan beside David in grey. Check its sharpness first. Remove props, adjust the pose locally, trace all 25 muscle areas and assign each viewing angle in `muscles.json`.
-3. For Female, add `female` to `BodyId` in `contract.ts` and copy to `app/src/types.ts`. Add `mesh-female.js`, then update the viewer, `BodyTab.tsx`, `bodyChoice.ts` and tests. Keep shared files and app copies in sync.
+3. For Female, add `female` to `BodyId` in `contract.ts` and copy to `app/src/types.ts`. Add `mesh-female.js`, then update the viewer, `BodyTab.tsx`, `bodyChoice.ts` and tests including `muscles.test.ts` and `copies.test.ts`. Keep shared files and app copies in sync.
 4. Update `_shared/credits.md`, `README.md`, `app/README.md` and `app/index.html`. Run the checks above for the new character.
 
 <details>

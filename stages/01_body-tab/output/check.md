@@ -1,4 +1,27 @@
-fail: Muscle and David are drafts awaiting Ben’s review of the muscle highlights, marble and Muscle’s head. Female has not started.
+fail: Stage 01 remains open for Ben’s iPhone checks and final character review. Publication of both drafts is approved.
+
+## Body tab release · December 26, 2026
+
+[Open the app in Safari](https://benhayek12-design.github.io/workout-app/). Ben likes **David** and **Muscle** and approved publishing both to `main`. Keep the two current designs for future work. The reviewed app code is at `0a2fe6a`. Female has not started. Continue on `claude/amazing-darwin-zn55hn` and get approval for the next release.
+
+| Included in this release | Before and after |
+|---|---|
+| Muscle’s eyes, jaw and neck with the existing front proportions | [Six angles](../references/muscle-head-comparison.jpg) and [phone views](../references/muscle-head-phone.jpg) |
+| Shared marble, light and rotating shadows | [Upper bodies](../references/marble-busts.jpg), [faces](../references/marble-faces.jpg) and [full figures](../references/marble-figures.jpg) |
+| Separate muscle maps and taps on the visible surface | [Upper body](../references/highlights-upper.jpg) and [lower body](../references/highlights-lower.jpg) |
+
+**Across all six stages**, use the [shared muscle rules](../../../_shared/characters.md) and [25 muscle IDs](../../../_shared/data/muscles.json). David and Muscle use the same names and scores, with a different viewing angle for each statue where needed. Keep Inner forearms, Outer forearms, Upper forearms, Outer quads and Ankles and feet distinct. The exercise cards, tracking, plans and offline screens are future work.
+
+**Checks.** A clean install, all 34 tests and the production build passed. The shared data check covered 38 exercises, 73 pictures and four plans in both modes. All eight plan and mode combinations cover all 25 groups. Earlier mobile Chromium testing covered 50 selections, 800 boundary samples, 18 neutral spots, rotation, texture fallback, markup and PNG export. Vite still warns about the separately loaded Muscle file. David’s existing mesh irregularities are unchanged.
+
+**Open checks.** On an iPhone, verify smooth rotation, no tilt on vertical swipes, and correct labels and outlines for chest, lats, quads and calves on both statues. Capture the red on **Body**. Use **Review** for the unshaded stone and save each marked PNG before reloading. Ben has not yet confirmed the stage check or finalized either statue.
+
+---
+
+## Previous reviews
+
+The notes below record earlier drafts and approval status at the time.
+
 
 ## Muscle and David · Red highlights · December 26, 2026
 

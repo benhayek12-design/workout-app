@@ -11,7 +11,9 @@ The flow in one line: body, then cards and scoring, then the plan, then extras, 
 | [05_custom-plans](stages/05_custom-plans/CONTEXT.md) | edit plans, swap, build your own | 04 |
 | [06_history-and-offline](stages/06_history-and-offline/CONTEXT.md) | past weeks, backup, offline use | 05 |
 
-Stage 01 is open. Continue [Muscle’s head and neck](stages/01_body-tab/characters.md) first. Muscle and David are both drafts. Female has not started.
+The [Body tab](https://benhayek12-design.github.io/workout-app/) is published from `main`. Stage 01 stays open for Ben’s iPhone review. Muscle and David remain drafts. Female has not started. Use the [latest review](stages/01_body-tab/output/check.md) and [character guide](stages/01_body-tab/characters.md) for follow-up work.
+
+All six stages use [David, Muscle and the shared muscle rules](_shared/characters.md). The [25 muscle IDs](_shared/data/muscles.json) stay the same across taps, exercise cards, scoring, plans, history and offline use.
 
 Stages 02 and 03 can run at the same time with two different AIs. They touch different files.
 

@@ -1,14 +1,32 @@
-# Characters - the three bodies
+# Characters and muscles across all six stages
 
-Two statues are selectable on the Body tab. **Neither is final.** Follow the [character instructions](../stages/01_body-tab/characters.md) and start with [Muscle’s head review](../stages/01_body-tab/output/check.md).
+Ben likes **David** and **Muscle** and approved publishing both on the Body tab. Keep their current designs, poses, shorts, shared marble finish and lighting as the starting point for future work. Both remain drafts. See the [release and review notes](../stages/01_body-tab/output/check.md) and [character guide](../stages/01_body-tab/characters.md).
 
 | Character | Button and `BodyId` | File | Status |
 |---|---|---|---|
-| The statue of David | David, `david` | `mesh.js` | Draft. Short trunks and marble finish await review. Leave unchanged during the Muscle pass. |
-| A very muscular male statue | Muscle, `muscle` | `mesh-muscle.js` | Draft. Version 2 chosen. Face, jaw and neck still need work. |
-| A female statue | Female, `female` | `mesh-female.js` | to do. Nothing is built yet |
+| Michelangelo’s David | David, `david` | `mesh.js` | Published draft. Preserve his original stance and tilted waist. |
+| Lansdowne Hercules, concept 2 | Muscle, `muscle` | `mesh-muscle.js` | Published draft. Keep the revised eyes, jaw, neck and front proportions. |
+| Female statue | Female, `female` | `mesh-female.js` | Planned. No model or button yet. |
 
-David is the default. The app remembers the last selection when storage is available. Add `female` to `BodyId` and show its button only when its file is ready.
+David is the default. Use the saved choice from `bodyChoice.ts` on every screen that draws a body. The choice stays on the device. Add `female` to `BodyId` and show its button only when the model is ready.
+
+## Shared muscle data
+
+Use [muscles.json](data/muscles.json) for all 25 names, IDs and viewing angles. [The contract](contract.ts) defines `MuscleId` and `BodyId`. Join exercises, highlights, scores and history by muscle ID. The two meshes can order their groups differently from the JSON list. Use `faceAngle[body]` in radians when turning a statue. Switching statues keeps the selected muscle and scores.
+
+The original blueprint grouped the forearms together and omitted two lower-body groups. Keep these five entries distinct throughout the app.
+
+| Label | Muscle ID | Exercises that target it as their main muscle |
+|---|---|---|
+| Inner forearms | `forearm_flexors` | Wrist curl, Farmer's walk |
+| Outer forearms | `forearm_extensors` | Reverse wrist curl |
+| Upper forearms | `brachioradialis` | Cross-body hammer curl, Reverse curl |
+| Outer quads | `outer_quads` | Hack squat |
+| Ankles and feet | `ankles_feet` | Single-leg calf raise, Heel-to-toe walk |
+
+There are 38 exercises, 73 pictures and four ready-made plans. Each plan covers all 25 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
+
+The two statues have separately traced red regions. The front of the shorts, hands, kneecaps and base stay neutral. Outer hips and glutes can be selected on the sides and back of the shorts. Tapping uses the visible surface and the same group weights as the red overlay. Use the shared viewer for exercise cards, plan previews, weekly totals and history.
 
 ## Rules for all three
 
@@ -21,11 +39,11 @@ David is the default. The app remembers the last selection when storage is avail
 
 ## David
 
-Michelangelo's whole statue on its rock base. The sling and tree stump are gone, and his left arm is a mirrored copy of the right one, because Ben wanted both arms straight. The shorts follow the tilt of David’s hips and leave room for his hand. Keep his original stance. Both statues use the same marble grain and studio lighting.
+Michelangelo's whole statue on its rock base. The sling and tree stump are gone, and his left arm is a mirrored copy of the right one, because Ben wanted both arms straight. The shorts follow the tilt of David’s hips and leave room for his hand. Keep his original stance. Keep the highlights aligned with his shoulder and hip angles.
 
 ## Muscle
 
-Ben chose option 2, the no-props Lansdowne Hercules concept on black. The app background stays grey. The existing model uses [SMK’s public domain cast scan KAS224](https://open.smk.dk/artwork/image/KAS224) with a reconstructed upright pose. Preserve the relaxed hands, more defined muscles than David and front proportions. Aim for a natural, alert face with a neutral expression and crisp carved curls. The reconstructed profile needs checking through a full turn.
+Ben chose option 2, the no-props Lansdowne Hercules concept on black. The app background stays grey. The existing model uses [SMK’s public domain cast scan KAS224](https://open.smk.dk/artwork/image/KAS224) with a reconstructed upright pose. Preserve the relaxed hands, more defined muscles than David and front proportions. Aim for a natural, alert face with a neutral expression and crisp carved curls. Check the reconstructed profile through a full turn after any head edit.
 
 ## Female
 
