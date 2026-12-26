@@ -2,7 +2,7 @@
 
 [Open the iPhone review build in Safari](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) to test the latest uploaded draft. Anyone with the link can open it without signing in. If you see “You don’t have access to this portal”, close the old preview and use this link. Save it as your review bookmark.
 
-[Open the approved release](https://benhayek12-design.github.io/workout-app/) for the version on `main`. The two sites remember your character separately. Both have **David**, **Muscle**, **Female** and **Gym Girl**. Stage 01 is open for iPhone review. Stages 02 to 06 have not started.
+[Open the approved release](https://benhayek12-design.github.io/workout-app/) for the version on `main`. The two sites remember your character separately. In the review build, choose **David**, **Hercules**, **Female** or **Gym Girl**. Older builds call Hercules **Muscle**. Stage 01 is open for iPhone review. Stages 02 to 06 have not started.
 
 ## Test the Body tab
 
@@ -11,7 +11,7 @@
 3. Tap the chest, lats, quads and calves on each statue. Check the name, the angle and the red outline. Try the edges where the shoulders meet the upper arms and where the shins meet the calves. The middle of the shorts should stay clear. Switch characters and check that the same muscle remains selected.
 4. To report a highlight issue, take a screenshot on the Body tab. Note the statue and muscle. **Review** hides the red so you can inspect the stone and draw corrections. Save each marked angle as a PNG before reloading. Attach your screenshots or PNGs to the chat.
 
-For Muscle’s jaw, open **Review** and turn to **344°**. For Gym Girl’s top and shorts, select **Back** before opening **Review**. The [release notes](stages/01_body-tab/output/check.md) link to matching views of the characters and highlights.
+For Hercules’ jaw, open **Review** and turn to **344°**. For Gym Girl’s top and shorts, select **Back** before opening **Review**. The [release notes](stages/01_body-tab/output/check.md) link to matching views of the characters and highlights.
 
 ## Continue in another chat
 

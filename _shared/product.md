@@ -2,7 +2,7 @@
 
 ## What is available
 
-The Body tab lets users rotate and annotate David, Muscle, Female or Gym Girl and tap any of 28 muscle groups. Use all four designs on future screens. The [shared character and muscle guide](characters.md) lists the separate forearm and lower-leg groups. Exercise cards, weekly scoring, plans and history are scheduled for later stages.
+The Body tab lets users rotate and annotate David, Hercules, Female or Gym Girl and tap any of 28 muscle groups. Use all four designs on future screens. The [shared character and muscle guide](characters.md) lists the separate forearm and lower-leg groups. Exercise cards, weekly scoring, plans and history are scheduled for later stages.
 
 ## Body tab
 

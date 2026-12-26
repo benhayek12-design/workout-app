@@ -104,9 +104,10 @@ test('review hides workout shading, uses the existing viewer and restores the se
   const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   try {
     await open();
-    await chooseCharacter('Muscle');
+    await chooseCharacter('Hercules');
     tapMuscle('chest');
     await press('Review');
+    expect(page.querySelector('.review-header h1')?.textContent).toBe('Hercules 0°');
     expect(viewer.setLevels).toHaveBeenLastCalledWith({});
     expect(viewer.setReview).toHaveBeenLastCalledWith({ x: 0, y: 0.9, zoom: 1, yaw: 0 }, false);
     expect(page.querySelector('.review-pad')).not.toBeNull();
@@ -132,7 +133,7 @@ test('the character icon reveals all four names and marks only the current chara
   await togglePicker();
   expect(picker().getAttribute('aria-expanded')).toBe('true');
   const choices = page.querySelectorAll('[aria-label="Characters"] button');
-  expect([...choices].map(b => b.textContent)).toEqual(['David', 'Muscle', 'Female', 'Gym Girl']);
+  expect([...choices].map(b => b.textContent)).toEqual(['David', 'Hercules', 'Female', 'Gym Girl']);
   expect([...choices].map(b => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
   expect(loadBody).toHaveBeenCalledExactlyOnceWith('david');
 
@@ -162,15 +163,16 @@ test('the icon, an outside tap and Escape dismiss the choices without changing t
   expect(loadBody).toHaveBeenCalledExactlyOnceWith('david');
 });
 
-test('the app opens with David and remembers a switch to the muscle body', async () => {
+test('the app opens with David and remembers a switch to Hercules', async () => {
   await open();
   expect(shape()).toBe('david');
   expect(picker().getAttribute('aria-label')).toContain('David');
   expect(loadBody).not.toHaveBeenCalledWith('muscle'); // not downloaded until it is picked
 
-  await chooseCharacter('Muscle');
+  await chooseCharacter('Hercules');
   expect(shape()).toBe('muscle');
-  expect(picker().getAttribute('aria-label')).toContain('Muscle');
+  expect(localStorage.getItem('body')).toBe('muscle');
+  expect(picker().getAttribute('aria-label')).toContain('Hercules');
   expect(page.querySelectorAll('canvas')).toHaveLength(1);
 
   act(() => root.unmount());
@@ -178,6 +180,7 @@ test('the app opens with David and remembers a switch to the muscle body', async
   loadBody.mockClear();
   await open();
   expect(shape()).toBe('muscle');
+  expect(picker().getAttribute('aria-label')).toBe('Choose character, Hercules selected');
   expect(loadBody).not.toHaveBeenCalledWith('david');
 });
 
@@ -212,7 +215,7 @@ test('an unknown saved body falls back to David', async () => {
 test('switching bodies keeps the muscle and turns to its angle on the new body', async () => {
   await open();
   tapMuscle('side_delts');
-  await chooseCharacter('Muscle');
+  await chooseCharacter('Hercules');
   expect(title()).toBe('Side shoulders');
   expect(viewer.setLevels).toHaveBeenLastCalledWith({ side_delts: 1 });
   expect(createBodyViewer.mock.lastCall![2].yaw).toBe(-1.3);
@@ -225,7 +228,7 @@ test('a slow download is ignored once the user picks the other body', async () =
   loadBody.mockImplementationOnce(() => new Promise((done) => (arrive = done)));
   await open();
   expect(page.textContent).toContain('Loading the body');
-  await chooseCharacter('Muscle');
+  await chooseCharacter('Hercules');
   expect(page.textContent).not.toContain('Loading the body');
   await act(async () => arrive('david'));
   expect(createBodyViewer).toHaveBeenCalledTimes(1);
@@ -235,11 +238,11 @@ test('a slow download is ignored once the user picks the other body', async () =
 test('a failed download shows the list, and another tap tries again', async () => {
   await open();
   loadBody.mockRejectedValueOnce(new Error('offline'));
-  await chooseCharacter('Muscle');
+  await chooseCharacter('Hercules');
   expect(page.textContent).toContain('The body did not load');
   expect(page.querySelectorAll('.muscle-list li')).toHaveLength(28);
   expect(picker()).toBeNull();
-  await press('Muscle');
+  await press('Hercules');
   expect(page.querySelector('.muscle-list')).toBeNull();
   expect(shape()).toBe('muscle');
 });

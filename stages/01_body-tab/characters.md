@@ -1,6 +1,6 @@
 # Character work · Stage 01
 
-Ben approved the [Body tab](https://benhayek12-design.github.io/workout-app/) release with David, Muscle, Female and Gym Girl. Keep the [bottom-left character picker](references/character-picker.png) and start from these four published drafts. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
+The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statues. Use the names David, Hercules, Female and Gym Girl. Keep the [bottom-left character picker](references/character-picker.png) and start from these four published drafts. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
 
 ## Inputs
 
@@ -18,7 +18,7 @@ Read and write the large mesh files by script only. Never paste their contents i
 - Keep taps and highlights aligned. The viewer interpolates primary and secondary group weights on the visible triangle. Only a tap outside the silhouette gets near-miss assistance. Check the three forearm regions separately, plus Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Keep the middle of the shorts neutral. Hip flexors sits on the front outer side of each hip. Outer hips and glutes are selectable on the sides and back.
 - Edit the source in `_shared/body/` first and copy the changed files exactly to `app/src/body/`. Preserve credits and unrelated details. Run the checks below, show matched views and stop for review.
 
-## When refining Muscle’s head
+## When refining Hercules’ head
 
 1. Use the existing `mesh-muscle.js`. Ben chose concept 2, SMK KAS224 without club or lion. Scan selection is complete. The sides and hidden areas were reconstructed.
 2. Check the jaw head-on at 344° and compare 326° and 49° at 3.8× against the [published views](references/muscle-symmetry-phone.jpg). Reproduce the marked views before editing. Review shows degrees. Pass radians to `setReview` using `yaw = degrees * Math.PI / 180`. The comparison image uses a 408 × 498 canvas, zoom 4.55, x 0 and y 1.625. For the [phone comparison](references/muscle-head-phone.jpg), use 337° at 5.6× and 328° and 48° at 2.9×.

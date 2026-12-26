@@ -4,7 +4,7 @@ const KEY = 'body';
 
 export const BODIES: { id: BodyId; label: string }[] = [
   { id: 'david', label: 'David' },
-  { id: 'muscle', label: 'Muscle' },
+  { id: 'muscle', label: 'Hercules' },
   { id: 'female', label: 'Female' },
   { id: 'gym_girl', label: 'Gym Girl' },
 ];

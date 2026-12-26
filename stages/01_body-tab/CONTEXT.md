@@ -1,6 +1,6 @@
 # 01_body-tab - set up the app and show the 3D body
 
-Ben approved the [character picker](references/character-picker.png) on the [Body tab](https://benhayek12-design.github.io/workout-app/) for David, Muscle, Female and Gym Girl. Keep all four designs, the shared marble finish and the separate muscle maps. Stage 01 remains open for the iPhone check.
+Use the approved [character picker](references/character-picker.png) on the [Body tab](https://benhayek12-design.github.io/workout-app/) for David, Hercules, Female and Gym Girl. Keep all four designs, the shared marble finish and the separate muscle maps. Stage 01 remains open for the iPhone check.
 
 For further character work, follow [characters.md](characters.md) and the [latest check](output/check.md). The setup steps below describe the existing app.
 

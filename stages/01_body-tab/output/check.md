@@ -1,4 +1,14 @@
-fail: David’s second foot and underarm revision and the recent Gym Girl, Muscle and Female changes await Ben’s iPhone review. Stage 01 remains open.
+fail: Stage 01 awaits Ben’s iPhone review of Hercules’ new name and the four statues.
+
+## Hercules display name · December 26, 2026
+
+On the [iPhone review site](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/), open **Body** and tap the person icon. Choose **Hercules**, reload and check that he stays selected. Open **Review** and save a view. The heading, PNG caption and filename should all say **Hercules**.
+
+The [earlier picker](../references/character-picker.png) and older notes call him **Muscle**. His saved ID remains `muscle`. The model, muscle map, viewing angles and the other characters are unchanged.
+
+All 43 tests passed, including selection, reload, Review and download retry. Both builds, TypeScript and the data checks passed. Checked the PNG caption and filename at 61°, 261°, 77° and 274° with a simulated canvas.
+
+---
 
 ## David’s toe separation, foot length and underarm · December 26, 2026
 
