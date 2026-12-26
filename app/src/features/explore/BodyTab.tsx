@@ -3,6 +3,7 @@ import { BodyView, type BodyFailure } from '../../body/BodyView';
 import type { BodyViewer } from '../../body/BodyViewer.js';
 import { Icon, StatueReview } from './StatueReview';
 import type { ReviewDraft } from './review';
+import { BODIES } from '../../lib/bodyChoice';
 import muscleData from '../../data/muscles.json';
 import type { BodyId, Muscle, MuscleId } from '../../types';
 import './BodyTab.css';
@@ -10,10 +11,6 @@ import './BodyTab.css';
 const MUSCLES = muscleData as Muscle[];
 const FRONT = 0;
 const BACK = Math.PI;
-const BODIES: { id: BodyId; label: string }[] = [
-  { id: 'david', label: 'David' },
-  { id: 'muscle', label: 'Muscle' },
-];
 
 interface BodyTabProps {
   selected: MuscleId | null;
@@ -43,7 +40,7 @@ export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: B
     setFailure(null); // also lets a second tap try the download again
     if (id === body) return;
     onBody(id);
-    // The two bodies stand differently, so the same muscle needs its own angle on each.
+    // Each pose has its own viewing angle for the selected muscle.
     setTurn((last) => ({ angle: muscle?.faceAngle[id] ?? last.angle }));
   }
 
@@ -68,7 +65,7 @@ export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: B
         <div className="muscle-list">
           {failure === 'download' && (
             <>
-              <p>The body did not load. Check your internet, then tap David or Muscle to try again.</p>
+              <p>The body did not load. Check your internet, then tap a body to try again.</p>
               {bodyButtons}
             </>
           )}

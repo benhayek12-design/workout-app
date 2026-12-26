@@ -6,9 +6,10 @@ Ben likes **David** and **Muscle** and approved publishing both on the Body tab.
 |---|---|---|---|
 | Michelangelo’s David | David, `david` | `mesh.js` | Published draft. Preserve his original stance and tilted waist. |
 | Lansdowne Hercules, concept 2 | Muscle, `muscle` | `mesh-muscle.js` | Published draft. Keep the revised eyes, jaw, neck and front proportions. |
-| Female statue | Female, `female` | `mesh-female.js` | Planned. No model or button yet. |
+| Marble Athlete with a bun | Female, `female` | `mesh-female.js` | Stage 01 review draft. Gathered shorts. |
+| Marble Athlete with a ponytail | Gym Girl, `gym_girl` | `mesh-gym-girl.js` | Stage 01 review draft. Scoop back and fitted shorts. |
 
-David is the default. Use the saved choice from `bodyChoice.ts` on every screen that draws a body. The choice stays on the device. Add `female` to `BodyId` and show its button only when the model is ready.
+David is the default. Use the saved choice from `bodyChoice.ts` on every screen that draws a body. The choice stays on the device.
 
 ## Shared muscle data
 
@@ -29,15 +30,15 @@ The original blueprint grouped the forearms together and omitted two lower-body 
 
 There are 68 exercises, 132 pictures and four ready-made plans. Each plan covers all 28 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
 
-The two statues have separately traced red regions. Hands, kneecaps, the base and the middle of the shorts stay neutral. Hip flexors is a slanted area on the front outer side of each hip. Outer hips and glutes can be selected on the sides and back of the shorts. Tapping uses the visible surface and the same group weights as the red overlay. Use the shared viewer for exercise cards, plan previews, weekly totals and history.
+Each statue has its own red regions. Hands, kneecaps, the base and the middle of the shorts stay neutral. Hip flexors is a slanted area on the front outer side of each hip. Outer hips and glutes can be selected on the sides and back of the shorts. Tapping uses the visible surface and the same group weights as the red overlay. Use the shared viewer for exercise cards, plan previews, weekly totals and history.
 
-## Rules for all three
+## Rules for all four
 
 - **Free to use.** The scan must be public domain, CC0, CC BY or CC BY-SA. Not NC (non-commercial), ND (no changes), personal use only, or unclear. Check the license on the scan's own page.
 - **Real carved stone.** It must look like a statue, not clay. Keep the sharp edges, hair, face and muscle lines of the scan. No smooth or plain face.
 - **No props.** Keep the stone base. Remove clubs, animal skins, drapery and supports. David and Muscle wear short carved athletic trunks with a gathered waistband and split hems, inspired by Muay Thai shorts.
 - **Standing straight.** Not leaning. Both arms hang down and away from the body, so every muscle can be seen and tapped.
-- **Not sexual.** The groin is smooth on all three. The chest of the female statue is smooth or covered.
+- **Not sexual.** Keep the groin smooth and the female athletes’ chests covered.
 - **Same 28 muscles** from `data/muscles.json`. The red follows the carved muscle lines.
 
 ## David
@@ -48,6 +49,6 @@ Michelangelo's whole statue on its rock base. The sling and tree stump are gone,
 
 Ben chose option 2, the no-props Lansdowne Hercules concept on black. The app background stays grey. The existing model uses [SMK’s public domain cast scan KAS224](https://open.smk.dk/artwork/image/KAS224) with a reconstructed upright pose. Preserve the relaxed hands, more defined muscles than David and front proportions. Aim for a natural, alert face with a neutral expression and crisp carved curls. Check the reconstructed profile through a full turn after any head edit.
 
-## Female
+## Female and Gym Girl
 
-Ben has only asked for a female statue. The app needs bare arms, legs, stomach and back to show the muscles. A statue with missing arms or cloth over the legs, like the Venus de Milo, does not work without a lot of made-up parts.
+Ben supplied both Marble Athlete GLBs. Female has a bun, a V-back top and gathered shorts. Gym Girl has a high ponytail, narrow straps, a low scoop back and a raised waistband and hems. Use their own muscle maps and angles. The optional hair relief can fail to load without affecting the marble shader or the muscle picker. See [credits](credits.md) before publishing.

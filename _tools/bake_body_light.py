@@ -2,11 +2,13 @@
 
 Run from the repository root with Blender's bundled Python and NumPy:
 blender -b --factory-startup --python-exit-code 1 --python _tools/bake_body_light.py
+Append e.g. -- mesh-female.js mesh-gym-girl.js to bake only those statues.
 Copy the changed modules to app/src/body/ after checking the results.
 """
 
 import base64
 import json
+import sys
 from pathlib import Path
 
 from mathutils import Vector
@@ -92,5 +94,9 @@ def bake(path):
 
 
 if __name__ == "__main__":
-    for name in ("mesh-muscle.js", "mesh.js"):
+    models = {path.name for path in BODY.glob("mesh*.js")}
+    selected = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sorted(models)
+    if not selected or not set(selected) <= models:
+        raise ValueError(f"Choose one or more of {sorted(models)}")
+    for name in selected:
         bake(BODY / name)

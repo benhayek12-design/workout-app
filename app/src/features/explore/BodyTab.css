@@ -37,7 +37,7 @@
 .turn-buttons,
 .body-buttons {
   position: absolute;
-  bottom: 20px;
+  bottom: 8%;
   display: grid;
   gap: 8px;
 }
@@ -48,6 +48,33 @@
 
 .body-buttons {
   left: 16px;
+}
+
+/* Keep the four choices clear of the lower legs on narrow screens. */
+.body-tab > .body-buttons .button {
+  padding-inline: 10px;
+}
+
+@media (max-width: 399px) {
+  .body-tab > .body-buttons {
+    left: 8px;
+  }
+
+  .turn-buttons {
+    right: 8px;
+  }
+
+  .body-tab > .body-buttons .button,
+  .turn-buttons .button {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+
+@media (max-height: 450px) {
+  .body-tab > .body-buttons {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* Shown only when the 3D body cannot be shown. */

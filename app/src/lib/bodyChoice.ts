@@ -2,11 +2,19 @@ import type { BodyChoice, BodyId } from '../types';
 
 const KEY = 'body';
 
+export const BODIES: { id: BodyId; label: string }[] = [
+  { id: 'david', label: 'David' },
+  { id: 'muscle', label: 'Muscle' },
+  { id: 'female', label: 'Female' },
+  { id: 'gym_girl', label: 'Gym Girl' },
+];
+
 /** Remembers which 3D body the user picked. If the phone blocks saving, the choice lasts until the app closes. */
 export const bodyChoice: BodyChoice = {
   getBody() {
     try {
-      return localStorage.getItem(KEY) === 'muscle' ? 'muscle' : 'david';
+      const saved = localStorage.getItem(KEY);
+      return BODIES.find(({ id }) => id === saved)?.id ?? 'david';
     } catch {
       return 'david';
     }

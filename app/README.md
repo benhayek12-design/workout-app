@@ -4,9 +4,9 @@ Vite, React and TypeScript. The rules and the folder map are in [../_shared/tech
 
 ## Test the Body tab
 
-[Open the current release](https://benhayek12-design.github.io/workout-app/). On **Body**, switch between David and Muscle, turn each statue and tap a muscle. Each statue has 28 selectable groups and its own viewing angles. Check the red at the chest, elbows, waist, knees and ankles.
+[Open the current release](https://benhayek12-design.github.io/workout-app/). The release has David and Muscle. For the two new characters, run the review branch [locally](#run-it-on-a-computer). On **Body**, select **Female** or **Gym Girl**, turn the statue and tap a muscle. Each statue has 28 selectable groups and its own viewing angles. Check the red at the chest, elbows, waist, knees and ankles.
 
-Use **Review** to inspect the unshaded statue, mark an angle and save a PNG. For the red overlay, take a screenshot before entering Review. Both statues are drafts. See the [release notes and comparisons](../stages/01_body-tab/output/check.md).
+Use **Review** to inspect the unshaded statue, mark an angle and save a PNG. For the red overlay, take a screenshot before entering Review. Choose **Gym Girl → Back → Review** to check the scoop, waistband and hems. All four statues are drafts. See the [release notes and comparisons](../stages/01_body-tab/output/check.md).
 
 Use `claude/amazing-darwin-zn55hn` for further changes. Run `npm ci`, `npm test` and `npm run build` in `app/` before publishing.
 
@@ -52,5 +52,6 @@ To see it on an iPhone on the same Wi-Fi, use `npm run dev -- --host` and open t
 - David body made from [a scan of Michelangelo's David](https://commons.wikimedia.org/wiki/File:David_%28Michelangelo%29.stl) by Scan the World, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: simplified, groin smoothed, sling and tree stump removed, left arm replaced by a mirrored right arm, muscle areas added, short split-hem trunks fitted to the pose.
 - Muscle areas on the David body adapted from BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan.
 - Muscle uses the public domain [Lansdowne Hercules scan, KAS224](https://open.smk.dk/artwork/image/KAS224) from SMK, National Gallery of Denmark. The head and body contours were adapted for a new upright pose. The club and lion were removed. The limbs, shorts, base and 28 muscle areas were rebuilt for this design.
+- Female and Gym Girl are Ben’s Marble Athlete models, created with [Meshy](https://www.meshy.ai/). Both have new facial and hair detail, marble shading and 28 mapped muscle areas. Gym Girl’s back, top and shorts were reshaped.
 
 The rules for using them are in [../_shared/credits.md](../_shared/credits.md).

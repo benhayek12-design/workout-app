@@ -10,8 +10,8 @@ export type MuscleId =
 
 export type EquipmentId = 'dumbbells' | 'bench' | 'cable' | 'machine' | 'pull_up_bar' | 'barbell' | 'dip_station';
 
-/** The 3D body the user picks on the Body tab. 'female' is added when its statue is built. See _shared/characters.md. */
-export type BodyId = 'david' | 'muscle';
+/** The 3D body the user picks on the Body tab. See _shared/characters.md. */
+export type BodyId = 'david' | 'muscle' | 'female' | 'gym_girl';
 
 /** The switch at the top of the Plan tab. */
 export type Mode = 'high_rep' | 'high_intensity';

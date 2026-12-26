@@ -2,7 +2,12 @@
 // See BodyViewer.d.ts for the functions. Do not add workout logic here.
 
 // Each body is its own download, so only the picked one is fetched.
-const SHAPES = { david: () => import('./mesh.js'), muscle: () => import('./mesh-muscle.js') };
+const SHAPES = {
+  david: () => import('./mesh.js'),
+  muscle: () => import('./mesh-muscle.js'),
+  female: () => import('./mesh-female.js'),
+  gym_girl: () => import('./mesh-gym-girl.js'),
+};
 
 // Decode the optional stone atlas once, even when several views request it.
 // Keep the original mesh usable if the browser cannot decode the texture.
@@ -49,7 +54,7 @@ void main() {
   gl_Position=vec4((q.x-v.w)*v.x,(q.y-v.z)*v.y,-q.z,1.);
 }`;
 
-// Both stones use the same light rig. Sample the grain in unrotated model
+// All statues use the same light rig. Sample the grain in unrotated model
 // space, so it sticks to the sculpture through the whole turn.
 const surface = (textured) => `
 #ifdef GL_FRAGMENT_PRECISION_HIGH

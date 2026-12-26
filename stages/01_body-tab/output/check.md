@@ -1,4 +1,21 @@
-fail: Stage 01 remains open for Ben’s iPhone checks and final character review. Publication of both drafts is approved.
+fail: Ben’s iPhone and visual review of Female and Gym Girl is pending. Keep these drafts off main.
+
+## Female and Gym Girl · Stage 01 review · December 26, 2026
+
+On **Body**, choose **Female** (bun) or **Gym Girl** (ponytail). Tap **Back → Review** for an unhighlighted view. Save marked PNGs before reloading. Check the red on Body before opening Review.
+
+[Front and back on the phone layout](../references/marble-athletes.jpg) · [Gym Girl before and after at 180° and 135°](../references/gym-girl-comparison.jpg) · [Muscle highlights](../references/marble-athletes-muscles.jpg)
+
+- Ben supplied two Meshy Marble Athlete GLBs with positions and triangles. Both now use the existing marble grain, light rig and red scale, with new normals, contact shadows and eight-angle shadows. Added shallow facial carving and optional hair relief. David and Muscle retain their original meshes. David remains the default.
+- Gym Girl’s top has a lower scoop, narrow straps and a raised band. The shorts have a curved waistband, center seam and fitted hems. The comparison uses the same camera and lighting for the original and revised surfaces.
+- Each new pose has its own 28 muscle regions and viewing angles. The hands, kneecaps, base and front center of the shorts stay neutral. Check the three forearm regions, Brachialis, Serratus anterior, hips and Outer quads on an iPhone. Some of the narrow targets are around 14 CSS pixels across on a 390 px screen.
+- Female has 42,978 vertices and 85,976 triangles. Gym Girl has 64,073 vertices and 128,150 triangles. Both are closed with consistent winding, valid indices, no collapsed faces and no overlapping triangle pairs found by Blender.
+- All 41 tests, TypeScript, the production build and the shared data check passed. In mobile Chromium the 112 muscle selections returned their expected labels. Checked both new figures at 15° intervals at 1× and 2.2×, without hair relief, and in Review through 10×. Verified saved choices, markup and PNG downloads. Checked layouts from 320 to 430 px wide and in landscape.
+- Only the chosen model downloads. Vite warns about the separate Gym Girl and Muscle files. The new compressed downloads are about 1.15 MB for Female and 1.64 MB for Gym Girl.
+
+Physical iPhone and Safari testing remains open. Confirm the [Meshy attribution terms](../../../_shared/credits.md) before public release. This review does not authorize a push to main.
+
+---
 
 ## Brachialis, Hip flexors and Serratus anterior added · waiting for Ben's iPhone check
 

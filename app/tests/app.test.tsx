@@ -1,6 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import muscles from '../src/data/muscles.json';
 import { App } from '../src/App';
 import type { MuscleId } from '../src/types';
 
@@ -133,6 +134,33 @@ test('the app opens with David and remembers a switch to the muscle body', async
   await open();
   expect(shape()).toBe('muscle');
   expect(loadBody).not.toHaveBeenCalledWith('david');
+});
+
+test.each([
+  ['Female', 'female'],
+  ['Gym Girl', 'gym_girl'],
+] as const)('%s loads on demand, keeps the muscle and is restored after reopening', async (label, id) => {
+  await open();
+  expect(loadBody).not.toHaveBeenCalledWith(id);
+  tapMuscle('lats');
+  await press(label);
+  expect(shape()).toBe(id);
+  expect(title()).toBe('Lats');
+  expect(viewer.setLevels).toHaveBeenLastCalledWith({ lats: 1 });
+  expect(createBodyViewer.mock.lastCall![2].yaw).toBe(muscles.find(m => m.id === 'lats')!.faceAngle[id]);
+
+  act(() => root.unmount());
+  root = createRoot(page);
+  loadBody.mockClear();
+  await open();
+  expect(loadBody).toHaveBeenCalledExactlyOnceWith(id);
+  expect(button(label).getAttribute('aria-pressed')).toBe('true');
+});
+
+test('an unknown saved body falls back to David', async () => {
+  localStorage.setItem('body', 'missing');
+  await open();
+  expect(shape()).toBe('david');
 });
 
 test('switching bodies keeps the muscle and turns to its angle on the new body', async () => {

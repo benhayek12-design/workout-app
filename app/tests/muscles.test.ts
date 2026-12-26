@@ -2,19 +2,18 @@ import { expect, test } from 'vitest';
 import exercises from '../src/data/exercises.json';
 import muscles from '../src/data/muscles.json';
 import plans from '../src/data/plans.json';
-import type { BodyId } from '../src/types';
+import { BODIES } from '../src/lib/bodyChoice';
 
 const ids = muscles.map(muscle => muscle.id).sort();
-const bodies: BodyId[] = ['david', 'muscle'];
 
-test('both statues have a viewing angle for each of the 28 distinct muscle groups', () => {
+test('all statues have a viewing angle for each of the 28 distinct muscle groups', () => {
   expect(new Set(ids).size).toBe(28);
   expect(ids).toHaveLength(28);
   expect(ids).toEqual(expect.arrayContaining([
     'forearm_flexors', 'forearm_extensors', 'brachioradialis', 'outer_quads', 'ankles_feet',
   ]));
   for (const muscle of muscles) {
-    for (const body of bodies) {
+    for (const { id: body } of BODIES) {
       expect(Number.isFinite(muscle.faceAngle[body]), muscle.id + ' / ' + body).toBe(true);
     }
   }

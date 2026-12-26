@@ -1,6 +1,6 @@
 # Character work · Stage 01
 
-Ben likes David and Muscle and approved the current [Body tab](https://benhayek12-design.github.io/workout-app/) for publication. Keep both designs. Both statues are still drafts. Female has not started. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
+Ben likes David and Muscle and approved the current [Body tab](https://benhayek12-design.github.io/workout-app/) for publication. Keep both designs. Female and Gym Girl are new Stage 01 review drafts from Ben’s Marble Athlete models. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
 
 ## Inputs
 
@@ -13,7 +13,7 @@ Read and write the large mesh files by script only. Never paste their contents i
 
 ## Preserve the current statues
 
-- Use each statue’s existing mesh. Both share the marble material, lighting, 28 muscle IDs and red scale. Their weight maps and viewing angles follow their individual poses.
+- Use each statue’s existing mesh. All four share the marble material, lighting, 28 muscle IDs and red scale. Their weight maps and viewing angles follow their individual poses.
 - Keep taps and highlights aligned. The viewer interpolates primary and secondary group weights on the visible triangle. Only a tap outside the silhouette gets near-miss assistance. Check the three forearm regions separately, plus Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Keep the middle of the shorts neutral. Hip flexors sits on the front outer side of each hip. Outer hips and glutes are selectable on the sides and back.
 - Edit the source in `_shared/body/` first and copy the changed files exactly to `app/src/body/`. Preserve credits and unrelated details. Run the checks below, show matched views and stop for review.
 
@@ -28,7 +28,7 @@ Read and write the large mesh files by script only. Never paste their contents i
 
 - In `app/`, run `npm test` and `npm run build`. Verify closed surfaces, valid indices and no new intersections. Check all 28 muscle taps and highlight boundaries, especially the neck, chest and feet.
 - Compare the marked angles before and after with the same camera and lighting. Inspect the front, both profiles, rear and a full turn at phone size and zoomed in. Check the fallback without the optional texture and compare David with his previous view.
-- Test the red on the Body tab for both statues. Take screenshots there. **Review** hides the red while you inspect the statue. Rotate, move, pinch or use the zoom buttons up to 10×. Draw in color. Tap a marked angle to return to it and save each PNG before reloading. Attach the images manually.
+- Test the red on the Body tab for each statue. Take screenshots there. **Review** hides the red while you inspect the statue. Rotate, move, pinch or use the zoom buttons up to 10×. Draw in color. Tap a marked angle to return to it and save each PNG before reloading. Attach the images manually.
 - Record what changed and what remains at the top of `output/check.md`. Keep the first line `fail: <why>` while review is open. Update the [status table](../../_shared/characters.md) only for confirmed changes. Passing tests alone never finalizes a statue. Wait for Ben before moving on.
 
 ## Mesh format
@@ -51,7 +51,7 @@ After edits to positions, normals or triangles, regenerate the shadows with `ble
 
 1. Show up to three suitable free scans with front and back images, source links, licenses verified on the original pages and a list of areas needing reconstruction. Stop for Ben’s choice.
 2. Render the raw scan beside David in grey. Check its sharpness first. Remove props, adjust the pose locally, trace all 28 muscle areas and assign each viewing angle in `muscles.json`.
-3. For Female, add `female` to `BodyId` in `contract.ts` and copy to `app/src/types.ts`. Add `mesh-female.js`, then update the viewer, `BodyTab.tsx`, `bodyChoice.ts` and tests including `muscles.test.ts` and `copies.test.ts`. Keep shared files and app copies in sync.
+3. Add the ID to `BodyId` in `contract.ts` and copy to `app/src/types.ts`. Add the mesh module, then update the viewer, the character choices in `bodyChoice.ts` and tests including `muscles.test.ts` and `copies.test.ts`. Keep shared files and app copies in sync.
 4. Update `_shared/credits.md`, `README.md`, `app/README.md` and `app/index.html`. Run the checks above for the new character.
 
 <details>
