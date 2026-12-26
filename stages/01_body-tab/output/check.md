@@ -1,4 +1,21 @@
-fail: Muscle’s hands and feet and the recent David and Female revisions await Ben’s iPhone review. Stage 01 remains open.
+fail: Gym Girl’s hands and feet and the recent Muscle, Female and David revisions await Ben’s iPhone review. Stage 01 remains open.
+
+## Gym Girl’s hands and feet · December 26, 2026
+
+Open **Body → person icon → Gym Girl → Review** in the test build. The comparisons show the original and revised statue with matching cameras and lighting.
+
+- [Hands at 67°, 265° and 124° (8.4×)](../references/gym-girl-hands.jpg). Check the gaps between the fingers on each hand, then turn toward the back to see the relaxed curl. Each finger now has its own joints and tapered tip.
+- [Feet at 0°, 34° and 293° (9.8×)](../references/gym-girl-feet.jpg). Look at the smaller toes from the front and the toe pads from the side. Each toe now has its own contour and meets the base individually.
+
+Tap **Done** and select a toe on each foot. **Ankles and feet** should turn red while the base stays neutral. Check that all three forearm highlights stop above the hands.
+
+Rebuilt the fingers and forefeet on the existing mesh. Recalculated local normals, contact shading and eight light directions, preserving the original shading elsewhere. Gym Girl has one closed surface with 65,453 vertices and 130,950 triangles, valid indices, consistent winding and no collapsed faces. Blender flagged the same two triangle pairs at the shorts as before and none at the hands or feet. The viewer and the other three models are unchanged from `f907ead`.
+
+All 43 tests, TypeScript, the production build and the shared data check passed. Vite still flags the size of the Female, Muscle and Gym Girl downloads. Checked the full statue and close-ups every 15°, the texture fallback, 10× zoom, markup and PNG export. Mobile Chromium at 390 × 844 returned the expected labels and highlights for all 112 muscle selections. The character picker retained the selected muscle and restored Gym Girl on reload.
+
+Keep this revision on `claude/amazing-darwin-zn55hn` until Ben approves publication.
+
+---
 
 ## Muscle’s hands and feet · December 26, 2026
 
