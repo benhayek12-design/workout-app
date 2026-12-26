@@ -1,3 +1,20 @@
+fail: Ben’s iPhone review of Muscle’s jaw symmetry and the earlier Stage 01 drafts is pending. Keep these changes off main.
+
+## Muscle’s jaw and chin symmetry · Stage 01 review · December 26, 2026
+
+Open **Body → Muscle → Review**. Rotate to **344°** to look directly at the face. Check the two sides at **312°** and **16°**, then compare the previously marked **326°** and **49°** views at **3.8×**.
+
+[Face and jaw from three matching angles](../references/muscle-jaw-symmetry.jpg) · [Original and revised at 326° and 49°](../references/muscle-symmetry-phone.jpg)
+
+- Centered the chin under the mouth, evened the jaw corners and blended both contours into the upper neck. The head turn, lips, upper face and curls are unchanged. Recalculated contact shading and the eight light directions. The existing lighting still gives each side a different highlight.
+- In the central jaw and chin area, the mean distance from sampled vertices to the reflected surface dropped from 3.9 mm to 0.4 mm at model scale. The shape remains slightly asymmetric where the turned jaw meets the neck.
+- Confirmed closed edges, consistent winding, valid indices and no new intersecting triangles. All 28 muscle maps and the three other characters are unchanged. David’s front render matched the previous version pixel for pixel.
+- All 41 tests, the shared data check, TypeScript and the build passed. All 112 muscle selections returned the expected names in mobile Chromium. Checked Neck, Chest, Obliques and Ankles and feet on Body. Inspected a full rotation at 15° intervals at 1× and 3.8× and compared the marked views without the optional relief texture. Vite still warns about the separate Gym Girl and Muscle downloads.
+
+Physical iPhone review and the earlier [Meshy attribution check](../../../_shared/credits.md) remain open.
+
+---
+
 fail: Ben’s iPhone review of Muscle’s head and the earlier Stage 01 drafts is pending. Keep these changes off main.
 
 ## Muscle’s chin, left cheek and neck · Stage 01 review · December 26, 2026
