@@ -25,7 +25,7 @@ export interface Muscle { id: MuscleId; name: string; faceAngle: Record<BodyId, 
 export interface Exercise {
   id: string;
   name: string;
-  mainMuscle: MuscleId;
+  mainMuscle: MuscleId; // never outer_quads, which copies quads
   worked: Partial<Record<MuscleId, number>>; // 1 to 100
   equipment: EquipmentId[]; // all are needed; empty = none needed
   size: 'big' | 'small';

@@ -44,7 +44,7 @@ Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 - **Exercises** grew from 31 to 68. The first seven were Farmer's walk, Reverse wrist curl, Cross-body hammer curl, Reverse curl, Hack squat, Single-leg calf raise and Heel-to-toe walk. The next 30 include deadlifts, barbell lifts, dips, push-ups, lunges and planks. The four plans do not use them yet.
 - **Leg exercises:** hack squat, single-leg calf raise and heel-to-toe walk count as leg exercises too.
 - **Pictures** include a start and an end picture for 64 exercises. Side neck hold, Farmer's walk, Heel-to-toe walk and Plank have one still each.
-- **Muscle percentages** now use published studies where one was found. The rest are estimates. See [percentages.md](_shared/percentages.md).
+- **Muscle percentages** now come from a review Ben supplied. They are estimates. See [percentages.md](_shared/percentages.md).
 - **Scoring example:** the exercises and scores changed. Use the one in [scoring.md](_shared/scoring.md). The scoring rule is the same.
 - **Body** has two selectable marble statues with short split-hem trunks and a zoomable review tool. The [character rules](_shared/characters.md) cover both drafts and the planned female statue.
 - **Exercises tab** is new, between Body and Plan. It lists all 68 exercises with a search bar and filters for muscle and equipment. On Body, a tapped muscle now opens a list of exercises instead of one card with buttons. Both are planned for stage 02. See the [product rules](_shared/product.md#exercises-tab).

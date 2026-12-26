@@ -17,7 +17,7 @@
 
 ## Muscle IDs
 
-Score the 25 IDs in [muscles.json](data/muscles.json) independently. Keep `forearm_flexors`, `forearm_extensors` and `brachioradialis` separate. Likewise, keep `outer_quads` separate from `quads` and `ankles_feet` separate from `calves` and `shins`. David and Muscle use identical scores. Body choice and review marks never enter the calculation.
+Score the 25 IDs in [muscles.json](data/muscles.json) independently. Keep `forearm_flexors`, `forearm_extensors` and `brachioradialis` separate. `outer_quads` always has the same score as `quads`. Keep `ankles_feet` separate from `calves` and `shins`. David and Muscle use identical scores. Body choice and review marks never enter the calculation.
 
 ## Sets for each mode
 
@@ -35,7 +35,7 @@ Big: 12 to 15, or 5 to 8. Small: 15 to 20, or 8 to 12. If the exercise has `hold
 
 ## Examples to test against
 
-High rep, 4 sets of `pull-up` and 2 sets of `cable-row`: lats 5.7, mid_back 5.2, biceps 3.7, brachioradialis 1.4, forearm_flexors 1.2, rear_delts 0.8.
+High rep, 4 sets of `pull-up` and 2 sets of `cable-row`: lats 5.7, mid_back 5.2, biceps 3.7, brachioradialis 2.5, forearm_flexors 2.2, rear_delts 2.1, abs 1.0.
 
 High intensity, 2 sets of `pull-up`: lats 4.0. The same as 4 High rep sets.
 

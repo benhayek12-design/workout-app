@@ -24,13 +24,16 @@ def sets_for(e, planned, mode):
 
 
 for m in ids:
-    if not any(e["mainMuscle"] == m for e in exercises.values()):
+    if m != "outer_quads" and not any(e["mainMuscle"] == m for e in exercises.values()):
         bad.append(f"no main exercise for {m}")
 for e in exercises.values():
     bad += [f"{e['id']}: unknown muscle {m}" for m in e["worked"] if m not in ids]
     bad += [f"{e['id']}: missing {p}" for p in e["pictures"] if not (ROOT / "app" / "public" / p).exists()]
-    if e["worked"].get(e["mainMuscle"]) != 100:
-        bad.append(f"{e['id']}: main muscle is not 100")
+    top = 40 if e["id"] == "heel-to-toe-walk" else 100  # a balance drill with no 100% muscle
+    if e["worked"].get(e["mainMuscle"]) != top:
+        bad.append(f"{e['id']}: main muscle is not {top}")
+    if e["worked"].get("outer_quads") != e["worked"].get("quads"):
+        bad.append(f"{e['id']}: outer_quads must match quads")
 
 tips = load("form-tips.json")
 bad += [f"form-tips.json: {i} is missing or unknown" for i in sorted(set(tips) ^ set(exercises))]
@@ -45,9 +48,8 @@ for x in sources["measured"]:
         for r in ratios:
             result *= r
     pct = min(100, int(result * 100 / 5 + 0.5) * 5)
-    e = exercises.get(x["exercise"], {"worked": {}})
-    if not pct == x["percent"] == e["worked"].get(x["muscle"]):
-        bad.append(f"{x['exercise']} {x['muscle']}: percent-sources.json gives {pct}, exercises.json has {e['worked'].get(x['muscle'])}")
+    if pct != x["percent"] or x["exercise"] not in exercises:
+        bad.append(f"percent-sources.json: check {x['exercise']} {x['muscle']}, the math gives {pct}")
     bad += [f"percent-sources.json: unknown study {n['study']}" for n in x["numbers"] if n["study"] not in sources["studies"]]
 
 expected = {}

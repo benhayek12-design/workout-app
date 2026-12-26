@@ -21,10 +21,12 @@ test('both statues have a viewing angle for each of the 25 distinct muscle group
 });
 
 test('each muscle opens a card and all exercise contributions use current IDs', () => {
-  expect([...new Set(exercises.map(exercise => exercise.mainMuscle))].sort()).toEqual(ids);
+  expect([...new Set(exercises.map(exercise => exercise.mainMuscle))].sort()).toEqual(ids.filter(id => id !== 'outer_quads'));
   for (const exercise of exercises) {
     for (const id of Object.keys(exercise.worked)) expect(ids, exercise.id).toContain(id);
-    expect(exercise.worked, exercise.id).toHaveProperty(exercise.mainMuscle, 100);
+    // Heel-to-toe walk is a balance drill with no 100% muscle. Outer quads copies Quads.
+    expect(exercise.worked, exercise.id).toHaveProperty(exercise.mainMuscle, exercise.id === 'heel-to-toe-walk' ? 40 : 100);
+    expect((exercise.worked as Record<string, number>).outer_quads, exercise.id).toBe((exercise.worked as Record<string, number>).quads);
   }
 });
 

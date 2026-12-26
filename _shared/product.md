@@ -21,7 +21,7 @@ The published Body tab lets users select David or Muscle, tap any of 25 groups, 
 
 Ben picked a list over swiping and over buttons. The Body sheet and the Exercises tab share it.
 
-- **Main exercises** come first: every exercise whose `mainMuscle` is the chosen muscle.
+- **Main exercises** come first: every exercise whose `mainMuscle` is the chosen muscle. Outer quads has none of its own, so it uses the ones for Quads.
 - **Also works [muscle]** comes next: every other exercise with that muscle in `worked`, highest % first. Leave out a heading that has no rows.
 - Each row shows the start picture, the name, the equipment and the % for the chosen muscle. The whole row is one button.
 

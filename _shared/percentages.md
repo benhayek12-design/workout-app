@@ -1,21 +1,27 @@
 # Muscle percentages - what they mean and where they come from
 
-The % says how hard an exercise works a muscle compared with that muscle's main exercise. The main muscle of every exercise is always 100.
+The % shows how strongly an exercise targets a muscle. Each muscle is scored on its own from 0 to 100, so the numbers in one exercise can add up to more than 100.
 
-**Example:** in one study, pull-ups worked the mid back at 80 and seated rows worked it at 99. 80 / 99 is about 80%, so pull-up has mid back 80.
+| % | Meaning |
+|---|---|
+| 100 | main target |
+| 80 to 95 | very high |
+| 50 to 75 | strong |
+| 30 to 45 | moderate |
+| 15 to 25 | smaller role |
 
-## Two kinds of numbers
+## Where they come from
 
-- **From a study.** Listed in [percent-sources.json](data/percent-sources.json) with the study, its numbers and the math. `closestExerciseTested` means the study tested a similar exercise, not this exact one.
-- **Estimate.** Every other number below 100. No study was checked for it.
+The values in [exercises.json](data/exercises.json) come from a review that Ben supplied on December 25, 2026. They are judgment calls, not measurements. A 5 point difference means little.
+
+[percent-sources.json](data/percent-sources.json) keeps 40 comparison numbers from published studies. They do not set the values. Use them when a value is questioned.
 
 ## Rules
 
-1. Compare the same muscle in the same study. Divide this exercise by the main exercise. With two studies, average the two results.
-2. A few chest press numbers join two studies by multiplying. They have `"combine": "multiply"`. Treat them as less certain.
-3. Round to the nearest 5. Stop at 100.
-4. When a number changes, change `percent-sources.json` and `exercises.json` together, then run `python _tools/check_data.py`. It repeats the math and fails if they differ.
+1. Every exercise has one main muscle at 100. The exception is Heel-to-toe walk. It is a balance drill, so its main muscle, Ankles and feet, is 40.
+2. Outer quads always copies Quads. No exercise has Outer quads as its main muscle.
+3. Traps means the upper traps. Mid back means the middle traps and rhomboids. Glutes means the gluteus maximus. Inner forearms includes grip.
+4. The review also scored brachialis, serratus anterior, shoulder external rotators and hip flexors. The statues have no areas for them, so they are left out.
+5. After any change, run `python _tools/check_data.py`.
 
-## Limits
-
-These studies measure muscle activity with sensors on the skin. They are small, and results differ between studies. The numbers do not measure muscle growth. Tell the user on the About page that percentages are approximate.
+The numbers do not measure muscle growth. The About page says they are approximate.

@@ -20,9 +20,9 @@ The original blueprint grouped the forearms together and omitted two lower-body 
 |---|---|---|
 | Inner forearms | `forearm_flexors` | Wrist curl, Farmer's walk |
 | Outer forearms | `forearm_extensors` | Reverse wrist curl |
-| Upper forearms | `brachioradialis` | Cross-body hammer curl, Reverse curl |
-| Outer quads | `outer_quads` | Hack squat |
-| Ankles and feet | `ankles_feet` | Single-leg calf raise, Heel-to-toe walk |
+| Upper forearms | `brachioradialis` | Hammer curl, Cross-body hammer curl, Reverse curl |
+| Outer quads | `outer_quads` | None. It copies Quads and shows the Quads exercises |
+| Ankles and feet | `ankles_feet` | Heel-to-toe walk |
 
 There are 68 exercises, 132 pictures and four ready-made plans. Each plan covers all 25 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
 
