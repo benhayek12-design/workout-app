@@ -1,4 +1,18 @@
-fail: Gym Girl’s hands and feet and the recent Muscle, Female and David revisions await Ben’s iPhone review. Stage 01 remains open.
+fail: David’s second foot and underarm revision and the recent Gym Girl, Muscle and Female changes await Ben’s iPhone review. Stage 01 remains open.
+
+## David’s toe separation, foot length and underarm · December 26, 2026
+
+[Compare David with the previous draft](../references/david-toes-and-underarm.jpg). The two columns use the same WebGL viewer, marble, lighting and camera. These are closer views at the angles from Ben’s screenshots.
+
+- **303°** · Blended the sharp ridge between the left chest and upper arm into a rounded hollow. The fine grey vein across the shoulder is part of the shared marble.
+- **276° and 310°** · Shortened the raised left foot’s heel-to-toe projection along its axis from 218.5 to 201.4 mm at model scale, another 7.9%. Reshaped the toe tips and their contact with the stone, keeping the ankle and heel support fixed.
+- **59° and 0°** · Rebuilt the planted right forefoot with five separate toe tips and reshaped the rock beneath them. Turn toward the front to check the four gaps. Simplified parts of the plinth to stay within the 16-bit vertex limit.
+
+David has 65,420 vertices and 130,856 triangles in one closed surface. Winding and indices are valid. Blender found no degenerate triangles or nonadjacent intersections. Recalculated local contact shading and baked all eight light directions. Both mesh copies match. The viewer and the other three statues are unchanged from `5afada1`.
+
+Checked the full body, feet and underarm every 15°. Mobile Chromium at 390 × 844 passed all 112 muscle selections, both feet, neutral stone, character switching, selection persistence and reload. Checked chest and foot highlights, 10× zoom, purple markup, undo, redo, return to the marked angle and PNG export. All 43 tests, TypeScript, production build and shared data checks passed. The existing chunk size warnings for Female, Gym Girl and Muscle remain.
+
+**iPhone review** · Choose David and open Review. Check the fold at 303° and 2.3×, then the feet at 276° and 59° at 2.1×. Save any marked angles. Tap Done and check that either foot selects Ankles and feet while the stone stays neutral. Wait for Ben’s approval before closing Stage 01.
 
 ## Gym Girl’s hands and feet · December 26, 2026
 
