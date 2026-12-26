@@ -1,4 +1,10 @@
-fail: The Stage 01 physical iPhone check remains open. Ben approved publishing Gym Girl’s revised hands and feet to main.
+fail: Stage 01 awaits the physical iPhone check. Ben approved publishing the revised David.
+
+## David’s feet and underarm · December 26, 2026
+
+Open Body, choose David and tap Review. Check the rounded underarm at 303°, the shortened left foot at 276° and the five right toe tips at 59° and 0°. [Compare the previous draft with this release](../references/david-toes-and-underarm.jpg). Tap Done and confirm both feet select Ankles and feet while the rock stays neutral.
+
+Both David mesh copies match development revision `6466e3e`. The other statues and viewer are unchanged.
 
 ## Gym Girl’s hands and feet · Stage 01 release · December 26, 2026
 
