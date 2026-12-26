@@ -1,4 +1,18 @@
-fail: David’s armpit and both feet have a revised draft awaiting Ben’s visual iPhone check. The approved release on main is unchanged.
+fail: Female’s feet and David’s armpit and feet still need Ben’s iPhone review. The approved release on main is unchanged.
+
+## Female’s feet · December 26, 2026
+
+[Compare both feet at 351°, 325° and 78°](../references/female-feet.jpg). The left column shows the published Female model. The right shows the revised model with the same camera, marble and lighting.
+
+On **Body → Female → Review**, start at **351° and 3.1×** to match the screenshot. Look for five distinct toes on each foot. Turn to **325°** to inspect the toe tips and **78°** to check how the toes and heels rest on the base. On **Body**, tap the toes for **Ankles and feet**. The base should stay clear.
+
+- Replaced the continuous strip of stone under the feet with separate toe pads, rounded heels and space under the arches. Preserved the stance, ankles and the rest of the figure. Recalculated local normals, contact shading and eight directions of shadow. Kept the existing lighting on the unchanged vertices.
+- Verified 51,502 vertices and 103,072 triangles in one closed surface with valid indices, consistent winding and no collapsed faces. Blender found no intersections. Inspected a full turn at 15° intervals at 1× and 3.1× and checked the texture fallback.
+- All 43 tests, TypeScript, the production build and the shared data check passed. Mobile Chromium returned the expected names for all 112 selections across the four statues. Checked all 28 Female highlights, each toe separately, the neutral base, character switching, reload and PNG export. Vite flags the separate Female, Muscle and Gym Girl files for size. Female now downloads at about 1.31 MB compressed.
+
+Keep the draft on `claude/amazing-darwin-zn55hn` until Ben approves publishing.
+
+---
 
 ## David’s armpit and both feet · December 26, 2026
 
