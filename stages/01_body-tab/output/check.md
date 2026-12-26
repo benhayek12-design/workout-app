@@ -1,4 +1,23 @@
-fail: Muscle and David are drafts awaiting Ben’s review of the marble and lighting. Muscle’s head and neck are still open. Female has not started.
+fail: Muscle and David are drafts awaiting Ben’s review of the muscle highlights, marble and Muscle’s head. Female has not started.
+
+## Muscle and David · Red highlights · December 26, 2026
+
+**In Body, select either statue and tap the muscle you want to inspect.** Compare the [upper body](../references/highlights-upper.jpg) and [lower body](../references/highlights-lower.jpg). The left column shows `a261b8e`. The right column shows this draft at the same angle, zoom and light.
+
+| Area | What to check |
+|---|---|
+| Chest, shoulders and arms | The two pectorals meet along the breastbone. The three shoulder regions taper into the upper arm. Check the elbow and the split between the three forearm regions. |
+| Neck, back and waist | The neck stops under the jaw. The traps taper down the spine, with mid back and lats on either side. David’s tilted shoulders and waistband have their own boundaries. |
+| Hips and thighs | The abs end above the waistband. The front of the shorts stays clear. Outer hips and glutes use the side and back of the shorts so they remain selectable. Rotate past the hand to see the outer hip. Check the inner thigh, quads and outer quads separately. |
+| Knees, shins and feet | The quads end above the kneecaps. The shin highlights follow the front and outside of the lower legs and narrow toward the ankle. The calves sit behind them. The base stays clear. |
+
+The viewer now selects the visible triangle at the tap and interpolates the same group weights used to draw the red. Near-miss assistance applies only outside the silhouette. Updated only `i`, `k` and `w` in each model. Verified all other fields against `a261b8e` and matched the shared files to the app copies. Positions and triangles are identical, with valid indices, no open edges and no new intersections. David’s existing mesh defects are unchanged.
+
+- Checked all 25 muscle selections on each statue in mobile Chromium at 390 × 690 and 3× pixel density. Inspected all 50 pairs at their assigned angles, plus a full turn in 15° steps at 1× and 2.2× with several intensity levels. Tested the optional JPEG fallback and Review controls through 10× zoom.
+- For each rendered outline, sampled eight pairs of points on the stone, one red and one neutral for that selection. The new tap logic agreed with all 800 samples and left 18 additional neutral points unselected. This tests agreement between the display and touch handling. Anatomical placement still needs visual review.
+- All 28 automated tests and the production build passed. Vite still warns about the size of the separate Muscle asset. Compared 21 unhighlighted renders including the six head angles. The maximum channel difference was one step out of 255.
+
+For feedback, note the statue, muscle and angle. Both statues remain drafts pending Ben’s iPhone review. Leave `main` and the live app untouched.
 
 ## Muscle and David · Marble and light · December 26, 2026
 

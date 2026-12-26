@@ -26,8 +26,9 @@ attribute vec3 p,n,uv,profileUV;
 attribute vec4 k,blocked;
 uniform float yaw;
 uniform vec4 v;
-uniform vec3 c[${groups}];
-varying vec3 N,K,position,atlas,lateral;
+uniform vec4 c[${groups}];
+varying vec4 K;
+varying vec3 N,position,atlas,lateral;
 varying float plinth;
 varying float A,shadow;
 void main() {
@@ -44,7 +45,7 @@ void main() {
   vec4 delta=abs(mod(yaw*(4./3.14159265)-vec4(0.,1.,2.,3.)+4.,8.)-4.);
   shadow=(dot(mod(blocked,16.),max(1.-delta,0.))
          +dot(floor(blocked/16.),max(delta-3.,0.)))/15.;
-  K=mix(c[int(k.y+.5)],c[int(k.w+.5)],smoothstep(.12,.88,k.z));
+  K=mix(c[int(k.y+.5)],c[int(k.w+.5)],k.z);
   gl_Position=vec4((q.x-v.w)*v.x,(q.y-v.z)*v.y,-q.z,1.);
 }`;
 
@@ -56,7 +57,8 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec3 N,K,position;
+varying vec4 K;
+varying vec3 N,position;
 varying float A,shadow;
 uniform sampler2D grain;
 uniform float density;
@@ -146,7 +148,10 @@ void main() {
   value+=carving*(.52+.42*contact);
   if (plinth>.5) value*=.86;
   ` : ''}
-  gl_FragColor=vec4(K*value,1.);
+  // Interpolate the selected fraction across the triangle before softening
+  // the edge. Preserve the workout colour even for low-intensity muscles.
+  vec3 tint=mix(vec3(${GREY.join(',')}),K.rgb/max(K.a,.001),smoothstep(.30,.70,K.a));
+  gl_FragColor=vec4(tint*value,1.);
 }`;
 
 // A small deterministic noise texture keeps the mineral detail independent
@@ -405,21 +410,58 @@ export function createBodyViewer(canvas, shape, options = {}) {
     gl.uniform1f(U.density, H / f.H);
     gl.uniform1f(U.yaw, yaw);
     gl.uniform4f(U.v, 2 / f.W * (refine ? W / width : 1), 2 / f.H, review?.y ?? 0.9, review?.x ?? 0);
-    gl.uniform3fv(U.c, groups.flatMap((g) => tint(levels[g])));
+    gl.uniform4fv(U.c, groups.flatMap((g) => levels[g] > 0 ? [...tint(levels[g]), 1] : [0, 0, 0, 0]));
     gl.drawElements(gl.TRIANGLES, E.length, gl.UNSIGNED_SHORT, 0);
     if (refine) still.finish(left, width, H);
   }
   const redraw = () => { if (!dead && !raf) raf = requestAnimationFrame(draw); };
 
+  // Pick the frontmost triangle at the actual tap. A nearby vertex can be
+  // closer to the camera but belong to the other side of a muscle boundary.
   function muscleAt(clientX, clientY) {
     const r = canvas.getBoundingClientRect(), f = frame();
-    const x = ((clientX - r.left) / r.width - 0.5) * f.W, y = (0.5 - (clientY - r.top) / r.height) * f.H + 0.9, a = Math.cos(yaw), b = Math.sin(yaw);
-    for (const rad of [0.014, 0.035]) { // exact spot first, then a near miss
-      let best = -9, id = 0;
-      for (let i = 0; i < count; i++) { const o = i * 10, dx = V[o] * a + V[o + 2] * b - x, dy = V[o + 1] - y; if (dx * dx + dy * dy < rad * rad) { const z = -V[o] * b + V[o + 2] * a; if ((V[o + 7] || rad < 0.02) && z > best) { best = z; id = V[o + 7]; } } }
-      if (id) return groups[id];
+    const x = ((clientX - r.left) / r.width - .5) * f.W;
+    const y = (.5 - (clientY - r.top) / r.height) * f.H + .9;
+    const a = Math.cos(yaw), b = Math.sin(yaw);
+    let depth = -Infinity, hit = -1, u = 0, v = 0;
+    for (let i = 0; i < E.length; i += 3) {
+      const p = E[i] * 10, q = E[i + 1] * 10, t = E[i + 2] * 10;
+      const py = V[p + 1], qy = V[q + 1], ty = V[t + 1];
+      if (y < Math.min(py, qy, ty) || y > Math.max(py, qy, ty)) continue;
+      const px = V[p] * a + V[p + 2] * b;
+      const dx = V[q] * a + V[q + 2] * b - px, dy = qy - py;
+      const ex = V[t] * a + V[t + 2] * b - px, ey = ty - py;
+      const det = dx * ey - dy * ex;
+      if (!det) continue;
+      const k = ((x - px) * ey - (y - py) * ex) / det;
+      const l = ((y - py) * dx - (x - px) * dy) / det;
+      if (k < 0 || l < 0 || k + l > 1) continue;
+      const z = (1 - k - l) * (V[p + 2] * a - V[p] * b)
+              + k * (V[q + 2] * a - V[q] * b) + l * (V[t + 2] * a - V[t] * b);
+      if (z > depth) { depth = z; hit = i; u = k; v = l; }
     }
-    return null;
+    if (hit >= 0) {
+      // Use the same primary and secondary weights as the vertex shader.
+      // Skin participates so that fingers, knees and the base stay neutral.
+      const scores = new Float32Array(groups.length);
+      const weights = [1 - u - v, u, v];
+      for (let j = 0; j < 3; j++) {
+        const p = E[hit + j] * 10;
+        scores[V[p + 7]] += weights[j] * (1 - V[p + 8]);
+        scores[V[p + 9]] += weights[j] * V[p + 8];
+      }
+      const id = scores.indexOf(Math.max(...scores));
+      return id ? groups[id] : null;
+    }
+    // Only snap misses outside the silhouette. Prefer proximity in screen
+    // space so a finger just beside a limb cannot select a distant rib.
+    let nearest = .035 ** 2, id = 0;
+    for (let i = 0; i < count; i++) {
+      const p = i * 10, dx = V[p] * a + V[p + 2] * b - x, dy = V[p + 1] - y;
+      const distance = dx * dx + dy * dy;
+      if (distance < nearest) { nearest = distance; id = V[p + 7]; }
+    }
+    return id ? groups[id] : null;
   }
   const on = {
     pointerdown(e) {
