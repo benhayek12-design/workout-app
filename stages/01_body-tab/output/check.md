@@ -1,4 +1,21 @@
-fail: Female’s feet and David’s armpit and feet still need Ben’s iPhone review. The approved release on main is unchanged.
+fail: Muscle’s hands and feet and the recent David and Female revisions await Ben’s iPhone review. Stage 01 remains open.
+
+## Muscle’s hands and feet · December 26, 2026
+
+In the test build, open **Body → person icon → Muscle → Review**. The comparisons use the app’s WebGL viewer with matching cameras and lighting.
+
+- [Hands at 77° (5×) and 274° (5.2×)](../references/muscle-hands.jpg). Check the gaps between the little and ring fingers and the curl of the thumbs. Reshaped the fingers, knuckles and tendons and rounded the fingertips.
+- [Feet at 61° and 261° (3.3×)](../references/muscle-feet.jpg). Check the toes and the space under the arches. Varied the lengths and widths of the toes, carved shallow nail beds and fitted the soles to the slope of the base.
+
+On **Body**, tap each foot for **Ankles and feet**. The hands and base should stay neutral. Rotate with **Outer quads** selected to check the thigh behind the fingers.
+
+Recalculated the local normals and contact shading and baked all eight light directions. Muscle has 65,525 vertices and 131,046 triangles. The figure and base are closed, with valid indices, consistent winding and no collapsed triangles. Blender found no intersections at the hands or feet. All 111 remaining intersecting triangle pairs were present outside these areas before the edit. The shared viewer and the other three models are unchanged from `d0f2b46`.
+
+All 43 tests, TypeScript, the build and the shared data check passed. Vite still warns about the separate Female, Muscle and Gym Girl download sizes. Mobile Chromium at 390 × 844 returned the expected labels and highlights for all 112 muscle selections. Checked switching characters, restoring Muscle on reload, 10× zoom, drawing and PNG export. Inspected Muscle every 15° at phone size and in close-ups, plus the four views without the optional texture.
+
+Keep this draft on `claude/amazing-darwin-zn55hn` until Ben approves publication.
+
+---
 
 ## Female’s feet · December 26, 2026
 
