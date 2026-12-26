@@ -35,9 +35,12 @@ Each module exports a default object after a license comment. Keep the comment. 
 | `g` | Array of names starting with `skin`, then the 25 muscles in David’s order |
 | `p` | Int16 xyz × 10,000. About 1.81 tall, platform bottom at y 0, front +z |
 | `n`, `c` | Int8 normals × 127 and Uint8 baked shadow |
+| `keyOcclusion` | Optional shadow from the main light at eight angles, 45° apart. Each of 256 four-byte profiles pairs opposite angles in its low and high nibbles. One byte per point selects a profile after the table. |
 | `i`, `k`, `w` | Uint8 primary group, secondary group and blend weight (0–127) |
 | `f` | Uint16 triangle indices. Keep each statue under 65,536 points |
 | `stone`, `uv`, `profileUV` | Optional JPEG relief and two normalized Uint16 triples per point. Each stores two coordinates and a coverage value for front/back or side detail. Keep weights fixed to the surface as it turns. |
+
+After edits to positions, normals or triangles, regenerate the shadows with `blender -b --factory-startup --python-exit-code 1 --python _tools/bake_body_light.py` from the repo root before copying the modules to the app.
 
 ## Only when starting a new character
 

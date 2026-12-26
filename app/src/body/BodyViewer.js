@@ -23,13 +23,13 @@ export async function loadBody(id) {
 
 const vert = (groups) => `
 attribute vec3 p,n,uv,profileUV;
-attribute vec4 k;
+attribute vec4 k,blocked;
 uniform float yaw;
 uniform vec4 v;
 uniform vec3 c[${groups}];
 varying vec3 N,K,position,atlas,lateral;
 varying float plinth;
-varying float A;
+varying float A,shadow;
 void main() {
   float a=cos(yaw), b=sin(yaw);
   vec3 q=vec3(p.x*a+p.z*b,p.y,-p.x*b+p.z*a);
@@ -39,6 +39,11 @@ void main() {
   atlas=uv;
   lateral=profileUV;
   A=k.x;
+  // Each byte stores the blocked fraction of the softbox for two opposite
+  // angles. Only the two nearest samples contribute, including across zero.
+  vec4 delta=abs(mod(yaw*(4./3.14159265)-vec4(0.,1.,2.,3.)+4.,8.)-4.);
+  shadow=(dot(mod(blocked,16.),max(1.-delta,0.))
+         +dot(floor(blocked/16.),max(delta-3.,0.)))/15.;
   K=mix(c[int(k.y+.5)],c[int(k.w+.5)],smoothstep(.12,.88,k.z));
   gl_Position=vec4((q.x-v.w)*v.x,(q.y-v.z)*v.y,-q.z,1.);
 }`;
@@ -52,7 +57,7 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec3 N,K,position;
-varying float A;
+varying float A,shadow;
 uniform sampler2D grain;
 uniform float density;
 ${textured ? `
@@ -82,38 +87,66 @@ float field(vec3 p) {
   vec2 pair=texture2D(grain,(uv+.5)/256.).rg;
   return mix(pair.r,pair.g,f.z)-.5;
 }
-float marble(vec3 p) {
-  vec3 q=vec3(.84*p.x+.54*p.y, .84*p.y-.54*p.x, p.z);
-  float cloud=field(q*8.2);
-  float drift=field(q*26.);
-  float fleck=field(q*78.);
-  float sand=field(q*237.);
-  float crystal=field(q*625.);
-  float fault=q.y*6.2 + q.z*1.55 + cloud*.86 + drift*.31 + fleck*.094 + sand*.029;
-  float line=abs(fract(fault)-.5);
-  float vein=(1.-smoothstep(.0,.023+8./density,line))+.47*(1.-smoothstep(.01,.105,line));
-  float mottling=cloud*.020+drift*.017+fleck*.014+sand*.025+crystal*.044;
-  return mottling - vein*(.022+.033*drift);
+// Cut through a tilted, irregular bed of stone. Fade the smallest crystals
+// at phone size and broaden narrow seams while preserving their contrast area.
+vec3 marble(vec3 p, out float roughness) {
+  vec3 q=vec3(.83*p.x+.56*p.y, .83*p.y-.56*p.x, p.z);
+  float cloud=field(q*4.7);
+  float band=field(q*vec3(8.,19.,12.));
+  float thread=field(q*vec3(26.,58.,42.));
+  float fleck=field(q*155.);
+  float crystal=field(q*580.)*smoothstep(360.,1450.,density);
+  float flow=q.y*3.4+q.z*1.3+.96*cloud+.51*band+.176*thread+.056*fleck+.014*crystal+.31;
+  float dist=abs(fract(flow)-.5);
+  float width=.018+5./density;
+  float vein=(1.-smoothstep(.0,width,dist))*(.018/width)
+             +.61*(1.-smoothstep(.0,.110,dist));
+  float mask=field(q*6.3+13.);
+  float branch=abs(fract(flow+.28*cloud-.21*mask+.08*thread)-.5);
+  vein+=.57*(1.-smoothstep(0.,.04,branch));
+  float mineral=vein*smoothstep(-.26,.41,mask+.45*thread+.28*fleck);
+  roughness=clamp(.49+.14*band+.12*thread+.10*fleck+.07*mineral,.36,.65);
+  float flecks=.034*cloud+.024*band+.016*thread+.020*fleck+.025*crystal;
+  return vec3(1.+flecks)-mineral*vec3(.086,.076,.064);
+}
+
+// Soft horizon of an area light. A little extra light diffuses through
+// the stone at the transition from light to shade.
+float diffuse(float cosine) {
+  return .5*(cosine+sqrt(cosine*cosine+.082));
 }
 void main() {
   vec3 n=normalize(N);
-  float key=dot(n,vec3(-.420,.616,.666));
-  float fill=dot(n,vec3(.797,.229,.559));
-  float edge=max(dot(n,vec3(.581,.712,-.393)),0.);
-  float wrap=max(0.,.8*key+.2);
-  float occlusion=.32+.68*clamp(A,0.,1.);
-  float light=.298+.548*wrap+.136*max(fill,0.)+.208*edge*edge+.016*n.y;
-  float sheen=pow(max(0.,dot(n,vec3(-.29,.403,.868))),17.);
-  float stoneLight=(light+.030*sheen)*occlusion;
+  float roughness;
+  vec3 stoneColor=marble(position,roughness);
+  // Match the key direction used by _tools/bake_body_light.py.
+  float key=dot(n,vec3(-.621,.557,.551));
+  float fill=dot(n,vec3(.710,.412,.571));
+  float rim=max(0.,dot(n,vec3(.884,.448,-.136)));
+  float openSky=clamp(A,0.,1.);
+  float contact=.26+.74*openSky;
+  // Warm softbox, cooler skylight and a bounce from the floor. Indirect
+  // light falls away faster than the key in creases and at contact points.
+  vec3 bounce=vec3(.052,.065,.080)*(.90+.28*n.y)
+             +vec3(.029,.025,.019)*max(-n.y,0.);
+  vec3 light=(bounce+vec3(.132,.142,.159)*diffuse(fill))*contact;
+  float window=1.-.92*shadow;
+  light+=vec3(.765,.709,.640)*diffuse(key)*window;
+  light+=vec3(.345,.353,.360)*rim*rim;
+  // A broad reflection travels over the polish as the statue turns.
+  float nh=max(0.,dot(n,vec3(-.353,.316,.881)));
+  float polish=pow(nh,5.2/(roughness*roughness))*(.176-.191*roughness)*window;
+  polish+=.021*pow(max(0.,dot(n,vec3(.40,.232,.886))),13.);
+  // Wide-angle light transmitted near the silhouette of exposed stone.
+  float grazing=1.-clamp(n.z,0.,1.);
+  light+=vec3(.14,.122,.088)*grazing*grazing*diffuse(key+.38)*openSky;
+  vec3 value=(sqrt(light)*stoneColor+polish)*contact;
   ${textured ? `
   float carving=detail();
-  stoneLight+=carving*(.51+.40*occlusion);
-  if (plinth>.5) stoneLight=.45+.16*n.z+.18*n.y+.69*carving;
+  value+=carving*(.52+.42*contact);
+  if (plinth>.5) value*=.86;
   ` : ''}
-  float textureLight=marble(position);
-  float value=stoneLight+textureLight*(.44+.82*stoneLight);
-  vec3 white=mix(vec3(1.017,1.020,1.031),vec3(1.057,1.035,1.018),smoothstep(.31,.90,stoneLight));
-  gl_FragColor=vec4(K*value*white,1.);
+  gl_FragColor=vec4(K*value,1.);
 }`;
 
 // A small deterministic noise texture keeps the mineral detail independent
@@ -160,7 +193,16 @@ function geometry(shape) {
   for (let i = 0; i < count; i++) V.set([P[i * 3] / 1e4, P[i * 3 + 1] / 1e4, P[i * 3 + 2] / 1e4, N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127, C[i] / 255, I[i], Q[i] / 255, K[i]], i * 10);
   const uv = shape.image ? dec(shape.uv, Uint16Array) : null;
   const profileUV = shape.image ? dec(shape.profileUV, Uint16Array) : null;
-  const made = { V, E, count, uv, profileUV };
+  // Expand the palette once. Copy all four packed bytes of a profile together.
+  // Older shapes without a bake receive unobstructed key light.
+  const blocked = new Uint8Array(count * 4);
+  if (shape.keyOcclusion) {
+    const bytes = dec(shape.keyOcclusion, Uint8Array);
+    const palette = new Uint32Array(bytes.buffer, 0, 256);
+    const profiles = new Uint32Array(blocked.buffer);
+    for (let i = 0; i < count; i++) profiles[i] = palette[bytes[palette.byteLength + i]];
+  }
+  const made = { V, E, count, uv, profileUV, blocked };
   cache.set(shape, made);
   return made;
 }
@@ -265,7 +307,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
   const groups = shape.g; // index 0 is 'skin'
   const gl = canvas.getContext('webgl', { antialias: false, alpha: true });
   if (!gl) throw new Error('WebGL is not available');
-  const { V, E, count, uv, profileUV } = geometry(shape);
+  const { V, E, count, uv, profileUV, blocked } = geometry(shape);
   let yaw = options.yaw ?? 0, levels = {}, raf = 0, turnRaf = 0, drag = null, U, dead = false;
   let review = null, moving = false;
 
@@ -310,6 +352,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
     attribute('p', vertices, 3, gl.FLOAT, 40, 0);
     attribute('n', vertices, 3, gl.FLOAT, 40, 12);
     attribute('k', vertices, 4, gl.FLOAT, 40, 24);
+    attribute('blocked', buffer(gl.ARRAY_BUFFER, blocked), 4, gl.UNSIGNED_BYTE, 0, 0);
     if (uv) {
       attribute('uv', buffer(gl.ARRAY_BUFFER, uv), 3, gl.UNSIGNED_SHORT, 0, 0);
       attribute('profileUV', buffer(gl.ARRAY_BUFFER, profileUV), 3, gl.UNSIGNED_SHORT, 0, 0);

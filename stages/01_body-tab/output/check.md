@@ -1,4 +1,16 @@
-fail: Muscle’s revised head, jaw and neck await Ben’s visual review. Muscle and David are drafts. Female has not started.
+fail: Muscle and David are drafts awaiting Ben’s review of the marble and lighting. Muscle’s head and neck are still open. Female has not started.
+
+## Muscle and David · Marble and light · December 26, 2026
+
+**In Body, select Muscle or David and tap Review.** Compare the [upper bodies](../references/marble-busts.jpg), [faces](../references/marble-faces.jpg) and [full figures](../references/marble-figures.jpg). On the left is `b0ff689`. On the right is the new finish on `claude/amazing-darwin-zn55hn`. Each pair uses the same camera and geometry.
+
+- A wide, warm light from the upper left casts soft shadows under the hair, jaw, arms and shorts. Cooler light fills the shadows, with a little light reflected from below. The two statues share the lighting and polish. Fine, irregular veins stay fixed in the stone as it turns. The grain fades at smaller sizes.
+- Check the jaw and throat on Muscle at 337° (5.6×), 328° (2.9×) and 48° (2.9×). Compare David’s eyes and curls at 318° (4.55×). Rotate each slowly to check the highlights on the chest, shoulders and waistband. Muscle’s earlier head review remains open below.
+- The viewer blends shadows calculated from each statue at eight angles. The bake adds about 62 KB compressed per statue. Light diffusion through the stone is an approximation. Only the selected statue loads. Vite still flags Muscle’s asset at 3.72 MB, 2.45 MB compressed.
+- Every original mesh field matched `b0ff689` exactly, including positions, indices, normals, baked contact shadows, relief and muscle weights. No new intersections are possible with identical triangles. Indices are valid and both statues have no open boundary edges. Muscle is closed with consistent winding. David retains 59 edges shared by four faces and 219 zero-area triangles in the quantized mesh. No shape repairs were made during this pass.
+- All 28 tests and the production build passed. In mobile Chromium at 390 × 690 with 3× pixel density, all 25 taps on each statue returned the right muscle and the highlight boundaries were inspected. Checked front, both sides, back, a full turn every 15° at 1× and 4.55×, and the phone angles. Tested the missing JPEG fallback, zoom to 10×, rotation, drawing, undo, redo, returning to a marked angle and PNG export.
+
+Physical iPhone and Safari review is pending. Save marked PNGs before reloading. Both statues need Ben’s approval. Leave `main` and the live site untouched.
 
 ## Muscle · Head, jaw and neck · December 25, 2026
 
