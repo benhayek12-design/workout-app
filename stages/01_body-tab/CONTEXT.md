@@ -1,6 +1,6 @@
 # 01_body-tab - set up the app and show the 3D body
 
-The [Body tab](https://benhayek12-design.github.io/workout-app/) is published. Ben likes both David and Muscle. Keep the two current designs, their shared marble finish and their separately traced highlights. Both remain drafts pending iPhone review. Brachialis, Hip flexors and Serratus anterior were added on the working branch and wait for Ben's visual review. Female has not started.
+The [Body tab](https://benhayek12-design.github.io/workout-app/) is published. Ben likes both David and Muscle. Keep the two current designs, their shared marble finish and their separately traced highlights. Both remain drafts pending iPhone review. Brachialis, Hip flexors and Serratus anterior were added and wait for Ben's iPhone check. Female has not started.
 
 For further character work, follow [characters.md](characters.md) and the [latest check](output/check.md). The setup steps below describe the existing app.
 

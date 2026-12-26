@@ -1,8 +1,8 @@
 fail: Stage 01 remains open for Ben’s iPhone checks and final character review. Publication of both drafts is approved.
 
-## Brachialis, Hip flexors and Serratus anterior added · waiting for Ben's visual review
+## Brachialis, Hip flexors and Serratus anterior added · waiting for Ben's iPhone check
 
-Not on `main` yet. See [all three areas on David and Muscle](../references/new-muscles.jpg).
+Ben approved putting this on `main` on December 25, 2026 so he can test it on his iPhone. See [all three areas on David and Muscle](../references/new-muscles.jpg).
 
 - The app now has 28 muscle groups. Brachialis is the strip on the outer upper arm between biceps and triceps. Hip flexors is a slanted area on the front outer side of each hip. The middle of the shorts stays neutral. Serratus anterior is the finger-shaped area on the side of the ribs, below the chest and in front of the lats.
 - Only the muscle maps changed. The shape, normals and shadows of both statues are the same as before.
