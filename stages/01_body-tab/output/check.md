@@ -1,12 +1,12 @@
 fail: Stage 01 remains open for Ben’s iPhone checks and final character review. Publication of both drafts is approved.
 
-## Brachialis and Hip flexors added · waiting for Ben's visual review
+## Brachialis, Hip flexors and Serratus anterior added · waiting for Ben's visual review
 
-Not on `main` yet. See [both areas on David and Muscle](../references/new-muscles.jpg).
+Not on `main` yet. See [all three areas on David and Muscle](../references/new-muscles.jpg).
 
-- The app now has 27 muscle groups. Brachialis is the strip on the outer upper arm between biceps and triceps. Hip flexors is a slanted area on the front outer side of each hip. The middle of the shorts stays neutral.
+- The app now has 28 muscle groups. Brachialis is the strip on the outer upper arm between biceps and triceps. Hip flexors is a slanted area on the front outer side of each hip. The middle of the shorts stays neutral. Serratus anterior is the finger-shaped area on the side of the ribs, below the chest and in front of the lats.
 - Only the muscle maps changed. The shape, normals and shadows of both statues are the same as before.
-- All 34 tests, the type check, the build and the data check pass. In mobile Chromium, taps select Brachialis and both hips on each statue. The Brachialis target is about 14 px wide, so check it on an iPhone.
+- All 34 tests, the type check, the build and the data check pass. In mobile Chromium, taps select Brachialis, both hips and both sides of Serratus anterior on each statue. A calculated check found a visible spot for all 28 groups at their own angle. The Brachialis target is about 14 px wide, so check it on an iPhone.
 
 ## Body tab release · December 26, 2026
 
@@ -18,9 +18,9 @@ Not on `main` yet. See [both areas on David and Muscle](../references/new-muscle
 | Shared marble, light and rotating shadows | [Upper bodies](../references/marble-busts.jpg), [faces](../references/marble-faces.jpg) and [full figures](../references/marble-figures.jpg) |
 | Separate muscle maps and taps on the visible surface | [Upper body](../references/highlights-upper.jpg) and [lower body](../references/highlights-lower.jpg) |
 
-**Across all six stages**, use the [shared muscle rules](../../../_shared/characters.md) and [25 muscle IDs](../../../_shared/data/muscles.json). David and Muscle use the same names and scores, with a different viewing angle for each statue where needed. Keep Inner forearms, Outer forearms, Upper forearms, Outer quads and Ankles and feet distinct. The exercise cards, tracking, plans and offline screens are future work.
+**Across all six stages**, use the [shared muscle rules](../../../_shared/characters.md) and [muscle IDs](../../../_shared/data/muscles.json). David and Muscle use the same names and scores, with a different viewing angle for each statue where needed. Keep Inner forearms, Outer forearms, Upper forearms, Outer quads and Ankles and feet distinct. The exercise cards, tracking, plans and offline screens are future work.
 
-**Checks.** A clean install, all 34 tests and the production build passed. The shared data check covered 38 exercises, 73 pictures and four plans in both modes. All eight plan and mode combinations cover all 25 groups. Earlier mobile Chromium testing covered 50 selections, 800 boundary samples, 18 neutral spots, rotation, texture fallback, markup and PNG export. Vite still warns about the separately loaded Muscle file. David’s existing mesh irregularities are unchanged.
+**Checks.** A clean install, all 34 tests and the production build passed. The shared data check at that release covered 38 exercises, 73 pictures and four plans in both modes. All eight plan and mode combinations cover all 25 groups. Earlier mobile Chromium testing covered 50 selections, 800 boundary samples, 18 neutral spots, rotation, texture fallback, markup and PNG export. Vite still warns about the separately loaded Muscle file. David’s existing mesh irregularities are unchanged.
 
 **Open checks.** On an iPhone, verify smooth rotation, no tilt on vertical swipes, and correct labels and outlines for chest, lats, quads and calves on both statues. Capture the red on **Body**. Use **Review** for the unshaded stone and save each marked PNG before reloading. Ben has not yet confirmed the stage check or finalized either statue.
 

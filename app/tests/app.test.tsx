@@ -80,12 +80,12 @@ test('the body is drawn again if iOS drops the drawing', async () => {
   expect(page.querySelectorAll('canvas')).toHaveLength(1);
 });
 
-test('a list of all 27 muscles shows if the 3D body fails', async () => {
+test('a list of all 28 muscles shows if the 3D body fails', async () => {
   createBodyViewer.mockImplementation(() => {
     throw new Error('no WebGL');
   });
   await open();
-  expect(page.querySelectorAll('.muscle-list li')).toHaveLength(27);
+  expect(page.querySelectorAll('.muscle-list li')).toHaveLength(28);
   expect(button('Review')).toBeUndefined();
   await press('Calves');
   expect(title()).toBe('Calves');
@@ -163,7 +163,7 @@ test('a failed download shows the list, and another tap tries again', async () =
   loadBody.mockRejectedValueOnce(new Error('offline'));
   await press('Muscle');
   expect(page.textContent).toContain('The body did not load');
-  expect(page.querySelectorAll('.muscle-list li')).toHaveLength(27);
+  expect(page.querySelectorAll('.muscle-list li')).toHaveLength(28);
   await press('Muscle');
   expect(page.querySelector('.muscle-list')).toBeNull();
   expect(shape()).toBe('muscle');

@@ -7,6 +7,8 @@ One job: write the three files in `lib/`, with tests and no screens.
 - Reference (every run): `../../_shared/data/muscles.json`
 - Working (this run): `../01_body-tab/output/check.md`
 - Reference (every run): `../../_shared/scoring.md`
+- Reference (every run): `../../_shared/percentages.md`
+- Reference (every run): `../../_shared/data/exercises.json`
 - Reference (every run): `../../_shared/tech.md`
 - Reference (every run): `../../_shared/contract.ts`
 - Reference (every run): `../../_shared/data/settings.json`
@@ -17,10 +19,10 @@ Do NOT load: design rules, mockups, anything in `app/src/features/`.
 
 ## Process
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.
-2. Write `lib/scoring.ts` to match `Scoring` in the contract. Score each of the 27 IDs independently. Changing between David and Muscle leaves the scores, logs and backups unchanged.
+2. Write `lib/scoring.ts` to match `Scoring` in the contract. Score each of the 28 IDs independently. Changing between David and Muscle leaves the scores, logs and backups unchanged.
 3. Write `lib/planRules.ts` to match `PlanRules`. Swaps have the same `mainMuscle`, use only equipment the user has, and leave out the exercise being swapped.
 4. Write `lib/storage.ts` to match `Storage`. Check every field of a backup before saving any of it.
-5. Test both scoring examples and all 27 scores for each of four plans in both modes against `expected-scores.json`. Keep the three forearm totals distinct. Check Outer quads and Ankles and feet separately.
+5. Test both scoring examples and all 28 scores for each of four plans in both modes against `expected-scores.json`. Keep the three forearm totals distinct. Outer quads always equals Quads. Check Ankles and feet, Brachialis, Hip flexors and Serratus anterior separately.
 6. Test removing an entry, a late Sunday night, a week that crosses New Year and a damaged backup.
 
 ## Outputs

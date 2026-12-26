@@ -40,7 +40,7 @@ Only stages 02 and 03 can overlap. Give each AI its own copy of the folder. When
 
 Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 
-- **Muscle groups** grew from 21 to 27. Inner forearms, Outer forearms and Upper forearms are separate. Outer quads, Ankles and feet, Brachialis and Hip flexors are new. See the [names, IDs and exercises](_shared/characters.md#shared-muscle-data).
+- **Muscle groups** grew from 21 to 28. Inner forearms, Outer forearms and Upper forearms are separate. Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior are new. See the [names, IDs and exercises](_shared/characters.md#shared-muscle-data).
 - **Exercises** grew from 31 to 68. The first seven were Farmer's walk, Reverse wrist curl, Cross-body hammer curl, Reverse curl, Hack squat, Single-leg calf raise and Heel-to-toe walk. The next 30 include deadlifts, barbell lifts, dips, push-ups, lunges and planks. The four plans do not use them yet.
 - **Leg exercises:** hack squat, single-leg calf raise and heel-to-toe walk count as leg exercises too.
 - **Pictures** include a start and an end picture for 64 exercises. Side neck hold, Farmer's walk, Heel-to-toe walk and Plank have one still each.
@@ -51,7 +51,7 @@ Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 - **Form tips** are new: three steps and one common mistake for each exercise, shown on the Exercises and Plan tabs. They are drafts in `_shared/data/form-tips.json` until Ben approves the wording.
 - **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.
 
-The four plans still have the same exercises and sets, and each one trains all 27 muscles.
+The four plans still have the same exercises and sets, and each one trains all 28 muscles.
 
 ## To change something later
 

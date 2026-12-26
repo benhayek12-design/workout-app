@@ -12,6 +12,7 @@ One job: let the user find any exercise from the Body tab or the new Exercises t
 - Reference (every run): `../../_shared/mockups/form-tips.png`
 - Reference (every run): `../../_shared/design.md`
 - Reference (every run): `../../_shared/credits.md`
+- Reference (every run): `../../_shared/percentages.md`
 - Reference (every run): `../../_shared/contract.ts`
 - Reference (every run): `../../_shared/mockups/body-exercise-list.png`
 - Reference (every run): `../../_shared/mockups/exercises-tab.png`
@@ -26,11 +27,11 @@ Do NOT load: plan data, scoring rules, the `mesh` files. Read only the first two
 4. On the Body tab, a tapped muscle opens the slide-up sheet with that list. A row opens its card. Keep the open exercise when switching David and Muscle. Zoom the statue so the muscle shows above the sheet. Use `faceAngle[body]`. With a card open, shade each worked muscle by `% worked / 100`.
 5. Add the Exercises tab between Body and Plan, with the search bar and the muscle and equipment filters. Follow the Exercises tab rules.
 6. Add the Exercise or Week switch. Week shows an empty body until stage 04.
-7. Test all 68 exercises and 132 pictures. Each group has a main exercise except three. Outer quads shows the Quads exercises. Brachialis and Hip flexors show only Also works. Use the length of `pictures` to choose between a still and a pair.
+7. Test all 68 exercises and 132 pictures. Each group has a main exercise except four. Outer quads shows the Quads exercises. Brachialis, Hip flexors and Serratus anterior show only Also works. Use the length of `pictures` to choose between a still and a pair.
 
 ## Outputs
 - `ExerciseCard.tsx`, `ExerciseList.tsx`, the Exercises tab and the finished Body tab -> `../../app/src/`
 - `check.md` -> `output/`
 
 ## Check
-`npm test` and `npm run build` pass. Check that each of the 27 groups opens the right list on David and Muscle, and that the muscle stays visible above the sheet. Biceps lists 3 main exercises, then 10 under Also works biceps. In the Exercises tab, Biceps with Dumbbells shows 1 main and 4 also works. Biceps with Dip station shows the no-match message. With no filters, all 68 show. Searching "curl" shows 9, or 6 with Biceps chosen. **Show all exercises** clears the search and both filters. Back keeps the search and filters. **How to do it** opens and closes for all 68 exercises in the Exercises tab and does not show on Body. Verify Inner, Outer and Upper forearms separately, then Outer quads and Ankles and feet. Side neck hold, Farmer's walk, Heel-to-toe walk and Plank have one still each. The other 64 exercises alternate two pictures or show them side by side with Reduce Motion. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.
+`npm test` and `npm run build` pass. Check that each of the 28 groups opens the right list on David and Muscle, and that the muscle stays visible above the sheet. Biceps lists 3 main exercises, then 10 under Also works biceps. In the Exercises tab, Biceps with Dumbbells shows 1 main and 4 also works. Biceps with Dip station shows the no-match message. With no filters, all 68 show. Searching "curl" shows 9, or 6 with Biceps chosen. **Show all exercises** clears the search and both filters. Back keeps the search and filters. **How to do it** opens and closes for all 68 exercises in the Exercises tab and does not show on Body. Verify Inner, Outer and Upper forearms separately, then Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Hammer curl is the first row for Brachialis or Cross-body hammer curl, because both are 90%. Hanging leg raise is first for Hip flexors and Push-up for Serratus anterior. Heel-to-toe walk opens as a main exercise at 40%. Side neck hold, Farmer's walk, Heel-to-toe walk and Plank have one still each. The other 64 exercises alternate two pictures or show them side by side with Reduce Motion. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.

@@ -2,7 +2,7 @@
 // Every AI uses these exact names. If one must change, change it here first, then in app/.
 
 export type MuscleId =
-  | 'chest' | 'front_delts' | 'side_delts' | 'rear_delts' | 'biceps' | 'brachialis' | 'triceps'
+  | 'chest' | 'serratus_anterior' | 'front_delts' | 'side_delts' | 'rear_delts' | 'biceps' | 'brachialis' | 'triceps'
   | 'forearm_flexors' | 'forearm_extensors' | 'brachioradialis'
   | 'abs' | 'obliques' | 'traps' | 'mid_back' | 'lats' | 'lower_back' | 'glutes'
   | 'hip_abductors' | 'hip_flexors' | 'quads' | 'outer_quads' | 'adductors' | 'hamstrings' | 'calves' | 'shins'
@@ -25,7 +25,7 @@ export interface Muscle { id: MuscleId; name: string; faceAngle: Record<BodyId, 
 export interface Exercise {
   id: string;
   name: string;
-  mainMuscle: MuscleId; // never outer_quads, brachialis or hip_flexors. See percentages.md
+  mainMuscle: MuscleId; // never outer_quads, brachialis, hip_flexors or serratus_anterior. See percentages.md
   worked: Partial<Record<MuscleId, number>>; // 1 to 100
   equipment: EquipmentId[]; // all are needed; empty = none needed
   size: 'big' | 'small';
