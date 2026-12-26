@@ -1,4 +1,19 @@
-fail: The Stage 01 physical iPhone check remains open. Ben approved publishing the character picker to main.
+fail: David’s armpit and both feet have a revised draft awaiting Ben’s visual iPhone check. The approved release on main is unchanged.
+
+## David’s armpit and both feet · December 26, 2026
+
+[Compare the previous and revised model at 303°, 276°, 59° and 0°](../references/david-armpit-and-feet.jpg). These are matched software renders using the viewer’s orthographic projection and lighting equations, without the procedural marble grain. They are not screenshots from Safari.
+
+- **303° at 2.3×:** softened the pinched left pectoral-to-upper-arm fold and its shading without flattening the natural armpit hollow.
+- **276° at 2.1×:** shortened the raised left foot’s heel-to-toe projection from approximately 242 mm to 219 mm at model scale (about 9.8%). Tapered the outer toes, leaving the ankle and existing heel support in place. The small adjacent contact area of the rock moves with the forefoot so it remains connected.
+- **59° at 2.1× and 0°:** subdivided the planted right forefoot locally, rounded the toe caps, carved shallow grooves between them and improved the separation from the rock. The planted toes still join the base; this is a local relief refinement, not a detached-foot reconstruction. Mapped the additional toe surface to Ankles and feet while preserving neutral rock.
+- Kept the head, shorts, hands, stance, shared viewer and other three statue meshes unchanged. Recalculated local normals/contact values and baked the eight directional shadows for David. Both mesh copies are identical.
+- Validated 65,504 vertices and 131,020 triangles: one closed connected surface, consistent winding, valid indices, no degenerate triangles or nonadjacent intersections detected by Blender. Inspected full-body and close-up software renders every 15°. Geometric ray tests using the viewer’s visible-triangle weighting found a selectable point for all 112 muscle/character combinations, including both David feet; sampled rock stayed neutral.
+- All 43 automated tests, TypeScript, production build and shared data check passed. The existing Muscle and Gym Girl chunk-size warnings remain. The local Chromium binary was unavailable, so actual browser touch interaction, procedural grain and physical iPhone/Safari appearance have not been reverified.
+
+**Ben’s review:** inspect the marked angles above and the front at 0°. Confirm the right toes look sufficiently distinct and the raised foot’s length looks natural. In Body, select Ankles and feet on both feet and check the rock remains neutral. Keep this on `claude/amazing-darwin-zn55hn`; do not publish to main or advance Stage 01 until approved.
+
+---
 
 ## Character picker · Stage 01 release · December 26, 2026
 
