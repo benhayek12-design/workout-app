@@ -3,7 +3,7 @@
 One job: finish the app so it is safe to rely on at the gym.
 
 ## Inputs
-- Reference (every run): [David, Muscle and the shared muscle rules](../../_shared/characters.md)
+- Reference (every run): [The four characters and shared muscle rules](../../_shared/characters.md)
 - Reference (every run): `../../_shared/data/muscles.json`
 - Reference (every run): `../../_shared/contract.ts`
 - Working (this run): `../05_custom-plans/output/check.md`
@@ -19,9 +19,9 @@ Do NOT load: the `mesh` files, plan data.
 
 ## Process
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.
-2. Build Past weeks. Render the saved David or Muscle choice from the same 28 score IDs. Draw each small body as a still from one shared viewer. Phones limit how many 3D canvases can be open at once.
+2. Build Past weeks. Render the saved character from the same 28 score IDs. Draw each small body as a still from one shared viewer. Phones limit how many 3D canvases can be open at once.
 3. Add Save backup and Restore backup to Settings. Ask before replacing data. Keep body choice on the device and review drawings in memory. Recalculate all muscle scores from the restored log.
-4. Add `vite-plugin-pwa` with `display: standalone`. Cache the app, both lazy-loaded statue files, fonts and all 132 pictures for offline use, even if only one statue was opened. Add an icon.
+4. Add `vite-plugin-pwa` with `display: standalone`. Cache the app, all four lazy-loaded statue files, fonts and all 132 pictures for offline use, even if only one statue was opened. Add an icon.
 5. Ask the browser to keep the data with `navigator.storage.persist()`.
 6. Run the full test suite, and fix anything earlier stages left open in their check notes.
 
@@ -30,4 +30,4 @@ Do NOT load: the `mesh` files, plan data.
 - `check.md` -> `output/`
 
 ## Check
-`npm test` and `npm run build` pass. On his iPhone, Ben opens the app in airplane mode, checks off a workout, saves a backup, deletes the app, installs it again and restores his log. Test both statues offline. Check that restored scores for all 28 groups match, including the three forearm groups, Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.
+`npm test` and `npm run build` pass. On his iPhone, Ben opens the app in airplane mode, checks off a workout, saves a backup, deletes the app, installs it again and restores his log. Test all four statues offline. Check that restored scores for all 28 groups match, including the three forearm groups, Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.

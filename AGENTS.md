@@ -2,7 +2,7 @@
 
 This folder holds the finished plan for a free iPhone workout app and builds it in six stages. The working app comes out in `app/`.
 
-Work on `claude/amazing-darwin-zn55hn`. GitHub Pages publishes from `main`. Ben approved the current Body tab release. Keep future changes off `main` until he explicitly approves them. Check [Stage 01 review status](stages/01_body-tab/output/check.md) before continuing.
+Work on `claude/amazing-darwin-zn55hn`. GitHub Pages publishes from `main`. Ben approved the Body tab release with David, Muscle, Female and Gym Girl. Stage 01 remains open for the iPhone check. Keep future changes off `main` until he explicitly approves them. Check [Stage 01 review status](stages/01_body-tab/output/check.md) before continuing.
 
 ## Where things live
 

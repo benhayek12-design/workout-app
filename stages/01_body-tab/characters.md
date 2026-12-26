@@ -1,6 +1,6 @@
 # Character work · Stage 01
 
-Ben likes David and Muscle and approved the current [Body tab](https://benhayek12-design.github.io/workout-app/) for publication. Keep both designs. Female and Gym Girl are new Stage 01 review drafts from Ben’s Marble Athlete models. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
+Ben approved the [Body tab](https://benhayek12-design.github.io/workout-app/) release with David, Muscle, Female and Gym Girl. Start from these four published drafts. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
 
 ## Inputs
 
@@ -20,9 +20,9 @@ Read and write the large mesh files by script only. Never paste their contents i
 ## When refining Muscle’s head
 
 1. Use the existing `mesh-muscle.js`. Ben chose concept 2, SMK KAS224 without club or lion. Scan selection is complete. The sides and hidden areas were reconstructed.
-2. Reproduce the marked views before editing. Review shows degrees. Pass radians to `setReview` using `yaw = degrees * Math.PI / 180`. The comparison image uses a 408 × 498 canvas, zoom 4.55, x 0 and y 1.625. For the [phone comparison](references/muscle-head-phone.jpg), use 337° at 5.6× and 328° and 48° at 2.9×.
+2. Check the jaw head-on at 344° and compare 326° and 49° at 3.8× against the [published views](references/muscle-symmetry-phone.jpg). Reproduce the marked views before editing. Review shows degrees. Pass radians to `setReview` using `yaw = degrees * Math.PI / 180`. The comparison image uses a 408 × 498 canvas, zoom 4.55, x 0 and y 1.625. For the [phone comparison](references/muscle-head-phone.jpg), use 337° at 5.6× and 328° and 48° at 2.9×.
 3. Check the face, jaw underside and throat in rotation. Make local changes and check normals and baked shadows around the edits. Preserve curls, front proportions and the rest of the statue. Avoid smoothing the entire scan or shrinking the whole head and neck. Keep David unchanged.
-4. Preserve both statues’ carved shorts, shared marble grain and lighting. The still view can render up to 3,840 pixels tall internally. This improves edges but cannot restore missing carved detail.
+4. Preserve all four statues’ carved shorts, shared marble grain and lighting. The still view can render up to 3,840 pixels tall internally. This improves edges but cannot restore missing carved detail.
 
 ## Check
 

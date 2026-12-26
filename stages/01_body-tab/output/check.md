@@ -1,4 +1,25 @@
-fail: Ben’s iPhone review of Muscle’s jaw symmetry and the earlier Stage 01 drafts is pending. Keep these changes off main.
+fail: Ben’s physical iPhone check is still open. He approved releasing all four characters to main.
+
+## Four characters on the Body tab · December 26, 2026
+
+[Open Workout in Safari](https://benhayek12-design.github.io/workout-app/). Ben approved the Stage 01 changes through `bc54698`. Use these four drafts for future work. Get fresh approval before publishing any further changes.
+
+| Character | What changed | Compare |
+|---|---|---|
+| David and Muscle | Obliques follows the waist below the ribs. Serratus anterior has its own highlight. | [Waist and abs](../references/abs-and-obliques.jpg) |
+| Muscle | Centered the chin, balanced the jawline and blended the left cheek, neck and shoulders. Preserved the head turn and curls. | [Three angles](../references/muscle-jaw-symmetry.jpg) · [Marked views](../references/muscle-symmetry-phone.jpg) · [Left cheek](../references/muscle-left-cheek.jpg) |
+| Female and Gym Girl | Added both Marble Athlete models with the shared marble, lighting and baked shadows. Each has 28 muscle regions and its own viewing angles. | [Front and back](../references/marble-athletes.jpg) · [Highlights](../references/marble-athletes-muscles.jpg) |
+| Gym Girl | Defined the abs and shaped the scoop back, straps, waistband, center seam and hems. | [Back and shorts](../references/gym-girl-comparison.jpg) · [Front](../references/abs-and-obliques-phone.jpg) |
+
+**Checks completed.** A clean install, all 41 tests, TypeScript, the production build and the data check passed. The built assets match the reviewed preview. Mobile Chromium returned all 112 expected muscle names. The app loads only the selected statue. Vite still flags the size of the separate Muscle and Gym Girl files. The [credits](../../../_shared/credits.md) include Meshy and a conditional license link because the GLBs did not specify the setting.
+
+**On iPhone.** Rotate each statue and check that vertical swipes leave it upright. Test all 28 highlights, especially the three forearm regions, Brachialis, Hip flexors, Serratus anterior, Outer quads and Ankles and feet. Check the edges of the chest, lats, quads and calves, then switch statues with a muscle selected. Take screenshots of the red on **Body**. In **Review**, inspect Muscle’s jaw head-on at **344°** and at **326°** and **49°** at **3.8×**. Save marked images before reloading.
+
+---
+
+## Review history
+
+The notes below describe each draft at the time of review. The release approval above supersedes the earlier holds on publishing.
 
 ## Muscle’s jaw and chin symmetry · Stage 01 review · December 26, 2026
 
@@ -15,8 +36,6 @@ Physical iPhone review and the earlier [Meshy attribution check](../../../_share
 
 ---
 
-fail: Ben’s iPhone review of Muscle’s head and the earlier Stage 01 drafts is pending. Keep these changes off main.
-
 ## Muscle’s chin, left cheek and neck · Stage 01 review · December 26, 2026
 
 Open **Body → Muscle → Review**. Compare **326°** and **49°** at **3.8×**. Turn toward **306°** and **284°** to check the transition below his left ear. On Body, tap **Neck** to see the red boundary under the jaw.
@@ -32,8 +51,6 @@ Physical iPhone testing and the earlier [Meshy attribution check](../../../_shar
 
 ---
 
-fail: Ben’s iPhone and visual review of the new characters, Gym Girl’s abs and the male oblique highlights is pending. Keep these changes off main.
-
 ## Gym Girl’s abs and the male obliques · Stage 01 review · December 26, 2026
 
 [Before and after in the same light](../references/abs-and-obliques.jpg) · [Body on the phone layout](../references/abs-and-obliques-phone.jpg) · [Both new characters, front and back](../references/marble-athletes.jpg) · [Gym Girl’s back and shorts](../references/gym-girl-comparison.jpg)
@@ -46,8 +63,6 @@ fail: Ben’s iPhone and visual review of the new characters, Gym Girl’s abs a
 Confirm the appearance and touch targets on a physical iPhone. The [Meshy attribution check](../../../_shared/credits.md) remains open before any public release.
 
 ---
-
-fail: Ben’s iPhone and visual review of Female and Gym Girl is pending. Keep these drafts off main.
 
 ## Female and Gym Girl · Stage 01 review · December 26, 2026
 

@@ -1,21 +1,21 @@
 # Characters and muscles across all six stages
 
-Ben likes **David** and **Muscle** and approved publishing both on the Body tab. Keep their current designs, poses, shorts, shared marble finish and lighting as the starting point for future work. Both remain drafts. See the [release and review notes](../stages/01_body-tab/output/check.md) and [character guide](../stages/01_body-tab/characters.md).
+Ben approved publishing **David**, **Muscle**, **Female** and **Gym Girl** on the Body tab. Preserve each pose, outfit and muscle map, along with the shared marble finish and lighting. All four remain drafts pending the Stage 01 iPhone check. See the [release and review notes](../stages/01_body-tab/output/check.md) and [character guide](../stages/01_body-tab/characters.md).
 
 | Character | Button and `BodyId` | File | Status |
 |---|---|---|---|
 | Michelangelo’s David | David, `david` | `mesh.js` | Published draft. Preserve his original stance and tilted waist. |
-| Lansdowne Hercules, concept 2 | Muscle, `muscle` | `mesh-muscle.js` | Published draft. Keep the revised eyes, jaw, neck and front proportions. |
-| Marble Athlete with a bun | Female, `female` | `mesh-female.js` | Stage 01 review draft. Gathered shorts. |
-| Marble Athlete with a ponytail | Gym Girl, `gym_girl` | `mesh-gym-girl.js` | Stage 01 review draft. Scoop back and fitted shorts. |
+| Lansdowne Hercules, concept 2 | Muscle, `muscle` | `mesh-muscle.js` | Published draft. Keep the revised eyes, centered chin, balanced jawline and smooth transition to the neck. |
+| Marble Athlete with a bun | Female, `female` | `mesh-female.js` | Published draft. V-back top and gathered shorts. |
+| Marble Athlete with a ponytail | Gym Girl, `gym_girl` | `mesh-gym-girl.js` | Published draft. Defined abs, scoop back and fitted shorts. |
 
 David is the default. Use the saved choice from `bodyChoice.ts` on every screen that draws a body. The choice stays on the device.
 
 ## Shared muscle data
 
-Use [muscles.json](data/muscles.json) for all 28 names, IDs and viewing angles. [The contract](contract.ts) defines `MuscleId` and `BodyId`. Join exercises, highlights, scores and history by muscle ID. The two meshes can order their groups differently from the JSON list. Use `faceAngle[body]` in radians when turning a statue. Switching statues keeps the selected muscle and scores.
+Use [muscles.json](data/muscles.json) for all 28 names, IDs and viewing angles. [The contract](contract.ts) defines `MuscleId` and `BodyId`. Join exercises, highlights, scores and history by muscle ID. Each mesh can order its groups differently from the JSON list. Use `faceAngle[body]` in radians when turning a statue. Switching statues keeps the selected muscle and scores.
 
-The original blueprint grouped the forearms together and omitted two lower-body groups. Keep these five entries distinct throughout the app.
+Keep the following groups distinct throughout the app.
 
 | Label | Muscle ID | Exercises that target it as their main muscle |
 |---|---|---|
@@ -30,7 +30,7 @@ The original blueprint grouped the forearms together and omitted two lower-body 
 
 There are 68 exercises, 132 pictures and four ready-made plans. Each plan covers all 28 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
 
-Each statue has its own red regions. Hands, kneecaps, the base and the middle of the shorts stay neutral. Hip flexors is a slanted area on the front outer side of each hip. Outer hips and glutes can be selected on the sides and back of the shorts. Tapping uses the visible surface and the same group weights as the red overlay. Use the shared viewer for exercise cards, plan previews, weekly totals and history.
+Each statue has its own red regions. Hands, kneecaps, the base and the middle of the shorts stay neutral. Hip flexors is a slanted area on the front outer side of each hip. Outer hips and glutes can be selected on the sides and back of the shorts. On David and Muscle, the oblique highlights follow the waist below the ribs. Keep the finger-shaped areas on the ribs in Serratus anterior. Tapping uses the visible surface and the same group weights as the red overlay. Use the shared viewer for exercise cards, plan previews, weekly totals and history.
 
 ## Rules for all four
 

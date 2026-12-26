@@ -17,7 +17,7 @@
 
 ## Muscle IDs
 
-Score the 28 IDs in [muscles.json](data/muscles.json) independently. Keep `forearm_flexors`, `forearm_extensors` and `brachioradialis` separate. `outer_quads` always has the same score as `quads`. Keep `ankles_feet` separate from `calves` and `shins`. David and Muscle use identical scores. Body choice and review marks never enter the calculation.
+Score the 28 IDs in [muscles.json](data/muscles.json) independently. Keep `forearm_flexors`, `forearm_extensors` and `brachioradialis` separate. `outer_quads` always has the same score as `quads`. Keep `ankles_feet` separate from `calves` and `shins`. All four characters use identical scores. Body choice and review marks never enter the calculation.
 
 ## Sets for each mode
 

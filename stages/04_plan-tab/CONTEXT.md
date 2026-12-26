@@ -3,7 +3,7 @@
 One job: make the Plan tab work from choosing a plan to red muscles.
 
 ## Inputs
-- Reference (every run): [David, Muscle and the shared muscle rules](../../_shared/characters.md)
+- Reference (every run): [The four characters and shared muscle rules](../../_shared/characters.md)
 - Reference (every run): `../../_shared/data/muscles.json`
 - Working (this run): `../02_exercise-cards/output/check.md`
 - Working (this run): `../03_scoring-and-storage/output/check.md`
@@ -23,7 +23,7 @@ Do NOT load: the `mesh` files, `storage.ts` internals beyond its functions, stag
 3. Build the plan picker: list, body preview, switch, weekdays, Use this plan. Show Build my own as coming soon.
 4. Build the Plan tab: switch, days, sets and reps, warm-up reminder, checkboxes, and the shared exercise card with its form tips.
 5. Log on check and remove on uncheck, using `lib/storage.ts`.
-6. Connect Week on the Body tab to this week's scores. The plan preview and Week use the saved David or Muscle choice and the same 28 IDs. Use `levelColor()` for matching red shades outside the viewer.
+6. Connect Week on the Body tab to this week's scores. The plan preview and Week use the saved character and the same 28 IDs. Use `levelColor()` for matching red shades outside the viewer.
 7. Add Change plan.
 
 ## Outputs

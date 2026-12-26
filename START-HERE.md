@@ -1,14 +1,14 @@
 # Start here - how to use this folder (for Ben)
 
-[Open the live app in Safari](https://benhayek12-design.github.io/workout-app/). The Body tab on `main` includes Muscle’s revised head, the shared marble finish and the updated red muscle maps. Keep David and Muscle as the current designs across all six stages. Both remain drafts. Stage 01 is open for iPhone review. Female and stages 02 to 06 have not started.
+[Open the live app in Safari](https://benhayek12-design.github.io/workout-app/). The Body tab on `main` includes **David**, **Muscle**, **Female** and **Gym Girl**. Use these four designs across all six stages. Stage 01 is open for iPhone review. Stages 02 to 06 have not started.
 
 ## Test the Body tab
 
-1. Choose **David** or **Muscle**. Drag left and right to rotate, then try **Front** and **Back**. Vertical swipes should leave the statue upright.
-2. Tap the chest, lats, quads and calves on each statue. Check the name, the angle and the red outline. Try the edges where the shoulders meet the upper arms and where the shins meet the calves. The middle of the shorts should stay clear.
+1. Try each of the four characters. Drag left and right to rotate, then try **Front** and **Back**. Vertical swipes should leave the statue upright.
+2. Tap the chest, lats, quads and calves on each statue. Check the name, the angle and the red outline. Try the edges where the shoulders meet the upper arms and where the shins meet the calves. The middle of the shorts should stay clear. Switch characters and check that the same muscle remains selected.
 3. To report a highlight issue, take a screenshot on the Body tab. Note the statue and muscle. **Review** hides the red so you can inspect the stone and draw corrections. Save each marked angle as a PNG before reloading. Attach your screenshots or PNGs to the chat.
 
-The [release notes](stages/01_body-tab/output/check.md) link to matching views of the head, marble and highlights.
+For Muscle’s jaw, open **Review** and turn to **344°**. For Gym Girl’s top and shorts, select **Back** before opening **Review**. The [release notes](stages/01_body-tab/output/check.md) link to matching views of the characters and highlights.
 
 ## Continue in another chat
 
@@ -46,7 +46,7 @@ Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 - **Pictures** include a start and an end picture for 64 exercises. Side neck hold, Farmer's walk, Heel-to-toe walk and Plank have one still each.
 - **Muscle percentages** now come from a review Ben supplied. They are estimates. See [percentages.md](_shared/percentages.md).
 - **Scoring example:** the exercises and scores changed. Use the one in [scoring.md](_shared/scoring.md). The scoring rule is the same.
-- **Body** has two selectable marble statues with short split-hem trunks and a zoomable review tool. The [character rules](_shared/characters.md) cover both drafts and the planned female statue.
+- **Body** has four selectable marble statues and a zoomable review tool. The [character rules](_shared/characters.md) cover each pose, outfit and muscle map.
 - **Exercises tab** is new, between Body and Plan. It lists all 68 exercises with a search bar and filters for muscle and equipment. On Body, a tapped muscle now opens a list of exercises instead of one card with buttons. Both are planned for stage 02. See the [product rules](_shared/product.md#exercises-tab).
 - **Form tips** are new: three steps and one common mistake for each exercise, shown on the Exercises and Plan tabs. They are drafts in `_shared/data/form-tips.json` until Ben approves the wording.
 - **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.
