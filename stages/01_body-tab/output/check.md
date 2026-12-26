@@ -1,3 +1,20 @@
+fail: Ben’s iPhone review of Muscle’s head and the earlier Stage 01 drafts is pending. Keep these changes off main.
+
+## Muscle’s chin, left cheek and neck · Stage 01 review · December 26, 2026
+
+Open **Body → Muscle → Review**. Compare **326°** and **49°** at **3.8×**. Turn toward **306°** and **284°** to check the transition below his left ear. On Body, tap **Neck** to see the red boundary under the jaw.
+
+[Before and after at the two marked angles](../references/muscle-jaw-review.jpg) · [Left cheek at three angles, original on the left](../references/muscle-left-cheek.jpg) · [Previous abs and obliques review](../references/abs-and-obliques.jpg)
+
+- The chin is slightly wider and about 3–4 mm lower at the model’s scale. Kept the jaw angle close to its existing width. Moved the head 5 mm toward the body’s center and shaped the neck into the shoulders. The eyes, curls and gaze retain their original shape and orientation.
+- Blended the narrow crease below the left ear, corrected the shading along the old join and baked the light from eight directions. Checked the cheek with and without the optional relief texture and inspected a full rotation at 15° intervals at 1× and 3.8×.
+- The mesh still has 65,457 vertices and 130,910 triangles. Closed edges, winding and index checks passed. Blender found the same intersecting triangle pairs as in the previous model and no new ones. The 28 muscle maps and the other three character files are unchanged.
+- All 41 tests, the shared data check, TypeScript and the production build passed. Mobile Chromium returned the correct labels for 112 muscle taps. Checked Neck, Chest, Ankles and feet, and Obliques on Body. David’s front render matched the previous version pixel for pixel. Vite still warns about the separate Gym Girl and Muscle downloads.
+
+Physical iPhone testing and the earlier [Meshy attribution check](../../../_shared/credits.md) remain open.
+
+---
+
 fail: Ben’s iPhone and visual review of the new characters, Gym Girl’s abs and the male oblique highlights is pending. Keep these changes off main.
 
 ## Gym Girl’s abs and the male obliques · Stage 01 review · December 26, 2026
