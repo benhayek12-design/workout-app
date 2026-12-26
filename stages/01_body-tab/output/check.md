@@ -1,4 +1,12 @@
-fail: Stage 01 awaits the physical iPhone check. Ben approved publishing the revised David.
+fail: Stage 01 awaits the physical iPhone check. Ben approved publishing Female’s revised feet.
+
+## Female’s feet · Stage 01 release · December 26, 2026
+
+[Open Workout in Safari](https://benhayek12-design.github.io/workout-app/). Choose **Body → Female → Review** and zoom to **3.1× at 351°** to match the screenshot. [Compare the previous and revised feet at 351°, 325° and 78°](../references/female-feet.jpg). Check the individual toes and the space under the arches. Tap **Done** and try either foot. The toes should select **Ankles and feet** while the base stays neutral.
+
+Both Female mesh copies match the reviewed revision `d0f2b46`. The other three statues and viewer are unchanged from `7106960`. All 43 tests, TypeScript, the production build and the shared data check passed. Vite flags the separate Female, Muscle and Gym Girl files for size.
+
+---
 
 ## David’s feet and underarm · December 26, 2026
 
