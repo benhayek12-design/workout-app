@@ -43,13 +43,45 @@ test('rejects a 32-bit mesh incorrectly declared as 16-bit', () => {
 
 // The four shipped meshes must still decode and retain every muscle ID;
 // no replacement geometry is needed to use the upgraded viewer.
-test.each(['mesh.js', 'mesh-muscle.js', 'mesh-female.js', 'mesh-gym-girl.js'])('%s is compatible and covers all groups', file => {
+test.each([
+  ['mesh.js', 'david'], ['mesh-muscle.js', 'muscle'],
+  ['mesh-female.js', 'female'], ['mesh-gym-girl.js', 'gym_girl'],
+] as const)('%s decodes and all 28 groups are selectable on the actual statue', (file, body) => {
   const source = readFileSync(resolve(import.meta.dirname, '../src/body', file), 'utf8');
   const shape = JSON.parse(source.split('export default')[1].trim().replace(/;$/, ''));
   const geo = decodeBodyGeometry(shape);
   expect(geo.E).toBeInstanceOf(Uint16Array);
   expect(shape.g.slice(1).sort()).toEqual(muscles.map(m => m.id).sort());
   expect(new Set(Array.from({ length: geo.count }, (_, i) => geo.V[i * 10 + 7])).size).toBe(29);
+  const { V, E } = geo;
+  // Find the centroid of a real triangle assigned predominantly to each
+  // muscle, then check that the new exact visible-surface picker finds it.
+  // Try the recorded view first, then nearby angles for occluded edges.
+  const candidates = Array.from({ length: 29 }, () => [] as number[]);
+  for (let i = 0; i < E.length; i += 3) {
+    const a = V[E[i] * 10 + 7], b = V[E[i + 1] * 10 + 7], c = V[E[i + 2] * 10 + 7];
+    const id = a === b || a === c ? a : b === c ? b : 0;
+    if (id) candidates[id].push(i);
+  }
+  for (const muscle of muscles) {
+    const id = shape.g.indexOf(muscle.id);
+    let found = false;
+    const triangles = candidates[id];
+    for (const offset of [0, .45, -.45, 1.05, -1.05, Math.PI]) {
+      const yaw = muscle.faceAngle[body] + offset;
+      const cos = Math.cos(yaw), sin = Math.sin(yaw);
+      // Sample across the entire region rather than only one mesh corner.
+      const step = Math.max(1, Math.floor(triangles.length / 180));
+      for (let j = 0; j < triangles.length; j += step) {
+        const i = triangles[j], p = E[i] * 10, q = E[i + 1] * 10, t = E[i + 2] * 10;
+        const x = ((V[p] + V[q] + V[t]) * cos + (V[p + 2] + V[q + 2] + V[t + 2]) * sin) / 3;
+        const y = (V[p + 1] + V[q + 1] + V[t + 1]) / 3;
+        if (pickBodyMuscle(geo, shape.g, x, y, yaw) === muscle.id) { found = true; break; }
+      }
+      if (found) break;
+    }
+    expect(found, body + ' / ' + muscle.id).toBe(true);
+  }
 });
 
 afterEach(() => {
