@@ -1,4 +1,18 @@
-fail: Stage 01 awaits physical iPhone review of the new viewer, Hercules and Skinny Strong Girl.
+fail: Stage 01 awaits a physical iPhone check of the four statues and 3D viewer.
+
+## Muscular Female · December 26, 2026
+
+Ben approved replacing Gym Girl with **Muscular Female** for testing on [GitHub Pages](https://benhayek12-design.github.io/workout-app/). The picker uses the existing `gym_girl` ID, including for saved choices. David, Hercules and Skinny Strong Girl keep their models.
+
+[Front and back comparison](../references/marble-champion-comparison.jpg) · [Full turn](../references/marble-champion-rotation.jpg) · [All 28 highlights](../references/marble-champion-muscles.jpg) · [Four examples](../references/marble-champion-highlights.jpg)
+
+The supplied Marble Champion master contained 1,158,918 triangles. The separate low-poly file had 23,006. The optimized master uses 113,534 triangles and 56,763 vertices with 16-bit indices. Both raised points on the top were reshaped to follow the surrounding fabric. The folds and piping remain. The single closed mesh passed winding, triangle area, index and crossing checks. Ambient and eight-direction shadows were recalculated. The compressed source module went from 1,637,037 to 1,116,944 bytes.
+
+[Browser and app tests](https://github.com/benhayek12-design/workout-app/actions/runs/52038821651) passed all 54 app tests. Chrome selected all 28 red regions on Muscular Female at their assigned viewing angles. Both feet selected Ankles and feet. The tested points on the base, hands, kneecaps and centre of the shorts stayed neutral. The picker fit 320 × 568 and 390 × 844 screens in portrait and landscape. Rotation, 2× motion and 3× resting resolution on a simulated 3× display, and reloading the saved selection passed.
+
+On an iPhone 12 Pro and an older supported phone, check the material across the front of the top, the highlights near the ponytail and ribs, and how quickly each model loads and turns. Keep Stage 01 open until Ben confirms the result.
+
+---
 
 ## Viewer and character update · December 26, 2026
 

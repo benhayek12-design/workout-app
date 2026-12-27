@@ -6,7 +6,7 @@ export const BODIES: { id: BodyId; label: string }[] = [
   { id: 'david', label: 'David' },
   { id: 'muscle', label: 'Hercules' },
   { id: 'female', label: 'Skinny Strong Girl' },
-  { id: 'gym_girl', label: 'Gym Girl' },
+  { id: 'gym_girl', label: 'Muscular Female' },
 ];
 
 /** Remembers which 3D body the user picked. If the phone blocks saving, the choice lasts until the app closes. */
