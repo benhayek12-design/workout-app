@@ -1,4 +1,25 @@
-fail: Stage 01 awaits the physical iPhone check. Ben approved publishing Muscle’s revised hands and feet and the iPhone review instructions.
+fail: Stage 01 awaits physical iPhone review of the new viewer, Hercules and Skinny Strong Girl.
+
+## Viewer and character update · December 26, 2026
+
+Ben approved publishing the upgraded viewer and both new models to [GitHub Pages](https://benhayek12-design.github.io/workout-app/) for phone testing. Use **Body** and the bottom-left person icon. **Hercules** replaces Muscle and **Skinny Strong Girl** replaces Female. Saved IDs remain `muscle` and `female`. David and Gym Girl keep their existing meshes. Drag horizontally to rotate, then tap a muscle.
+
+| Model | Triangles | Vertices | Comparison | Angles | Highlights |
+|---|---:|---:|---|---|---|
+| Hercules | 111,984 | 55,992 | [Before and after](../references/classical-strength-comparison.jpg) | [Full turn](../references/classical-strength-rotation.jpg) | [28 regions](../references/classical-strength-muscles.jpg) |
+| Skinny Strong Girl | 111,962 | 55,979 | [Before and after](../references/athletic-grace-comparison.jpg) | [Full turn](../references/athletic-grace-rotation.jpg) | [28 regions](../references/athletic-grace-muscles.jpg) |
+
+The Athletic Grace master had 1,011,000 triangles. The alternate low-poly export had 20,028. The optimized master has a single closed surface and passed checks for winding, collapsed triangles and crossings. The weights were adapted to the narrower arms and waist, fitted shorts and new stance. Ambient and eight-direction shadows were recalculated.
+
+The viewer caps the drawing buffer at 2× during rotation and up to 3× at rest. The same mesh drives picking and the visible red regions at all times in Body. There is no extra close-up asset. Zoom and annotation are for the current Review tool only. Keep the final app at full-body scale.
+
+[Automated checks](https://github.com/benhayek12-design/workout-app/actions/runs/52037199370) passed all 54 app tests and both builds. Chrome WebGL showed and selected every region at its saved angle on David, Hercules and Skinny Strong Girl. The hands, kneecaps, centre of the shorts and platform samples were neutral. Both feet selected Ankles and feet. At 3×, both new statues rendered at 780 × 1,380 during motion and 1,170 × 2,070 at rest on a 390 × 690 CSS pixel canvas.
+
+The [phone-size browser test](https://github.com/benhayek12-design/workout-app/actions/runs/52037443031) confirmed both models rotated, the viewer returned from 2× to 3× after a drag, and reloading restored the last selection. The picker fit both portrait and landscape at the tested widths.
+
+Check actual Safari load time, smooth rotation, the small tap targets and character switching in portrait and landscape on the iPhone 12 Pro and an older supported phone. Keep Stage 01 open until Ben confirms the result.
+
+---
 
 ## Muscle’s hands and feet · Stage 01 release · December 26, 2026
 

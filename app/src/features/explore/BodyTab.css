@@ -76,7 +76,8 @@
   bottom: calc(100% + 8px);
   left: 0;
   display: grid;
-  grid-template-columns: 126px;
+  grid-template-columns: max-content;
+  max-width: calc(100vw - 40px);
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -89,6 +90,8 @@
   justify-content: space-between;
   align-items: center;
   border: 0;
+  gap: 8px;
+  white-space: normal;
   padding: 0 12px;
   cursor: pointer;
 }
@@ -109,7 +112,7 @@
 
 @media (max-height: 390px) {
   .character-picker .body-buttons {
-    grid-template-columns: repeat(2, 112px);
+    grid-template-columns: max-content max-content;
   }
 }
 
@@ -140,4 +143,7 @@
 
 .muscle-list .button {
   width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
 }

@@ -1,6 +1,6 @@
 # Character work · Stage 01
 
-Ben approved the [Body tab](https://benhayek12-design.github.io/workout-app/) release with David, Muscle, Female and Gym Girl. Keep the [bottom-left character picker](references/character-picker.png) and start from these four published drafts. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
+The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statues. Use the names David, Hercules, Skinny Strong Girl and Gym Girl. Keep the [bottom-left character picker](references/character-picker.png) and start from the latest working branch. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
 
 ## Inputs
 
@@ -18,12 +18,15 @@ Read and write the large mesh files by script only. Never paste their contents i
 - Keep taps and highlights aligned. The viewer interpolates primary and secondary group weights on the visible triangle. Only a tap outside the silhouette gets near-miss assistance. Check the three forearm regions separately, plus Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Keep the middle of the shorts neutral. Hip flexors sits on the front outer side of each hip. Outer hips and glutes are selectable on the sides and back.
 - Edit the source in `_shared/body/` first and copy the changed files exactly to `app/src/body/`. Preserve credits and unrelated details. Run the checks below, show matched views and stop for review.
 
-## When refining Muscle’s head
+## Skinny Strong Girl
 
-1. Use the existing `mesh-muscle.js`. Ben chose concept 2, SMK KAS224 without club or lion. Scan selection is complete. The sides and hidden areas were reconstructed.
-2. Check the jaw head-on at 344° and compare 326° and 49° at 3.8× against the [published views](references/muscle-symmetry-phone.jpg). Reproduce the marked views before editing. Review shows degrees. Pass radians to `setReview` using `yaw = degrees * Math.PI / 180`. The comparison image uses a 408 × 498 canvas, zoom 4.55, x 0 and y 1.625. For the [phone comparison](references/muscle-head-phone.jpg), use 337° at 5.6× and 328° and 48° at 2.9×.
-3. Check the face, jaw underside and throat in rotation. Make local changes and check normals and baked shadows around the edits. Preserve curls, front proportions and the rest of the statue. Avoid smoothing the entire scan or shrinking the whole head and neck. Keep David unchanged.
-4. Preserve all four statues’ carved shorts, shared marble grain and lighting. The still view can render up to 3,840 pixels tall internally. This improves edges but cannot restore missing carved detail.
+Use the Athletic Grace mesh in `mesh-female.js`. Preserve `female` as the saved ID and use its own viewing angles. Keep Gym Girl separate. Check the [front and back](references/athletic-grace-comparison.jpg), [full turn](references/athletic-grace-rotation.jpg) and [28 regions](references/athletic-grace-muscles.jpg). Inspect the inner arms beside the ribs, waistband, short hems, fingers, feet and platform.
+
+## When refining Hercules
+
+Use `mesh-muscle.js` for the Meshy Classical Strength draft. Compare the [previous and new shape](references/classical-strength-comparison.jpg), [twelve angles](references/classical-strength-rotation.jpg) and [28 red regions](references/classical-strength-muscles.jpg). Keep the ID `muscle` for existing selections. The former KAS224 scan and its head angles are historical references.
+
+Preserve the carved headband and curls. Check both profiles and the chin, throat, waistband and base as the statue turns. Keep the same marble and lighting as the other statues. Use the review tools for close inspection only.
 
 ## Check
 
@@ -45,8 +48,22 @@ Each module exports a default object after a license comment. Keep the comment. 
 | `n`, `c` | Int8 normals × 127 and Uint8 baked shadow |
 | `keyOcclusion` | Optional shadow from the main light at eight angles, 45° apart. Each of 256 four-byte profiles pairs opposite angles in its low and high nibbles. One byte per point selects a profile after the table. |
 | `i`, `k`, `w` | Uint8 primary group, secondary group and blend weight (0–127) |
-| `f` | Uint16 triangle indices. Keep each statue under 65,536 points |
+| `f`, `indexBits` | Base64 triangle indices. Standard meshes use Uint16 (default) and at most 65,536 vertices; optional detail meshes use Uint32 with `indexBits: 32`, up to 262,144 vertices and 500,000 triangles. |
 | `stone`, `uv`, `profileUV` | Optional JPEG relief and two normalized Uint16 triples per point. Each stores two coordinates and a coverage value for front/back or side detail. Keep weights fixed to the surface as it turns. |
+
+### Full-body viewing
+
+The finished app has no zoom. Prioritize full-body definition, a smooth turn and accurate taps. Keep zoom and annotation in the development Review tool only. Modern David, Classical Strength and Athletic Grace each use one 16-bit module across all interactions. Keep the high-poly masters outside the app. The UVs and normal maps of the separate Meshy low-poly exports only match their original geometry.
+
+For future full-body statues start with a High-Poly GLB from Meshy. Aim for about 100,000–115,000 triangles after optimization, including the platform, and check the actual vertex count after any seam splits. The 16-bit path accepts up to 65,536 vertices. These are working targets based on David. Verify motion and selection on physical phones before increasing the budget.
+
+### Optional high-detail assets for development Review only
+
+Keep the current standard mesh for drawing during rotation, all muscle taps and older devices. A separate `mesh.detail.js`, `mesh-muscle.detail.js`, `mesh-female.detail.js` or `mesh-gym-girl.detail.js` (in both shared and app body folders) is loaded only for Review at 2× or greater after the camera rests for 350 ms. The viewer falls back to the standard mesh during movement, when a detail file is absent or invalid, on download/upload failure, or without the WebGL 32-bit index extension. The detail file must use the same 29-group list in the same order, including neutral skin, and all 28 muscle weights, pose, scale, and shading. It is not a substitute for anatomically accurate geometry. Do not generate detail by subdividing the existing mesh alone.
+
+Keep the Meshy master outside the app. Reduce it to a single standard mesh, project the muscle weights onto the new surface, recalculate normals and eight-angle shadows, and export the matching fields. Build an extra variant only if a separate Review asset is requested. A baked tangent-space normal map can optionally add fine carving to either mesh: `normalMap` is a base64 PNG (maximum 2048 × 2048), `normalUV` is a base64 Uint16 pair per vertex normalized to 0–1, and `tangent` is a base64 Int8 xyz and handedness (±127) per vertex. Use UVs consistent with the image upload orientation. The viewer ignores the normal map on devices with insufficient shader capacity. Check the texture and untextured fallback with the shared marble finish.
+
+The render resolution is capped at 2× display pixel density during motion and returns to up to 3× at rest. The exact triangle hit test uses height bins (yaw does not change height), preserving barycentric weights and skin neutrality. Test physical iPhone 12 Pro and an older supported iPhone before treating performance as verified.
 
 After edits to positions, normals or triangles, regenerate the shadows with `blender -b --factory-startup --python-exit-code 1 --python _tools/bake_body_light.py` from the repo root before copying the modules to the app.
 
