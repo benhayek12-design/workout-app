@@ -1,4 +1,18 @@
-fail: Stage 01 awaits physical iPhone review of Hercules’ new name, the four statues and the high-detail renderer.
+fail: Stage 01 awaits physical iPhone review of Modern David and the other three draft statues.
+
+## Modern David · December 26, 2026
+
+[Previous and new David](../references/modern-david-comparison.jpg) · [Twelve angles](../references/modern-david-rotation.jpg) · [All 28 highlights](../references/modern-david-muscles.jpg) · [Four closer examples](../references/modern-david-highlights.jpg)
+
+The development branch uses the supplied Modern David Meshy master, reduced from 1,275,900 triangles to 111,930 with 55,959 vertices. The separate low-poly export has 26,334 triangles. One 16-bit mesh serves rotation, rest and picking. Keep the final app at full-body scale without zoom. The draft Review controls remain for inspection. No separate David detail file is needed. The compressed source module is about 26% smaller than the previous David. This measures transfer size, not device speed.
+
+The updated model keeps the saved David ID, existing muscle names, viewing angles and shared marble finish. The transfer follows the new stance, waistband and shorts. Contact shadows and eight lighting directions were rebaked with a custom ray intersection tool. The optimized surface passed closed-edge, winding and triangle intersection checks. The other three characters are unchanged.
+
+[Draft renderer checks](https://github.com/benhayek12-design/workout-app/actions/runs/52034440339) passed all 54 tests and both builds. In Chrome with software WebGL at 390 × 690 CSS pixels and 2× density, all 28 highlights produced visible red regions. A simulated tap within each returned the expected muscle. Both feet selected Ankles and feet. Sample taps on the base, hands, knees and centre of the shorts returned no muscle. The comparison sheets use the shared renderer.
+
+The review Site could not be updated or verified from the workspace because its Git host did not resolve. Keep the public release unchanged. Publish and verify the separate review build when reachable. On an iPhone 12 Pro and an older supported phone, check first load, sustained rotation, tap accuracy, switching with a selection, and reloading the saved character. Keep Stage 01 open for Ben’s review.
+
+---
 
 ## High-detail viewer support · December 26, 2026
 

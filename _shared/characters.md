@@ -4,7 +4,7 @@ The Body tab lists **David**, **Hercules**, **Female** and **Gym Girl**. Preserv
 
 | Character | Picker label and `BodyId` | File | Status |
 |---|---|---|---|
-| Michelangelo’s David | David, `david` | `mesh.js` | Published draft. Preserve his original stance and tilted waist. |
+| Modern David | David, `david` | `mesh.js` | Development draft. Preserve the tilted waist, turned head and round platform. |
 | Lansdowne Hercules, concept 2 | Hercules, `muscle` | `mesh-muscle.js` | Published draft. Keep the revised eyes, centered chin, balanced jawline and smooth transition to the neck. |
 | Marble Athlete with a bun | Female, `female` | `mesh-female.js` | Published draft. V-back top and gathered shorts. |
 | Marble Athlete with a ponytail | Gym Girl, `gym_girl` | `mesh-gym-girl.js` | Published draft. Defined abs, scoop back and fitted shorts. |
@@ -43,7 +43,7 @@ Each statue has its own red regions. Hands, kneecaps, the base and the middle of
 
 ## David
 
-Michelangelo's whole statue on its rock base. The sling and tree stump are gone, and his left arm is a mirrored copy of the right one, because Ben wanted both arms straight. The shorts follow the tilt of David’s hips and leave room for his hand. Keep his original stance. Keep the highlights aligned with his shoulder and hip angles. Preserve the separate fingers, the shading at the waistband and hems, and the small rock under his left heel. Keep the arch clear and the rock neutral.
+Modern David is the supplied Meshy figure on a flat round plinth, with a turned head, straight arms and a tilted waist. Preserve his stance, the raised heel and carved shorts. The plinth, hands, kneecaps and centre of the shorts stay neutral. Both feet select Ankles and feet. Keep the saved `david` ID and the shared marble lighting. All 28 regions are on the same mesh used in motion and at rest.
 
 ## Hercules
 
