@@ -140,14 +140,14 @@ vec3 marble(vec3 p, out float roughness) {
   vein+=.57*(1.-smoothstep(0.,.04,branch));
   float mineral=vein*smoothstep(-.26,.41,mask+.45*thread+.28*fleck);
   roughness=clamp(.49+.14*band+.12*thread+.10*fleck+.07*mineral,.36,.65);
-  float flecks=.034*cloud+.024*band+.016*thread+.020*fleck+.025*crystal;
-  return vec3(1.+flecks)-mineral*vec3(.086,.076,.064);
+  float flecks=.017*cloud+.014*band+.016*thread+.020*fleck+.025*crystal;
+  return vec3(1.+flecks)-mineral*vec3(.064,.057,.048);
 }
 
 // Soft horizon of an area light. A little extra light diffuses through
 // the stone at the transition from light to shade.
 float diffuse(float cosine) {
-  return .5*(cosine+sqrt(cosine*cosine+.082));
+  return .5*(cosine+sqrt(cosine*cosine+.042));
 }
 void main() {
   vec3 n=normalize(N);
@@ -164,19 +164,20 @@ void main() {
   float fill=dot(n,vec3(.710,.412,.571));
   float rim=max(0.,dot(n,vec3(.884,.448,-.136)));
   float openSky=clamp(A,0.,1.);
-  float contact=.26+.74*openSky;
+  // Keep fine creases visible without crushing the shaded side of the body.
+  float contact=.36+.64*openSky;
   // Warm softbox, cooler skylight and a bounce from the floor. Indirect
   // light falls away faster than the key in creases and at contact points.
   vec3 bounce=vec3(.052,.065,.080)*(.90+.28*n.y)
              +vec3(.029,.025,.019)*max(-n.y,0.);
-  vec3 light=(bounce+vec3(.132,.142,.159)*diffuse(fill))*contact;
-  float window=1.-.92*shadow;
-  light+=vec3(.765,.709,.640)*diffuse(key)*window;
+  vec3 light=(bounce+vec3(.172,.182,.199)*diffuse(fill))*mix(.55,1.,contact);
+  float window=1.-.77*shadow;
+  light+=vec3(.730,.680,.620)*diffuse(key)*window;
   light+=vec3(.345,.353,.360)*rim*rim;
   // A broad reflection travels over the polish as the statue turns.
   float nh=max(0.,dot(n,vec3(-.353,.316,.881)));
-  float polish=pow(nh,5.2/(roughness*roughness))*(.176-.191*roughness)*window;
-  polish+=.021*pow(max(0.,dot(n,vec3(.40,.232,.886))),13.);
+  float polish=pow(nh,7.6/(roughness*roughness))*(.152-.163*roughness)*window;
+  polish+=.016*pow(max(0.,dot(n,vec3(.40,.232,.886))),13.);
   // Wide-angle light transmitted near the silhouette of exposed stone.
   float grazing=1.-clamp(n.z,0.,1.);
   light+=vec3(.14,.122,.088)*grazing*grazing*diffuse(key+.38)*openSky;
