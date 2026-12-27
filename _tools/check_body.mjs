@@ -1,5 +1,5 @@
 // Run from repo root on Linux with Chrome, Node 24 and a previous mesh for comparison.
-// Usage: node _tools/check_body.mjs david|muscle|female path/to/previous-mesh.js
+// Usage: node _tools/check_body.mjs david|muscle|female|gym_girl path/to/previous-mesh.js
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -8,9 +8,9 @@ import path from 'node:path';
 const source = name => fs.readFileSync(name, 'utf8');
 const shape = name => JSON.parse(source(name).split('export default')[1].trim().replace(/;$/, ''));
 const bodyId = process.argv[2];
-if (!['david', 'muscle', 'female'].includes(bodyId)) throw Error('Expected david, muscle or female');
+if (!['david', 'muscle', 'female', 'gym_girl'].includes(bodyId)) throw Error('Expected david, muscle, female or gym_girl');
 const density = bodyId === 'david' ? 2 : 3;
-const model = 'app/src/body/' + (bodyId === 'david' ? 'mesh.js' : `mesh-${bodyId}.js`);
+const model = 'app/src/body/' + (bodyId === 'david' ? 'mesh.js' : `mesh-${bodyId.replace('_', '-')}.js`);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), bodyId + '-check-'));
 const viewer = source('app/src/body/BodyViewer.js').replace("import.meta.glob('./mesh*.detail.js')", '{}');
 const current = shape(model);

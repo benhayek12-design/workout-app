@@ -133,15 +133,15 @@ test('the character icon reveals all four names and marks only the current chara
   await togglePicker();
   expect(picker().getAttribute('aria-expanded')).toBe('true');
   const choices = page.querySelectorAll('[aria-label="Characters"] button');
-  expect([...choices].map(b => b.textContent)).toEqual(['David', 'Hercules', 'Skinny Strong Girl', 'Gym Girl']);
+  expect([...choices].map(b => b.textContent)).toEqual(['David', 'Hercules', 'Skinny Strong Girl', 'Muscular Female']);
   expect([...choices].map(b => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
   expect(loadBody).toHaveBeenCalledExactlyOnceWith('david');
 
-  await press('Gym Girl');
+  await press('Muscular Female');
   expect(picker().getAttribute('aria-expanded')).toBe('false');
   expect(document.activeElement).toBe(picker());
   await togglePicker();
-  expect(button('Gym Girl').getAttribute('aria-pressed')).toBe('true');
+  expect(button('Muscular Female').getAttribute('aria-pressed')).toBe('true');
   expect(button('David').getAttribute('aria-pressed')).toBe('false');
 });
 
@@ -186,7 +186,7 @@ test('the app opens with David and remembers a switch to Hercules', async () => 
 
 test.each([
   ['Skinny Strong Girl', 'female'],
-  ['Gym Girl', 'gym_girl'],
+  ['Muscular Female', 'gym_girl'],
 ] as const)('%s loads on demand, keeps the muscle and is restored after reopening', async (label, id) => {
   await open();
   expect(loadBody).not.toHaveBeenCalledWith(id);
