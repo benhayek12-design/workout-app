@@ -1,7 +1,7 @@
 // Executed inside the local Chrome page built by check_body.mjs.
 const canvas = document.getElementById('model');
 const report = {};
-const bodyName = bodyId === 'muscle' ? 'Hercules' : 'Modern David';
+const bodyName = ({ david: 'Modern David', muscle: 'Hercules', female: 'Skinny Strong Girl' })[bodyId];
 const send = (key, body) => fetch('/' + key, { method: 'POST', body });
 
 async function save(sheet, key) {
@@ -72,7 +72,11 @@ function tap(x, y) {
   return picked;
 }
 
-const targets = bodyId === 'muscle' ? {
+const targets = bodyId === 'female' ? {
+  plinth: [0,.042], leftHand: [-.335,.88], rightHand: [.335,.88], shorts: [0,.981],
+  leftKnee: [-.109,.613], rightKnee: [.109,.613], leftFoot: [-.15,.126], rightFoot: [.15,.126],
+  baseTop: [0,.086], outerBase: [.29,.074],
+} : bodyId === 'muscle' ? {
   plinth: [0,.045], leftHand: [-.308,.84], rightHand: [.305,.84], shorts: [0,.92],
   leftKnee: [-.13,.585], rightKnee: [.13,.585], leftFoot: [-.185,.129], rightFoot: [.185,.129],
   baseTop: [0,.094], outerBase: [.33,.087],

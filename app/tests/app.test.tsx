@@ -133,7 +133,7 @@ test('the character icon reveals all four names and marks only the current chara
   await togglePicker();
   expect(picker().getAttribute('aria-expanded')).toBe('true');
   const choices = page.querySelectorAll('[aria-label="Characters"] button');
-  expect([...choices].map(b => b.textContent)).toEqual(['David', 'Hercules', 'Female', 'Gym Girl']);
+  expect([...choices].map(b => b.textContent)).toEqual(['David', 'Hercules', 'Skinny Strong Girl', 'Gym Girl']);
   expect([...choices].map(b => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
   expect(loadBody).toHaveBeenCalledExactlyOnceWith('david');
 
@@ -149,17 +149,17 @@ test('the icon, an outside tap and Escape dismiss the choices without changing t
   await open();
   await togglePicker();
   await togglePicker();
-  expect(button('Female')).toBeUndefined();
+  expect(button('Skinny Strong Girl')).toBeUndefined();
   await togglePicker();
   await act(async () => page.querySelector<HTMLElement>('.character-dismiss')!.click());
-  expect(button('Female')).toBeUndefined();
+  expect(button('Skinny Strong Girl')).toBeUndefined();
   await togglePicker();
   act(() => {
-    button('Female').focus();
-    button('Female').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    button('Skinny Strong Girl').focus();
+    button('Skinny Strong Girl').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   });
   expect(document.activeElement).toBe(picker());
-  expect(button('Female')).toBeUndefined();
+  expect(button('Skinny Strong Girl')).toBeUndefined();
   expect(loadBody).toHaveBeenCalledExactlyOnceWith('david');
 });
 
@@ -185,7 +185,7 @@ test('the app opens with David and remembers a switch to Hercules', async () => 
 });
 
 test.each([
-  ['Female', 'female'],
+  ['Skinny Strong Girl', 'female'],
   ['Gym Girl', 'gym_girl'],
 ] as const)('%s loads on demand, keeps the muscle and is restored after reopening', async (label, id) => {
   await open();

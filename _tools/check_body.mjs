@@ -1,5 +1,5 @@
 // Run from repo root on Linux with Chrome, Node 24 and a previous mesh for comparison.
-// Usage: node _tools/check_body.mjs david|muscle path/to/previous-mesh.js
+// Usage: node _tools/check_body.mjs david|muscle|female path/to/previous-mesh.js
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -8,9 +8,9 @@ import path from 'node:path';
 const source = name => fs.readFileSync(name, 'utf8');
 const shape = name => JSON.parse(source(name).split('export default')[1].trim().replace(/;$/, ''));
 const bodyId = process.argv[2];
-if (!['david', 'muscle'].includes(bodyId)) throw Error('Expected david or muscle');
-const density = bodyId === 'muscle' ? 3 : 2;
-const model = 'app/src/body/' + (bodyId === 'muscle' ? 'mesh-muscle.js' : 'mesh.js');
+if (!['david', 'muscle', 'female'].includes(bodyId)) throw Error('Expected david, muscle or female');
+const density = bodyId === 'david' ? 2 : 3;
+const model = 'app/src/body/' + (bodyId === 'david' ? 'mesh.js' : `mesh-${bodyId}.js`);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), bodyId + '-check-'));
 const viewer = source('app/src/body/BodyViewer.js').replace("import.meta.glob('./mesh*.detail.js')", '{}');
 const current = shape(model);
@@ -38,7 +38,7 @@ const server = http.createServer(async (req, res) => {
     console.log(bodyId + ' WebGL report', JSON.stringify(results));
     const valid = !results.error && results.correct === 28 && !results.glError && out.size === 5 &&
       results.moving.join() === '780,1380' && results.rest.join() === [390 * density, 690 * density].join() &&
-      (bodyId !== 'muscle' || (results.taps.baseTop === null && results.taps.outerBase === null)) &&
+      (bodyId === 'david' || (results.taps.baseTop === null && results.taps.outerBase === null)) &&
       ['plinth','leftHand','rightHand','shorts','leftKnee','rightKnee'].every(k => results.taps[k] === null) &&
       ['leftFoot','rightFoot'].every(k => results.taps[k] === 'ankles_feet');
     console.log('Review files', dir);
