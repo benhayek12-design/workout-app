@@ -1,4 +1,20 @@
-fail: Stage 01 awaits physical iPhone review of Modern David and the other three draft statues.
+fail: Stage 01 awaits physical iPhone review of Classical Strength, Modern David and the other two statues.
+
+## Classical Strength (Hercules) · December 26, 2026
+
+[Previous and new Hercules](../references/classical-strength-comparison.jpg) · [Twelve angles](../references/classical-strength-rotation.jpg) · [All 28 highlights](../references/classical-strength-muscles.jpg) · [Four examples](../references/classical-strength-highlights.jpg)
+
+The supplied Meshy master had 1,293,264 triangles and the low-poly alternative had 26,518. The working branch uses a single 16-bit full-body model reduced from the master to 111,984 triangles and 55,992 vertices. It keeps the Hercules ID `muscle`, viewing angles and all 28 muscle regions. The compressed source module fell from 2,355,648 to 1,069,892 bytes. David, Female and Gym Girl are unchanged.
+
+The geometry is a single closed surface with consistent winding, no degenerate triangles and no detected crossing pairs. The new stance, waistband and hems guide the muscle weights. Contact shadows and eight lighting directions were recalculated using the same ray tracing method as Modern David.
+
+[Draft checks for 8845cd7](https://github.com/benhayek12-design/workout-app/actions/runs/52035935508) passed all 54 tests and both builds. The software WebGL checks rendered all 28 red regions and simulated taps inside each one for Hercules and David. The sampled hands, kneecaps, middle of the shorts and platform stayed neutral. Both feet selected Ankles and feet.
+
+At 390 × 690 CSS pixels in Chrome the 3× Hercules test measured 780 × 1,380 pixels during a drag and 1,170 × 2,070 at rest. The 2× David test measured 780 × 1,380 in both states. Display scale governs pixel density. The selected character keeps the same geometry. These checks do not measure iPhone frame rate.
+
+The review host and its Git endpoint did not resolve from this workspace. The review Site and the approved release remain unchanged. Publish and verify the draft separately when reachable. Check portrait and landscape, first load, sustained rotation, red boundaries, switching characters with a selection and reloading on iPhone 12 Pro and an older supported device. Await Ben’s visual review.
+
+---
 
 ## Modern David · December 26, 2026
 

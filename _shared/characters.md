@@ -5,7 +5,7 @@ The Body tab lists **David**, **Hercules**, **Female** and **Gym Girl**. Preserv
 | Character | Picker label and `BodyId` | File | Status |
 |---|---|---|---|
 | Modern David | David, `david` | `mesh.js` | Development draft. Preserve the tilted waist, turned head and round platform. |
-| Lansdowne Hercules, concept 2 | Hercules, `muscle` | `mesh-muscle.js` | Published draft. Keep the revised eyes, centered chin, balanced jawline and smooth transition to the neck. |
+| Classical Strength | Hercules, `muscle` | `mesh-muscle.js` | Development draft. Keep the headband, stance, carved shorts and round platform. |
 | Marble Athlete with a bun | Female, `female` | `mesh-female.js` | Published draft. V-back top and gathered shorts. |
 | Marble Athlete with a ponytail | Gym Girl, `gym_girl` | `mesh-gym-girl.js` | Published draft. Defined abs, scoop back and fitted shorts. |
 
@@ -47,7 +47,7 @@ Modern David is the supplied Meshy figure on a flat round plinth, with a turned 
 
 ## Hercules
 
-Ben chose option 2, the no-props Lansdowne Hercules concept on black. The app background stays grey. The existing model uses [SMK’s public domain cast scan KAS224](https://open.smk.dk/artwork/image/KAS224) with a reconstructed upright pose. Preserve the relaxed hands, more defined muscles than David and front proportions. Aim for a natural, alert face with a neutral expression and crisp carved curls. Check the reconstructed profile through a full turn after any head edit.
+Hercules is the supplied Meshy Classical Strength model. Preserve the upright stance, distinctive headband, relaxed hands and the open gaps between arms and torso. Keep the 28 regions aligned to the new surface, including the thin area for Brachialis. Both feet select Ankles and feet. Keep the base and the trim on the shorts neutral. The [old SMK cast](https://open.smk.dk/artwork/image/KAS224) informed the previous pose and muscle regions.
 
 ## Female and Gym Girl
 

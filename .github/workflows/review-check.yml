@@ -43,16 +43,6 @@ jobs:
         run: |
           git show HEAD^:app/src/body/mesh-muscle.js > "$RUNNER_TEMP/previous.js"
           node _tools/check_body.mjs muscle "$RUNNER_TEMP/previous.js"
-      - name: Return rendered comparison sheets for branch review
-        if: always() && steps.hercules.outputs.directory != ''
-        env:
-          REVIEW_DIR: ${{ steps.hercules.outputs.directory }}
-        run: |
-          for sheet in pair red all orbit; do
-            if test -f "$REVIEW_DIR/$sheet.jpg"; then
-              base64 -w 6500 "$REVIEW_DIR/$sheet.jpg" | sed "s/^/review-$sheet=/"
-            fi
-          done
       - name: Save review images
         if: always() && steps.hercules.outputs.directory != ''
         uses: actions/upload-artifact@v4

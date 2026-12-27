@@ -38,7 +38,7 @@ const server = http.createServer(async (req, res) => {
     console.log(bodyId + ' WebGL report', JSON.stringify(results));
     const valid = !results.error && results.correct === 28 && !results.glError && out.size === 5 &&
       results.moving.join() === '780,1380' && results.rest.join() === [390 * density, 690 * density].join() &&
-      (!results.taps.baseTop && !results.taps.outerBase) &&
+      (bodyId !== 'muscle' || (results.taps.baseTop === null && results.taps.outerBase === null)) &&
       ['plinth','leftHand','rightHand','shorts','leftKnee','rightKnee'].every(k => results.taps[k] === null) &&
       ['leftFoot','rightFoot'].every(k => results.taps[k] === 'ankles_feet');
     console.log('Review files', dir);

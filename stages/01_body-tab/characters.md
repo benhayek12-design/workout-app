@@ -1,6 +1,6 @@
 # Character work · Stage 01
 
-The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statues. Use the names David, Hercules, Female and Gym Girl. Keep the [bottom-left character picker](references/character-picker.png) and start from these four published drafts. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
+The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statues. Use the names David, Hercules, Female and Gym Girl. Keep the [bottom-left character picker](references/character-picker.png) and start from the latest working branch. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
 
 ## Inputs
 
@@ -18,12 +18,11 @@ Read and write the large mesh files by script only. Never paste their contents i
 - Keep taps and highlights aligned. The viewer interpolates primary and secondary group weights on the visible triangle. Only a tap outside the silhouette gets near-miss assistance. Check the three forearm regions separately, plus Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Keep the middle of the shorts neutral. Hip flexors sits on the front outer side of each hip. Outer hips and glutes are selectable on the sides and back.
 - Edit the source in `_shared/body/` first and copy the changed files exactly to `app/src/body/`. Preserve credits and unrelated details. Run the checks below, show matched views and stop for review.
 
-## When refining Hercules’ head
+## When refining Hercules
 
-1. Use the existing `mesh-muscle.js`. Ben chose concept 2, SMK KAS224 without club or lion. Scan selection is complete. The sides and hidden areas were reconstructed.
-2. Check the jaw head-on at 344° and compare 326° and 49° at 3.8× against the [published views](references/muscle-symmetry-phone.jpg). Reproduce the marked views before editing. Review shows degrees. Pass radians to `setReview` using `yaw = degrees * Math.PI / 180`. The comparison image uses a 408 × 498 canvas, zoom 4.55, x 0 and y 1.625. For the [phone comparison](references/muscle-head-phone.jpg), use 337° at 5.6× and 328° and 48° at 2.9×.
-3. Check the face, jaw underside and throat in rotation. Make local changes and check normals and baked shadows around the edits. Preserve curls, front proportions and the rest of the statue. Avoid smoothing the entire scan or shrinking the whole head and neck. Keep David unchanged.
-4. Preserve all four statues’ carved shorts, shared marble grain and lighting. The still view can render up to 3,840 pixels tall internally. This improves edges but cannot restore missing carved detail.
+Use `mesh-muscle.js` for the Meshy Classical Strength draft. Compare the [previous and new shape](references/classical-strength-comparison.jpg), [twelve angles](references/classical-strength-rotation.jpg) and [28 red regions](references/classical-strength-muscles.jpg). Keep the ID `muscle` for existing selections. The former KAS224 scan and its head angles are historical references.
+
+Preserve the carved headband and curls. Check both profiles and the chin, throat, waistband and base as the statue turns. Keep the same marble and lighting as the other statues. Use the review tools for close inspection only.
 
 ## Check
 
@@ -50,7 +49,7 @@ Each module exports a default object after a license comment. Keep the comment. 
 
 ### Full-body viewing
 
-The finished app has no zoom. Prioritize full-body definition, a smooth turn and accurate taps. Keep zoom and annotation in the development Review tool only. Modern David uses a single 16-bit module across all interactions. His high-poly master stays out of the app and the UVs and normal map from the separate Meshy low-poly export do not fit this surface.
+The finished app has no zoom. Prioritize full-body definition, a smooth turn and accurate taps. Keep zoom and annotation in the development Review tool only. Modern David and Classical Strength each use one 16-bit module across all interactions. Keep the high-poly masters outside the app. The UVs and normal maps of the separate Meshy low-poly exports only match their original geometry.
 
 For future full-body statues start with a High-Poly GLB from Meshy. Aim for about 100,000–115,000 triangles after optimization, including the platform, and check the actual vertex count after any seam splits. The 16-bit path accepts up to 65,536 vertices. These are working targets based on David. Verify motion and selection on physical phones before increasing the budget.
 
