@@ -1,6 +1,6 @@
 # Character work · Stage 01
 
-The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statues. Use the names David, Hercules, Female and Gym Girl. Keep the [bottom-left character picker](references/character-picker.png) and start from the latest working branch. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
+The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statues. Use the names David, Hercules, Skinny Strong Girl and Gym Girl. Keep the [bottom-left character picker](references/character-picker.png) and start from the latest working branch. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
 
 ## Inputs
 
@@ -17,6 +17,10 @@ Read and write the large mesh files by script only. Never paste their contents i
 - Use each statue’s existing mesh. All four share the marble material, lighting, 28 muscle IDs and red scale. Their weight maps and viewing angles follow their individual poses.
 - Keep taps and highlights aligned. The viewer interpolates primary and secondary group weights on the visible triangle. Only a tap outside the silhouette gets near-miss assistance. Check the three forearm regions separately, plus Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Keep the middle of the shorts neutral. Hip flexors sits on the front outer side of each hip. Outer hips and glutes are selectable on the sides and back.
 - Edit the source in `_shared/body/` first and copy the changed files exactly to `app/src/body/`. Preserve credits and unrelated details. Run the checks below, show matched views and stop for review.
+
+## Skinny Strong Girl
+
+Use the Athletic Grace mesh in `mesh-female.js`. Preserve `female` as the saved ID and use its own viewing angles. Keep Gym Girl separate. Check the [front and back](references/athletic-grace-comparison.jpg), [full turn](references/athletic-grace-rotation.jpg) and [28 regions](references/athletic-grace-muscles.jpg). Inspect the inner arms beside the ribs, waistband, short hems, fingers, feet and platform.
 
 ## When refining Hercules
 
@@ -49,7 +53,7 @@ Each module exports a default object after a license comment. Keep the comment. 
 
 ### Full-body viewing
 
-The finished app has no zoom. Prioritize full-body definition, a smooth turn and accurate taps. Keep zoom and annotation in the development Review tool only. Modern David and Classical Strength each use one 16-bit module across all interactions. Keep the high-poly masters outside the app. The UVs and normal maps of the separate Meshy low-poly exports only match their original geometry.
+The finished app has no zoom. Prioritize full-body definition, a smooth turn and accurate taps. Keep zoom and annotation in the development Review tool only. Modern David, Classical Strength and Athletic Grace each use one 16-bit module across all interactions. Keep the high-poly masters outside the app. The UVs and normal maps of the separate Meshy low-poly exports only match their original geometry.
 
 For future full-body statues start with a High-Poly GLB from Meshy. Aim for about 100,000–115,000 triangles after optimization, including the platform, and check the actual vertex count after any seam splits. The 16-bit path accepts up to 65,536 vertices. These are working targets based on David. Verify motion and selection on physical phones before increasing the budget.
 

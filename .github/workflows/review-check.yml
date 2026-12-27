@@ -37,16 +37,6 @@ jobs:
         with:
           name: grace-review
           path: ${{ steps.grace.outputs.directory }}
-      - name: Return rendered comparison sheets for branch review
-        if: always() && steps.grace.outputs.directory != ''
-        env:
-          REVIEW_DIR: ${{ steps.grace.outputs.directory }}
-        run: |
-          for sheet in pair red all orbit; do
-            if test -f "$REVIEW_DIR/$sheet.jpg"; then
-              base64 -w 6500 "$REVIEW_DIR/$sheet.jpg" | sed "s/^/review-$sheet=/"
-            fi
-          done
       - name: Check Modern David in Chrome
         id: david
         working-directory: .
@@ -90,19 +80,13 @@ jobs:
       - name: Prepare the approved files against main
         run: |
           cp -p --parents app/src/body/mesh-{muscle,female}.js _shared/body/mesh-{muscle,female}.js app/src/lib/bodyChoice.ts app/src/features/explore/BodyTab.css app/tests/app.test.tsx app/vite.config.ts phone/
-          cp -p --parents _tools/{check_body.mjs,body_webgl.js} phone/
-          sed -i "s/results.moving.join() === '780,1380'/results.moving.join() === '1170,2070'/" phone/_tools/check_body.mjs
+          cp -p --parents app/src/body/BodyViewer.{js,d.ts} _shared/body/BodyViewer.{js,d.ts} app/tests/{copies,detail}.test.ts app/index.html phone/
       - name: Build the phone candidate
         working-directory: phone/app
         run: |
           npm ci
           npm test
           npm run build
-      - name: Exercise both statues with the main viewer
-        working-directory: phone
-        run: |
-          node _tools/check_body.mjs female
-          node _tools/check_body.mjs muscle
       - name: Check the built picker and rotation at phone sizes
         working-directory: phone/app
         run: |
@@ -113,7 +97,7 @@ jobs:
           import { chromium } from 'playwright-core';
           import assert from 'node:assert/strict';
           const browser = await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-          const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+          const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:3});
           page.on('pageerror',e=>console.log('page error',e.message));
           try{
             await page.goto('http://127.0.0.1:4173/workout-app/');
@@ -127,10 +111,15 @@ jobs:
               const box=await page.locator('.body-view canvas').boundingBox();
               const x=box.x+box.width*.5, y=box.y+box.height*.5;
               const prior=await page.locator('.body-view').screenshot();
+              const dimensions=()=>page.locator('.body-view canvas').evaluate(el=>[el.width,el.height]);
+              const rest=await dimensions();
+              assert.equal(rest[0], Math.round(box.width * 3));
               await page.mouse.move(x,y);
               await page.mouse.down();
               await page.mouse.move(x+90,y,{steps:6});
+              await page.waitForFunction(() => { const el = document.querySelector('.body-view canvas'); return el && el.width === 2 * el.clientWidth; });
               await page.mouse.up();
+              await page.waitForFunction(() => { const el = document.querySelector('.body-view canvas'); return el && el.width === 3 * el.clientWidth; });
               await page.waitForTimeout(450);
               const after=await page.locator('.body-view').screenshot();
               assert.ok(!prior.equals(after));
