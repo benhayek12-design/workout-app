@@ -25,7 +25,7 @@ const out = new Set();
 const server = http.createServer(async (req, res) => {
   if (req.url === '/') { res.writeHead(200, {'Content-Type':'text/html'}); res.end(html); return; }
   const key = req.url.slice(1);
-  if (!['pair','red','all','orbit','log'].includes(key) || req.method !== 'POST' ||
+  if (!['pair','red','all','orbit','detail','log'].includes(key) || req.method !== 'POST' ||
       req.headers.origin !== 'http://127.0.0.1:' + server.address().port) { res.writeHead(404); res.end(); return; }
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
@@ -36,7 +36,7 @@ const server = http.createServer(async (req, res) => {
   if (key === 'log') {
     const results = JSON.parse(data.toString());
     console.log(bodyId + ' WebGL report', JSON.stringify(results));
-    const valid = !results.error && results.correct === 28 && !results.glError && out.size === 5 &&
+    const valid = !results.error && results.correct === 28 && !results.glError && out.size === (bodyId === 'female' ? 6 : 5) &&
       results.moving.join() === '780,1380' && results.rest.join() === [390 * density, 690 * density].join() &&
       (bodyId === 'david' || (results.taps.baseTop === null && results.taps.outerBase === null)) &&
       ['plinth','leftHand','rightHand','shorts','leftKnee','rightKnee'].every(k => results.taps[k] === null) &&

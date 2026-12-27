@@ -91,7 +91,7 @@ const targets = bodyId === 'gym_girl' ? {
 
 try {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: true });
-  let view = createBodyViewer(canvas, previous, { onPick });
+  let view = createBodyViewer(canvas, await prepare(previous), { onPick });
   function snap(yaw, name = null) {
     // Set an exact camera angle and return to Body mode for red overlays and taps.
     view.setReview({ yaw, zoom: 1, x: 0, y: .9 });
@@ -99,11 +99,38 @@ try {
     view.setLevels(name ? { [name]: 1 } : {});
     return view.snapshot();
   }
+  const details = bodyId === 'female' ? panel(4,1,480,897) : null;
+  function closeups(offset, name) {
+    if (!details) return;
+    for (const [i, y, zoom, label] of [[0,1.618,4.45,'Face and hair'], [1,1.18,2.52,'Clothing']]) {
+      view.setReview({yaw:0,zoom,x:0,y});
+      details.paint(i*2+offset,view.snapshot(),name+' · '+label);
+    }
+    view.setReview(null);
+  }
+  closeups(0, 'Previous');
   const pair = panel(4, 1, 425, 800);
   pair.paint(0, snap(0), 'Previous · Front');
   pair.paint(3, snap(Math.PI), 'Previous · Back');
   view.destroy();
-  view = createBodyViewer(canvas, current, { onPick });
+  const ready = await prepare(current);
+  if (current.normalMap) {
+    if (!ready.normalImage) throw Error('Normal map did not decode');
+    view = createBodyViewer(canvas, current, { onPick });
+    const fallback = snap(0);
+    const pixel = c => c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+    const before = pixel(fallback);
+    view.destroy();
+    view = createBodyViewer(canvas, ready, { onPick });
+    const after = pixel(snap(0));
+    let changed = 0;
+    for (let i=0; i<after.length; i+=4) if (Math.abs(after[i]-before[i]) > 5) changed++;
+    report.normalDetail = [ready.normalImage.width, ready.normalImage.height, changed];
+    if (gl.getParameter(gl.MAX_VARYING_VECTORS) >= 10 && gl.getParameter(gl.MAX_VERTEX_ATTRIBS) >= 8 && changed < 500)
+      throw Error('Normal map did not affect the rendered statue');
+  } else view = createBodyViewer(canvas, ready, { onPick });
+  closeups(1, 'New');
+  if (details) await save(details, 'detail');
   pair.paint(1, snap(0), bodyName + ' · Front');
   pair.paint(2, snap(Math.PI), bodyName + ' · Back');
   await save(pair, 'pair');

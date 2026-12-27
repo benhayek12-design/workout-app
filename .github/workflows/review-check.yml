@@ -25,18 +25,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build -- --base=/
-      - name: Check Muscular Female in Chrome
-        id: champion
-        working-directory: .
-        run: |
-          git show HEAD^:app/src/body/mesh-gym-girl.js > "$RUNNER_TEMP/previous.js"
-          node _tools/check_body.mjs gym_girl "$RUNNER_TEMP/previous.js"
-      - name: Save review images
-        if: always() && steps.champion.outputs.directory != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: champion-review
-          path: ${{ steps.champion.outputs.directory }}
       - name: Check Skinny Strong Girl in Chrome
         id: grace
         working-directory: .
@@ -49,6 +37,28 @@ jobs:
         with:
           name: grace-review
           path: ${{ steps.grace.outputs.directory }}
+      - name: Return matched views for the character review
+        if: always() && steps.grace.outputs.directory != ''
+        env:
+          REVIEW_DIR: ${{ steps.grace.outputs.directory }}
+        run: |
+          for sheet in pair red all orbit detail; do
+            if test -f "$REVIEW_DIR/$sheet.jpg"; then
+              base64 -w 6500 "$REVIEW_DIR/$sheet.jpg" | sed "s/^/gracehd-$sheet=/"
+            fi
+          done
+      - name: Check Muscular Female in Chrome
+        id: champion
+        working-directory: .
+        run: |
+          git show HEAD^:app/src/body/mesh-gym-girl.js > "$RUNNER_TEMP/previous.js"
+          node _tools/check_body.mjs gym_girl "$RUNNER_TEMP/previous.js"
+      - name: Save review images
+        if: always() && steps.champion.outputs.directory != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: champion-review
+          path: ${{ steps.champion.outputs.directory }}
       - name: Check Modern David in Chrome
         id: david
         working-directory: .
@@ -77,3 +87,80 @@ jobs:
         with:
           name: iphone-review-dist
           path: app/dist
+
+
+  phone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: d2eb26609305e3b5dda5eb74b632a45178a998c6
+          path: phone
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Prepare the approved files against main
+        run: |
+          cp -p --parents app/src/body/mesh-female.js _shared/body/mesh-female.js phone/
+      - name: Build the phone candidate
+        working-directory: phone/app
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Check the built picker and rotation at phone sizes
+        working-directory: phone/app
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 &
+          sleep 2
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright-core';
+          import assert from 'node:assert/strict';
+          const browser = await chromium.launch({channel:'chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:3});
+          page.on('pageerror',e=>console.log('page error',e.message));
+          try{
+            await page.goto('http://127.0.0.1:4173/workout-app/');
+            const ready = () => page.waitForSelector('.open-review:enabled');
+            await ready();
+            for(const [name,id] of [['Muscular Female','gym_girl'],['Skinny Strong Girl','female']]){
+              await page.locator('.character-toggle').tap();
+              await page.getByRole('button',{name,exact:true}).tap();
+              await ready();
+              assert.equal(await page.evaluate(()=>localStorage.getItem('body')),id);
+              const box=await page.locator('.body-view canvas').boundingBox();
+              const x=box.x+box.width*.5, y=box.y+box.height*.5;
+              const prior=await page.locator('.body-view').screenshot();
+              const dimensions=()=>page.locator('.body-view canvas').evaluate(el=>[el.width,el.height]);
+              const rest=await dimensions();
+              assert.equal(rest[0], Math.round(box.width * 3));
+              await page.mouse.move(x,y);
+              await page.mouse.down();
+              await page.mouse.move(x+90,y,{steps:6});
+              await page.waitForFunction(() => { const el = document.querySelector('.body-view canvas'); return el && el.width === 2 * el.clientWidth; });
+              await page.mouse.up();
+              await page.waitForFunction(() => { const el = document.querySelector('.body-view canvas'); return el && el.width === 3 * el.clientWidth; });
+              await page.waitForTimeout(450);
+              const after=await page.locator('.body-view').screenshot();
+              assert.ok(!prior.equals(after));
+              console.log('Rotation passed',name);
+              await page.reload(); await ready();
+              assert.ok((await page.locator('.character-toggle').getAttribute('aria-label')).includes(name));
+            }
+            for(const [width,height] of [[320,568],[390,844],[844,390],[568,320]]){
+              await page.setViewportSize({width,height});
+              await page.locator('.character-toggle').tap();
+              const bounds=await page.locator('.body-buttons button').evaluateAll(nodes=>nodes.map(el=>{
+                const r=el.getBoundingClientRect();
+                return [r.x,r.y,r.right,r.bottom,el.scrollWidth-el.clientWidth,el.scrollHeight-el.clientHeight];
+              }));
+              console.log('Picker bounds',width,height,JSON.stringify(bounds));
+              assert.equal(bounds.length,4);
+              assert.ok(bounds.every(([x,y,r,b,w,h])=>x>=0&&y>=0&&r<=width&&b<=height&&w<=1&&h<=1));
+              await page.keyboard.press('Escape');
+              if(await page.locator('.body-buttons').isVisible()) await page.locator('.character-toggle').tap();
+            }
+          } finally { await browser.close(); }
+          NODE
