@@ -11,9 +11,9 @@ const snap=(yaw,name=null)=>{
  view.setLevels(name?{[name]:1}:{});return view.snapshot();
 };
 const pair=panel(4,1,425,800);
-pair.paint(0,snap(0),'Previous � Front');pair.paint(3,snap(Math.PI),'Previous � Back');view.destroy();
+pair.paint(0,snap(0),'Previous \u00b7 Front');pair.paint(3,snap(Math.PI),'Previous \u00b7 Back');view.destroy();
 view=createBodyViewer(canvas,current,{onPick:m=>got=m});
-pair.paint(1,snap(0),'Modern David � Front');pair.paint(2,snap(Math.PI),'Modern David � Back');
+pair.paint(1,snap(0),'Modern David \u00b7 Front');pair.paint(2,snap(Math.PI),'Modern David \u00b7 Back');
 await save(pair.c,'pair');
 const diag=panel(7,4,244,474);const red=panel(4,1,425,800);
 let tests=[];
@@ -33,7 +33,7 @@ for (let [index,m] of muscles.entries()){
 report.tests=tests;report.correct=tests.filter(a=>a[3]==='ok').length;
 await save(diag.c,'all');await save(red.c,'red');
 const orbit=panel(6,2,270,526);
-for(let j=0;j<12;j++)orbit.paint(j,snap(j*Math.PI/6),j*30+'�');
+for(let j=0;j<12;j++)orbit.paint(j,snap(j*Math.PI/6),j*30+'\u00b0');
 await save(orbit.c,'orbit');
 snap(0);
 const targets={plinth:[0,.045],leftHand:[-.315,.81],rightHand:[.216,.848],shorts:[-.079,.924],leftKnee:[-.153,.55],rightKnee:[.107,.551],leftFoot:[-.11,.125],rightFoot:[.256,.127]};
