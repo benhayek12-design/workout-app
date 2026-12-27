@@ -24,7 +24,7 @@ def sets_for(e, planned, mode):
 
 
 for m in ids:
-    if m not in ("outer_quads", "brachialis", "hip_flexors", "serratus_anterior") and not any(e["mainMuscle"] == m for e in exercises.values()):
+    if m not in ("outer_quads", "hip_flexors", "serratus_anterior") and not any(e["mainMuscle"] == m for e in exercises.values()):
         bad.append(f"no main exercise for {m}")
 for e in exercises.values():
     bad += [f"{e['id']}: unknown muscle {m}" for m in e["worked"] if m not in ids]
@@ -32,6 +32,10 @@ for e in exercises.values():
     top = 40 if e["id"] == "heel-to-toe-walk" else 100  # a balance drill with no 100% muscle
     if e["worked"].get(e["mainMuscle"]) != top:
         bad.append(f"{e['id']}: main muscle is not {top}")
+    over = {("step-up", "glutes"): 95, ("single-arm-dumbbell-row", "mid_back"): 85}
+    for m, v in e["worked"].items():
+        if m not in (e["mainMuscle"], "outer_quads") and v > over.get((e["id"], m), 80):
+            bad.append(f"{e['id']}: {m} is {v}, above the limit in percentages.md")
     if e["worked"].get("outer_quads") != e["worked"].get("quads"):
         bad.append(f"{e['id']}: outer_quads must match quads")
 

@@ -21,10 +21,10 @@ Keep the following groups distinct throughout the app.
 |---|---|---|
 | Inner forearms | `forearm_flexors` | Wrist curl, Farmer's walk |
 | Outer forearms | `forearm_extensors` | Reverse wrist curl |
-| Upper forearms | `brachioradialis` | Hammer curl, Cross-body hammer curl, Reverse curl |
-| Brachialis | `brachialis` | None. It is the strip on the outer upper arm between biceps and triceps. Hammer curls work it most, at 90% |
+| Upper forearms | `brachioradialis` | Reverse curl |
+| Brachialis | `brachialis` | Hammer curl, Cross-body hammer curl. It is the strip on the outer upper arm between biceps and triceps |
 | Serratus anterior | `serratus_anterior` | None. It is the finger-shaped area on the side of the ribs, below the chest and in front of the lats. Push-up works it most, at 50% |
-| Hip flexors | `hip_flexors` | None. Hanging leg raise works it most, at 90% |
+| Hip flexors | `hip_flexors` | None. Hanging leg raise works it most, at 75% |
 | Outer quads | `outer_quads` | None. It copies Quads and shows the Quads exercises |
 | Ankles and feet | `ankles_feet` | Heel-to-toe walk |
 

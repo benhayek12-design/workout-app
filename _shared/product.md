@@ -22,7 +22,7 @@ The Body tab lets users rotate and annotate David, Hercules, Skinny Strong Girl 
 
 Ben picked a list over swiping and over buttons. The Body sheet and the Exercises tab share it.
 
-- **Main exercises** come first: every exercise whose `mainMuscle` is the chosen muscle. Outer quads has none of its own, so it uses the ones for Quads. Brachialis, Hip flexors and Serratus anterior have none, so they show only the second heading.
+- **Main exercises** come first: every exercise whose `mainMuscle` is the chosen muscle. Outer quads has none of its own, so it uses the ones for Quads. Hip flexors and Serratus anterior have none, so they show only the second heading.
 - **Also works [muscle]** comes next: every other exercise with that muscle in `worked`, highest % first. Leave out a heading that has no rows.
 - Each row shows the start picture, the name, the equipment and the % for the chosen muscle. The whole row is one button.
 

@@ -25,7 +25,7 @@ export interface Muscle { id: MuscleId; name: string; faceAngle: Record<BodyId, 
 export interface Exercise {
   id: string;
   name: string;
-  mainMuscle: MuscleId; // never outer_quads, brachialis, hip_flexors or serratus_anterior. See percentages.md
+  mainMuscle: MuscleId; // never outer_quads, hip_flexors or serratus_anterior. See percentages.md
   worked: Partial<Record<MuscleId, number>>; // 1 to 100
   equipment: EquipmentId[]; // all are needed; empty = none needed
   size: 'big' | 'small';
