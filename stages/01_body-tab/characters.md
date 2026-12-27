@@ -24,7 +24,7 @@ Use the Marble Champion model in `mesh-gym-girl.js`. Preserve the `gym_girl` ID 
 
 ## Skinny Strong Girl
 
-Use the Athletic Grace mesh in `mesh-female.js`. Preserve `female` as the saved ID and use its own viewing angles. Keep Muscular Female separate. Check the [front and back](references/athletic-grace-comparison.jpg), [full turn](references/athletic-grace-rotation.jpg) and [28 regions](references/athletic-grace-muscles.jpg). Inspect the inner arms beside the ribs, waistband, short hems, fingers, feet and platform.
+Use the refined Athletic Grace mesh in `mesh-female.js`. Keep the `female` ID, its own angles and the 28 regions. Check the [front and back](references/athletic-grace-hd-comparison.jpg), [face and clothes](references/athletic-grace-hd-details.jpg), [full turn](references/athletic-grace-hd-rotation.jpg) and [28 regions](references/athletic-grace-hd-muscles.jpg). Preserve the strap edges, stitched hems, waistband, carved folds and hair detail. The tangent-space texture was baked from the high-poly master onto this surface. An edit to positions, normals or triangles needs a matching bake. Check with and without the normal map. UV boundaries duplicate identical positions and muscle weights. Weld coincident points before checking for open edges.
 
 ## When refining Hercules
 

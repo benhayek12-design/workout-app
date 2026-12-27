@@ -6,7 +6,7 @@ The Body tab lists **David**, **Hercules**, **Skinny Strong Girl** and **Muscula
 |---|---|---|---|
 | Modern David | David, `david` | `mesh.js` | Phone test build. Preserve the tilted waist, turned head and round platform. |
 | Classical Strength | Hercules, `muscle` | `mesh-muscle.js` | Phone test build. Keep the headband, stance, carved shorts and round platform. |
-| Athletic Grace | Skinny Strong Girl, `female` | `mesh-female.js` | Phone test build. Preserve her high ponytail, fitted shorts and relaxed hands. |
+| Athletic Grace | Skinny Strong Girl, `female` | `mesh-female.js` | Phone test build. Keep her high ponytail, relaxed hands and the baked detail on her hair, top and shorts. |
 | Marble Champion | Muscular Female, `gym_girl` | `mesh-gym-girl.js` | Phone test build. Keep the smooth top, raised piping, offset ponytail and fitted shorts. |
 
 The [person icon on Body](../stages/01_body-tab/references/character-picker.png) opens the character list. Draw the choices from `BODIES` in [bodyChoice.ts](../app/src/lib/bodyChoice.ts). David is the default. Use the saved choice on every screen that draws a body. The choice stays on the device. Keep Hercules’ existing ID `muscle` for saved choices, model loading and viewing angles.
