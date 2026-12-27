@@ -40,6 +40,13 @@ details{border-top:1px solid var(--line)}summary{list-style:none;display:flex;al
 .sub{margin-bottom:20px}.page>.panel+.panel,.more{margin-top:22px}.stories{display:grid;grid-template-columns:1fr 1fr;gap:24px 38px;padding:0 25px 26px}.stories h3{margin-bottom:7px}.stories .link{margin-top:8px}.stories p,.content p{font-size:14px}.filter{display:flex;gap:12px;flex-wrap:wrap}.search,select{border:1px solid #d8dce2;border-radius:10px;padding:10px 13px;font-size:14px;background:white}.search{flex:1;min-width:185px}.search input{border:0;outline:none;min-width:0;width:100%;background:none}.search:focus-within{outline:2px solid #2266cc}.search svg{color:var(--muted)}.loginfo{font-size:13px;color:var(--muted);margin:17px 0}.day{padding:13px 24px;font-size:14px;font-weight:600;background:#f9fafb;border-block:1px solid var(--line)}.day:first-child{border-top:0}.entry{display:flex;align-items:center;padding:16px 24px;gap:16px;border-bottom:1px solid var(--line)}.entry:last-child{border-bottom:none}.entry:hover{background:#fcfcfd}.entry p{font-size:14px;margin-top:7px;overflow-wrap:anywhere;white-space:pre-line}.entry>svg{color:#9299a1;width:16px}.entry .meta{font-size:13px}
 footer{padding:26px 0 34px;color:var(--muted);font-size:13px;flex-wrap:wrap}footer a{text-decoration:underline;text-underline-offset:3px}
 dialog{padding:0;color:var(--ink);border:none;border-radius:19px;max-width:min(550px,94vw);width:100%;max-height:90dvh}dialog::backdrop{background:#10151e73;backdrop-filter:blur(4px)}.modal{padding:26px}.modal p{font-size:14px;margin:12px 0 16px}.close{background:var(--tint)}.task{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-block-start:1px solid var(--line);cursor:pointer;font-size:14px}.task input{width:18px;height:18px;flex:none;accent-color:var(--red);margin:2px 0}.task:has(:checked){color:#5d6864}.task:has(:checked) span{text-decoration:line-through}.modal .actions{margin:15px 0 0}.modal small{display:block;color:var(--muted);margin-top:16px}
+
+.sync{display:inline-flex;gap:6px;align-items:center;color:#646d7a}
+.sync:before{content:"";background:#9199a6;width:7px;height:7px;border-radius:50%}
+.sync.live{color:#19734c}.sync.live:before{background:#16a16c}.sync.stale{color:#94500a}.sync.stale:before{background:#d98d22}
+#asof{border-left:1px solid #d2d7dc;padding-left:12px}
+@media(max-width:680px){.title{display:block;position:relative}.title .tools{margin-top:6px;gap:8px}.title button.refresh{position:absolute;right:0;top:30px;width:37px;height:37px}#asof{padding-left:7px}}
+@media(max-width:360px){.title .tools{font-size:11px;gap:5px}}
 @media(max-width:1020px){
 .wrap{padding-inline:25px}.copy{padding-left:28px;width:56%}.copy p{max-width:400px}.art{--cx:50%}.metric{padding:0 9%;gap:11px}.columns{grid-template-columns:1fr 1fr;gap:16px}summary{padding:16px;gap:10px}.content{padding-left:20px}.panel .top{padding-inline:17px}.feed{padding-inline:18px}.nav{margin-left:28px;gap:21px}.feature{gap:10px}.copy h2{font-size:39px}.portrait{width:390px}
 }
@@ -69,7 +76,7 @@ dialog{padding:0;color:var(--ink);border:none;border-radius:19px;max-width:min(5
 </header>
 <main class="wrap">
 <div class="title row between">
-<h1 id="title">Project progress</h1><div class="tools"><span id="asof">Updated Dec 26, 2026</span><button class="refresh" data-icon="refresh" id="refresh" aria-label="Refresh commits and stage checks from GitHub" title="Refresh commits and stage checks from GitHub"></button></div>
+<h1 id="title">Project progress</h1><div class="tools"><span class="sync" id="sync" role="status" title="Checks GitHub every 3 minutes while visible">Checking GitHub</span><span id="asof">Updated Dec 26, 2026</span><button class="refresh" data-icon="refresh" id="refresh" aria-label="Refresh commits and stage checks from GitHub" title="Refresh commits and stage checks from GitHub"></button></div>
 </div>
 <p id="notice" class="notice" role="status" hidden></p>
 <noscript>This dashboard needs JavaScript to show its roadmap and work log. The published Body tab is awaiting iPhone review.</noscript>
@@ -110,13 +117,13 @@ dialog{padding:0;color:var(--ink);border:none;border-radius:19px;max-width:min(5
 <section id="roadmapPage" class="page" hidden>
 <p class="sub" id="roadIntro"></p>
 <div class="panel"><div class="row between top"><h2>Build stages</h2><button class="link" id="expand">Expand all</button></div><div id="fullRoad"></div></div>
-<p class="minor more">A stage passes when its working branch check starts with “pass”. Publishing an update or passing automated tests alone keeps the stage open.</p>
+<p class="minor more">A stage passes when its check starts with “pass”. The dashboard follows the working branch while it exists, then uses main.</p>
 </section>
 <section id="logPage" class="page" hidden>
 <p class="sub" id="logIntro"></p>
 <div class="filter">
 <label class="search"><span data-icon="search"></span><input aria-label="Search commit messages or hashes" placeholder="Search commits or hashes" type="search" id="query"></label>
-<select aria-label="Filter by branch" id="scope"><option value="all">Both branches</option><option value="main">On main</option><option value="work">Working branch only</option><option value="shared">Shared history</option></select>
+<select aria-label="Filter by branch" id="scope"><option value="all">All branches</option><option value="main">On main</option><option value="work">Working branch only</option><option value="shared">Shared history</option><option value="other" hidden>Other branches</option></select>
 <select aria-label="Sort by time" id="order"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></div>
 <div class="loginfo between"><span id="results" role="status"></span><button class="link" id="reset">Reset filters</button></div>
 <div class="panel" id="entries"></div>
@@ -138,6 +145,7 @@ dialog{padding:0;color:var(--ink);border:none;border-radius:19px;max-width:min(5
 <script>
 'use strict';
 const snapshot=[
+["b70043c3292d55ace580404d45fb0853803a5b64","2026-12-27T04:06:20Z","work","Add standalone progress dashboard with stage checks, character previews and searchable work log"],
 ["0b5159c56a3e5d8f74674a85a34386d40f077b33","2026-12-27T02:09:52Z","main","Reduce heavy shadowing and broad marble haze while retaining fine detail on all statues"],
 ["f957b42e62c216a64e4915390d20c55028d0dc23","2026-12-27T01:56:36Z","main","Refine 28 muscle boundaries on all four statues and remove disconnected highlights"],
 ["a7f2a6812c17e280c71902ca68570ea9c3bf3be6","2026-12-27T01:47:18Z","main","Restore Skinny Strong Girl face, hair and outfit detail and preserve Muscular Female triceps fix"],
@@ -280,6 +288,7 @@ $('stories').innerHTML=[
 ['Exercise data & scoring','The reference library contains 68 exercises and four plans. The working branch caps contributions from helper muscles and assigns hammer curls to Brachialis. The exercise screens and score calculations are separate stages.',github+'/commit/'+draftTip,'Scoring changes'],
 ['Review tools & tests','Review mode supports zoom, drawing, undo and PNG export. The December 26 review recorded 54 passing app tests. The working branch also passed the build and Chrome checks for all four statues.',github+'/actions/runs/52044494184','Build checks']
 ].map(([title,body,url,anchor])=>'<article><h3>'+title+'</h3><p>'+body+'</p>'+link(url,anchor)+'</article>').join('');
+let testCount=54,groupCount=28;
 let stageRef=draftTip, checks=['fail: Stage 01 awaits a physical iPhone check of the four statues and 3D viewer.','','','','',''];
 const passed=s=>/^pass\b/i.test(s);
 const status=i=>passed(checks[i])?'<span class="status passed">Passed</span>':checks[i]?'<span class="status open">In review</span>':'<span class="status">Planned</span>';
@@ -293,7 +302,7 @@ function renderStages(){
  $('stageLabel').textContent=index<0?'All 6 stages passed':'Stage 0'+(index+1)+' of 06';
  $('headline').textContent=index<0?'Build complete':details[index][0];
  $('badge').innerHTML=index<0?'':status(index);
- $('summary').textContent=phone?'The Body tab is live with four 3D characters and 28 selectable muscle groups. The final step for this stage is an iPhone review.':index<0?'All six stage checks have passed.':details[index][1];
+ $('summary').textContent=phone?'The Body tab is live with four 3D characters and '+groupCount+' selectable muscle groups. The final step for this stage is an iPhone review.':index<0?'All six stage checks have passed.':details[index][1];
  $('check').hidden=!phone;$('goRoad').hidden=phone;
  $('notes').href=blob('stages/'+guides[0]+'/output/check.md',stageRef);
  const html=details.map(([name,desc,test,deps],i)=>{
@@ -314,16 +323,16 @@ let historyRows=snapshot;
 const date=(stamp,options)=>new Date(stamp).toLocaleDateString('en-US',{timeZone:'America/New_York',...options});
 const day=stamp=>date(stamp,{month:'short',day:'numeric',year:'numeric'});
 const time=stamp=>new Date(stamp).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
-const labels={main:'Main',work:'Working branch',both:'Both branches'};
-function commitRow([hash,stamp,kind,msg],compact){
+const labels={main:'Main',work:'Working branch',both:'Both branches',other:'Other branch'};
+function commitRow([hash,stamp,kind,msg,extra],compact){
  const [title,...body]=msg.split('\n'),note=body.join('\n').trim();
  return '<a class="'+(compact?'event':'entry')+'" href="'+github+'/commit/'+hash+'"'+external+'><span class="node">'+icon('commit')+'</span><div class="desc"><span class="subject">'+esc(title)+'</span>'+
-  (compact||!note?'':'<p>'+esc(note)+'</p>')+'<div class="meta"><span class="tag '+kind+'">'+labels[kind]+'</span><span class="sha">'+hash.slice(0,7)+'</span><span>'+ (compact?date(stamp,{month:'short',day:'numeric'})+' · ':'')+time(stamp)+'</span></div></div>'+icon('out')+'</a>';
+  (compact||!note?'':'<p>'+esc(note)+'</p>')+'<div class="meta"><span class="tag '+kind+'">'+esc(extra||labels[kind])+'</span><span class="sha">'+hash.slice(0,7)+'</span><span>'+ (compact?date(stamp,{month:'short',day:'numeric'})+' · ':'')+time(stamp)+'</span></div></div>'+icon('out')+'</a>';
 }
 function renderLog(){
  const term=$('query').value.trim().toLowerCase(),scope=$('scope').value;
  const rows=historyRows.filter(([hash,,kind,msg])=>
-  (scope==='all'||(scope==='main'?kind!=='work':kind===(scope==='work'?'work':'both')))&&
+  (scope==='all'||(scope==='main'?(kind==='main'||kind==='both'):kind===(scope==='work'?'work':'both')))&&
   (!term||hash.includes(term)||msg.toLowerCase().includes(term)));
  if($('order').value==='asc')rows.reverse();
  $('results').textContent=rows.length+' of '+historyRows.length+' commits · Eastern time';
@@ -337,21 +346,25 @@ function reset(){$('query').value='';$('scope').value='all';$('order').value='de
 $('query').oninput=renderLog;$('scope').onchange=renderLog;$('order').onchange=renderLog;$('reset').onclick=reset;
 function render(){
  historyRows.sort((a,b)=>b[1].localeCompare(a[1]));
- const total=historyRows.length,work=historyRows.filter(row=>row[2]==='work').length;
+ const total=historyRows.length,work=historyRows.filter(row=>row[2]==='work').length,other=historyRows.filter(row=>row[2]==='other').length;
  $('asof').textContent='Updated '+day(historyRows[0][1]);
  $('metrics').innerHTML=[
  ['commit',total,'Commits','#log','View commit log'],
  ['people',4,'Characters','#gallery','See character comparisons from Dec 26'],
- ['target',28,'Muscle groups','#built','See muscle mapping work from Dec 26'],
- ['check',54,'App tests passed',blob('stages/01_body-tab/output/check.md',draftTip),'Read the December 26 app test results']
+ ['target',groupCount,'Muscle groups',blob('stages/01_body-tab/output/check.md',stageRef),'See the muscle review'],
+ ['check',testCount,'App tests passed',blob('stages/01_body-tab/output/check.md',stageRef),'Latest documented app test count in the Body review']
  ].map(([symbol,value,text,url,title])=>'<a class="metric" title="'+title+'" href="'+url+'"'+(url.startsWith('#')?'':external)+'><span class="symbol">'+icon(symbol)+'</span><span><b class="value">'+value+'</b><span class="caption">'+text+'</span></span></a>').join('');
- $('logIntro').textContent=(total-work)+' commits on main and '+work+' only on '+branch+'. Each commit appears once. Open any entry to see its changes on GitHub.';
+ $('scope').querySelector('[value=other]').hidden=!other;
+ if(!other&&$('scope').value==='other')$('scope').value='all';
+ $('logIntro').textContent=(total-work-other)+' commits on main, '+work+' on '+branch+' outside main'+(other?' and '+other+' on other branches':'')+'. Each commit appears once. Select an entry to see its changes on GitHub.';
  // Separate hashes can have the same subject when a draft is released. Only collapse them in the preview.
  const seen=new Set();
  $('recent').innerHTML=historyRows.filter(row=>{
   const title=row[3].split('\n')[0];if(seen.has(title))return false;seen.add(title);return true;
  }).slice(0,5).map(row=>commitRow(row,true)).join('');
+ const open=['shortRoad','fullRoad'].map(id=>Array.from($(id).children,d=>d.open));
  renderStages();renderLog();
+ ['shortRoad','fullRoad'].forEach((id,i)=>open[i].forEach((state,j)=>$(id).children[j].open=state));
 }
 function route(){
  const anchor=location.hash.slice(1),page=['roadmap','log'].includes(anchor)?anchor:'overview';
@@ -383,46 +396,114 @@ $('check').onclick=()=>$('dialog').showModal();
 document.querySelector('.close').onclick=()=>$('dialog').close();
 $('dialog').onclick=e=>{if(e.target===$('dialog'))$('dialog').close()};
 function notice(message){$('notice').hidden=false;$('notice').textContent=message}
-async function refresh(){
- $('refresh').disabled=true;
- notice('Checking both branches and the six stage records on GitHub…');
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
- try{
-  const get=async(path,raw=false)=>{
-   const response=await fetch('https://api.github.com/repos/'+repo+'/'+path,{signal:controller.signal,cache:'no-store',credentials:'omit',headers:{Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
-   if(raw && response.status===404)return '';
-   if(!response.ok)throw Error(String(response.status));
-   return raw?response.text():response.json();
-  };
-  const read=async(ref)=>{
-   const rows=[];let first=ref;
-   for(let page=1;;page++){
-    const batch=await get('commits?sha='+encodeURIComponent(first)+'&per_page=100&page='+page);
-    if(!Array.isArray(batch)||!batch.length&&!rows.length)throw Error('Missing history');
-    for(const item of batch){
-     if(!/^[0-9a-f]{40}$/.test(item.sha)||!item.commit?.committer?.date)throw Error('Bad commit');
-     rows.push([item.sha,item.commit.committer.date,'main',item.commit.message.split(/\n(?:Co-authored-by|Claude-Session):/i)[0].trim()]);
-    }
-    if(batch.length<100)return rows;
-    first=rows[0][0];
-   }
-  };
-  const [published,working]=await Promise.all([read('main'),read(branch)]);
-  const ref=working[0][0],map=new Map(published.map(r=>[r[0],r]));
-  for(const row of working){row[2]=map.has(row[0])?'both':'work';map.set(row[0],row)}
-  const records=await Promise.all(guides.map(async path=>{
-   const doc=await get('contents/stages/'+path+'/output/check.md?ref='+ref,true);
-   return doc.trim().split(/\r?\n/)[0];
-  }));
-  if(!records[0])throw Error('Missing stage review');
-  stageRef=ref;checks=records;historyRows=[...map.values()];render();
-  notice('GitHub history and stage checks refreshed for this session. Character previews, feature notes and test figures reflect the Dec 26 review.');
- }catch(e){
-  notice((e.message==='403'||e.message==='429'?'GitHub limited refresh requests.':'Couldn’t reach the full GitHub history and stage checks.')+' The last available data is still shown. Try refreshing later.');
- }finally{controller.abort();clearTimeout(timer);$('refresh').disabled=false}
+// Poll only branch tips while the dashboard is visible. Pin all reads to those exact commits.
+const cacheKey='workout-progress:v2', pollMs=180000;
+const validHash=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s);
+let previous=null,lastAttempt=0,scheduled,holdUntil=0;
+function indicator(label,state=''){
+ $('sync').className='sync '+state;
+ $('sync').textContent=label;
 }
-$('refresh').onclick=refresh;
-showModel(0);render();route();
+function useData(d){
+ if(!d || !Array.isArray(d.rows)||!d.rows.length||!d.rows.every(r=>Array.isArray(r)&&validHash(r[0])&&typeof r[1]==='string'&&isFinite(Date.parse(r[1]))&&['main','both','work','other'].includes(r[2])&&typeof r[3]==='string')||
+    !Array.isArray(d.checks)||d.checks.length!==guides.length||!d.checks.every(s=>typeof s==='string')||!validHash(d.ref)||
+    !Number.isInteger(d.groups)||!Number.isInteger(d.tests))throw Error('Incomplete update');
+ previous=d;stageRef=d.ref;historyRows=d.rows;checks=d.checks;testCount=d.tests;groupCount=d.groups;
+ render();
+}
+function schedule(){
+ clearTimeout(scheduled);
+ if(!document.hidden)scheduled=setTimeout(()=>refresh(),Math.max(1000,Math.max(lastAttempt+pollMs,holdUntil)-Date.now()));
+}
+async function refresh(manual=false){
+ if($('refresh').disabled||(!manual&&document.hidden))return;
+ if(Date.now()<holdUntil){schedule();return}
+ lastAttempt=Date.now();$('refresh').disabled=true;
+ if(manual||!previous)indicator('Checking GitHub');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),40000);
+ try{
+  async function get(path,raw=false){
+   const base=raw?'https://raw.githubusercontent.com/':'https://api.github.com/repos/';
+   const res=await fetch(base+repo+'/'+path,{signal:controller.signal,cache:raw?'default':'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+   if(raw&&res.status===404)return '';
+   if(res.status===403||res.status===429){
+    const until=Number(res.headers.get('x-ratelimit-reset'))*1000;
+    holdUntil=until>Date.now()?until+5000:Date.now()+pollMs;
+   }
+   if(!res.ok)throw Error(String(res.status));
+   return raw?res.text():res.json();
+  }
+  async function pages(path){
+   const list=[];
+   for(let page=1;;page++){
+    const batch=await get(path+(path.includes('?')?'&':'?')+'per_page=100&page='+page);
+    if(!Array.isArray(batch))throw Error('Missing data');
+    list.push(...batch);if(batch.length<100)return list;
+   }
+  }
+  const heads=new Map((await pages('branches')).map(b=>[b.name,b.commit.sha]));
+  if(!heads.has('main')||![...heads.values()].every(validHash))throw Error('Missing branch');
+  const signature=JSON.stringify([...heads].sort(([a],[b])=>a.localeCompare(b)));
+  if(!previous||signature!==previous.signature){
+   const ref=heads.get(branch)||heads.get('main');
+   const records=async()=>{
+    if(previous?.ref===ref)return {checks:previous.checks,groups:previous.groups,tests:previous.tests};
+    const docs=await Promise.all(guides.map(path=>get(ref+'/stages/'+path+'/output/check.md',true)));
+    if(!/^(pass|fail)\b/i.test(docs[0].trim()))throw Error('Review unavailable');
+    const counts=docs[0].match(/\b(\d+)\s+(?:app |automated )?tests?\s+passed\b/i);
+    const groups=docs[0].match(/\b(\d+)\s+(?:selectable (?:muscle )?regions|muscle groups)\b/i);
+    return {checks:docs.map(s=>s.trim().split(/\r?\n/)[0]),groups:Number(groups?.[1]||28),tests:Number(counts?.[1]||54)};
+   };
+   const readHistory=async()=>{
+    const combined=new Map(),visited=new Set();
+    const order=['main',branch,...[...heads.keys()].filter(n=>n!=='main'&&n!==branch)];
+    for(const name of order){
+     const sha=heads.get(name);
+     if(!sha)continue;
+     const main=name==='main',work=name===branch;
+     if(!main&&!work&&(combined.has(sha)||visited.has(sha)))continue;
+     visited.add(sha);
+     const items=await pages('commits?sha='+sha);
+     if(!items.length||items[0].sha!==sha)throw Error('Missing history');
+     for(const {sha:hash,commit} of items){
+      if(!validHash(hash))throw Error('Invalid commit');
+      const old=combined.get(hash);
+      if(old){if(work)old[2]='both';continue}
+      const msg=commit.message.split(/\n(?:Co-authored-by|Claude-Session):/i)[0].trim();
+      combined.set(hash,[hash,commit.committer.date,main?'main':work?'work':'other',msg,main||work?'':name]);
+     }
+    }
+    return [...combined.values()];
+   };
+   const [rows,stage]=await Promise.all([readHistory(),records()]);
+   const update={signature,ref,rows,...stage};
+   useData(update);
+   try{localStorage.setItem(cacheKey,JSON.stringify(update))}catch{}
+  }
+  indicator('Auto-update on','live');
+  $('sync').title='Last checked '+new Date().toLocaleTimeString()+'. Checks GitHub every 3 minutes while visible.';
+  $('notice').hidden=true;
+ }catch(error){
+  const limited=holdUntil>Date.now();
+  indicator(limited?'Waiting':navigator.onLine?'Sync paused':'Offline','stale');
+  notice((limited?'GitHub’s request limit was reached.':'Couldn’t check GitHub.')+' Showing the last saved report. Automatic updates will retry.');
+ }finally{
+  controller.abort();clearTimeout(timer);$('refresh').disabled=false;schedule();
+ }
+}
+$('refresh').onclick=()=>refresh(true);
+function resume(){
+ if(document.hidden){clearTimeout(scheduled);return}
+ if(Date.now()-lastAttempt>15000)refresh();else schedule();
+}
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
+window.addEventListener('online',()=>refresh());
+window.addEventListener('offline',()=>indicator('Offline','stale'));
+showModel(0);render();
+try{const cached=localStorage.getItem(cacheKey);if(cached)useData(JSON.parse(cached))}catch{}
+route();
+refresh();
 </script>
 </body>
 </html>
