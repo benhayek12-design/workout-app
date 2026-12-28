@@ -7,13 +7,14 @@ form: High bar, thighs near parallel
 main: Quads 100
 works_hard: Glutes 75; Inner thighs 50
 helps: Lower back 40; Hamstrings 35; Abs 30; Obliques 25
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Barbell squat
 
 ## Description
-Hold a barbell on your upper back, squat down, then stand back up.
+Hold a barbell on your upper back, squat down, then stand back up. Use safety bars, or have people stand by to help.
 
 ## Steps
 1. Rest the bar on your upper back, below your neck, hands a little wider than your shoulders. Lift your elbows. Stand with feet shoulder width apart, toes out a little.

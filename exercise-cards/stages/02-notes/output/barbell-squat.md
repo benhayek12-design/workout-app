@@ -6,6 +6,7 @@
 - One book wants the hands as narrow as possible, at shoulder width or less. It warns that a wide grip can round the shoulders and lead to injury. (stoppani p. 485)
 - One book uses a width that is comfortable. (delavier p. 131)
 - This exercise needs spotters, people who help with the bar (nsca-technique p. 97). The books use two, one at each end. (nsca-technique p. 108, nsca-essentials p. 370)
+  - Ben decided (2026-12-27): the card says to use safety bars or have people stand by to help. The app already asks for safety bars.
 - Keep holding the bar until both ends sit still in the rack. (nsca-technique p. 110)
 - Lift the elbows to make a shelf for the bar. (nsca-technique p. 108)
 - Feet between hip and shoulder width, toes turned out a little. (nsca-technique p. 108)

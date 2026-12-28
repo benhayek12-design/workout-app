@@ -1,6 +1,6 @@
 # Progress
 
-Notes: 15 of 68. Cards: 15 of 68. Approved: 11 of 68.
+Notes: 15 of 68. Cards: 15 of 68. Approved: 14 of 68.
 
 | No. | Exercise | Main muscle | State |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Notes: 15 of 68. Cards: 15 of 68. Approved: 11 of 68.
 | 4 | Rope pushdown | Triceps | card ready for you to read |
 | 5 | Overhead extension | Triceps | approved |
 | 6 | Close-grip bench press | Triceps | approved |
-| 7 | Lying triceps extension | Triceps | card ready for you to read |
+| 7 | Lying triceps extension | Triceps | approved |
 | 8 | Cross-body hammer curl | Brachialis | approved |
 | 9 | Reverse curl | Upper forearms | approved |
 | 10 | Hammer curl | Brachialis | approved |
@@ -20,7 +20,7 @@ Notes: 15 of 68. Cards: 15 of 68. Approved: 11 of 68.
 | 14 | Dumbbell bench press | Chest | to do |
 | 15 | Cable fly | Chest | to do |
 | 16 | Chest press | Chest | to do |
-| 17 | Barbell bench press | Chest | card ready for you to read |
+| 17 | Barbell bench press | Chest | approved |
 | 18 | Incline dumbbell press | Chest | to do |
 | 19 | Dips | Chest | to do |
 | 20 | Push-up | Chest | to do |
@@ -55,7 +55,7 @@ Notes: 15 of 68. Cards: 15 of 68. Approved: 11 of 68.
 | 49 | Hip abduction | Outer hips | to do |
 | 50 | Standing hip abduction | Outer hips | to do |
 | 51 | Hip adduction | Inner thighs | to do |
-| 52 | Barbell squat | Quads | card ready for you to read |
+| 52 | Barbell squat | Quads | approved |
 | 53 | Leg press | Quads | to do |
 | 54 | Bulgarian split squat | Quads | to do |
 | 55 | Hack squat | Quads | to do |

@@ -2,8 +2,8 @@
   "exercise": "barbell-bench-press",
   "step": "notes",
   "date": "2026-12-27",
-  "checked": "Second check. The whole file again against the 12 pages. The spotter, the grip until the bar is racked, and the Stoppani lockout view are now right",
+  "checked": "Only the changed line, not the whole file. The git diff shows one new line, the decision by Ben. The spotter facts beside it match nsca-technique p. 179, and the app text does say safety bars or a spotter. The rest passed the full second check before this change",
   "fix": [],
   "ask": [],
-  "fingerprint": "84b8b37b562e098f"
+  "fingerprint": "5a154e72b5452f57"
 }

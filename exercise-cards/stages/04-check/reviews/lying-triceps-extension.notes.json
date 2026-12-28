@@ -2,8 +2,8 @@
   "exercise": "lying-triceps-extension",
   "step": "notes",
   "date": "2026-12-27",
-  "checked": "Second check. The whole file again against the 9 pages. The spotter line and the line about how close the weight comes to the head are now there and right",
+  "checked": "Third check, only the changed line. The git diff shows one new line, the decision by Ben. The spotter facts beside it match nsca-technique p. 271, stoppani p. 447 and delavier p. 30. The rest passed the full second check before this change",
   "fix": [],
   "ask": [],
-  "fingerprint": "e891eb33380e78af"
+  "fingerprint": "3db28f9875512fa2"
 }

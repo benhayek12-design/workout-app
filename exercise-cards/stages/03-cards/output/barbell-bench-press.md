@@ -7,13 +7,14 @@ form: Flat bench, medium grip
 main: Chest 100
 works_hard: Front shoulders 65; Triceps 60
 helps: none
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Barbell bench press
 
 ## Description
-Lie on a flat bench. Lower a barbell to your chest, then press it back up.
+Lie on a flat bench and press a barbell up from your chest. Use safety bars, or have someone stand by to help.
 
 ## Steps
 1. Lie with your eyes under the bar and your feet flat. Grip the bar a little wider than your shoulders, thumbs around it. Hold it over your chest, arms straight.

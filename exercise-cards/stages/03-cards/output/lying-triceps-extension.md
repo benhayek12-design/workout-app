@@ -7,7 +7,8 @@ form: Dumbbells, upper arms still
 main: Triceps 100
 works_hard: none
 helps: none
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Lying triceps extension

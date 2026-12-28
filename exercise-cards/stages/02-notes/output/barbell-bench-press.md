@@ -10,6 +10,7 @@
 - Keep the elbows partly tucked, not flared. The upper arms are 30 to 60 degrees from the body. (stoppani p. 352)
 - Do not pin the elbows to the sides. That moves the work to the front shoulders. (delavier p. 69)
 - This exercise needs a spotter, a person who helps with the bar. The spotter helps to move it out of the rack and back. (nsca-technique p. 179)
+  - Ben decided (2026-12-27): the card says to use safety bars or have someone stand by to help, as the app already does.
 - Keep holding the bar until both ends sit still in the rack. (nsca-technique p. 180)
 - Breathe in on the way down, and breathe out as the arms straighten. (delavier p. 69)
 
