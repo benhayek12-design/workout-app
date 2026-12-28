@@ -13,7 +13,7 @@
 
 ## Test the Body tab
 
-1. Tap the [person icon at the bottom left](stages/01_body-tab/references/character-picker.png). A checkmark shows the current character. Tap a name to switch or tap outside to close the list. Try each character in portrait and landscape.
+1. Tap the [person icon at the bottom left](stages/01_body-tab/references/character-picker.png). A checkmark shows the current character. Tap a name to switch or tap outside to close the list. Turn your phone sideways to see **Turn your phone upright**. Turn it back and check that the same character and muscle are still selected.
 2. Drag left and right to rotate, then try **Front** and **Back**. Vertical swipes should leave the statue upright.
 3. Tap the chest, lats, quads and calves on each statue. Check the name, the angle and the red outline. Try the edges where the shoulders meet the upper arms and where the shins meet the calves. The middle of the shorts should stay clear. Switch characters and check that the same muscle remains selected.
 4. To report a highlight issue, take a screenshot on the Body tab. Note the statue and muscle. **Review** hides the red so you can inspect the stone and draw corrections. Save each marked angle as a PNG before reloading. Attach your screenshots or PNGs to the chat.

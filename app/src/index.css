@@ -88,6 +88,30 @@ button {
   color: var(--surface);
 }
 
+/* Phones are upright only. An iPhone web app cannot lock the screen, so a sideways phone shows this message.
+   The app stays loaded underneath and keeps its state. The minimum width leaves out an upright phone with its keyboard open. */
+
+.turn-upright {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) and (pointer: coarse) {
+  .app {
+    visibility: hidden;
+  }
+
+  .turn-upright {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: var(--ground);
+    font: 700 32px/1.2 var(--heading);
+    text-align: center;
+  }
+}
+
 /* Bottom tabs */
 
 .tabs {

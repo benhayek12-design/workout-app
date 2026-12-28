@@ -1,8 +1,8 @@
-fail: Confirm the physical iPhone review.
+fail: Confirm the "Turn your phone upright" message on the iPhone.
 
 # App 01 handoff
 
-Ben estimates 95% complete. The four characters are built. On December 28, 2026, Ben chose the final names: David, Hercules, Luna and Athena. Luna was Skinny Strong Girl and Athena was Muscular Female. The older notes below use those names. Keep this stage open until Ben confirms the phone review.
+Ben estimates 95% complete. The four characters are built. On December 28, 2026, Ben chose the final names: David, Hercules, Luna and Athena. Luna was Skinny Strong Girl and Athena was Muscular Female. The older notes below use those names. On the same day he tested the live app on his iPhone. Everything was good except sideways, where the character gets very small. He chose to make phones upright only, so a sideways phone now shows **Turn your phone upright**. Keep this stage open until he sees that message work on his iPhone.
 
 | Current label | Saved ID |
 |---|---|
@@ -11,7 +11,7 @@ Ben estimates 95% complete. The four characters are built. On December 28, 2026,
 | Luna | `female` |
 | Athena | `gym_girl` |
 
-Use the [character guide](../characters.md) and [shared rules](../../../_shared/characters.md). Keep the bottom-left picker, saved selection, 28 muscle IDs, per-character viewing angles and selected muscle across tab changes. Verify smooth rotation, tap targets, material and saved selection in portrait and landscape on the target iPhones.
+Use the [character guide](../characters.md) and [shared rules](../../../_shared/characters.md). Keep the bottom-left picker, saved selection, 28 muscle IDs, per-character viewing angles and selected muscle across tab changes. Verify smooth rotation, tap targets, material and saved selection with the phone upright on the target iPhones.
 
 After App 01 passes, [App 02](../../02_exercise-cards/CONTEXT.md) and [App 03](../../03_scoring-and-storage/CONTEXT.md) can proceed independently. Use the [69-exercise catalog and handoff](../../../CONTEXT.md#exercise-catalog). The app data, card approvals and rendered clips each have their own progress.
 

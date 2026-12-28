@@ -21,5 +21,6 @@ Match `mockups/body-tab.png` and `mockups/plan-tab.png` for layout and style. Th
 - Buttons and checkboxes: touch area at least 44 x 44 px.
 - Three tabs at the bottom: Body, Exercises and Plan. Leave room for the iPhone's safe areas.
 - Design for 390 px wide. Check 375 and 430 too.
+- Phones are upright only. Ben chose this on December 28, 2026. A sideways phone shows **Turn your phone upright** and keeps the character, the muscle and the open tab. Do not design sideways phone layouts.
 - No gradients, glow, emoji or decoration.
 - Use real buttons, labels and alt text.
