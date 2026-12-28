@@ -1,6 +1,6 @@
 # 01_body-tab - set up the app and show the 3D body
 
-Use the approved [character picker](references/character-picker.png) on the [Body tab](https://benhayek12-design.github.io/workout-app/) for David, Hercules, Luna and Athena. Keep all four designs, the shared marble finish and the separate muscle maps. Stage 01 remains open for the iPhone check. Keep the four saved IDs stable.
+Use the approved [character picker](references/character-picker.png) on the [Body tab](https://benhayek12-design.github.io/workout-app/) for David, Hercules, Luna and Athena. Keep all four designs, the shared marble finish and the separate muscle maps. Stage 01 passed on December 28, 2026. Keep the four saved IDs stable.
 
 The final app uses a full-body view with no zoom. Keep the draft Review tools during Stage 01.
 

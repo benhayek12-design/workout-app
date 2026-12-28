@@ -8,7 +8,7 @@
 | [Exercise cards](exercise-cards/CONTEXT.md) | Index → notes → cards → independent checks → form sheets | Approved text for App 02 when Ben requests it, and a checked form sheet for Animation 02 |
 | [Animations](animations/CONTEXT.md) | Rigs → briefs → poses → renders → installation | Checked and approved clips for App 02 and the offline rules for App 06 |
 
-Use the full stage name. Cards 02 means research notes. Animation 02 means a movement brief. App 02 means the exercise interface. Research and animation preparation can continue while App 01 is open.
+Use the full stage name. Cards 02 means research notes. Animation 02 means a movement brief. App 02 means the exercise interface. Research and animation preparation can continue next to the app work.
 
 ## Exercise catalog
 
@@ -41,7 +41,7 @@ From the root, run `python -B exercise-cards/tools/status.py` for a read-only su
 | [05_custom-plans](stages/05_custom-plans/CONTEXT.md) | edit plans, swap, build your own | 04 |
 | [06_history-and-offline](stages/06_history-and-offline/CONTEXT.md) | past weeks, backup, offline use | 05 |
 
-The [Body tab](https://benhayek12-design.github.io/workout-app/) is published from `main`. Stage 01 stays open for one last iPhone check: the app must stay upright when the phone is turned. See [where we are now](START-HERE.md#where-we-are-now). The [character picker](stages/01_body-tab/references/character-picker.png) opens from the bottom-left person icon. The working build lists David, Hercules, Luna and Athena. Use the [latest review](stages/01_body-tab/output/check.md) and [character guide](stages/01_body-tab/characters.md) for follow-up work.
+The [Body tab](https://benhayek12-design.github.io/workout-app/) is published from `main`. Stage 01 passed on December 28, 2026. See [where we are now](START-HERE.md#where-we-are-now). The [character picker](stages/01_body-tab/references/character-picker.png) opens from the bottom-left person icon. It lists David, Hercules, Luna and Athena. Use the [latest review](stages/01_body-tab/output/check.md) and [character guide](stages/01_body-tab/characters.md) for follow-up work.
 
 For every app stage, [update and verify the iPhone review build](app/README.md#publish-an-iphone-review-build) before sending Ben the [review link](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/). It opens without sign-in. Avoid temporary workspace portals. Publishing to GitHub Pages still needs Ben’s explicit approval.
 

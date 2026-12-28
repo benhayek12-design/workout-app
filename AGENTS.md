@@ -12,7 +12,7 @@ Start with the [project map](CONTEXT.md). The three ICMs share exercise IDs and 
 
 Run each workspace’s commands from its own folder unless the command gives a path from the project root. The app rules below govern work on the app. The branch and privacy rules apply everywhere.
 
-Work on `claude/amazing-darwin-zn55hn`. Check the latest `main` for published changes before editing. GitHub Pages publishes from `main`. Ben approved the [bottom-left character picker](stages/01_body-tab/references/character-picker.png) for this release. Keep future changes off `main` until he explicitly approves them. App 01 remains open for one last iPhone check. See [where we are now](START-HERE.md#where-we-are-now), and update that section when you finish a task. Read the [latest review](stages/01_body-tab/output/check.md) before continuing.
+Work on `claude/amazing-darwin-zn55hn`. Check the latest `main` for published changes before editing. GitHub Pages publishes from `main`. Ben approved the [bottom-left character picker](stages/01_body-tab/references/character-picker.png) for this release. Keep future changes off `main` until he explicitly approves them. App 01 passed on December 28, 2026. See [where we are now](START-HERE.md#where-we-are-now), and update that section when you finish a task. Read the [latest review](stages/01_body-tab/output/check.md) before continuing.
 
 ## iPhone review for each app stage
 

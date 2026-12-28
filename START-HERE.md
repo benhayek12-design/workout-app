@@ -1,8 +1,8 @@
 # Start here - how to use this folder (for Ben)
 
-[Open the iPhone review build in Safari](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) to test the latest uploaded draft. Anyone with the link can open it without signing in. If you see “You don’t have access to this portal”, close the old preview and use this link. Save it as your review bookmark.
+[Open the iPhone review build in Safari](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) to test the latest uploaded draft. It still has an older build than the live app. Anyone with the link can open it without signing in. If you see “You don’t have access to this portal”, close the old preview and use this link. Save it as your review bookmark.
 
-[Open the approved release](https://benhayek12-design.github.io/workout-app/) for the version on `main`. The two sites remember your character separately. In the review build, choose **David**, **Hercules**, **Luna** or **Athena**. Older builds call Hercules **Muscle**, Luna **Skinny Strong Girl** and Athena **Muscular Female**. App 01 is open for iPhone review. Exercise content and animation preparation are underway. The Exercises screen is still to come.
+[Open the approved release](https://benhayek12-design.github.io/workout-app/) for the version on `main`. The two sites remember your character separately. In the review build, choose **David**, **Hercules**, **Luna** or **Athena**. Older builds call Hercules **Muscle**, Luna **Skinny Strong Girl** and Athena **Muscular Female**. App 01 has passed. Exercise content and animation preparation are underway. The Exercises screen is still to come.
 
 ## Where we are now
 
@@ -10,40 +10,34 @@ Last updated December 28, 2026.
 
 | Part | State |
 |---|---|
-| App 01, Body tab | Built. Ben tested it on his iPhone and it was good. He chose the names David, Hercules, Luna and Athena, and phones stay upright. The upright change is not on his iPhone yet, so this stage is still open. |
+| App 01, Body tab | **Passed** on December 28, 2026. Ben tested it on his iPhone and it works. The names are David, Hercules, Luna and Athena, and the app stays upright on a sideways phone. |
 | Exercise cards | All 69 are written, checked and approved, with no open questions. |
 | App data | All 69 exercises have muscle numbers, card text and pictures. No screen shows them yet. |
-| App 02, exercise screens | Not started. Needs App 01 to pass. |
-| App 03, scoring and saving | Not started. Needs App 01 to pass. |
+| App 02, exercise screens | Not started. Ready to start. |
+| App 03, scoring and saving | Not started. Ready to start. |
 | Animations | No videos yet. Ben approved the Hammer curl pose. It still needs a checked form sheet before filming. |
 
-**The live app is behind.** `main` still has the old names Skinny Strong Girl and Muscular Female, and the app still flips there. Everything newer is on the working branch only.
+**The live app is up to date.** `main` got the new names and the sideways fix on December 28, 2026. The **Review** button is still there. Ben has not said if it should go.
 
 ## Start a new chat
 
 Copy one of these. Use a new chat for each one.
 
-### 1. Finish the Body tab
+### 1. Build the exercise screens
 
-Does the last iPhone check and closes App 01.
-
-> Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: finish App 01, the Body tab. The last open check is that the app stays upright when I turn my iPhone sideways. Read stages/01_body-tab/output/check.md. Tell me what would change in the live app, ask if you may put it on main, then give me the link and tell me what to test. When I say it works, write the pass. Use simple English. Ask me before you push, and never touch main without my clear yes.
-
-### 2. Build the exercise screens
-
-Do this after App 01 passes.
+App 01 has passed, so this can start.
 
 > Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: do App 02, the exercise screens. Read stages/02_exercise-cards/CONTEXT.md and follow it. The text and pictures of all 69 exercises are ready in the app data. Show me a picture of each screen before you call it done, then stop so I can test it. Use simple English. Ask me before you push, and never touch main without my clear yes.
 
-### 3. Start the animations
+### 2. Start the animations
 
 Can run at the same time as the app work.
 
 > Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: start the animations with Hammer curl, exercise 10. I already approved its pose. Read exercise-cards/AGENTS.md, then do exercise-cards/stages/05-animations/CONTEXT.md for it: write the form sheet, and have another AI check it. Then compare the approved pose with the sheet. Tell me what must be installed before you can make the video, and ask before you install anything. Stop before you film. Use simple English. Ask me before you push, and never touch main without my clear yes.
 
-### 4. Build the scoring and saving
+### 3. Build the scoring and saving
 
-Do this after App 01 passes. It can run at the same time as App 02.
+App 01 has passed, so this can start. It can run at the same time as App 02.
 
 > Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: do App 03, scoring and saving. Read stages/03_scoring-and-storage/CONTEXT.md and follow it. Do not touch the files of App 02. Stop at its check and tell me what you tested. Use simple English. Ask me before you push, and never touch main without my clear yes.
 
@@ -63,7 +57,7 @@ Do this after App 01 passes. It can run at the same time as App 02.
 
 For Hercules’ jaw, open **Review** and turn to **344°**. For Athena’s top and shorts, select **Back** before opening **Review**. The [release notes](stages/01_body-tab/output/check.md) link to matching views of the characters and highlights.
 
-## After Stage 01 passes
+## For each next stage
 
 1. Open this whole folder in the tool.
 2. Ask the tool to **read AGENTS.md, do stage 02 and stop**. Use the number of the next stage.
