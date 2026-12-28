@@ -14,7 +14,7 @@ Use the full stage name. Cards 02 means research notes. Animation 02 means a mov
 
 [exercises.csv](exercise-cards/shared/exercises.csv) defines the 69 exercises in scope. Match its `slug` to the exercise `id` in [app data](_shared/data/exercises.json), the [animation batches](animations/_shared/batches.json) and each exercise’s output files. Keep the CSV numbers stable. Use the [character IDs](_shared/contract.ts) for the four variations.
 
-Exercise 69 is Straight-leg deadlift (`straight-leg-deadlift`), distinct from the two Romanian deadlifts. It belongs to the standing batch. The initial app data covers the first 68 exercises. Use the read-only status command below for the current difference. Until 69 has reviewed text, confirmed app data and media, report it as pending integration. Do not invent tips, pictures, source IDs or approvals to fill a gap.
+Exercise 69 is Straight-leg deadlift (`straight-leg-deadlift`), distinct from the two Romanian deadlifts. It belongs to the standing batch. The app data covers all 69 exercises, with text and pictures. Use the read-only status command below for any difference. Do not invent tips, pictures, source IDs or approvals to fill a gap.
 
 1. **Content.** Complete [Cards 04](exercise-cards/stages/04-check/CONTEXT.md) for the exercise. Use [Cards 05](exercise-cards/stages/05-animations/CONTEXT.md) for its form sheet and independent review.
 2. **App data.** Check the slug in `_shared/data/`. For a new entry, reconcile the CSV with the [contract](_shared/contract.ts), percentages, attribution, pictures and approved tips. Ben decides which percentages enter the app. The card export updates existing entries only and requires his request. Keep copies in `app/src/` synchronized and run the app data and copy checks.
