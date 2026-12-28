@@ -2,8 +2,8 @@
   "exercise": "barbell-squat",
   "step": "notes",
   "date": "2026-12-27",
-  "checked": "Only the changed line, not the whole file. The git diff shows one new line, the decision by Ben. The spotter facts beside it match nsca-technique p. 97 and p. 108 and nsca-essentials p. 370, and the app text does ask for safety bars. The rest passed the full second check before this change",
+  "checked": "Only the lines that changed: Ben's muscle decisions, each read with the question above it. The rest was approved after its earlier check and has not changed",
   "fix": [],
   "ask": [],
-  "fingerprint": "1584843dfba5d0bc"
+  "fingerprint": "bb1675208b41c8f3"
 }

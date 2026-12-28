@@ -24,4 +24,6 @@
 
 ## Different from our list
 - Delavier calls this the best exercise for the Upper forearms (delavier p. 14). Our list has the Brachialis as the main muscle, and the Upper forearms at 60.
+  - Ben decided (2026-12-27): keep our list.
 - No book names the Inner forearms for this exercise. Our list has them.
+  - Ben decided (2026-12-27): keep our list.

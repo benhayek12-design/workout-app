@@ -14,7 +14,7 @@ approved_by: AI check
 # Lying triceps extension
 
 ## Description
-Lie on a flat bench and bend your elbows to lower two dumbbells beside your head.
+Lie on a flat bench and bend your elbows to lower two dumbbells beside your head. If you can, have someone stand by to help.
 
 ## Steps
 1. Lie flat with your feet on the floor. Hold a dumbbell in each hand above your chest, arms straight, palms facing each other.
@@ -29,3 +29,4 @@ Letting your elbows move out to the sides. Point them toward your knees, and use
 - delavier p. 30
 - nsca-technique p. 272
 - nsca-essentials p. 358
+- nsca-technique p. 9

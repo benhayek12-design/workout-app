@@ -12,11 +12,11 @@ id,slug,name,equipment,form,main,works_hard,helps,search_terms
 11,wrist-curl,Wrist curl,dumbbells and bench,"Palms up, forearms supported",Inner forearms 100,,,wrist curl
 12,farmers-walk,Farmer's walk,dumbbells,"Heavy, equal loads in both hands",Inner forearms 100,Traps 70,Outer forearms 40; Lower back 40; Obliques 35; Abs 30; Outer hips 25; Calves 20,farmer's walk; farmers walk; farmer's carry; farmer carry; loaded carry
 13,reverse-wrist-curl,Reverse wrist curl,dumbbells and bench,"Palms down, forearms supported",Outer forearms 100,,,reverse wrist curl; wrist extension
-14,dumbbell-bench-press,Dumbbell bench press,dumbbells and bench,"Flat bench, moderate elbow angle",Chest 100,Front shoulders 60; Triceps 55,,dumbbell bench press; flat dumbbell bench press; dumbbell press
+14,dumbbell-bench-press,Dumbbell bench press,dumbbells and bench,"Flat bench, moderate elbow angle",Chest 100,Front shoulders 60; Triceps 55,Serratus anterior 20,dumbbell bench press; flat dumbbell bench press; dumbbell press
 15,cable-fly,Cable fly,cable,"Standing, handles at chest height",Chest 100,,Front shoulders 45; Abs 20,cable fly; cable crossover; standing cable fly; cable crossover fly
-16,chest-press,Chest press,machine,"Seated, handles at mid-chest",Chest 100,Triceps 60; Front shoulders 55,,machine chest press; vertical chest press; seated chest press; chest press
-17,barbell-bench-press,Barbell bench press,barbell and bench,"Flat bench, medium grip",Chest 100,Front shoulders 65; Triceps 60,,barbell bench press; flat barbell bench press; bench press
-18,incline-dumbbell-press,Incline dumbbell press,dumbbells and bench,Bench at 30 degrees,Chest 100,Front shoulders 75; Triceps 55,,incline dumbbell bench press; incline dumbbell press
+16,chest-press,Chest press,machine,"Seated, handles at mid-chest",Chest 100,Triceps 60; Front shoulders 55,Serratus anterior 20,machine chest press; vertical chest press; seated chest press; chest press
+17,barbell-bench-press,Barbell bench press,barbell and bench,"Flat bench, medium grip",Chest 100,Front shoulders 65; Triceps 60,Serratus anterior 20,barbell bench press; flat barbell bench press; bench press
+18,incline-dumbbell-press,Incline dumbbell press,dumbbells and bench,Bench at 30 degrees,Chest 100,Front shoulders 75; Triceps 55,Serratus anterior 20,incline dumbbell bench press; incline dumbbell press
 19,dips,Dips,dip station,"Parallel bars, slight forward lean",Chest 100,Triceps 75; Front shoulders 50,,parallel bar dip; chest dip; triceps dip; dip
 20,push-up,Push-up,no equipment,Hands just outside shoulders,Chest 100,Front shoulders 65; Triceps 60; Serratus anterior 50,Abs 30; Obliques 20,push up; pushup
 21,machine-chest-fly,Machine chest fly,machine,"Seated, elbows slightly bent",Chest 100,,Front shoulders 45,pec deck; machine fly; machine chest fly; pec deck fly

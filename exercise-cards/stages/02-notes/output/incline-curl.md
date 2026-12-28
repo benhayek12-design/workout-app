@@ -29,3 +29,4 @@
 
 ## Different from our list
 - No book names the Inner forearms for this exercise. Our list has them.
+  - Ben decided (2026-12-27): keep our list.

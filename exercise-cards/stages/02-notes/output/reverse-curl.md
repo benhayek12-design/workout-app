@@ -21,4 +21,6 @@
 
 ## Different from our list
 - Delavier puts the Outer forearms first for the barbell version (delavier p. 23). Our list has them under helps, at 35, and has the Upper forearms as the main muscle.
+  - Ben decided (2026-12-27): keep our list.
 - No book names the Inner forearms for this exercise. Our list has them.
+  - Ben decided (2026-12-27): keep our list.

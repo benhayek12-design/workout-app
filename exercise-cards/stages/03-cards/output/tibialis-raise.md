@@ -16,7 +16,7 @@ status: approved
 Keep your heels on the floor and lift the front of your feet to work your shins.
 
 ## Steps
-1. Stand tall with both feet flat on the floor.
+1. Stand tall with both feet flat on the floor. Hold a wall or something steady.
 2. Keep your heels down. Lift the front of your feet toward your shins as high as you can. Hold for one second.
 3. Lower your feet slowly until they are flat again.
 

@@ -34,3 +34,4 @@
 
 ## Different from our list
 - Two books name the Serratus anterior (nsca-technique p. 179, delavier p. 69). Our list does not have it.
+  - Ben decided (2026-12-27): add it at 20. The number is an estimate. It does not come from a book.

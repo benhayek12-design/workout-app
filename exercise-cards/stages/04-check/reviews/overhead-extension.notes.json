@@ -2,8 +2,8 @@
   "exercise": "overhead-extension",
   "step": "notes",
   "date": "2026-12-27",
-  "checked": "Second check. The whole file again against the 3 pages. The head and neck warning and the bent back wrists are now there and right",
+  "checked": "Only the changed lines: the new helper fact against nsca-technique p. 9, the decision by Ben, and the lines around them. The git diff shows no other change. The rest passed a full check earlier today",
   "fix": [],
   "ask": [],
-  "fingerprint": "8ee0dfe3d250ef05"
+  "fingerprint": "be3484d255bb06fe"
 }

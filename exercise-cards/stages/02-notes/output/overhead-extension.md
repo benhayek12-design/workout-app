@@ -4,6 +4,8 @@
 - Sit on a bench with a low back support. (stoppani p. 449, delavier p. 33)
 - Hold one dumbbell with both hands, with the palms under the top plate. (stoppani p. 449)
 - One book uses two dumbbells, one in each hand. (nsca-essentials p. 360)
+- General advice, not for this exercise only: a lift over the head or face needs a spotter, a person who helps, because a bar or dumbbell could fall on the head, neck, face or body. (nsca-technique p. 9)
+  - Ben decided (2026-12-27): the card recommends a helper, but does not say that you must have one.
 - Tighten the abs so that the lower back does not arch. (delavier p. 33)
 - Breathe out at the end of the way up. (delavier p. 33)
 

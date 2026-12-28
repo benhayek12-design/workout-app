@@ -8,6 +8,8 @@ ExRx has a version with no equipment, called Reverse Calf Raise. The page blocks
 - The closest version is done standing, one foot at a time, with a kettlebell hanging from the foot. (stoppani p. 520)
 - Lift the foot as high as it goes, and hold it there for one second. (stoppani p. 520)
 - The other versions are done sitting, with the foot free to move. (stoppani p. 519, p. 520)
+- Lifting both feet at once with nothing to hold could make a beginner tip backward. No book shows this version.
+  - Ben decided (2026-12-27): the card says to hold a wall or something steady.
 
 ## Movement
 - Start: standing tall. In the photo, the hands are on the hips. The kettlebell version stands on a raised surface. Our flat floor start is not shown. (stoppani p. 520)
@@ -23,3 +25,4 @@ ExRx has a version with no equipment, called Reverse Calf Raise. The page blocks
 
 ## Different from our list
 - The muscle is the same. The form is different: no book shows this exercise with no equipment and the heels on the floor. Ben or the trainer should check the steps.
+  - Ben decided (2026-12-27): keep our list.

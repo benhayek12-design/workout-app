@@ -33,5 +33,8 @@
 
 ## Different from our list
 - Both NSCA books name the Hamstrings as a main muscle (nsca-technique p. 97, nsca-essentials p. 370). Our list has them under helps.
+  - Ben decided (2026-12-27): keep our list.
 - Delavier's drawing colors the Outer hips (delavier p. 131). Our list does not have them.
+  - Ben decided (2026-12-27): keep our list.
 - No book names the Obliques. Delavier p. 131 says only "abdominal muscles", but its small body drawing colors the sides of the waist, which are our Obliques. Our list has them.
+  - Ben decided (2026-12-27): keep our list.

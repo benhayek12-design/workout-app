@@ -14,7 +14,7 @@ approved_by: AI check
 # Overhead extension
 
 ## Description
-Sit tall and lower one dumbbell behind your head, then lift it back up.
+Sit tall and lower one dumbbell behind your head, then lift it back up. If you can, have someone stand by to help.
 
 ## Steps
 1. Sit on a bench with a low back support. Hold one dumbbell above your head with both hands, palms up against the inside of the top plate.
@@ -28,3 +28,4 @@ Arching your lower back. Tighten your stomach, and use a lighter dumbbell if you
 - stoppani p. 449
 - nsca-essentials p. 360
 - delavier p. 33
+- nsca-technique p. 9

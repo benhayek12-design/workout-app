@@ -29,3 +29,4 @@
 
 ## Different from our list
 - Delavier's drawing also colors the middle part of the trapezius, which is our Mid back (delavier p. 48). The text links it to lifting above shoulder level. Our list does not have it.
+  - Ben decided (2026-12-27): keep our list.

@@ -6,7 +6,7 @@ equipment: barbell and bench
 form: Flat bench, medium grip
 main: Chest 100
 works_hard: Front shoulders 65; Triceps 60
-helps: none
+helps: Serratus anterior 20
 status: approved
 approved_by: AI check
 ---

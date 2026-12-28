@@ -2,10 +2,8 @@
   "exercise": "tibialis-raise",
   "step": "card",
   "date": "2026-12-27",
-  "checked": "Description, 3 steps, mistake, muscles and sources against the notes, the writing rules and the book pages",
+  "checked": "Description, 3 steps, mistake, muscles and sources against the notes, the exercise list and the writing rules. Step 1 now says to hold a wall or something steady, as Ben decided",
   "fix": [],
-  "ask": [
-    "Steps 1 and 2 have you stand on both heels with nothing to hold. A beginner could tip backward. No book shows this version: stoppani p. 520 lifts one foot at a time, so the other foot stays flat. Do you want the card to say to hold a wall or something steady?"
-  ],
-  "fingerprint": "67de1661fe89769c"
+  "ask": [],
+  "fingerprint": "3b79e64e6bb5206f"
 }

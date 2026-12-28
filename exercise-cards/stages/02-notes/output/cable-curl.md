@@ -21,3 +21,4 @@
 
 ## Different from our list
 - No book names the Upper forearms or the Inner forearms for the cable version. Our list has both. The books do name both for the barbell curl (delavier p. 17).
+  - Ben decided (2026-12-27): keep our list.

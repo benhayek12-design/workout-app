@@ -1,42 +1,42 @@
 # Progress
 
-Notes: 15 of 68. Cards: 15 of 68. Approved: 14 of 68.
+Notes: 35 of 68. Cards: 35 of 68. Approved: 35 of 68.
 
 | No. | Exercise | Main muscle | State |
 |---|---|---|---|
 | 1 | Incline dumbbell curl | Biceps | approved |
 | 2 | Cable curl | Biceps | approved |
 | 3 | Barbell curl | Biceps | approved |
-| 4 | Rope pushdown | Triceps | card ready for you to read |
+| 4 | Rope pushdown | Triceps | approved |
 | 5 | Overhead extension | Triceps | approved |
 | 6 | Close-grip bench press | Triceps | approved |
 | 7 | Lying triceps extension | Triceps | approved |
 | 8 | Cross-body hammer curl | Brachialis | approved |
 | 9 | Reverse curl | Upper forearms | approved |
 | 10 | Hammer curl | Brachialis | approved |
-| 11 | Wrist curl | Inner forearms | to do |
-| 12 | Farmer's walk | Inner forearms | to do |
-| 13 | Reverse wrist curl | Outer forearms | to do |
-| 14 | Dumbbell bench press | Chest | to do |
-| 15 | Cable fly | Chest | to do |
-| 16 | Chest press | Chest | to do |
+| 11 | Wrist curl | Inner forearms | approved |
+| 12 | Farmer's walk | Inner forearms | approved |
+| 13 | Reverse wrist curl | Outer forearms | approved |
+| 14 | Dumbbell bench press | Chest | approved |
+| 15 | Cable fly | Chest | approved |
+| 16 | Chest press | Chest | approved |
 | 17 | Barbell bench press | Chest | approved |
-| 18 | Incline dumbbell press | Chest | to do |
-| 19 | Dips | Chest | to do |
-| 20 | Push-up | Chest | to do |
-| 21 | Machine chest fly | Chest | to do |
-| 22 | Seated shoulder press | Front shoulders | to do |
-| 23 | Dumbbell clean and press | Front shoulders | to do |
+| 18 | Incline dumbbell press | Chest | approved |
+| 19 | Dips | Chest | approved |
+| 20 | Push-up | Chest | approved |
+| 21 | Machine chest fly | Chest | approved |
+| 22 | Seated shoulder press | Front shoulders | approved |
+| 23 | Dumbbell clean and press | Front shoulders | approved |
 | 24 | Lateral raise | Side shoulders | approved |
-| 25 | Cable lateral raise | Side shoulders | to do |
-| 26 | Reverse pec deck | Rear shoulders | to do |
-| 27 | Face pull | Rear shoulders | to do |
-| 28 | Dumbbell reverse fly | Rear shoulders | to do |
-| 29 | Dumbbell shrug | Traps | to do |
-| 30 | Barbell shrug | Traps | to do |
-| 31 | Seated cable row | Mid back | to do |
+| 25 | Cable lateral raise | Side shoulders | approved |
+| 26 | Reverse pec deck | Rear shoulders | approved |
+| 27 | Face pull | Rear shoulders | approved |
+| 28 | Dumbbell reverse fly | Rear shoulders | approved |
+| 29 | Dumbbell shrug | Traps | approved |
+| 30 | Barbell shrug | Traps | approved |
+| 31 | Seated cable row | Mid back | approved |
 | 32 | Barbell row | Mid back | approved |
-| 33 | Pull-up | Lats | to do |
+| 33 | Pull-up | Lats | approved |
 | 34 | Lat pulldown | Lats | to do |
 | 35 | Chin-up | Lats | to do |
 | 36 | Single-arm dumbbell row | Lats | to do |

@@ -30,84 +30,88 @@ id,name,book,pages,muscle_table_pages,other_pages,match,checked
 10,Hammer curl,delavier,14,,,by hand,yes
 10,Hammer curl,nsca-technique,266-269,263,,by hand,yes
 10,Hammer curl,stoppani,471,,472,by hand,yes
-11,Wrist curl,delavier,22,,,by hand,no
-11,Wrist curl,nsca-technique,281-282,,,strong,no
-11,Wrist curl,stoppani,476,,475 477,by hand,no
-12,Farmer's walk,stoppani,482-483,,475,strong,yes
-13,Reverse wrist curl,delavier,21,,,by hand,no
-13,Reverse wrist curl,nsca-technique,284-285,,,strong,no
-13,Reverse wrist curl,stoppani,478,,479 480,by hand,no
-14,Dumbbell bench press,delavier,82,,,by hand,no
-14,Dumbbell bench press,nsca-technique,190-191,,195 11,strong,no
-14,Dumbbell bench press,stoppani,357-358,,119 105 359 67,strong,no
-15,Cable fly,delavier,87,,,by hand,no
-15,Cable fly,nsca-technique,213,,,weak,no
-15,Cable fly,stoppani,366-367,,418 466 68 120 100,strong,no
-16,Chest press,delavier,78,,,by hand,no
-16,Chest press,nsca-essentials,368,,,by hand,no
-16,Chest press,nsca-technique,200,,,weak,no
-16,Chest press,stoppani,361,,362 352 133 337 346,weak,no
+11,Wrist curl,delavier,22,,,by hand,yes
+11,Wrist curl,nsca-technique,281-284,,,strong,yes
+11,Wrist curl,stoppani,475-476,,477,by hand,yes
+12,Farmer's walk,nsca-technique,11-12 267,,,by hand,yes
+12,Farmer's walk,stoppani,474-475 482,,483,strong,yes
+13,Reverse wrist curl,delavier,21,,,by hand,yes
+13,Reverse wrist curl,nsca-technique,281 284-287,,,strong,yes
+13,Reverse wrist curl,stoppani,478,,479 480,by hand,yes
+14,Dumbbell bench press,delavier,82,,,by hand,yes
+14,Dumbbell bench press,nsca-technique,9 179 190-195,,10 11,strong,yes
+14,Dumbbell bench press,stoppani,357,,358 359 119 105 67,strong,yes
+15,Cable fly,delavier,87,,,by hand,yes
+15,Cable fly,nsca-technique,206 213-216,,,weak,yes
+15,Cable fly,stoppani,366-367,,418 466 68 120 100,strong,yes
+16,Chest press,delavier,78,,,by hand,yes
+16,Chest press,nsca-essentials,368,,,by hand,yes
+16,Chest press,nsca-technique,179 200-204,,,weak,yes
+16,Chest press,stoppani,361,,362 352 133 337 346,weak,yes
 17,Barbell bench press,delavier,69-70,,,by hand,yes
 17,Barbell bench press,nsca-essentials,362-363,,,by hand,yes
 17,Barbell bench press,nsca-technique,179-185,,,by hand,yes
 17,Barbell bench press,stoppani,352,,,by hand,yes
-18,Incline dumbbell press,delavier,84,,,by hand,no
-18,Incline dumbbell press,nsca-essentials,364,,,by hand,no
-18,Incline dumbbell press,nsca-technique,195-196,,11,strong,no
-18,Incline dumbbell press,stoppani,358-359,,119 67 360 130 192,strong,no
-19,Dips,contreras,77-78,,33 62,strong,no
-19,Dips,delavier,79,,,by hand,no
+18,Incline dumbbell press,delavier,84,,,by hand,yes
+18,Incline dumbbell press,nsca-essentials,364,,,by hand,yes
+18,Incline dumbbell press,nsca-technique,179 195-200,,11,strong,yes
+18,Incline dumbbell press,stoppani,358,,359 119 67 360 130 192,strong,yes
+19,Dips,contreras,77-79,,33 62,strong,yes
+19,Dips,delavier,79,,,by hand,yes
 19,Dips,nsca-technique,,,,by hand,no
-19,Dips,stoppani,372-373,,439 42 41 434 440,strong,no
-20,Push-up,contreras,62-63,,64 66 266 48 50,strong,no
-20,Push-up,delavier,81,,,by hand,no
-20,Push-up,nsca-essentials,316,,,by hand,no
+19,Dips,stoppani,372 439,,373 42 41 434 440,strong,yes
+20,Push-up,contreras,62-63,,64 66 266 48 50,strong,yes
+20,Push-up,delavier,81,,,by hand,yes
+20,Push-up,nsca-essentials,316,,,by hand,yes
 20,Push-up,nsca-technique,,,188 197 243 272 336 360,mention,no
-20,Push-up,stoppani,368-369,,370 371 381 441,strong,no
-21,Machine chest fly,delavier,86,,,by hand,no
-21,Machine chest fly,nsca-essentials,366,,,by hand,no
-21,Machine chest fly,nsca-technique,206,,,weak,no
-21,Machine chest fly,stoppani,,,133 118 134 169,mention,no
-22,Seated shoulder press,delavier,40,,,by hand,no
-22,Seated shoulder press,nsca-essentials,,,380,by hand,no
-22,Seated shoulder press,nsca-technique,245-246,,241 9 238,strong,no
-22,Seated shoulder press,stoppani,,,375,by hand,no
-23,Dumbbell clean and press,stoppani,548-549,,293 289 245 292 294,strong,yes
+20,Push-up,stoppani,368,,369 370 371 381 441,strong,yes
+21,Machine chest fly,delavier,86,,,by hand,yes
+21,Machine chest fly,nsca-essentials,366,,,by hand,yes
+21,Machine chest fly,nsca-technique,206-209,,,weak,yes
+21,Machine chest fly,stoppani,367,,133 118 134 169,mention,yes
+22,Seated shoulder press,delavier,40,,,by hand,yes
+22,Seated shoulder press,nsca-essentials,380,,,by hand,yes
+22,Seated shoulder press,nsca-technique,9 238 245-249,,241,strong,yes
+22,Seated shoulder press,stoppani,378,,375,by hand,yes
+23,Dumbbell clean and press,nsca-technique,9 11 16 67-69 72,,10 12 70 71,by hand,yes
+23,Dumbbell clean and press,stoppani,379 548-549,,293 289 245 292 294,strong,yes
 24,Lateral raise,delavier,47-48,,,by hand,yes
 24,Lateral raise,nsca-essentials,383,,,by hand,yes
 24,Lateral raise,nsca-technique,254-256,,,by hand,yes
 24,Lateral raise,stoppani,388,,,by hand,yes
-25,Cable lateral raise,delavier,57,,,by hand,no
-25,Cable lateral raise,nsca-technique,,,254,by hand,no
-25,Cable lateral raise,stoppani,389,,388,by hand,no
-26,Reverse pec deck,delavier,63,,,by hand,no
-26,Reverse pec deck,stoppani,,,134,by hand,no
-27,Face pull,contreras,148,,150 310,weak,no
-27,Face pull,nsca-technique,233,,,weak,no
-27,Face pull,stoppani,394-395,,193 346,strong,no
-28,Dumbbell reverse fly,contreras,51-52,,,strong,no
-28,Dumbbell reverse fly,delavier,46,,,by hand,no
+25,Cable lateral raise,delavier,57,,,by hand,yes
+25,Cable lateral raise,nsca-technique,254-257,,,by hand,yes
+25,Cable lateral raise,stoppani,388-389,,,by hand,yes
+26,Reverse pec deck,delavier,63,,,by hand,yes
+26,Reverse pec deck,stoppani,391,,61 134,by hand,yes
+27,Face pull,contreras,149-150,,148 310,weak,yes
+27,Face pull,nsca-technique,218 233-236,,,weak,yes
+27,Face pull,stoppani,394-395,,193 346,strong,yes
+28,Dumbbell reverse fly,contreras,52,,51 53,strong,yes
+28,Dumbbell reverse fly,delavier,46,,,by hand,yes
 28,Dumbbell reverse fly,nsca-essentials,,,319,by hand,no
-28,Dumbbell reverse fly,nsca-technique,257-258,,,strong,no
-28,Dumbbell reverse fly,stoppani,390-391,,125 393 392 340,strong,no
+28,Dumbbell reverse fly,nsca-technique,254 257-261,,,strong,yes
+28,Dumbbell reverse fly,stoppani,390,,391 125 393 392 340,strong,yes
 29,Dumbbell shrug,contreras,,,,by hand,no
-29,Dumbbell shrug,delavier,122,,,by hand,no
-29,Dumbbell shrug,stoppani,427-428,,425 426 429 430,strong,no
+29,Dumbbell shrug,delavier,122,,,by hand,yes
+29,Dumbbell shrug,nsca-technique,11,,12,by hand,yes
+29,Dumbbell shrug,stoppani,427,,425 426 428 429 430,strong,yes
 30,Barbell shrug,contreras,,,,by hand,no
-30,Barbell shrug,delavier,121,,,by hand,no
-30,Barbell shrug,stoppani,424-425,,427 121 428 426,strong,no
-31,Seated cable row,delavier,99,,,by hand,no
-31,Seated cable row,nsca-essentials,350,,,by hand,no
-31,Seated cable row,nsca-technique,227,,230,weak,no
-31,Seated cable row,stoppani,409-410,,139 341 71 116 131,strong,no
+30,Barbell shrug,delavier,121,,,by hand,yes
+30,Barbell shrug,nsca-technique,11,,12,by hand,yes
+30,Barbell shrug,stoppani,424,,425 427 121 428 426,strong,yes
+31,Seated cable row,delavier,99,,,by hand,yes
+31,Seated cable row,nsca-essentials,350,,,by hand,yes
+31,Seated cable row,nsca-technique,218 227-230,,,weak,yes
+31,Seated cable row,stoppani,409,,410 139 341 71 116 131,strong,yes
 32,Barbell row,contreras,,,130,mention,no
 32,Barbell row,delavier,104,,,by hand,yes
 32,Barbell row,nsca-essentials,347,,,by hand,yes
 32,Barbell row,nsca-technique,221-223,218,,by hand,yes
 32,Barbell row,stoppani,402,,403 404,by hand,yes
-33,Pull-up,contreras,132-133,,134 137 139 24,strong,no
-33,Pull-up,delavier,91-92,,,by hand,no
-33,Pull-up,stoppani,413-414,,71 400 120 133 17,strong,no
+33,Pull-up,contreras,30 132-134,,137 139 24,strong,yes
+33,Pull-up,delavier,91-92,,,by hand,yes
+33,Pull-up,stoppani,413,,414 71 400 120 133 17,strong,yes
 34,Lat pulldown,delavier,95,,,by hand,yes
 34,Lat pulldown,nsca-essentials,349,,,by hand,yes
 34,Lat pulldown,nsca-technique,218,,12,weak,yes

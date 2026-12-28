@@ -2,8 +2,8 @@
   "exercise": "lying-triceps-extension",
   "step": "notes",
   "date": "2026-12-27",
-  "checked": "Third check, only the changed line. The git diff shows one new line, the decision by Ben. The spotter facts beside it match nsca-technique p. 271, stoppani p. 447 and delavier p. 30. The rest passed the full second check before this change",
+  "checked": "Only the changed lines: the new helper fact against nsca-technique p. 9, the decision by Ben, and the lines around them. The git diff shows no other change. The rest passed a full check earlier today",
   "fix": [],
   "ask": [],
-  "fingerprint": "3db28f9875512fa2"
+  "fingerprint": "3dbcea772aa63268"
 }

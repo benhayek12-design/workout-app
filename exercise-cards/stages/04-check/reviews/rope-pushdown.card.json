@@ -2,10 +2,8 @@
   "exercise": "rope-pushdown",
   "step": "card",
   "date": "2026-12-27",
-  "checked": "Fourth check. The whole card against the corrected notes and the writing rules. The pages support the question about the start",
+  "checked": "The whole card again after steps 2 and 3 changed: description, 3 steps, mistake, muscles and sources against the notes, the exercise list and the writing rules. The palms now turn back in step 3, and step 2 says not to snap the elbows",
   "fix": [],
-  "ask": [
-    "The books start in different places. The rope page (stoppani p. 442) starts with the rope at chest height, so your hands are higher than your elbows. The bar page (nsca-technique p. 276) starts with the forearms level with the floor, or a little higher. The card uses the bar start in steps 1 and 3. Which start do you want?"
-  ],
-  "fingerprint": "214aae9c173620e6"
+  "ask": [],
+  "fingerprint": "07bd4ce3ecf89076"
 }
