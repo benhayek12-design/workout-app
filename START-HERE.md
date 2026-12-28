@@ -13,7 +13,7 @@ Last updated December 28, 2026.
 | App 01, Body tab | **Passed** on December 28, 2026. Ben tested it on his iPhone and it works. The names are David, Hercules, Luna and Athena, and the app stays upright on a sideways phone. |
 | Exercise cards | All 69 are written, checked and approved, with no open questions. |
 | App data | All 69 exercises have muscle numbers, card text and pictures. The new exercise screens show them all. |
-| App 02, exercise screens | **Built, not passed yet.** It works in a browser on your computer. [See the pictures and the tests](stages/02_exercise-cards/output/check.md). Still to do: the tests on GitHub, then your iPhone test. |
+| App 02, exercise screens | **Built, not passed yet.** The tests on GitHub passed. [See the pictures and the tests](stages/02_exercise-cards/output/check.md). Still to do: your iPhone test. |
 | App 03, scoring and saving | Not started. Ready to start. |
 | Animations | Hammer curl is finished. Ben approved the videos of all four characters on December 28, 2026, and they are in the app folder. The new exercise card plays them. The next one is Cross-body hammer curl. |
 
@@ -25,7 +25,7 @@ Copy one of these. Use a new chat for each one.
 
 ### 1. Finish the exercise screens
 
-They are built. The tests on GitHub and your iPhone test are left.
+They are built, and the tests on GitHub passed. Your iPhone test is left.
 
 > Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: finish App 02, the exercise screens. Read stages/02_exercise-cards/output/check.md, then do what is still open there. Fix what I report from my iPhone. Use simple English. Ask me before you push, and never touch main without my clear yes.
 

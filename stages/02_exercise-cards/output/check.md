@@ -1,4 +1,4 @@
-fail: waiting for `npm test` and `npm run build` on GitHub, and for Ben's iPhone test
+fail: waiting for Ben's iPhone test
 
 # App 02 handoff
 
@@ -16,18 +16,19 @@ The exercise screens are built. They work in a browser on Ben's computer. Decemb
 
 | Check | State |
 |---|---|
-| `npm test` | not run. This computer has no Node.js. It runs on GitHub after a push |
-| `npm run build` | not run, for the same reason |
 | Ben's iPhone test | not done. The review site still has an older build |
 
 ## What was tested
 
-The app ran in Microsoft Edge without a window, at iPhone sizes. The test files ran in the browser with a small stand-in for Vitest. This does not replace `npm test`.
+`npm test` and `npm run build` passed [on GitHub](https://github.com/benhayek12-design/workout-app/actions/runs/52410172211) for commit `65f3987` on the working branch.
+
+For the other tests, the app ran in Microsoft Edge without a window, at iPhone sizes.
 
 | Test | Result |
 |---|---|
-| All 8 test files, 103 tests | pass |
-| TypeScript check, with version 5.9.3 (GitHub uses 7.1.2) | no problems |
+| `npm test` on GitHub, 103 tests in 8 files | pass |
+| `npm run build` on GitHub | pass |
+| The picture check of each statue in Chrome, on GitHub | pass |
 | All 28 muscles on all four characters, on three screen sizes | the right list opens every time, and at least 99% of the muscle shows above the sheet |
 | 280 taps on muscles: whole body, close-up and David on a sideways phone | each tap picks the right muscle |
 | Biceps on Body | 3 main exercises, then 10 under Also works biceps |
