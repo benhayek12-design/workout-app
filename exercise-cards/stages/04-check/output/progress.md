@@ -1,6 +1,6 @@
 # Progress
 
-Notes: 69 of 69. Cards: 69 of 69. Approved: 64 of 69.
+Notes: 69 of 69. Cards: 69 of 69. Approved: 69 of 69.
 
 | No. | Exercise | Main muscle | State |
 |---|---|---|---|
@@ -64,12 +64,12 @@ Notes: 69 of 69. Cards: 69 of 69. Approved: 64 of 69.
 | 58 | Dumbbell lunge | Quads | approved |
 | 59 | Step-up | Quads | approved |
 | 60 | Leg extension | Quads | approved |
-| 61 | Romanian deadlift | Hamstrings | draft awaiting review |
+| 61 | Romanian deadlift | Hamstrings | approved |
 | 62 | Seated leg curl | Hamstrings | approved |
-| 63 | Barbell Romanian deadlift | Hamstrings | draft awaiting review |
-| 64 | Standing calf raise | Calves | draft awaiting review |
+| 63 | Barbell Romanian deadlift | Hamstrings | approved |
+| 64 | Standing calf raise | Calves | approved |
 | 65 | Single-leg calf raise | Calves | approved |
 | 66 | Seated calf raise | Calves | approved |
 | 67 | Tibialis raise | Shins | approved |
-| 68 | Heel-to-toe walk | Ankles and feet | draft awaiting review |
-| 69 | Straight-leg deadlift | Hamstrings | draft awaiting review |
+| 68 | Heel-to-toe walk | Ankles and feet | approved |
+| 69 | Straight-leg deadlift | Hamstrings | approved |

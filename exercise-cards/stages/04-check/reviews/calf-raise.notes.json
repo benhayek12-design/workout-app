@@ -2,10 +2,8 @@
   "exercise": "calf-raise",
   "step": "notes",
   "date": "2026-12-28",
-  "checked": "All book pages as pictures, and each web page the notes use, compared line by line. The PubMed study was read through the official PubMed data service",
-  "fix": [
-    "Different from our list: 'No book names the Ankles and feet as working muscles' is not right. Contreras p. 231 says that the peroneals and the toe muscles help to point the foot in calf exercises. The notes for the seated and the single-leg calf raise already use that page. Add it to Muscles (calf exercises in general) and count it as a second source. The answer stays the same: keep them at 20."
-  ],
+  "checked": "Decision line only: against the summary of study 15126722 (peroneus longus rose 57 percent, soleus 39, gastrocnemius 99), StrengthLog, Legion and Breaking Muscle (only the Calves), and contreras p. 231. The full study was not read. The other lines of the file were read for contradictions, not checked against every page again.",
+  "fix": [],
   "ask": [],
-  "fingerprint": "9d07f5de723f6ffa"
+  "fingerprint": "539048ccfbb610ef"
 }

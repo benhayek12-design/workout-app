@@ -7,7 +7,8 @@ form: Machine, knees nearly straight
 main: Calves 100
 works_hard: none
 helps: Ankles and feet 20
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Standing calf raise
@@ -21,7 +22,7 @@ Stand in the machine and rise up onto your toes. It works your calves.
 3. Lower your heels slowly until you feel a stretch. After your last rep, bend your knees slowly to put the weight down.
 
 ## Mistake
-Bouncing at the bottom to get the next rep started. Stop for a moment in the stretch, then lift slowly.
+Bouncing at the bottom to get the next rep started. Lower your heels slowly, then lift them slowly again.
 
 ## Sources
 - nsca-technique p. 173

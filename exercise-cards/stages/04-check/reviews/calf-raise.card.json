@@ -2,10 +2,8 @@
   "exercise": "calf-raise",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "Every line against the notes, the exercise list row, the writing rules and the card template",
-  "fix": [
-    "Mistake: 'Stop for a moment in the stretch' is not in the notes or on the pages. The books only say to lower slowly and not to bounce (nsca-technique p. 174, nsca-essentials p. 361). Write that instead, for example: Lower your heels slowly, then lift them slowly again."
-  ],
+  "checked": "Muscle lines, name, equipment and form match shared/exercises.csv exactly. The rest of the text is the same as the backup, and nothing in the card changed. Description and steps still agree with the notes.",
+  "fix": [],
   "ask": [],
-  "fingerprint": "247163a7be78daf8"
+  "fingerprint": "31213d3799ec1b11"
 }

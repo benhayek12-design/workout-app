@@ -2,8 +2,8 @@
   "exercise": "barbell-romanian-deadlift",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "Every line against the notes, the exercise list row, the writing rules and the card template",
+  "checked": "Muscle lines, name, equipment and form match shared/exercises.csv exactly. Compared with the backup, only the muscle numbers changed. The description and steps still agree with the corrected notes.",
   "fix": [],
   "ask": [],
-  "fingerprint": "304721dc0aa2710d"
+  "fingerprint": "9b48ff1b1420cbb9"
 }

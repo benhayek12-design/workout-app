@@ -5,9 +5,10 @@ name: Romanian deadlift
 equipment: dumbbells
 form: Dumbbells, soft knees, hips back
 main: Hamstrings 100
-works_hard: Glutes 75; Lower back 55
-helps: Inner forearms 35; Abs 25; Lats 25; Outer forearms 15
-status: draft
+works_hard: Glutes 75; Lower back 70
+helps: Inner forearms 35; Traps 35; Inner thighs 30; Abs 25; Lats 25; Mid back 25; Outer forearms 15
+status: approved
+approved_by: AI check
 ---
 
 # Romanian deadlift
@@ -29,3 +30,4 @@ Rounding your back to go lower. Stop higher, and keep your back flat the whole t
 - nsca-technique p. 118
 - nsca-essentials p. 377
 - delavier p. 107
+- https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift

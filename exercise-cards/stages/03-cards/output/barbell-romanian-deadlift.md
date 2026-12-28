@@ -5,9 +5,10 @@ name: Barbell Romanian deadlift
 equipment: barbell
 form: Barbell, soft knees, hips back
 main: Hamstrings 100
-works_hard: Glutes 75; Lower back 55
-helps: Inner forearms 35; Abs 25; Lats 25; Outer forearms 15
-status: draft
+works_hard: Glutes 75; Lower back 70
+helps: Inner forearms 35; Traps 35; Inner thighs 30; Abs 25; Lats 25; Mid back 25; Outer forearms 15
+status: approved
+approved_by: AI check
 ---
 
 # Barbell Romanian deadlift

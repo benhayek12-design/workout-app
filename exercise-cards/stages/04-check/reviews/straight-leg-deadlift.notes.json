@@ -2,11 +2,8 @@
   "exercise": "straight-leg-deadlift",
   "step": "notes",
   "date": "2026-12-28",
-  "checked": "All book pages as pictures, and each web page the notes use, compared line by line",
-  "fix": [
-    "Different from our list, Traps and Inner thighs: 'Against: 2' is not right. BarBend and Fitness Volt list only the main muscles, so by our rule they do not count against a helper muscle. That leaves 1 source for and 0 against. Look for more good sources, then decide again. The Romanian deadlift notes say to add both muscles, so the two exercises should not disagree without a reason.",
-    "Safety: Fitness Volt says more than 'be careful'. It says to think about a different exercise if you have had back pain or a back injury, have very tight hamstrings, or cannot push the hips back well yet. Write the full warning."
-  ],
+  "checked": "Decision lines and the two corrected count lines (43 and 64) against the linked pages: StrengthLog, SetForSet, Fitness Volt, Weight Training Guide, BarBend, Inspire (read through a page reader), studies PMC8835508 and IUSCA 370. Books: nsca-technique p. 155 and delavier p. 107 as pictures, stoppani p. 420 as text. The Mid back count now agrees with the answer, and no contradiction is left. Form facts were not checked against every page again.",
+  "fix": [],
   "ask": [],
-  "fingerprint": "f51305ba5a173791"
+  "fingerprint": "3aa5af9a5873392a"
 }

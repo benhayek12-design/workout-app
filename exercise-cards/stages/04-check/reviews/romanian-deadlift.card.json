@@ -2,10 +2,8 @@
   "exercise": "romanian-deadlift",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "Every line against the notes, the exercise list row, the writing rules and the card template",
-  "fix": [
-    "Sources: step 2 says to stop sooner if you feel a stretch. That comes only from the NASM page, and the card does not list it. Add https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift"
-  ],
+  "checked": "Muscle lines, name, equipment and form match shared/exercises.csv exactly. Compared with the backup, only the muscle numbers changed. The description and steps still agree with the corrected notes.",
+  "fix": [],
   "ask": [],
-  "fingerprint": "d1b80d6fb0c8df14"
+  "fingerprint": "82362f0dbda2c2a6"
 }

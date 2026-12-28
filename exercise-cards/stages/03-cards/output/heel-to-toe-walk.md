@@ -7,7 +7,8 @@ form: Slow tandem walk for balance
 main: Ankles and feet 40
 works_hard: none
 helps: Calves 30; Outer hips 30; Shins 25
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Heel-to-toe walk

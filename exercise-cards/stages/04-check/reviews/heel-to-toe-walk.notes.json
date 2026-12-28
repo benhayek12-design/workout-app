@@ -2,10 +2,8 @@
   "exercise": "heel-to-toe-walk",
   "step": "notes",
   "date": "2026-12-28",
-  "checked": "Each web page the notes use, compared line by line. There are no book pages for this exercise",
-  "fix": [
-    "HSE is named at the top and counted in 'The five health pages', but there is no link to it, so it cannot be checked. Add the link, or remove HSE and write 'four health pages'."
-  ],
+  "checked": "Decision line only: against the tandem standing study (tibialis anterior, peroneus longus, soleus) and beam study PMC4868379 (side to side hip strategy). No source gives numbers, so keeping the list is right. NHS, HSE and Cambridge hospital steps read again. The other lines of the file were read for contradictions, not checked against every page again.",
+  "fix": [],
   "ask": [],
-  "fingerprint": "8b0341202c1aa067"
+  "fingerprint": "044b3e91df28c56e"
 }

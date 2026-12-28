@@ -1,6 +1,6 @@
 # 68. Heel-to-toe walk: notes
 
-**Not found in the books.** The main page of the ACE Exercise Library does not show it either. (https://www.acefitness.org/resources/everyone/exercise-library/) The facts come from hospital and health pages. NHS and HSE use almost the same words, so they count as one source.
+**Not found in the books.** The main page of the ACE Exercise Library does not show it either. (https://www.acefitness.org/resources/everyone/exercise-library/) The facts come from hospital and health pages. NHS (https://www.nhs.uk/live-well/exercise/balance-exercises/) and HSE, the Irish health service (https://www.hse.ie/living-well/exercise/exercise-at-home/balance-exercises/), use almost the same words, so they count as one source.
 
 ## Form
 - Walk in a straight line in a clear space. (https://eat-move-save.extension.illinois.edu/move/exercise/heel-toe-walking)
@@ -35,3 +35,4 @@
 ## Different from our list
 - No source gives the muscles for this exact exercise. Our list has the Ankles and feet, Calves, Outer hips and Shins.
   - Most sources: keep our list. The study about standing heel to toe fits three of them (https://www.mdpi.com/2306-5354/12/1/84/html), and the beam study fits the Outer hips, because the hips keep the balance from side to side (https://pmc.ncbi.nlm.nih.gov/articles/PMC4868379). Both are close versions. No source gives the numbers.
+  - Ben decided (2026-12-28): go by most sources. Keep our list.

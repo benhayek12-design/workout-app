@@ -6,7 +6,7 @@ equipment: machine
 form: Machine, knees bent
 main: Calves 100
 works_hard: none
-helps: none
+helps: Ankles and feet 15
 status: approved
 approved_by: AI check
 ---

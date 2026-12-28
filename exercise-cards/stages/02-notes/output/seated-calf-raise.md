@@ -37,3 +37,4 @@
 ## Different from our list
 - Delavier and Contreras say that the peroneals and toe muscles help (delavier p. 157, contreras p. 231). These are our Ankles and feet. Our list does not have them.
   - Most sources: add the Ankles and feet at about 15, the same as the single-leg calf raise. The number is an estimate. For: 2 sources. Against: 1, a page that names only the gastrocnemius as a helper (https://weighttraining.guide/exercises/seated-calf-raise). The NSCA books, StrengthLog (https://www.strengthlog.com/seated-calf-raise/) and Legion (https://legionathletics.com/seated-calf-raise) talk only about the calf muscles, so they do not count here.
+  - Ben decided (2026-12-28): go by most sources. Add the Ankles and feet at 15. The number is an estimate.

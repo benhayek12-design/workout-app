@@ -2,8 +2,8 @@
   "exercise": "seated-calf-raise",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "Every line against the notes, the exercise list row, the writing rules and the card template",
+  "checked": "Muscle lines, name, equipment and form match shared/exercises.csv exactly. The rest of the text is the same as the backup, only the muscle numbers changed. Description and steps still agree with the notes.",
   "fix": [],
   "ask": [],
-  "fingerprint": "b68919546d324185"
+  "fingerprint": "46f20efa0ba31aa5"
 }
