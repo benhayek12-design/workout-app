@@ -127,9 +127,34 @@ function draw(){
   ${mine.length?`<div class="todo">${mine.map(e=>tile(e,e.next,get(e,'card')||e.asks.some((_,i)=>get(e,'a'+i)))).join('')}</div>`:''}
   ${q.length?`<details style="margin-top:16px"><summary><div><b>${q.reduce((n,e)=>n+e.questions.length,0)} muscle questions</b><div class="muted">The books and your list disagree. These do not stop the work.</div></div></summary><div class="todo" style="margin:0 0 6px">${q.map(e=>tile(e,e.questions.length+(e.questions.length>1?' questions':' question'),e.questions.every((_,i)=>get(e,'q'+i)))).join('')}</div></details>`:''}`;
   list();const m=message();$('send').hidden=!m.length;const n=Object.keys(A).filter(k=>A[k].v!=='change'||A[k].text.trim()).length;$('sendText').textContent=`${n} answer${n>1?'s':''} ready`;
-  // the summary on the Overview page
-  const n8=k=>L.filter(e=>k==='notes'?e.note:k==='card'?e.card:e.steps[k].s==='done').length;
-  document.getElementById('exerciseSummary').innerHTML=`<div class="row between top"><h2>Exercise progress</h2><span class="btn dark">Open all ${L.length} exercises</span></div><div class="exbars">${[['notes','Notes written'],['card','Cards written'],['approve','Cards approved'],['pose','Poses approved'],['film','Videos made'],['app','In the app']].map(([k,label])=>`<div><b>${n8(k)}</b><span>${label}</span><i><u style="width:${n8(k)/L.length*100}%"></u></i></div>`).join('')}</div>${mine.length?`<p class="exneed">${mine.length} exercise${mine.length>1?'s need':' needs'} an answer from you: ${mine.map(e=>esc(e.name)).join(', ')}</p>`:''}`;
+  // Count written files separately from work that has passed review.
+  const done=k=>L.filter(e=>e.steps[k].s==='done').length;
+  const written=L.filter(e=>e.card).length, approved=done('approve');
+  const pending=L.filter(e=>e.card && e.steps.approve.s!=='done' &&
+    [e.steps.notes,e.steps.card].some(x=>x.s==='check')).length;
+  const counts=[
+    ['Sources checked',done('pages')],['Notes written',L.filter(e=>e.note).length],
+    ['Cards written',written],['Cards approved',approved],
+    ['Form sheets ready',done('form')],['Poses matched to form',done('pose')],
+    ['Video sets approved',done('film')],['In the app',done('app')]
+  ];
+  const pct=n=>Math.round(n/L.length*100);
+  const queue=[
+    pending && (pending===1?'1 card needs AI review':pending+' cards need AI review'),
+    L.length-written && (L.length-written===1?'1 card left to write':(L.length-written)+' cards left to write'),
+    mine.length && (mine.length===1?'1 exercise needs your input':mine.length+' exercises need your input')
+  ].filter(Boolean);
+  const questions=q.reduce((n,e)=>n+e.questions.length,0);
+  document.getElementById('exerciseSummary').innerHTML=`
+    <div class="row between top">
+      <div><div class="label">Stage 02 · Exercise cards</div>
+        <h2>${approved} of ${L.length} cards approved <span>· ${pct(approved)}%</span></h2>
+        ${queue.length?`<p>${queue.join(' · ')}</p>`:''}
+      </div>
+      <span class="btn dark">Open all ${L.length} exercises</span>
+    </div>
+    <div class="exbars">${counts.map(([label,n])=>`<div><span>${label}</span><b>${n}</b><i><u style="width:${n/L.length*100}%"></u></i></div>`).join('')}</div>
+    ${questions?`<p class="exneed"><strong>${questions} muscle question${questions===1?'':'s'}</strong> across ${q.length} exercise${q.length===1?'':'s'}. These don’t block card approval.</p>`:''}`;
   const badge=document.getElementById('exerciseCount');badge.textContent=mine.length||'';badge.title=mine.length+' need you';
 }
 function list(){
@@ -182,6 +207,7 @@ function load(d){
 }
 load(D);
 window.exercisePage={
+  get started(){return L.some(e=>e.note||e.card)},
   // progress.html calls this with the newest report on GitHub. An older one is ignored.
   update(text){const d=JSON.parse(text);if(Array.isArray(d.list)&&d.list.length&&Date.parse(d.made)>Date.parse(D.made))load(d)},
   route(slug){if(slug)show(slug);else if($('box').open)$('box').close()}
