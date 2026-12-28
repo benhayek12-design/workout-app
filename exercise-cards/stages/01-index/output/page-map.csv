@@ -16,20 +16,20 @@ id,name,book,pages,muscle_table_pages,other_pages,match,checked
 5,Overhead extension,delavier,33,,,by hand,yes
 5,Overhead extension,nsca-essentials,360,,,by hand,yes
 5,Overhead extension,stoppani,449,,450 451,by hand,yes
-6,Close-grip bench press,delavier,74,,,by hand,no
-6,Close-grip bench press,stoppani,437-438,,193 194 131 136,strong,no
-7,Lying triceps extension,delavier,30,,,by hand,no
-7,Lying triceps extension,nsca-essentials,,,357,by hand,no
-7,Lying triceps extension,nsca-technique,,,271-272,by hand,no
-7,Lying triceps extension,stoppani,446-447,,448 449 194 124,strong,no
-8,Cross-body hammer curl,delavier,,,14,by hand,no
-8,Cross-body hammer curl,nsca-technique,266-267,,,strong,no
-8,Cross-body hammer curl,stoppani,,,471,by hand,no
-9,Reverse curl,delavier,23,,,by hand,no
-9,Reverse curl,stoppani,473,,472,by hand,no
-10,Hammer curl,delavier,14,,,by hand,no
-10,Hammer curl,nsca-technique,266-267,,,strong,no
-10,Hammer curl,stoppani,471-472,,121 46 459 77,strong,no
+6,Close-grip bench press,delavier,74,,,by hand,yes
+6,Close-grip bench press,stoppani,437,,438,by hand,yes
+7,Lying triceps extension,delavier,30,,,by hand,yes
+7,Lying triceps extension,nsca-essentials,357-358,,,by hand,yes
+7,Lying triceps extension,nsca-technique,271-274,,272,by hand,yes
+7,Lying triceps extension,stoppani,446-447,,448 449,by hand,yes
+8,Cross-body hammer curl,delavier,14,,,by hand,yes
+8,Cross-body hammer curl,nsca-technique,266-269,263,,by hand,yes
+8,Cross-body hammer curl,stoppani,471,,,by hand,yes
+9,Reverse curl,delavier,23,,,by hand,yes
+9,Reverse curl,stoppani,472-473,,,by hand,yes
+10,Hammer curl,delavier,14,,,by hand,yes
+10,Hammer curl,nsca-technique,266-269,263,,by hand,yes
+10,Hammer curl,stoppani,471,,472,by hand,yes
 11,Wrist curl,delavier,22,,,by hand,no
 11,Wrist curl,nsca-technique,281-282,,,strong,no
 11,Wrist curl,stoppani,476,,475 477,by hand,no

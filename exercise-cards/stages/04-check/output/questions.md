@@ -20,6 +20,27 @@ Your decision:
 
 Your decision:
 
+## 8. Cross-body hammer curl
+
+- Delavier calls the normal hammer curl the best exercise for the Upper forearms (delavier p. 14). Our list has the Brachialis as the main muscle, and the Upper forearms at 60.
+- No book names the Inner forearms for the hammer curl. Our list has them.
+
+Your decision:
+
+## 9. Reverse curl
+
+- Delavier puts the Outer forearms first for the barbell version (delavier p. 23). Our list has them under helps, at 35, and has the Upper forearms as the main muscle.
+- No book names the Inner forearms for this exercise. Our list has them.
+
+Your decision:
+
+## 10. Hammer curl
+
+- Delavier calls this the best exercise for the Upper forearms (delavier p. 14). Our list has the Brachialis as the main muscle, and the Upper forearms at 60.
+- No book names the Inner forearms for this exercise. Our list has them.
+
+Your decision:
+
 ## 17. Barbell bench press
 
 - Two books name the Serratus anterior (nsca-technique p. 179, delavier p. 69). Our list does not have it.

@@ -1,6 +1,6 @@
 # Progress
 
-Notes: 10 of 68. Cards: 10 of 68. Approved: 7 of 68.
+Notes: 15 of 68. Cards: 15 of 68. Approved: 11 of 68.
 
 | No. | Exercise | Main muscle | State |
 |---|---|---|---|
@@ -9,11 +9,11 @@ Notes: 10 of 68. Cards: 10 of 68. Approved: 7 of 68.
 | 3 | Barbell curl | Biceps | approved |
 | 4 | Rope pushdown | Triceps | card ready for you to read |
 | 5 | Overhead extension | Triceps | approved |
-| 6 | Close-grip bench press | Triceps | to do |
-| 7 | Lying triceps extension | Triceps | to do |
-| 8 | Cross-body hammer curl | Brachialis | to do |
-| 9 | Reverse curl | Upper forearms | to do |
-| 10 | Hammer curl | Brachialis | to do |
+| 6 | Close-grip bench press | Triceps | approved |
+| 7 | Lying triceps extension | Triceps | card ready for you to read |
+| 8 | Cross-body hammer curl | Brachialis | approved |
+| 9 | Reverse curl | Upper forearms | approved |
+| 10 | Hammer curl | Brachialis | approved |
 | 11 | Wrist curl | Inner forearms | to do |
 | 12 | Farmer's walk | Inner forearms | to do |
 | 13 | Reverse wrist curl | Outer forearms | to do |
