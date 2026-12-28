@@ -1,0 +1,13 @@
+{
+  "exercise": "romanian-deadlift",
+  "step": "notes",
+  "date": "2026-12-28",
+  "checked": "All book pages as pictures, and each web page the notes use, compared line by line, with the full text of the 2025 study",
+  "fix": [
+    "Different from our list, Lower back: 'A review of many studies found the opposite' is wrong. The review (PMC7046193) says that the lower back worked harder than the glutes and the biceps femoris in all the exercises. Only one study in it found the opposite, for the Romanian deadlift. Write that it was one study.",
+    "Different from our list, Lower back: the count does not fit the answer. The notes count 4 sources that call it a main muscle and 1 that calls it a helper, but then say that most sources agree with our 55. After you correct the review, write the count as For and Against, and decide again if 55 should stay or go up. The boss chat makes the change.",
+    "Muscles: ACE also names the gastrocnemius (Calves), and the notes leave it out. Add it under Different from our list. Only 1 of the 5 web pages names it, so our list can stay the same."
+  ],
+  "ask": [],
+  "fingerprint": "0ba0d21770ba2be6"
+}

@@ -21,4 +21,4 @@
 
 ## Different from our list
 - No book names the Upper forearms or the Inner forearms for the cable version. Our list has both. The books do name both for the barbell curl (delavier p. 17).
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/cable-curl-with-bar/) names the forearm muscles that grip, which are our Inner forearms. A study measured the Upper forearms working in a palms up curl (https://pmc.ncbi.nlm.nih.gov/articles/PMC10054060/). Keep both.

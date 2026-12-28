@@ -6,8 +6,9 @@ equipment: machine
 form: Machine, feet mid-platform
 main: Quads 100
 works_hard: Glutes 60
-helps: Inner thighs 35
-status: draft
+helps: Inner thighs 35; Hamstrings 20; Abs 15; Obliques 15
+status: approved
+approved_by: AI check
 ---
 
 # Hack squat

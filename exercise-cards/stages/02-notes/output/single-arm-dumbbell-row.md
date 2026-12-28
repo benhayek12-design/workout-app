@@ -42,6 +42,6 @@
 
 ## Different from our list
 - Delavier puts the Rear shoulders with the muscles that work the most (delavier p. 102). Our list has them at 40.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Delavier and StrengthLog (https://www.strengthlog.com/dumbbell-row/) put the Rear shoulders with the main muscles, and both NSCA books name them. Raise them from 40 to 60, the same as our barbell row. The number is an estimate.
 - No page that we read names the Inner forearms or Obliques. Our list has them at 35 and 25.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/dumbbell-row/) names the forearm muscles that grip, which are our Inner forearms. No source names the Obliques. A study of a different exercise, the shoulder press, measured them working more with one arm than with two (https://pubmed.ncbi.nlm.nih.gov/21877146/). Keep both.

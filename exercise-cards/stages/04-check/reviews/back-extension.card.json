@@ -1,9 +1,9 @@
 {
   "exercise": "back-extension",
   "step": "card",
-  "date": "2026-12-27",
-  "checked": "Only the effect of Ben's muscle decisions in the notes. The card text has not changed, and its muscle lines match the exercise list. The rest was approved after its earlier check and has not changed",
+  "date": "2026-12-28",
+  "checked": "The card is the same as the backup, apart from the status lines. Its muscle lines match exercises.csv, and it still agrees with the changed notes. The other text was not checked again.",
   "fix": [],
   "ask": [],
-  "fingerprint": "dec72f27e07dfa9e"
+  "fingerprint": "c4a5b74b83ec3c42"
 }

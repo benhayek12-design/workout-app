@@ -38,8 +38,8 @@ Delavier calls this exercise the reverse chin-up. (delavier p. 93) Delavier p. 9
 
 ## Different from our list
 - Contreras puts the Biceps in the first group with the Lats (contreras p. 30). Our list has the Biceps at 80.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Delavier says that the Biceps work hard, and StrengthLog (https://www.strengthlog.com/chin-up/) puts them second, after the Lats. Our list has them at 80, which is already high. Keep it.
 - Contreras also names the Glutes (contreras p. 30), and Delavier also names the Chest (delavier p. 93). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Delavier names the Chest. Contreras and StrengthLog (https://www.strengthlog.com/chin-up/) do not. A study settles it: it measured the Chest working, and more than in the pull-up (https://pubmed.ncbi.nlm.nih.gov/21068680/). Add the Chest at 25. The number is an estimate. Only Contreras names the Glutes, so do not add them.
 - No page that we read names the Upper forearms, Inner forearms or Rear shoulders for this exercise. Our list has them at 40, 40 and 25.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/chin-up/) names the Rear shoulders and the forearm muscles that grip, which are our Inner forearms. BarBend (https://barbend.com/chin-up/) names the forearms. Delavier names the Upper forearms for the pull-up (delavier p. 91). Keep all three.

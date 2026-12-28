@@ -36,8 +36,8 @@
 
 ## Different from our list
 - NSCA and Contreras also name the Lats (nsca-technique p. 218, contreras p. 149). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. The sources are split. NSCA, Contreras and Stoppani name the Lats, but Stoppani says that they work less than in a cable row. NASM (https://www.nasm.org/resource-center/exercise-library/face-pull), StrengthLog (https://www.strengthlog.com/face-pull/) and Healthline (https://www.healthline.com/health/face-pulls) do not name them. We found no study of this exercise. Nothing settles it, so do not add them.
 - The NSCA table does not name the Rear shoulders (nsca-technique p. 218). Our list has them as the main muscle, and Stoppani agrees with our list (stoppani p. 394).
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Most sources name the Rear shoulders: Stoppani, Contreras, NASM (https://www.nasm.org/resource-center/exercise-library/face-pull) and StrengthLog (https://www.strengthlog.com/face-pull/). Keep our list.
 - Contreras says only "trapezius" (contreras p. 149), and the other two books name the middle part (stoppani p. 394, nsca-technique p. 218). Our list has the Traps, which are the upper part, at 30.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. No source names the upper part for this exercise. A study of a similar pull with straps measured the upper part working hard (https://pmc.ncbi.nlm.nih.gov/articles/PMC7734360/). Keep the Traps at 30.

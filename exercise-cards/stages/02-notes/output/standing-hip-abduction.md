@@ -41,4 +41,6 @@ Not found in the books without equipment.
 
 ## Different from our list
 - No page that we read names the Obliques. Our list has them at 20.
+  - Ben decided (2026-12-28): go by most sources. No source names the Obliques, but none says that they do not work. ACE lists the Abs area (https://www.acefitness.org/resources/everyone/exercise-library/155/standing-hip-abduction/). Keep them at 20. This is the weakest number here.
 - Delavier does not name the Glutes for the standing versions (delavier p. 169, p. 171). Contreras says that the upper part helps (contreras p. 208). Our list has the Glutes at 25.
+  - Ben decided (2026-12-28): go by most sources. Contreras says that the upper Glutes help, and ACE lists the hips and buttocks (https://www.acefitness.org/resources/everyone/exercise-library/155/standing-hip-abduction/). Keep the Glutes at 25.

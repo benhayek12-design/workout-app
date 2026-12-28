@@ -31,4 +31,4 @@
 
 ## Different from our list
 - The drawing also colors the Side shoulders, Front shoulders and Traps (upper part) (delavier p. 63). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only the Delavier drawing colors the Side and Front shoulders. Stoppani and StrengthLog (https://www.strengthlog.com/reverse-machine-fly/) do not name them. StrengthLog names the trapezius but not which part, and our Mid back covers the middle part. Do not add them.

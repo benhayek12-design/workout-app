@@ -34,6 +34,6 @@
 - Where the bar goes: our form says the sternum. nsca-technique p. 222 says sternum or upper belly, nsca-essentials p. 347 says upper belly, and delavier p. 104 says chest. Stoppani p. 402 says lower abs, and calls pulling to the chest a mistake.
   - Ben decided (2026-12-27): it depends on what you want to target. He approved the card with the bar to the bottom of the breastbone.
 - Delavier's drawings also color the Traps and the Obliques (delavier p. 104). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only the Delavier drawings color the upper trapezius and the Obliques. NSCA names the middle part, and StrengthLog (https://www.strengthlog.com/barbell-row/) does not say which part. Neither names the Obliques. Do not add them.
 - No book names the Inner forearms for this exercise. Our list has them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/barbell-row/) names the forearm muscles that grip, which are our Inner forearms. Keep them at 35.

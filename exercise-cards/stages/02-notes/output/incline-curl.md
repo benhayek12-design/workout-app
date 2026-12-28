@@ -29,4 +29,4 @@
 
 ## Different from our list
 - No book names the Inner forearms for this exercise. Our list has them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/incline-dumbbell-curl/) names the forearm muscles that grip, which are our Inner forearms. Keep them at 20.

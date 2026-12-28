@@ -6,7 +6,7 @@ equipment: pull-up bar
 form: Straight legs, curl pelvis upward
 main: Abs 100
 works_hard: Hip flexors 75; Obliques 55
-helps: Inner forearms 30; Lats 25; Outer forearms 15
+helps: Quads 35; Inner forearms 30; Lats 25; Outer forearms 15
 status: approved
 approved_by: AI check
 ---

@@ -31,4 +31,6 @@
 
 ## Different from our list
 - No page names the Mid back (stoppani p. 488, p. 80, delavier p. 129). Our list has it at 30.
+  - Ben decided (2026-12-28): go by most sources. NASM (https://www.nasm.org/resource-center/blog/training/the-goblet-squat-a-trainers-coaching-and-programming-guide) and BarBend (https://barbend.com/dumbbell-goblet-squat/) say that the upper back works to hold the weight. Keep the Mid back at 30.
 - Delavier has the Outer hips in bold, and colors the Traps and Obliques, but for the version between the legs (delavier p. 129). Our list does not have them.
+  - Ben decided (2026-12-28): go by most sources. These come from the version between the legs. Stoppani, NASM (https://www.nasm.org/resource-center/blog/training/the-goblet-squat-a-trainers-coaching-and-programming-guide) and BarBend (https://barbend.com/dumbbell-goblet-squat/) do not name them for the goblet squat. Do not add them.

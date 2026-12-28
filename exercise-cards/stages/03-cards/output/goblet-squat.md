@@ -7,7 +7,8 @@ form: Dumbbell held at chest height
 main: Quads 100
 works_hard: Glutes 65
 helps: Inner thighs 40; Abs 35; Lower back 30; Mid back 30; Hamstrings 25
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Goblet squat

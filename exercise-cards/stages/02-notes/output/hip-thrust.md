@@ -38,6 +38,6 @@
 
 ## Different from our list
 - Contreras also names the Lower back and Quads (contreras p. 216, no weight). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Add both. Contreras names both, and a review of studies measured both working in the barbell version (https://pmc.ncbi.nlm.nih.gov/articles/PMC6544005/). StrengthLog (https://www.strengthlog.com/hip-thrust/) also names the Quads, but not the Lower back. The review puts the Lower back above the Hamstrings. Add the Lower back at 45 and the Quads at 35. The numbers are estimates.
 - NSCA puts the Hamstrings with the main muscles (nsca-essentials p. 376, barbell version). Our list has them at 40.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. The sources disagree. NSCA puts the Hamstrings with the main muscles. Contreras puts them second, and Stoppani and StrengthLog (https://www.strengthlog.com/hip-thrust/) do not name them. A study of the barbell version measured them at about half of the Glutes (https://pubmed.ncbi.nlm.nih.gov/26214739/). Keep them at 40.

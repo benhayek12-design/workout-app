@@ -33,8 +33,8 @@
 
 ## Different from our list
 - One book names the Serratus anterior (nsca-technique p. 206). Our list does not have it.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only one book names the Serratus anterior. Delavier, Stoppani and StrengthLog (https://www.strengthlog.com/standing-cable-chest-fly/) do not. Do not add it.
 - No book names the Abs for the version with both arms. Our list has them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. BarBend (https://barbend.com/cable-crossover/) says that the abs keep the body steady when you stand, and that this is a small amount of work. Keep them at 20.
 - The books start with high pulleys for the standing version (stoppani p. 366, nsca-technique p. 215). Our list says handles at chest height.
   - Ben decided (2026-12-27): keep the handles at chest height.

@@ -5,8 +5,8 @@ name: Single-arm dumbbell row
 equipment: dumbbells and bench
 form: Bench support, elbow toward hip
 main: Lats 100
-works_hard: Mid back 85; Biceps 50
-helps: Brachialis 40; Rear shoulders 40; Upper forearms 35; Inner forearms 35; Obliques 25
+works_hard: Mid back 85; Rear shoulders 60; Biceps 50
+helps: Brachialis 40; Upper forearms 35; Inner forearms 35; Obliques 25
 status: approved
 approved_by: AI check
 ---

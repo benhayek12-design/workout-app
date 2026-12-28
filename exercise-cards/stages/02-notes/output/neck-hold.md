@@ -30,8 +30,8 @@
 
 ## Different from our list
 - Contreras puts the trapezius in the first group (contreras p. 45). Our list does not have the Traps.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Contreras names the trapezius. In a study of the same kind of hold, the small neck muscles got tired but the trapezius did not (https://pubmed.ncbi.nlm.nih.gov/19960827/). This does not prove that it does no work. With only one source for it, do not add the Traps.
 - Contreras also names the Abs, Obliques and Lower back (contreras p. 46). Our list does not have them. This list is for all four holds, not only the side holds.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Contreras names them, in one list for all four holds. We found no other source that names them. Do not add them.
 - Contreras says that the front and back holds also train the muscles that bend the neck to the side (contreras p. 36). Our list has only the side hold.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. This is about which holds to do, not about the muscles. Our exercise is the side hold. Keep our list.

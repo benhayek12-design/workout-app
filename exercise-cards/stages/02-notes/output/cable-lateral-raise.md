@@ -37,4 +37,4 @@ NSCA has no cable version. Its pages teach the raise with two dumbbells, so each
 
 ## Different from our list
 - No page that we read names the Traps as a working muscle. NSCA says not to shrug (nsca-technique p. 254, dumbbell version). Our list has the Traps at 30.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. No source names the Traps for the cable. For dumbbells, Delavier says that they work more above shoulder level (delavier p. 48), and one study measured them (https://pmc.ncbi.nlm.nih.gov/articles/PMC7503819/). Nothing settles it, so keep our list.

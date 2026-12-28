@@ -1,9 +1,9 @@
 {
   "exercise": "shoulder-press",
   "step": "notes",
-  "date": "2026-12-27",
-  "checked": "Only the lines that changed: Ben's muscle decisions, each read with the question above it. The rest was approved after its earlier check and has not changed",
+  "date": "2026-12-28",
+  "checked": "Second round, muscle answers only. Line 49 against the study PMC9354811 (upper trapezius measured in barbell and machine presses) and the notes' lines for nsca-technique p. 238 and delavier p. 40. Lines 45 and 47 against StrengthLog and PMC7706677. Muscle mentions in the rest of the file do not contradict the answers. Form facts were not compared with the book pages again in this round.",
   "fix": [],
   "ask": [],
-  "fingerprint": "3606c12e15b5fe1a"
+  "fingerprint": "83e7ce6fc8e809d1"
 }

@@ -15,7 +15,7 @@ One job: check all the cards, and give Ben a short list of decisions.
 2. Correct each problem in `stages/04-check/output/check.md`. Then run the script again.
 3. Ask a new agent or a new chat to do `stages/04-check/ai-check.md` for each new or changed file. Correct each `fix`, then have it checked again.
 4. Show Ben the Exercises tab in `../progress.html`. It has the cards, the muscle questions and the questions from the AI check. He decides, or he asks the trainer.
-5. When Ben decides, change `shared/exercises.csv`. Write the decision under the question in the notes file too, as `  - Ben decided (date): ...`. Then the question closes.
+5. The boss chat closes each question with the answer that most sources give. The rule is in `shared/writing-rules.md`, under "When the sources disagree". It changes `shared/exercises.csv`, writes `  - Ben decided (2026-12-28): go by most sources. ...` under the question, and tells Ben each change. Ask Ben only when the sources do not settle it. If he decides something else, write `  - Ben decided (date): ...`.
 6. Run the script again. It lists the cards that still have the old numbers. Correct them.
 
 The script applies the [automatic approval rules](../../AGENTS.md) and makes all 4 output files again each time. For status only, run `python -B tools/status.py` from `exercise-cards/`. Do not write decisions in them.
@@ -35,7 +35,7 @@ The script applies the [automatic approval rules](../../AGENTS.md) and makes all
 
 | After step | AI shows | Ben decides |
 |---|---|---|
-| 4 | the questions | if a muscle or number changes |
+| 5 | each change to the list | if he wants a different answer |
 | 6 | cards that were approved automatically | if he wants to change one |
 
 ## Audit

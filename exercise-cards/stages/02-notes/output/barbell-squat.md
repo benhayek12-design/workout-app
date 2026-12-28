@@ -33,8 +33,8 @@
 
 ## Different from our list
 - Both NSCA books name the Hamstrings as a main muscle (nsca-technique p. 97, nsca-essentials p. 370). Our list has them under helps.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. The sources disagree. Both NSCA books put the Hamstrings with the main muscles, and Delavier names them. StrengthLog (https://www.strengthlog.com/squat/) does not name them. A study measured them much lower than the Quads and Glutes (https://pubmed.ncbi.nlm.nih.gov/26214739/). Keep them at 35.
 - Delavier's drawing colors the Outer hips (delavier p. 131). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Delavier colors the Outer hips, and BarBend (https://barbend.com/back-squat/) says that the gluteus medius helps to control the thigh. StrengthLog (https://www.strengthlog.com/squat/) does not name them. The NSCA books list only the main muscles. Add them at 20. The number is an estimate.
 - No book names the Obliques. Delavier p. 131 says only "abdominal muscles", but its small body drawing colors the sides of the waist, which are our Obliques. Our list has them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. BarBend (https://barbend.com/back-squat/) names the Obliques as helpers, and Delavier shows them in a small drawing. Keep them at 25.

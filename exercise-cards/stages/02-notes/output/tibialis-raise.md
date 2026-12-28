@@ -25,4 +25,4 @@ ExRx has a version with no equipment, called Reverse Calf Raise. The page blocks
 
 ## Different from our list
 - The muscle is the same. The form is different: no book shows this exercise with no equipment and the heels on the floor. Ben or the trainer should check the steps.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/tibialis-raise/) shows a close version: heels on the floor and toes lifted, but the back leans on a wall. It names only the Shins. Keep our list.

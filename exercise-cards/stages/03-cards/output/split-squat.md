@@ -7,7 +7,8 @@ form: Rear foot elevated, upright torso
 main: Quads 100
 works_hard: Glutes 80
 helps: Inner thighs 40; Outer hips 40; Hamstrings 30; Abs 25; Inner forearms 25; Obliques 20
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Bulgarian split squat

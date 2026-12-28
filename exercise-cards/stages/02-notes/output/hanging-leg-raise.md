@@ -44,8 +44,8 @@ The pages do not have a list of mistakes. These are the opposite of what they te
 
 ## Different from our list
 - Contreras puts the Hip flexors in the first group with the lower part of the Abs (contreras p. 116, bent knee version). Our list has the Hip flexors at 75.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/hanging-leg-raise/) also puts the Hip flexors with the main muscles. Our list has them at 75, which is already high. Keep it.
 - Both books name the rectus femoris, which is part of the Quads (delavier p. 188, contreras p. 116, both bent knee version). Our list does not have the Quads.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Both books name this part of the Quads. StrengthLog (https://www.strengthlog.com/hanging-leg-raise/) names only the Hip flexors. An ACE study measured this part of the Quads working in the captain's chair, a similar exercise (https://www.acefitness.org/getfit/studies/BestWorstAbExercises.pdf). Add the Quads at 35. The number is an estimate.
 - No page that we read names the Lats. Our list has them at 25.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. No list names the Lats. A study measured them working in a hanging knee raise with straps (https://pubmed.ncbi.nlm.nih.gov/16649890/). Keep them at 25.

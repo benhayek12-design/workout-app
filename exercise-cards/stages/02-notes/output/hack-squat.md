@@ -33,3 +33,4 @@
 
 ## Different from our list
 - The small drawing in Delavier also colors the Hamstrings, Abs and Obliques (delavier p. 141). Our list does not have them.
+  - Ben decided (2026-12-28): go by most sources. Most sources include the Hamstrings: Delavier colors them, and BarBend (https://barbend.com/hack-squat/), BoxRox (https://www.boxrox.com/hack-squat-muscles-worked-benefits-technique/) and Gymshark (https://www.gymshark.com/blog/article/the-ultimate-guide-to-hack-squats) name them. Stoppani and StrengthLog (https://www.strengthlog.com/hack-squat-machine) do not. Add them at 20, the same as the leg press. The number is an estimate. Add the Abs and Obliques at 15 too. Delavier colors both, BarBend and BoxRox name both, and Gymshark says that the middle of the body helps to keep it steady. StrengthLog says that they work less than in a free squat, so the number is low. It is an estimate.

@@ -1,9 +1,9 @@
 {
   "exercise": "barbell-hip-thrust",
   "step": "card",
-  "date": "2026-12-27",
-  "checked": "Only the effect of Ben's muscle decisions in the notes. The card text has not changed, and its muscle lines match the exercise list. The rest was approved after its earlier check and has not changed",
+  "date": "2026-12-28",
+  "checked": "Muscle lines match shared/exercises.csv exactly. All other text is the same as the backup from before the change, only the muscle numbers changed. The description still agrees with the notes. Steps were not compared with the book pages again.",
   "fix": [],
   "ask": [],
-  "fingerprint": "9629b53d27dc786a"
+  "fingerprint": "66ffd48879a5e8a4"
 }

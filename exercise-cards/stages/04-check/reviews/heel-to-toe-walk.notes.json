@@ -1,0 +1,11 @@
+{
+  "exercise": "heel-to-toe-walk",
+  "step": "notes",
+  "date": "2026-12-28",
+  "checked": "Each web page the notes use, compared line by line. There are no book pages for this exercise",
+  "fix": [
+    "HSE is named at the top and counted in 'The five health pages', but there is no link to it, so it cannot be checked. Add the link, or remove HSE and write 'four health pages'."
+  ],
+  "ask": [],
+  "fingerprint": "8b0341202c1aa067"
+}

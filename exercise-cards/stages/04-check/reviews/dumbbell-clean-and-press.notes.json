@@ -1,9 +1,9 @@
 {
   "exercise": "dumbbell-clean-and-press",
   "step": "notes",
-  "date": "2026-12-27",
-  "checked": "Only the lines that changed: Ben's muscle decisions, each read with the question above it. The rest was approved after its earlier check and has not changed",
+  "date": "2026-12-28",
+  "checked": "Second round, muscle answers only. Line 47 against BarBend (dumbbell) and StrengthLog (barbell power clean): neither names the calves or the three arm muscles. Lower back against StrengthLog. Muscle mentions in the rest of the file do not contradict the answers. Form facts were not compared with the book pages again in this round.",
   "fix": [],
   "ask": [],
-  "fingerprint": "d601f7e0aab22d84"
+  "fingerprint": "ab3c74b0dc99238f"
 }

@@ -12,7 +12,7 @@ The % shows how strongly an exercise targets a muscle. Each muscle is scored on 
 
 ## Where they come from
 
-The values in [exercises.json](data/exercises.json) come from two reviews that Ben supplied. The first is from December 25, 2026. The second is from December 26 and changed 23 exercises. On December 27, Ben added Serratus anterior at 20 to four chest presses, because the books name it: barbell bench press, dumbbell bench press, incline dumbbell press and chest press. The 20 is an estimate. They are judgment calls, not measurements. A 5 point difference means little.
+The values in [exercises.json](data/exercises.json) come from two reviews that Ben supplied. The first is from December 25, 2026. The second is from December 26 and changed 23 exercises. On December 27, Ben added Serratus anterior at 20 to four chest presses, because the books name it: barbell bench press, dumbbell bench press, incline dumbbell press and chest press. The 20 is an estimate. On December 28, Ben asked to use the answer that most sources give. That changed 13 exercises, and the new numbers are estimates. The reasons are in the notes for each exercise, in `exercise-cards/stages/02-notes/output/`. They are judgment calls, not measurements. A 5 point difference means little.
 
 [percent-sources.json](data/percent-sources.json) keeps 40 comparison numbers from published studies. They do not set the values. Use them when a value is questioned.
 

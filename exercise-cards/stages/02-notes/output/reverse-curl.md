@@ -21,6 +21,6 @@
 
 ## Different from our list
 - Delavier puts the Outer forearms first for the barbell version (delavier p. 23). Our list has them under helps, at 35, and has the Upper forearms as the main muscle.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Delavier puts the Outer forearms first, and that is for the barbell. StrengthLog (https://www.strengthlog.com/reverse-dumbbell-curl/) does not name them. Nothing settles it, so keep our list.
 - No book names the Inner forearms for this exercise. Our list has them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/reverse-dumbbell-curl/) names the forearm muscles that grip, which are our Inner forearms. Keep them at 20.

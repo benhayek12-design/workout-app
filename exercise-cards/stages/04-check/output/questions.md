@@ -2,64 +2,53 @@
 
 The books and our list do not agree on these muscles.
 
-## 49. Hip abduction
+## 61. Romanian deadlift
 
-- Delavier says that a more upright body works the Glutes more (delavier p. 173). Our form is upright, and our list has the Outer hips at 100 and the Glutes at 35.
-
-Your decision:
-
-## 50. Standing hip abduction
-
-- No page that we read names the Obliques. Our list has them at 20.
-- Delavier does not name the Glutes for the standing versions (delavier p. 169, p. 171). Contreras says that the upper part helps (contreras p. 208). Our list has the Glutes at 25.
-
-Your decision:
-
-## 53. Leg press
-
-- Both NSCA books name the Hamstrings (nsca-technique p. 97, nsca-essentials p. 369). Delavier colors them, and names them for high feet (delavier p. 140). Our list does not have them.
+- NSCA Essentials names the Lower back as a main muscle (nsca-essentials p. 377, barbell version). Our list has it at 55, under "works hard".
+- No page that we read names the Inner thighs. Our list does not have them, but other sources do.
+- No page that we read names the Traps. Our list does not have them, but other sources do.
+- No page that we read names the Lats. Our list has them at 25.
+- No page that we read names the Abs as a working muscle. Our list has them at 25.
+- No page that we read names the Inner forearms. Our list has them at 35.
+- No page that we read names the Outer forearms. Our list has them at 15.
 
 Your decision:
 
-## 54. Bulgarian split squat
+## 63. Barbell Romanian deadlift
 
-- Both NSCA books name the Hamstrings with the main muscles (nsca-technique p. 322, nsca-essentials p. 373). Contreras puts them in the second group (contreras p. 193). Our list has them at 30.
-- No page that we read names the Abs, Inner forearms or Obliques. Our list has them at 25, 25 and 20.
-
-Your decision:
-
-## 55. Hack squat
-
-- The small drawing in Delavier also colors the Hamstrings, Abs and Obliques (delavier p. 141). Our list does not have them.
-
-Your decision:
-
-## 56. Front squat
-
-- Both NSCA books name the Hamstrings as a main muscle (nsca-technique p. 97, nsca-essentials p. 372). Our list has them at 25.
-- Delavier has the Outer hips in bold (delavier p. 130). Our list does not have them.
+- NSCA Essentials names the Lower back as a main muscle (nsca-essentials p. 377). Our list has it at 55, under "works hard".
+- No page that we read names the Inner thighs. Our list does not have them, but other sources do.
+- No page that we read names the Traps. Our list does not have them, but other sources do.
+- No page that we read names the Lats. Our list has them at 25.
+- No page that we read names the Abs as a working muscle. Our list has them at 25.
+- No page that we read names the Inner forearms. Our list has them at 35.
+- No page that we read names the Outer forearms. Our list has them at 15.
 
 Your decision:
 
-## 57. Goblet squat
+## 64. Standing calf raise
 
-- No page names the Mid back (stoppani p. 488, p. 80, delavier p. 129). Our list has it at 30.
-- Delavier has the Outer hips in bold, and colors the Traps and Obliques, but for the version between the legs (delavier p. 129). Our list does not have them.
-
-Your decision:
-
-## 58. Dumbbell lunge
-
-- Our list says "medium stride". Delavier and both NSCA books say a big step. (delavier p. 162, nsca-technique p. 143, nsca-essentials p. 374)
-- Both NSCA books name the Hamstrings as a main muscle. They also name the Calves and Hip flexors (nsca-technique p. 97, nsca-essentials p. 374). Our list has the Hamstrings at 35, and does not have the other two.
-- No page names the Inner forearms, Abs or Obliques (delavier p. 162, nsca-technique p. 97, nsca-essentials p. 374, contreras p. 181). Our list has them at 25, 20 and 20.
+- No book names the Ankles and feet as working muscles. Our list has them at 20. (delavier p. 154, nsca-technique p. 170, nsca-essentials p. 361, stoppani p. 84)
 
 Your decision:
 
-## 59. Step-up
+## 66. Seated calf raise
 
-- Both NSCA books name the Hamstrings as a main muscle (nsca-essentials p. 318, nsca-technique p. 97). Our list has them at 35.
-- No page names the Calves (contreras p. 190, nsca-essentials p. 318, nsca-technique p. 97, stoppani p. 497). Our list has them at 30.
-- Contreras names the Hip flexors (contreras p. 190). Our list does not have them.
+- Delavier and Contreras say that the peroneals and toe muscles help (delavier p. 157, contreras p. 231). These are our Ankles and feet. Our list does not have them.
+
+Your decision:
+
+## 68. Heel-to-toe walk
+
+- No source gives the muscles for this exact exercise. Our list has the Ankles and feet, Calves, Outer hips and Shins.
+
+Your decision:
+
+## 69. Straight-leg deadlift
+
+- Our form says "legs as straight as possible". Delavier says the same (delavier p. 107). NSCA says to keep the knees a little bent (nsca-technique p. 155).
+- Stoppani puts this exercise with the Lower back, and says that the Romanian deadlift uses the hips more (stoppani p. 420). Our list has the same numbers for both exercises.
+- The books do not name the Abs, Lats, Inner forearms or Outer forearms (nsca-technique p. 155, delavier p. 107, stoppani p. 420). Our list has them at 25, 25, 35 and 15.
+- StrengthLog also names the Traps and Inner thighs as helpers (https://www.strengthlog.com/stiff-legged-deadlift/). Our list does not have them.
 
 Your decision:

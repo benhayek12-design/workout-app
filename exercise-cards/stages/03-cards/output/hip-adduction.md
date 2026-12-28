@@ -7,7 +7,8 @@ form: Seated, squeeze inward
 main: Inner thighs 100
 works_hard: none
 helps: none
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Hip adduction

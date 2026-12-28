@@ -1,9 +1,9 @@
 {
   "exercise": "tibialis-raise",
   "step": "card",
-  "date": "2026-12-27",
-  "checked": "Description, 3 steps, mistake, muscles and sources against the notes, the exercise list and the writing rules. Step 1 now says to hold a wall or something steady, as Ben decided",
+  "date": "2026-12-28",
+  "checked": "Muscle lines match shared/exercises.csv exactly. All other text is the same as the backup from before the change, and the muscle lines did not change. The description still agrees with the notes. Steps were not compared with the book pages again.",
   "fix": [],
   "ask": [],
-  "fingerprint": "3b79e64e6bb5206f"
+  "fingerprint": "cffc4c0b5e0eeb1d"
 }

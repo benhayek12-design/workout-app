@@ -37,4 +37,6 @@ Standing up a little on each rep to swing the bar. Use less weight.
 - delavier p. 0
 ```
 
+The Sources section is only for us. Ben does not want it in the app.
+
 If a muscle line is empty in the exercise list, write `none`.

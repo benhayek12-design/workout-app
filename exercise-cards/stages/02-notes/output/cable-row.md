@@ -42,8 +42,8 @@
 
 ## Different from our list
 - Delavier names the Lats first and the Mid back only at the end of the pull (delavier p. 99). Our list has the Mid back as the main muscle, and the Lats at 80.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. The sources are split. Delavier and BarBend (https://barbend.com/seated-cable-row/) put the Lats first. StrengthLog (https://www.strengthlog.com/cable-close-grip-seated-row/) puts the Lats and the trapezius together. One study measured the Mid back a little higher than the Lats, 99 and 90 percent (https://minds.wisc.edu/items/76a74fe2-531c-40aa-a626-45e6fe1581ed). Another measured them about the same (https://pmc.ncbi.nlm.nih.gov/articles/PMC449729/). No answer has most of the sources, so keep our list.
 - Delavier also names the Lower back, but in that version the body moves (delavier p. 99). Our list does not have it.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Delavier names the Lower back, when the body moves. Our version keeps the body still. Both NSCA books and StrengthLog (https://www.strengthlog.com/cable-close-grip-seated-row/) do not name it. Do not add it.
 - No page that we read names the Inner forearms. Our list has them at 30.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/cable-close-grip-seated-row/) names the forearm muscles that grip, which are our Inner forearms. Keep them at 30.

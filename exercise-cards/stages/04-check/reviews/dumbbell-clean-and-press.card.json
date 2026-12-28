@@ -1,9 +1,9 @@
 {
   "exercise": "dumbbell-clean-and-press",
   "step": "card",
-  "date": "2026-12-27",
-  "checked": "Only the effect of Ben's muscle decisions in the notes. The card text has not changed, and its muscle lines match the exercise list. The rest was approved after its earlier check and has not changed",
+  "date": "2026-12-28",
+  "checked": "Muscle lines match shared/exercises.csv exactly. All other text is the same as the backup from before the change, and the muscle lines did not change. The description still agrees with the notes. Steps were not compared with the book pages again.",
   "fix": [],
   "ask": [],
-  "fingerprint": "6101cb5e94d15739"
+  "fingerprint": "24fcc3c85e66abb3"
 }

@@ -1,9 +1,9 @@
 {
   "exercise": "barbell-deadlift",
   "step": "notes",
-  "date": "2026-12-27",
-  "checked": "Only the lines that changed: Ben's muscle decisions, each read with the question above it. The rest was approved after its earlier check and has not changed",
+  "date": "2026-12-28",
+  "checked": "Second round, muscle answers only. Mid back answer against BarBend (names rhomboids and middle traps), StrengthLog and NASM (only trapezius). Quads 65 and helper lines read again. Muscle mentions in the rest of the file do not contradict the answers. Form facts were not compared with the book pages again in this round.",
   "fix": [],
   "ask": [],
-  "fingerprint": "fcce3090aa7b43f9"
+  "fingerprint": "bb8ffd9f8f75e8aa"
 }

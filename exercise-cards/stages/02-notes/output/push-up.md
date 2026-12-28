@@ -40,6 +40,6 @@
 
 ## Different from our list
 - One book names the Traps (contreras p. 63). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Contreras names the Traps. NSCA, Delavier, StrengthLog (https://www.strengthlog.com/push-up/) and NASM (https://www.nasm.org/resource-center/exercise-library/push-up) do not. Do not add them.
 - No book names the Obliques. Our list has them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. No source names the Obliques by name. NASM (https://www.nasm.org/resource-center/exercise-library/push-up) says that the core muscles keep the body steady. Keep them at 20.

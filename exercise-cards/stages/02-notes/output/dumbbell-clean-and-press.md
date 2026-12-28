@@ -44,6 +44,6 @@
 
 ## Different from our list
 - NSCA also names the calf muscles, Biceps, Brachialis and Brachioradialis for the dumbbell clean (nsca-technique p. 16). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only NSCA names all four for the dumbbell clean. BarBend (https://barbend.com/dumbbell-clean-and-press/) does not name them, and StrengthLog (https://www.strengthlog.com/power-clean/) does not name them for the barbell version. Do not add them.
 - No page that we read names the Lower back or the Serratus anterior as working muscles for this exercise. Our list has the Lower back at 50 and the Serratus anterior at 30.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/power-clean/) puts the Lower back with the main muscles of the clean. NSCA and Delavier name the Serratus anterior for the shoulder press (nsca-technique p. 238, delavier p. 40). Keep both.

@@ -45,8 +45,8 @@
 
 ## Different from our list
 - Delavier also colors the rhomboids (Mid back) and splenius (Neck) (delavier p. 110). Our list does not have the Mid back or Neck.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. BarBend (https://barbend.com/deadlift/) says that the rhomboids and middle traps, which are our Mid back, help to hold the shoulders steady. Delavier colors the rhomboids. StrengthLog (https://www.strengthlog.com/deadlift/) and NASM (https://www.nasm.org/resource-center/exercise-library/barbell-deadlift) say only "trapezius". Add the Mid back at 25. The number is an estimate. Only the Delavier drawing shows the Neck, so do not add it.
 - No page that we read names the Inner thighs or Outer forearms for this exercise. Our list has them at 40 and 20.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/deadlift/) names the inner thighs as helpers. No source names the Outer forearms. They stay at 20 as a small helper. Keep both.
 - NSCA names the Quads with the main muscles (nsca-technique p. 97), and Delavier says that they work very hard (delavier p. 109). Our list has them at 50.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Most sources say that the Quads work hard: NSCA, Delavier and NASM (https://www.nasm.org/resource-center/exercise-library/barbell-deadlift). A review of studies measured them higher than the Glutes and Hamstrings (https://pmc.ncbi.nlm.nih.gov/articles/PMC7046193/). StrengthLog (https://www.strengthlog.com/deadlift/) puts them second, and BarBend (https://barbend.com/deadlift/) says that their role is limited. Raise them from 50 to 65. The number is an estimate.

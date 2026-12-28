@@ -6,7 +6,7 @@ equipment: barbell
 form: High bar, thighs near parallel
 main: Quads 100
 works_hard: Glutes 75; Inner thighs 50
-helps: Lower back 40; Hamstrings 35; Abs 30; Obliques 25
+helps: Lower back 40; Hamstrings 35; Abs 30; Obliques 25; Outer hips 20
 status: approved
 approved_by: AI check
 ---

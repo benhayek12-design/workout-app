@@ -30,3 +30,4 @@ Only Delavier teaches the seated machine, and it is the same exercise as our lis
 
 ## Different from our list
 - Delavier says that a more upright body works the Glutes more (delavier p. 173). Our form is upright, and our list has the Outer hips at 100 and the Glutes at 35.
+  - Ben decided (2026-12-28): go by most sources. Our list already has both muscles, as Delavier does. StrengthLog also puts the outer hips first and the Glutes second (https://www.strengthlog.com/hip-abduction-machine/). No number changes.

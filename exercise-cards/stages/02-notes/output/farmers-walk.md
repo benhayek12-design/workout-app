@@ -31,4 +31,6 @@
 
 ## Different from our list
 - The book only puts this exercise with the forearms (stoppani p. 474). It does not name the Traps, Lower back, Obliques, Abs, Outer hips or Calves. Our list has them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/farmers-walk/) names the Traps, Obliques, Abs, Lower back and Calves. BarBend (https://barbend.com/farmers-carry/) names the gluteus medius, which is our Outer hips, and the Calves. Keep all of them.
+- StrengthLog (https://www.strengthlog.com/farmers-walk/) and BarBend (https://barbend.com/farmers-carry/) also name the Glutes and Quads. The book page names no muscles. Our list does not have them.
+  - Ben decided (2026-12-28): go by most sources. Both websites name them, so add the Glutes at 30 and the Quads at 25. The numbers are estimates. BarBend also names the Hamstrings and inner thighs, but StrengthLog does not. Do not add those.

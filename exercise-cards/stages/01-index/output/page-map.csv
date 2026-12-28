@@ -172,8 +172,8 @@ id,name,book,pages,muscle_table_pages,other_pages,match,checked
 53,Leg press,contreras,,,151,mention,no
 53,Leg press,delavier,140,,,by hand,yes
 53,Leg press,nsca-essentials,369,,,by hand,yes
-53,Leg press,nsca-technique,97 127-129 131-132,,127,weak,yes
-53,Leg press,stoppani,492,,102 44 514 82,strong,yes
+53,Leg press,nsca-technique,97 127-129 131,,127,weak,yes
+53,Leg press,stoppani,81 214 492,,102 44 514 82,strong,yes
 54,Bulgarian split squat,contreras,192-193,,266 194 152 195,strong,yes
 54,Bulgarian split squat,nsca-essentials,373-374,,,by hand,yes
 54,Bulgarian split squat,nsca-technique,322 328-331,,,strong,yes
@@ -196,41 +196,42 @@ id,name,book,pages,muscle_table_pages,other_pages,match,checked
 59,Step-up,nsca-technique,97 135-137 141,,9 10,strong,yes
 59,Step-up,stoppani,497,,498 483 41 83 289,strong,yes
 60,Leg extension,contreras,,,151 170,mention,no
-60,Leg extension,delavier,143,,,by hand,no
-60,Leg extension,nsca-essentials,378,,,by hand,no
-60,Leg extension,nsca-technique,162,,,weak,no
-60,Leg extension,stoppani,498-499,,81 493 483 82,strong,no
-61,Romanian deadlift,contreras,200,,198 199 287,weak,no
-61,Romanian deadlift,delavier,,,107,by hand,no
-61,Romanian deadlift,nsca-essentials,,,377,by hand,no
-61,Romanian deadlift,nsca-technique,117-118,,155,by hand,no
-61,Romanian deadlift,stoppani,503-504,,420 83 274 273,strong,no
-62,Seated leg curl,contreras,197,,198 195 205,weak,no
-62,Seated leg curl,delavier,147,,,by hand,no
-62,Seated leg curl,nsca-essentials,,,379,by hand,no
-62,Seated leg curl,nsca-technique,165,,,weak,no
-62,Seated leg curl,stoppani,508-509,,83 507 162 84,strong,no
-63,Barbell Romanian deadlift,contreras,200,,198 199 287,weak,no
-63,Barbell Romanian deadlift,delavier,,,107,by hand,no
-63,Barbell Romanian deadlift,nsca-essentials,377,,,by hand,no
-63,Barbell Romanian deadlift,nsca-technique,117-118,,155,by hand,no
-63,Barbell Romanian deadlift,stoppani,503-504,,420 83 274 137,strong,no
-64,Standing calf raise,contreras,233,,234 231,weak,no
-64,Standing calf raise,delavier,154,,,by hand,no
-64,Standing calf raise,nsca-essentials,361,,,by hand,no
-64,Standing calf raise,nsca-technique,173-174,,,by hand,no
-64,Standing calf raise,stoppani,512,,513 514 515 517 516,weak,no
-65,Single-leg calf raise,contreras,233,,234 231,weak,no
-65,Single-leg calf raise,delavier,155,,,by hand,no
-65,Single-leg calf raise,nsca-essentials,,,317,by hand,no
-65,Single-leg calf raise,stoppani,514,,515 512 517 513 516,weak,no
-66,Seated calf raise,contreras,,,229,mention,no
-66,Seated calf raise,delavier,157,,,by hand,no
-66,Seated calf raise,nsca-essentials,362,,,by hand,no
-66,Seated calf raise,nsca-technique,170-171,,,by hand,no
-66,Seated calf raise,stoppani,516-517,,518 189 129 137,strong,no
+60,Leg extension,delavier,143,,,by hand,yes
+60,Leg extension,nsca-essentials,378,,,by hand,yes
+60,Leg extension,nsca-technique,155 162-165,,,weak,yes
+60,Leg extension,stoppani,498,,81 493 483 82,strong,yes
+61,Romanian deadlift,contreras,199,,198 199 287,weak,yes
+61,Romanian deadlift,delavier,107,,107,by hand,yes
+61,Romanian deadlift,nsca-essentials,377,,377,by hand,yes
+61,Romanian deadlift,nsca-technique,97 117-118 121-122,,155,by hand,yes
+61,Romanian deadlift,stoppani,83 503,,420 83 274 273,strong,yes
+62,Seated leg curl,contreras,,,198 195 205,weak,no
+62,Seated leg curl,delavier,147,,,by hand,yes
+62,Seated leg curl,nsca-essentials,379,,379,by hand,yes
+62,Seated leg curl,nsca-technique,155 165-168,,,weak,yes
+62,Seated leg curl,stoppani,83 508,,83 507 162 84,strong,yes
+63,Barbell Romanian deadlift,contreras,199,,198 199 287,weak,yes
+63,Barbell Romanian deadlift,delavier,107,,107,by hand,yes
+63,Barbell Romanian deadlift,nsca-essentials,377,,,by hand,yes
+63,Barbell Romanian deadlift,nsca-technique,97 117-118 121-122,,155,by hand,yes
+63,Barbell Romanian deadlift,stoppani,83 503,,420 83 274 137,strong,yes
+64,Standing calf raise,contreras,233,,234 231,weak,yes
+64,Standing calf raise,delavier,154,,,by hand,yes
+64,Standing calf raise,nsca-essentials,361,,,by hand,yes
+64,Standing calf raise,nsca-technique,170 173-176,,,by hand,yes
+64,Standing calf raise,stoppani,84 511,,513 514 515 517 516,weak,yes
+65,Single-leg calf raise,contreras,231-234,,,weak,yes
+65,Single-leg calf raise,delavier,155,,,by hand,yes
+65,Single-leg calf raise,nsca-essentials,317,,,by hand,yes
+65,Single-leg calf raise,stoppani,513,,514 515 512 517 516,weak,yes
+66,Seated calf raise,contreras,229 231,,,mention,yes
+66,Seated calf raise,delavier,157,,,by hand,yes
+66,Seated calf raise,nsca-essentials,362,,,by hand,yes
+66,Seated calf raise,nsca-technique,170-173,,,by hand,yes
+66,Seated calf raise,stoppani,516,,517 518 189 129 137,strong,yes
 67,Tibialis raise,contreras,,,,by hand,no
 67,Tibialis raise,delavier,,,,by hand,no
 67,Tibialis raise,stoppani,510 519-520,,,by hand,yes
-69,Straight-leg deadlift,delavier,107,,,by hand,no
-69,Straight-leg deadlift,nsca-technique,155-158,97,11,by hand,no
+69,Straight-leg deadlift,delavier,107,,,by hand,yes
+69,Straight-leg deadlift,nsca-technique,11 155-158,,97,by hand,yes
+69,Straight-leg deadlift,stoppani,420,,126,by hand,yes

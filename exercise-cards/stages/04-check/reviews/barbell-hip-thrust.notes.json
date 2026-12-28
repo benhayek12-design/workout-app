@@ -1,9 +1,9 @@
 {
   "exercise": "barbell-hip-thrust",
   "step": "notes",
-  "date": "2026-12-27",
-  "checked": "Only the lines that changed: Ben's muscle decisions, each read with the question above it. The rest was approved after its earlier check and has not changed",
+  "date": "2026-12-28",
+  "checked": "Second round, muscle answers only. Lower back 45 and Quads 35 against review PMC6544005 (order: glutes, lower back, hamstrings, quads) and StrengthLog. Hamstrings line read again. Muscle mentions in the rest of the file do not contradict the answers. Form facts were not compared with the book pages again in this round.",
   "fix": [],
   "ask": [],
-  "fingerprint": "7e00c653b762b03b"
+  "fingerprint": "df6dba515eac4bb1"
 }

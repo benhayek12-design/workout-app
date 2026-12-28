@@ -2,7 +2,7 @@
 
 There are two kinds of machine. A fact that is not marked comes from the angled machine.
 - Angled machine, where the platform slides up. (delavier p. 140, stoppani p. 492, nsca-technique p. 127, where it is called a hip sled) The picture in our app shows this one.
-- Upright machine, where the seat is upright and the platform is in front. (nsca-technique p. 132, nsca-essentials p. 369) A fact from there says "upright machine".
+- Upright machine, where the seat is upright and the platform is in front. (nsca-essentials p. 369) A fact from there says "upright machine".
 
 ## Form
 - Keep the head, back, hips and buttocks flat on the pads. (nsca-technique p. 127)
@@ -30,6 +30,7 @@ There are two kinds of machine. A fact that is not marked comes from the angled 
 - nsca-technique p. 97, both machines: Glutes, Hamstrings, Quads.
 - nsca-essentials p. 369, upright machine: Glutes, Hamstrings, Quads.
 - stoppani p. 492: Quads.
+- stoppani p. 81: the Quads do the most work, most of all the vastus medialis (part of the Quads). The Hamstrings and Glutes work less, because the hips stay bent at about 90 degrees when the legs are straight.
 
 ## Common mistakes
 - Letting the heels lift, the buttocks leave the seat, or the hands let go. (nsca-essentials p. 369, upright machine)
@@ -42,8 +43,14 @@ There are two kinds of machine. A fact that is not marked comes from the angled 
 - Keep the back and buttocks on the pads. If they lift, it puts stress on the lower back. (stoppani p. 492, nsca-technique p. 127)
 - Pain: heavy weights can move the joint between the lower back and the pelvis in some people. This can cause very painful muscle spasms. (delavier p. 140)
 - People with back pain who cannot squat can do this exercise, but the back must never leave the pad. (delavier p. 140)
-- Helpers: the table does not mark this exercise with the spotter symbol. (nsca-technique p. 97) Use the safety stops of the machine. (nsca-technique p. 128, p. 129)
+- Helpers: the books disagree.
+  - A person who trains alone must never do this exercise until they cannot do another rep, or close to it. For that, a helper is needed. (stoppani p. 214)
+  - The table does not mark this exercise with the spotter symbol. (nsca-technique p. 97)
+- Use the safety stops of the machine. (nsca-technique p. 128, p. 129)
 - Head contact: the pages give no warning. (delavier p. 140, nsca-technique p. 127, p. 128, p. 129, stoppani p. 492)
 
 ## Different from our list
-- Both NSCA books name the Hamstrings (nsca-technique p. 97, nsca-essentials p. 369). Delavier colors them, and names them for high feet (delavier p. 140). Our list does not have them.
+- Both NSCA books name the Hamstrings (nsca-technique p. 97, nsca-essentials p. 369). Delavier colors them, and names them for high feet (delavier p. 140). Our list does not have them. Stoppani says that they work less in this exercise (stoppani p. 81).
+  - Ben decided (2026-12-28): go by most sources. Most sources name the Hamstrings: Delavier, both NSCA books and NASM (https://www.nasm.org/resource-center/exercise-library/leg-press). Add them at 20. Studies measured much less work than in the Quads (https://pmc.ncbi.nlm.nih.gov/articles/PMC7369968/). The number is an estimate.
+- Stoppani also says that the Glutes work less in this exercise (stoppani p. 81). Our list has them at 65.
+  - Ben decided (2026-12-28): go by most sources. Delavier, both NSCA books and NASM (https://www.nasm.org/resource-center/exercise-library/leg-press) name the Glutes as a main muscle. Keep them at 65.

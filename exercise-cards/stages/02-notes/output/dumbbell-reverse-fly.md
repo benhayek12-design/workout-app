@@ -37,8 +37,8 @@ The books call this exercise the bent-over lateral raise. (delavier p. 46, nsca-
 
 ## Different from our list
 - No page that we read names the Lower back as a working muscle. Our list has it at 35.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. No source names the Lower back for this exercise. StrengthLog (https://www.strengthlog.com/barbell-row/) and Delavier (delavier p. 104) name it for the barbell row, which has the same lean. Keep it at 35.
 - Delavier colors the Side and Front shoulders in the drawing (delavier p. 46), and Contreras names the Side shoulders for a body weight version (contreras p. 52). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only the Delavier drawing colors the Side and Front shoulders, and Contreras names the Side shoulders for a different version. NSCA, Stoppani and StrengthLog (https://www.strengthlog.com/reverse-dumbbell-flyes/) do not name them. Do not add them.
 - The books name the middle and lower trapezius (delavier p. 46, contreras p. 52). Our list has the Traps, which are the upper part, at 20.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/reverse-dumbbell-flyes/) names the trapezius, and the Delavier drawing colors it. Neither says that the upper part does not work. Keep the Traps at 20.

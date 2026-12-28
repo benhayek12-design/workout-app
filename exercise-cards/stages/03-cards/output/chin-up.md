@@ -6,7 +6,7 @@ equipment: pull-up bar
 form: Underhand, shoulder-width grip
 main: Lats 100
 works_hard: Biceps 80; Mid back 60; Brachialis 55
-helps: Upper forearms 40; Inner forearms 40; Abs 25; Rear shoulders 25
+helps: Upper forearms 40; Inner forearms 40; Abs 25; Chest 25; Rear shoulders 25
 status: approved
 approved_by: AI check
 ---

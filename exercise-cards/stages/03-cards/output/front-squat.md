@@ -7,7 +7,8 @@ form: Front rack, full comfortable depth
 main: Quads 100
 works_hard: Glutes 60
 helps: Inner thighs 40; Abs 35; Lower back 35; Hamstrings 25; Obliques 25
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Front squat

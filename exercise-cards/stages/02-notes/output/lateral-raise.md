@@ -29,4 +29,4 @@
 
 ## Different from our list
 - Delavier's drawing also colors the middle part of the trapezius, which is our Mid back (delavier p. 48). The text links it to lifting above shoulder level. Our list does not have it.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Delavier shows the Mid back, for lifting above shoulder level. Our version stops at shoulder level. NSCA and StrengthLog (https://www.strengthlog.com/dumbbell-lateral-raise/) do not name it. Do not add it.

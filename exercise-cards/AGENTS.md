@@ -38,6 +38,7 @@ See the [three ICMs](../CONTEXT.md). This workspace owns the 69-exercise catalog
 | `next 5` | Do the next 5 exercises that have no card, one at a time. |
 | `ai check` | Do `stages/04-check/ai-check.md` for each file that the tracker marks as "Waiting for the AI check" or "check again". |
 | `check` | Do `stages/04-check/CONTEXT.md`. |
+| `batch done` | This is for the boss chat. Read the new notes and cards, compare them with their pages, then close the open questions with step 5 of `stages/04-check/CONTEXT.md`. |
 | `animation 1` | Do `stages/05-animations/CONTEXT.md` for that exercise. |
 | `send to app` | Run `python tools/send_to_app.py {number}` for each approved card. Only when Ben asks. |
 | `status` | Run `python -B tools/status.py`. Report progress, gaps and pending reviews without changing files. |
@@ -47,7 +48,8 @@ See the [three ICMs](../CONTEXT.md). This workspace owns the 69-exercise catalog
 ## Always
 
 - Get facts from the pages you opened. Do not fill gaps from memory.
-- Do not change `shared/exercises.csv` unless Ben tells you to.
+- When sources disagree, use the answer that most of them give. If you are not sure, research other good sources. The full rule is in `shared/writing-rules.md`.
+- Do not change `shared/exercises.csv` unless Ben tells you to. One exception: the boss chat changes it by the rule above when it reviews a batch, and tells Ben each change.
 - The AI that writes a file never checks it. Use a new agent or a new chat, with `stages/04-check/ai-check.md`.
 - Show Ben a card only when its AI check has a question for him. Correct each `fix` first, then check it again.
 - **Cards:** `tools/auto_approve.py` approves a card when the script and both AI checks pass, with no question left. Ben chose this rule on 2026-12-27. Open muscle questions do not stop it. Never write `approved` by hand unless Ben says it.

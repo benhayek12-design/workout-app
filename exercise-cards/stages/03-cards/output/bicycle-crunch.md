@@ -6,7 +6,7 @@ equipment: no equipment
 form: Rotate ribs and alternate legs
 main: Obliques 100
 works_hard: Abs 75; Hip flexors 50
-helps: none
+helps: Quads 30
 status: approved
 approved_by: AI check
 ---

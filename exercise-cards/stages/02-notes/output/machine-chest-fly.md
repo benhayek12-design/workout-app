@@ -40,6 +40,6 @@
 
 ## Different from our list
 - One book names the Serratus anterior (nsca-technique p. 206). Our list does not have it.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only one book names the Serratus anterior. NSCA Essentials, Delavier, Stoppani and StrengthLog (https://www.strengthlog.com/machine-chest-fly/) do not. Do not add it.
 - Delavier names the Biceps for the machine with forearm pads (delavier p. 86). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Delavier names the Biceps, for a machine with forearm pads. Both NSCA books, Stoppani and StrengthLog (https://www.strengthlog.com/machine-chest-fly/) do not. Do not add them.

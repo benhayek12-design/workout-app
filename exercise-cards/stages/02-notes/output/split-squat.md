@@ -44,4 +44,6 @@ All four books teach it with the back foot on a bench. NSCA Technique calls it t
 
 ## Different from our list
 - Both NSCA books name the Hamstrings with the main muscles (nsca-technique p. 322, nsca-essentials p. 373). Contreras puts them in the second group (contreras p. 193). Our list has them at 30.
+  - Ben decided (2026-12-28): go by most sources. All the sources that name muscles name the Hamstrings, and our list has them. One study with no added weight measured them at about a third of the two strongest parts of the Quads (https://pmc.ncbi.nlm.nih.gov/articles/PMC6709890). Keep them at 30.
 - No page that we read names the Abs, Inner forearms or Obliques. Our list has them at 25, 25 and 20.
+  - Ben decided (2026-12-28): go by most sources. NASM adds the muscles that keep the middle of the body steady (https://www.nasm.org/resource-center/exercise-library/bulgarian-split-squat). Holding dumbbells needs grip, and our Inner forearms include grip. Keep all three.

@@ -35,6 +35,6 @@
 
 ## Different from our list
 - Contreras names the Outer hips, but only for the floor version (contreras p. 221). Delavier does not name them for the cable (delavier p. 164). Our list has them at 20.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Contreras names the Outer hips for the floor version. Delavier and StrengthLog (https://www.strengthlog.com/cable-glute-kickback/) do not name them for the cable. A table of studies shows them working when the leg lifts back lying facedown (https://pmc.ncbi.nlm.nih.gov/articles/PMC4004121/). Keep them at 20.
 - Contreras also names the Lower back and Inner thighs for the floor version (contreras p. 221). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Contreras names the Lower back, for the floor version. StrengthLog (https://www.strengthlog.com/cable-glute-kickback/) names the inner thighs for the cable, but Delavier does not. That is one against one, and we found no study. Do not add them.

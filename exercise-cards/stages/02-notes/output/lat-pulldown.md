@@ -40,6 +40,6 @@
 
 ## Different from our list
 - Delavier says that the Chest also works a little (delavier p. 95). Our list does not have it.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Delavier names the Chest. Both NSCA books and StrengthLog (https://www.strengthlog.com/lat-pulldown-with-pronated-grip/) do not. Do not add it.
 - No page that we read names the Inner forearms. Our list has them at 30.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/lat-pulldown-with-pronated-grip/) names the forearm muscles that grip, which are our Inner forearms. Keep them at 30.

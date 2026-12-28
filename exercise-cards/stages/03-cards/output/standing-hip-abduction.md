@@ -7,7 +7,8 @@ form: Standing, leg out to side
 main: Outer hips 100
 works_hard: none
 helps: Glutes 25; Obliques 20
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Standing hip abduction

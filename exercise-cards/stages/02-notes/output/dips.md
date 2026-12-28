@@ -36,4 +36,4 @@
 
 ## Different from our list
 - One book names the Mid back (contreras p. 79). Our list does not have it.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Contreras names the Mid back. Delavier, Stoppani and StrengthLog (https://www.strengthlog.com/bar-dip/) do not. Do not add it.

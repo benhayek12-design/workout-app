@@ -40,8 +40,8 @@ All three books teach the same exercise as our list: the body is straight and re
 
 ## Different from our list
 - Contreras puts the Obliques in the first group with the Abs (contreras p. 106). Our list has the Obliques at 65.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Contreras puts the Obliques first with the Abs. StrengthLog (https://www.strengthlog.com/plank/) and NASM (https://www.nasm.org/resource-center/exercise-library/plank) put them second. Our list has them at 65, which is already strong. Keep it.
 - Contreras also names the Quads (contreras p. 106). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Contreras names the Quads, and a study measured a small amount of work (https://pmc.ncbi.nlm.nih.gov/articles/PMC4922527/). But StrengthLog (https://www.strengthlog.com/plank/), NASM (https://www.nasm.org/resource-center/exercise-library/plank) and BarBend (https://barbend.com/plank/) do not name them. Most sources leave them out, so do not add them.
 - No page that we read names the Serratus anterior. Our list has it at 30.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. NASM (https://www.nasm.org/resource-center/exercise-library/plank) names the Serratus anterior, and a study of planks measured it (https://pubmed.ncbi.nlm.nih.gov/28922049/). Keep it at 30.

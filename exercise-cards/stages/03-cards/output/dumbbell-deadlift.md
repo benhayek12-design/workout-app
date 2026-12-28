@@ -5,8 +5,8 @@ name: Dumbbell deadlift
 equipment: dumbbells
 form: From floor with knee bend, no straps
 main: Glutes 100
-works_hard: Lower back 80; Hamstrings 75; Quads 50
-helps: Inner forearms 45; Traps 45; Inner thighs 35; Abs 30; Lats 25; Obliques 25; Outer forearms 20
+works_hard: Lower back 80; Hamstrings 75; Quads 65
+helps: Inner forearms 45; Traps 45; Inner thighs 35; Abs 30; Lats 25; Mid back 25; Obliques 25; Outer forearms 20
 status: approved
 approved_by: AI check
 ---

@@ -42,6 +42,6 @@ The pages do not have a list of mistakes. This is the opposite of what they teac
 
 ## Different from our list
 - Delavier also names the Lower back, for the stick version (delavier p. 189). Our list does not have it.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Delavier names the Lower back, for the stick version. Stoppani, StrengthLog (https://www.strengthlog.com/russian-twist/) and NASM (https://www.nasm.org/resource-center/exercise-library/russian-twist) do not. Do not add it.
 - No page that we read names the Hip flexors. Our list has them at 20.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. No source names the Hip flexors. The ACE page lists the hips and thighs, for the ball version. This is a weak reason. Nothing else settles it, so keep them at 20.

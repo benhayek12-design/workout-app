@@ -1,9 +1,9 @@
 {
   "exercise": "chest-press",
   "step": "card",
-  "date": "2026-12-27",
-  "checked": "Only what changed: the helps line now has Serratus anterior 20, as Ben decided, and the muscle lines match the exercise list. The rest was approved after its earlier check and has not changed",
+  "date": "2026-12-28",
+  "checked": "The card is the same as the backup, apart from the status lines. Its muscle lines match exercises.csv, and it still agrees with the changed notes. The other text was not checked again.",
   "fix": [],
   "ask": [],
-  "fingerprint": "4b08312fec3ae431"
+  "fingerprint": "d8e37ed64ef693ff"
 }

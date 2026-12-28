@@ -30,6 +30,6 @@ Both books teach the same exercise as our list. Contreras calls it the bicycle. 
 
 ## Different from our list
 - Contreras puts the Abs and Hip flexors in the first group, and the Obliques in the second (contreras p. 94). Our list has the Obliques as the main muscle, the Abs at 75 and the Hip flexors at 50.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/bicycle-crunch/) puts the Obliques first. An ACE study measured strong work in both the Obliques and the Abs (https://www.acefitness.org/getfit/studies/BestWorstAbExercises.pdf). Keep our list.
 - Contreras also names the rectus femoris, which is part of the Quads (contreras p. 94). Our list does not have the Quads.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. The sources are split. Contreras names this part of the Quads. StrengthLog (https://www.strengthlog.com/bicycle-crunch/) and BarBend (https://barbend.com/bicycle-crunch/) do not. An ACE study settles it: it measured more work there than in a crunch on a ball (https://www.acefitness.org/getfit/studies/BestWorstAbExercises.pdf). Add the Quads at 30. The number is an estimate.

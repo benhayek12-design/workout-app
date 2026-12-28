@@ -1,0 +1,9 @@
+{
+  "exercise": "leg-press",
+  "step": "card",
+  "date": "2026-12-28",
+  "checked": "Compared with the backup: only the muscle line changed (Hamstrings 20 added). It matches the list and the decision. The description, steps, mistake and sources are unchanged since the earlier full check and were not checked again.",
+  "fix": [],
+  "ask": [],
+  "fingerprint": "bab3592360e2a9d7"
+}

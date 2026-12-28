@@ -39,6 +39,6 @@ Two books teach our machine version, sitting down. (delavier p. 118, nsca-essent
 
 ## Different from our list
 - For the machine, both books name only the Lower back, the same as our list. (delavier p. 118, nsca-essentials p. 346) Delavier also colors the quadratus lumborum. (delavier p. 118)
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. All the sources for the machine name only the Lower back. Keep our list.
 - For the facedown version, Contreras puts the Hamstrings and Glutes before the Lower back (contreras p. 202). Our list has the machine version, and it does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/back-extension/) also names the Glutes and Hamstrings, but for the facedown version. Our version is the seated machine, which holds the hips still. Do not add them.

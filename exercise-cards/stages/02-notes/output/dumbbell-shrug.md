@@ -29,6 +29,6 @@
 
 ## Different from our list
 - Delavier also names the middle trapezius and rhomboids, which are our Mid back, mostly when the shoulders roll back (delavier p. 122). Our list does not have the Mid back.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Delavier names the Mid back, mostly when the shoulders roll back. Our version goes straight up. StrengthLog (https://www.strengthlog.com/dumbbell-shrug/) names only the trapezius and the forearms. Do not add it.
 - No page that we read names the Inner forearms or Outer forearms for this exercise. Our list has them at 40 and 20.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/dumbbell-shrug/) names the forearm muscles that grip, which are our Inner forearms. No source names the Outer forearms. They stay at 20 as a small helper.

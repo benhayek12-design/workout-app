@@ -39,4 +39,6 @@
 
 ## Different from our list
 - Both NSCA books name the Hamstrings as a main muscle (nsca-technique p. 97, nsca-essentials p. 372). Our list has them at 25.
+  - Ben decided (2026-12-28): go by most sources. All three books that name muscles name the Hamstrings, and our list has them. Delavier names them after the Quads. Keep them at 25.
 - Delavier has the Outer hips in bold (delavier p. 130). Our list does not have them.
+  - Ben decided (2026-12-28): go by most sources. Only Delavier names the Outer hips. BarBend (https://barbend.com/front-squat/) and StrengthLog (https://www.strengthlog.com/front-squat/) do not. The NSCA books list only the main muscles, so they do not count here. Do not add them.

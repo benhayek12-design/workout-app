@@ -6,7 +6,7 @@ equipment: dumbbells
 form: Heavy, equal loads in both hands
 main: Inner forearms 100
 works_hard: Traps 70
-helps: Outer forearms 40; Lower back 40; Obliques 35; Abs 30; Outer hips 25; Calves 20
+helps: Outer forearms 40; Lower back 40; Obliques 35; Abs 30; Glutes 30; Outer hips 25; Quads 25; Calves 20
 status: approved
 approved_by: AI check
 ---

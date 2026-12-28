@@ -7,7 +7,8 @@ form: Seated, torso upright
 main: Outer hips 100
 works_hard: none
 helps: Glutes 35
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Hip abduction

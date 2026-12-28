@@ -42,8 +42,8 @@
 
 ## Different from our list
 - Delavier says that the Side shoulders work the most (delavier p. 40). Our list has the Front shoulders as the main muscle, and the Side shoulders at 80.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Most sources put the Front shoulders first: both NSCA books and StrengthLog (https://www.strengthlog.com/seated-dumbbell-shoulder-press/). A study measured the Front shoulders a little higher than the Side shoulders (https://pmc.ncbi.nlm.nih.gov/articles/PMC7706677/). Keep our list.
 - The Delavier drawing also colors the Rear shoulders (delavier p. 40). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only the Delavier drawing colors the Rear shoulders. Both NSCA books and StrengthLog (https://www.strengthlog.com/seated-dumbbell-shoulder-press/) do not name them. Do not add them.
 - Two books say only "trapezius" (nsca-technique p. 238, delavier p. 40). Our list has the Traps, which are the upper part.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. NSCA and Delavier both name the trapezius. A study of barbell and machine overhead presses measured the upper part working (https://pmc.ncbi.nlm.nih.gov/articles/PMC9354811/). Keep the Traps at 35.

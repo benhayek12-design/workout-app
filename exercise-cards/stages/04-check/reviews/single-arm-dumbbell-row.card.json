@@ -1,9 +1,9 @@
 {
   "exercise": "single-arm-dumbbell-row",
   "step": "card",
-  "date": "2026-12-27",
-  "checked": "Only the effect of Ben's muscle decisions in the notes. The card text has not changed, and its muscle lines match the exercise list. The rest was approved after its earlier check and has not changed",
+  "date": "2026-12-28",
+  "checked": "Only the muscle lines changed. They match exercises.csv and the notes, and the description is still true. The other text was not checked again.",
   "fix": [],
   "ask": [],
-  "fingerprint": "e0b08ec0dc894f1b"
+  "fingerprint": "881153a110a6117b"
 }

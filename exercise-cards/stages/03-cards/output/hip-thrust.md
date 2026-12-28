@@ -6,7 +6,7 @@ equipment: dumbbells and bench
 form: Dumbbell across hips, both feet down
 main: Glutes 100
 works_hard: none
-helps: Hamstrings 40; Inner thighs 25; Outer hips 20
+helps: Lower back 45; Hamstrings 40; Quads 35; Inner thighs 25; Outer hips 20
 status: approved
 approved_by: AI check
 ---

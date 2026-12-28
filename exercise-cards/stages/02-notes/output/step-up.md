@@ -38,5 +38,8 @@
 
 ## Different from our list
 - Both NSCA books name the Hamstrings as a main muscle (nsca-essentials p. 318, nsca-technique p. 97). Our list has them at 35.
+  - Ben decided (2026-12-28): go by most sources. All the sources that name muscles name the Hamstrings, and our list has them. A study measured them well below the front thigh (https://ira.lib.polyu.edu.hk/bitstream/10397/105319/1/healthcare-11-00441.pdf). Keep them at 35.
 - No page names the Calves (contreras p. 190, nsca-essentials p. 318, nsca-technique p. 97, stoppani p. 497). Our list has them at 30.
+  - Ben decided (2026-12-28): go by most sources. A study measured the Calves working more than the Hamstrings (https://ira.lib.polyu.edu.hk/bitstream/10397/105319/1/healthcare-11-00441.pdf). Keep them at 30.
 - Contreras names the Hip flexors (contreras p. 190). Our list does not have them.
+  - Ben decided (2026-12-28): go by most sources. Only Contreras names the Hip flexors, for a version that lifts the free knee. In our version, that foot goes on the bench. StrengthLog does not name them (https://www.strengthlog.com/step-up/). Do not add them.

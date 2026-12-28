@@ -41,10 +41,10 @@ These are from the palms toward you version. (contreras p. 30)
 
 ## Different from our list
 - Delavier also names the Traps (upper part), when the elbows go back and the shoulder blades come together (delavier p. 91). Our list does not have them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Only Delavier names the upper part of the trapezius. NASM (https://www.nasm.org/resource-center/exercise-library/pull-up) names the middle part, and StrengthLog (https://www.strengthlog.com/pull-up/) does not name it. Do not add it.
 - No page that we read names the Rear shoulders or Inner forearms. Our list has them at 30 and 40.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/pull-up/) names the Rear shoulders and the forearm muscles that grip, which are our Inner forearms. NASM (https://www.nasm.org/resource-center/exercise-library/pull-up) also names the Rear shoulders. Keep both.
 - Delavier says that the Chest also works a little (delavier p. 91). Our list does not have it.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Delavier names the Chest a little, and a study measured it working (https://pubmed.ncbi.nlm.nih.gov/21068680/). But Contreras, NASM (https://www.nasm.org/resource-center/exercise-library/pull-up) and StrengthLog (https://www.strengthlog.com/pull-up/) do not name it. Most sources leave it out, so do not add it.
 - Contreras names the Abs only for the palms toward you version (contreras p. 30). Our list has the Abs at 25.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. NASM (https://www.nasm.org/resource-center/exercise-library/pull-up) says that the core muscles keep the body steady. Keep the Abs at 25.

@@ -3,11 +3,12 @@ id: 58
 slug: dumbbell-lunge
 name: Dumbbell lunge
 equipment: dumbbells
-form: Forward lunge, medium stride
+form: Forward lunge, long step
 main: Quads 100
 works_hard: Glutes 80
-helps: Outer hips 40; Inner thighs 35; Hamstrings 35; Inner forearms 25; Abs 20; Obliques 20
-status: draft
+helps: Outer hips 40; Inner thighs 35; Hamstrings 35; Calves 30; Inner forearms 25; Abs 20; Obliques 20
+status: approved
+approved_by: AI check
 ---
 
 # Dumbbell lunge
@@ -17,7 +18,7 @@ Step forward and lower your body while you hold two dumbbells. It works your thi
 
 ## Steps
 1. Stand tall with your feet hip width apart, toes forward. Hold a dumbbell in each hand, arms straight down by your sides, palms facing in.
-2. Step straight forward and put your foot flat. Bend both knees until your back knee is just above the floor. Keep your upper body upright.
+2. Take a long step straight forward and put your foot flat. Bend both knees until your back knee is just above the floor. Keep your upper body upright.
 3. Push off your front foot to go back to the start in one step. Get your balance, then step with the other leg.
 
 ## Mistake

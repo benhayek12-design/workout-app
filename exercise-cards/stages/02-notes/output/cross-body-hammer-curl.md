@@ -23,6 +23,6 @@
 
 ## Different from our list
 - Delavier calls the normal hammer curl the best exercise for the Upper forearms (delavier p. 14). Our list has the Brachialis as the main muscle, and the Upper forearms at 60.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. The sources disagree. These are for the normal hammer curl. NSCA names the Brachialis, Biceps and Upper forearms, Delavier puts the Upper forearms first, and StrengthLog (https://www.strengthlog.com/hammer-curl/) puts the Biceps first. A study found that this grip did not make the Upper forearms work more than palms up (https://pmc.ncbi.nlm.nih.gov/articles/PMC10054060/). Nothing settles it, so keep our list.
 - No book names the Inner forearms for the hammer curl. Our list has them.
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. StrengthLog (https://www.strengthlog.com/hammer-curl/) names, for the normal hammer curl, the forearm muscles that grip, which are our Inner forearms. Keep them at 25.

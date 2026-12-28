@@ -40,4 +40,4 @@
 - One book names the Serratus anterior (nsca-technique p. 179). Our list does not have it.
   - Ben decided (2026-12-27): add it at 20. The number is an estimate. It does not come from a book.
 - Delavier names the Rear shoulders, not the Front shoulders, for a machine where you lie down (delavier p. 78). Our list has the Front shoulders, and two other books agree with our list (nsca-essentials p. 368, nsca-technique p. 179).
-  - Ben decided (2026-12-27): keep our list.
+  - Ben decided (2026-12-28): go by most sources. Most sources name the Front shoulders: both NSCA books and StrengthLog (https://www.strengthlog.com/machine-chest-press/). Keep our list.

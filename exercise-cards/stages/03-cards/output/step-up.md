@@ -7,7 +7,8 @@ form: Knee-height step, minimal push from floor
 main: Quads 100
 works_hard: Glutes 95
 helps: Outer hips 45; Hamstrings 35; Calves 30; Inner thighs 25
-status: draft
+status: approved
+approved_by: AI check
 ---
 
 # Step-up
