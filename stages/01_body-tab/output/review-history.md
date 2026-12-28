@@ -1,5 +1,11 @@
 fail: Stage 01 awaits a physical iPhone check of the four statues and 3D viewer.
 
+## Final names · December 28, 2026
+
+Ben chose the final character names: David, Hercules, Luna and Athena. Luna was Female, then Skinny Strong Girl. Athena was Gym Girl, then Muscular Female. Hercules was Muscle. The saved IDs, models and muscle maps did not change. The entries below keep the names used at the time.
+
+---
+
 ## Skinny Strong Girl detail pass · December 26, 2026
 
 Ben approved publishing the revised Athletic Grace model to [GitHub Pages](https://benhayek12-design.github.io/workout-app/) after testing. The [Muscular Female release](https://github.com/benhayek12-design/workout-app/commit/d2eb26609305e3b5dda5eb74b632a45178a998c6) and the [triceps correction](https://github.com/benhayek12-design/workout-app/commit/a6fbfb360b428a6f4899c6403c4175cac4bfde25) remain in place. Only the Skinny Strong Girl asset changes in the running app. Keep the saved `female` ID, viewer settings and muscle data.

@@ -18,6 +18,7 @@ from record_review import fingerprint, review
 PROGRESS = ROOT.parent / "progress.html"
 START, END = "<!-- exercises:start -->", "<!-- exercises:end -->"
 BODIES = character_ids()
+NAMES = {"david": "David", "muscle": "Hercules", "female": "Luna", "gym_girl": "Athena"}  # the names in the app
 # A step is: done, you (Ben), check (needs an AI check), fix (needs a correction), part, or todo.
 
 
@@ -151,7 +152,7 @@ def collect():
             "pages": [[r["book"], r["pages"]] for r in rows if r["pages"].strip()],
             "pictures": [f"app/public/{pic}" for pic in entry.get("pictures", []) if (app / pic).is_file()],
             "shots": [{"src": p.relative_to(ROOT.parent).as_posix(), "draft": "/examples/" in p.as_posix(),
-                       "who": p.stem.replace("preview", "").strip("-").replace("_", " ") or "muscle"} for p in shots]})
+                       "who": (lambda b: NAMES.get(b, b.replace("_", " ")))(p.stem.replace("preview", "").strip("-") or "muscle")} for p in shots]})
     return out
 
 
