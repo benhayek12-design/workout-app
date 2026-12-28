@@ -11,6 +11,7 @@ test.skipIf(!existsSync(shared)).each([
   ['contract.ts', 'types.ts'],
   ['data/muscles.json', 'data/muscles.json'],
   ['data/exercises.json', 'data/exercises.json'],
+  ['data/form-tips.json', 'data/form-tips.json'],
   ['data/plans.json', 'data/plans.json'],
   ['data/settings.json', 'data/settings.json'],
   ...meshes.map(file => [`body/${file}`, `body/${file}`]),

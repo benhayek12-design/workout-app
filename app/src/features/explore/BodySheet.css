@@ -1,0 +1,43 @@
+.body-sheet {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  height: var(--sheet);
+  container-type: size;
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  animation: slide-up 260ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body-sheet { animation: none; }
+}
+
+.body-sheet-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 max(var(--side), var(--safe-right)) 20px max(var(--side), var(--safe-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Sits on the white heading row, so it never covers a % number. */
+.body-sheet .close-button {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: max(8px, var(--safe-right));
+}
+
+.body-sheet .back-button {
+  flex: none;
+  align-self: flex-start;
+  margin-left: max(12px, var(--safe-left));
+}
+
+.body-sheet .exercise-card {
+  --motion-height: min(170px, 44cqh); /* smaller on a short phone */
+}

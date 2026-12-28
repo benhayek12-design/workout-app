@@ -1,11 +1,13 @@
-import { useState } from 'react';
-import { BodyTab } from './features/explore/BodyTab';
+import { useRef, useState } from 'react';
+import { EVERYTHING, ExercisesTab, type Browsing } from './features/exercises/ExercisesTab';
+import { BodyTab, type Exploring } from './features/explore/BodyTab';
 import { PlanTab } from './features/plan/PlanTab';
 import { bodyChoice } from './lib/bodyChoice';
-import type { BodyId, MuscleId } from './types';
+import type { BodyId } from './types';
 
 const TABS = [
   { id: 'body', label: 'Body' },
+  { id: 'exercises', label: 'Exercises' },
   { id: 'plan', label: 'Plan' },
 ] as const;
 
@@ -13,8 +15,11 @@ type TabId = (typeof TABS)[number]['id'];
 
 export function App() {
   const [tab, setTab] = useState<TabId>('body');
-  // Kept here so the chosen muscle is still chosen after a visit to the Plan tab.
-  const [muscle, setMuscle] = useState<MuscleId | null>(null);
+  // Kept here so each tab is as the user left it after a visit to another tab.
+  const [exploring, setExploring] = useState<Exploring>({ muscle: null, sheet: false, open: null });
+  const [browsing, setBrowsing] = useState<Browsing>(EVERYTHING);
+  const sheetTop = useRef(0);
+  const listTop = useRef(0);
   const [body, setBody] = useState<BodyId>(bodyChoice.getBody);
 
   function pickBody(id: BodyId) {
@@ -25,11 +30,13 @@ export function App() {
   return (
     <div className="app">
       <main className="screen">
-        {tab === 'body' ? (
-          <BodyTab selected={muscle} onSelect={setMuscle} body={body} onBody={pickBody} />
-        ) : (
-          <PlanTab />
+        {tab === 'body' && (
+          <BodyTab exploring={exploring} onExplore={setExploring} top={sheetTop} body={body} onBody={pickBody} />
         )}
+        {tab === 'exercises' && (
+          <ExercisesTab browsing={browsing} onBrowse={setBrowsing} top={listTop} body={body} />
+        )}
+        {tab === 'plan' && <PlanTab />}
       </main>
       <nav className="tabs" aria-label="Main">
         {TABS.map(({ id, label }) => (

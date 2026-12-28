@@ -8,7 +8,11 @@ Vite, React and TypeScript. The rules and the folder map are in [../_shared/tech
 
 Tap a muscle. Use the icon to switch between **David**, **Hercules**, **Luna** and **Athena**. The list should close and the same muscle should stay highlighted. Reload and check that the phone remembers the character. Each statue has 28 selectable groups and its own viewing angles. Check the red at the chest, elbows, waist, knees and ankles.
 
-The Body tab uses one full-body view without zoom. To report a problem, take a screenshot and name the statue and the muscle. All four statues passed the iPhone check on December 28, 2026. See the [release notes and comparisons](../stages/01_body-tab/output/check.md).
+With nothing selected, the Body tab shows the full body. A tapped muscle moves the view closer and opens its exercise list. To report a problem, take a screenshot and name the statue and the muscle. All four statues passed the iPhone check on December 28, 2026. See the [release notes and comparisons](../stages/01_body-tab/output/check.md).
+
+## Test the exercise screens
+
+Tap a muscle on **Body**, then an exercise. Open **Exercises** and try the search, both filters and **How to do it**. See the [App 02 check](../stages/02_exercise-cards/output/check.md) for the expected lists and pictures of each screen.
 
 Use `claude/amazing-darwin-zn55hn` for further changes. Run `npm ci`, `npm test` and `npm run build` in `app/` before publishing.
 

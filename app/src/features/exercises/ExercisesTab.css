@@ -1,0 +1,86 @@
+.exercises-tab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+}
+
+.exercises-header {
+  display: grid;
+  gap: 8px;
+  padding: calc(var(--safe-top) + 20px) max(var(--side), var(--safe-right)) 4px max(var(--side), var(--safe-left));
+}
+
+.exercises-header .page-title {
+  margin-bottom: 6px;
+}
+
+/* 16 px or more, so iPhone Safari does not zoom in. */
+.exercises-header input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #7d878e;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 16px/1.2 var(--text);
+}
+
+.exercises-header input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.filter[data-used='true'] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.filter svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.exercises-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 max(var(--side), var(--safe-right)) 24px max(var(--side), var(--safe-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.exercises-back {
+  padding: calc(var(--safe-top) + 12px) max(12px, var(--safe-right)) 4px max(12px, var(--safe-left));
+}
+
+.no-match {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-top: 24px;
+}

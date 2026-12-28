@@ -1,4 +1,6 @@
 .body-tab {
+  --sheet: 57%;
+  --title: calc(var(--safe-top) + 64px);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -13,16 +15,40 @@
   pointer-events: none;
 }
 
+/* Leaves room for the Exercise or Week switch. */
+.body-tab-header:has(+ .body-view) {
+  max-width: calc(100% - var(--side) - 176px);
+}
+
+/* One or two short lines, level with the switch, for example Serratus anterior. */
+.body-tab-header .page-title.long {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin-top: -8px;
+  font-size: 28px;
+}
+
+.body-tab .switch {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--safe-top) + 16px);
+  right: max(16px, var(--safe-right));
+}
+
 /* Starts below the title, so long names like Front shoulders never cover the face. */
 .body-view {
   position: absolute;
-  inset: calc(var(--safe-top) + 64px) 0 0;
+  inset: var(--title) 0 0;
 }
 
+/* The canvas also covers the space behind the title, so a close-up is never cut off below it. */
 .body-view canvas {
+  position: absolute;
+  top: calc(-1 * var(--title));
   display: block;
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--title));
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -108,6 +134,29 @@
     padding-inline: 8px;
     font-size: 14px;
   }
+}
+
+/* The body is behind this text in a close-up. */
+.with-sheet .body-tab-header .quiet {
+  color: var(--ink);
+}
+
+/* The sheet covers the lower part, so the buttons move up to stay on the body. */
+.with-sheet .turn-buttons,
+.with-sheet .character-picker {
+  bottom: calc(var(--sheet) + 8px);
+}
+
+.with-sheet .turn-buttons {
+  grid-auto-flow: column;
+}
+
+.with-sheet .character-picker .body-buttons {
+  grid-template-columns: max-content max-content;
+}
+
+.with-sheet .muscle-list {
+  padding-bottom: calc(var(--sheet) + 20px);
 }
 
 /* The narrow layout again, because a sideways phone reports its long side as the width. */

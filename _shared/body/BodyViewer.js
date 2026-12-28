@@ -349,6 +349,42 @@ export function pickBodyMuscle(geometry, groups, x, y, yaw) {
   return id ? groups[id] : null;
 }
 
+/** The box around the part of a muscle that shows from one angle, in body units. */
+export function muscleBox({ V, count }, groups, muscle, yaw) {
+  const id = groups.indexOf(muscle), a = Math.cos(yaw), b = Math.sin(yaw);
+  // The nearest point in each 2 cm square tells which points are hidden behind it.
+  const nearest = new Map(), points = [];
+  for (let i = 0; i < count; i++) {
+    const v = i * 10, x = V[v] * a + V[v + 2] * b, y = V[v + 1], z = V[v + 2] * a - V[v] * b;
+    const square = Math.round(x * 50) * 1000 + Math.round(y * 50);
+    if (!(nearest.get(square) >= z)) nearest.set(square, z);
+    if ((V[v + 8] < .5 ? V[v + 7] : V[v + 9]) === id) points.push({ x, y, z, square });
+  }
+  const seen = points.filter(({ z, square }) => z > nearest.get(square) - .04);
+  // Leave out the last 2% on each side, so a few stray points cannot move the camera.
+  const range = (axis) => {
+    const sorted = (seen.length ? seen : points).map((p) => p[axis]).sort((m, n) => m - n);
+    const trim = Math.floor(sorted.length * .02);
+    return [sorted[trim], sorted[sorted.length - 1 - trim]];
+  };
+  const [left, right] = range('x'), [bottom, top] = range('y');
+  return { left, right, bottom, top };
+}
+
+/** The camera that shows a box in the free part of the canvas, between two heights in pixels. */
+export function boxView(box, w, h, free) {
+  const scale = pixelsPerUnit(w, h, 1);
+  const fits = Math.min(.9 * (free.bottom - free.top) / ((box.top - box.bottom) * scale), .9 * w / ((box.right - box.left) * scale));
+  const zoom = Math.min(1.3, Math.max(.6, fits));
+  const pixels = pixelsPerUnit(w, h, zoom), half = .45 * w / pixels;
+  return {
+    zoom,
+    // The body stays in the middle, unless that would push the box off the side.
+    x: Math.min(box.left + half, Math.max(box.right - half, 0)),
+    y: (box.bottom + box.top) / 2 + (free.top + free.bottom - h) / 2 / pixels,
+  };
+}
+
 // Render only the central 0.86 m occupied by the figure and base. Reuse
 // a depth buffer and colour texture across turns. The screen retains its
 // native pixel size for gestures, even when the resting view is supersampled.
@@ -452,6 +488,14 @@ export function createBodyViewer(canvas, shape, options = {}) {
   const baseGeometry = decodeBodyGeometry(shape);
   let yaw = options.yaw ?? 0, levels = {}, raf = 0, turnRaf = 0, drag = null, dead = false;
   let review = null, moving = false;
+  // The normal Body camera shows the whole body below the headroom. focusOn() brings it closer to one muscle.
+  function wholeView() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, room = options.headroom?.() ?? 0;
+    if (!room || !w || h <= room) return { x: 0, y: .9, zoom: 1 };
+    const scale = pixelsPerUnit(w, h - room, 1);
+    return { x: 0, y: .9 + room / 2 / scale, zoom: scale / pixelsPerUnit(w, h, 1) };
+  }
+  let view = wholeView(), viewRaf = 0, focus = null;
 
   let resources = [], baseMesh, detailMesh, detailShape, still, lost = false, lastW = 0, lastH = 0;
   let detailTimer = 0, detailRequested = false, detailFailed = false, uintIndices;
@@ -581,7 +625,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
 
   const frame = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    const H = h / pixelsPerUnit(w, h, review?.zoom ?? 1);
+    const H = h / pixelsPerUnit(w, h, (review ?? view).zoom);
     return { w, h, H, W: H * w / h };
   };
   function draw() {
@@ -592,7 +636,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
     lastH = f.h;
     // Reduce fragment work while rotating/pinching, then restore crisp native
     // pixels (and the existing still supersampling) after the camera settles.
-    const inMotion = !!turnRaf || !!drag || moving;
+    const inMotion = !!turnRaf || !!viewRaf || !!drag || moving;
     const dpr = Math.min(inMotion ? 2 : 3, window.devicePixelRatio || 1);
     const mesh = activeMesh();
     const W = Math.round(f.w * dpr), H = Math.round(f.h * dpr);
@@ -601,7 +645,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
     // Reduced resolution during motion. Take the extra samples once the
     // gesture or the animated turn ends. Keep exactly the same projection.
     // A panned close-up can occupy either edge of the viewport.
-    const left = review ? 0 : Math.max(0, Math.floor((W - .86 * W / f.W) / 2));
+    const left = review || view.x ? 0 : Math.max(0, Math.floor((W - .86 * W / f.W) / 2));
     const width = W - 2 * left;
     const refine = !inMotion && mesh === baseMesh && still.begin(width, H);
     if (!refine) gl.viewport(0, 0, W, H);
@@ -614,7 +658,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
     for (const bind of attributes) bind();
     gl.uniform1f(U.density, H / f.H);
     gl.uniform1f(U.yaw, yaw);
-    gl.uniform4f(U.v, 2 / f.W * (refine ? W / width : 1), 2 / f.H, review?.y ?? 0.9, review?.x ?? 0);
+    gl.uniform4f(U.v, 2 / f.W * (refine ? W / width : 1), 2 / f.H, (review ?? view).y, (review ?? view).x);
     gl.uniform4fv(U.c, groups.flatMap((g) => levels[g] > 0 ? [...tint(levels[g]), 1] : [0, 0, 0, 0]));
     gl.drawElements(gl.TRIANGLES, E.length, type, 0);
     for (const slot of slots) gl.disableVertexAttribArray(slot);
@@ -629,8 +673,8 @@ export function createBodyViewer(canvas, shape, options = {}) {
   });
   function muscleAt(point) {
     const f = frame();
-    const x = (point.x / f.w - .5) * f.W;
-    const y = (.5 - point.y / f.h) * f.H + .9;
+    const x = (point.x / f.w - .5) * f.W + view.x;
+    const y = (.5 - point.y / f.h) * f.H + view.y;
     // Review does not pick muscles; Body always uses the same base surface
     // for both its red overlay and the exact visible-triangle tap test.
     return pickBodyMuscle(baseGeometry, groups, x, y, yaw);
@@ -658,10 +702,22 @@ export function createBodyViewer(canvas, shape, options = {}) {
   };
   for (const k in on) canvas.addEventListener(k, on[k]);
   canvas.style.touchAction = 'pan-y'; // left and right spins the body, up and down scrolls the page
+  const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** Where the camera belongs now. It changes when the screen does. */
+  function placeView() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, free = focus?.free();
+    return free && w && h && free.bottom > free.top ? boxView(focus.box, w, h, free) : wholeView();
+  }
+  function setFocus(next) {
+    focus = next && { box: muscleBox(baseGeometry, groups, next.muscle, next.yaw), free: next.free };
+  }
   const ro = new ResizeObserver(() => {
-    if (lastW !== canvas.clientWidth || lastH !== canvas.clientHeight) redraw();
+    if (lastW === canvas.clientWidth && lastH === canvas.clientHeight) return;
+    if (!viewRaf) view = placeView();
+    redraw();
   });
   ro.observe(canvas);
+  if (options.focus) { setFocus(options.focus); view = placeView(); }
   setup(); redraw();
 
   return {
@@ -690,11 +746,27 @@ export function createBodyViewer(canvas, shape, options = {}) {
       ctx.drawImage(canvas, 0, 0);
       return image;
     },
+    focusOn(next) {
+      cancelAnimationFrame(viewRaf);
+      viewRaf = 0;
+      setFocus(next);
+      const from = view, to = placeView();
+      if ((from.zoom === to.zoom && from.x === to.x && from.y === to.y) || stillWanted()) { view = to; redraw(); return; }
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, Math.max(0, (t - t0) / 420)), part = 1 - (1 - k) ** 3;
+        const mix = (axis) => from[axis] + (to[axis] - from[axis]) * part;
+        view = k < 1 ? { x: mix('x'), y: mix('y'), zoom: mix('zoom') } : to;
+        viewRaf = k < 1 ? requestAnimationFrame(step) : 0;
+        redraw();
+      };
+      viewRaf = requestAnimationFrame(step);
+    },
     turnTo(target) {
       cancelAnimationFrame(turnRaf);
       turnRaf = 0;
       const from = yaw, d = Math.atan2(Math.sin(target - from), Math.cos(target - from));
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { yaw = target; redraw(); return; }
+      if (stillWanted()) { yaw = target; redraw(); return; }
       const t0 = performance.now();
       const step = (t) => {
         const k = Math.min(1, Math.max(0, (t - t0) / 420));
@@ -709,6 +781,7 @@ export function createBodyViewer(canvas, shape, options = {}) {
       clearTimeout(detailTimer);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(turnRaf);
+      cancelAnimationFrame(viewRaf);
       ro.disconnect();
       for (const k in on) canvas.removeEventListener(k, on[k]);
       if (!lost) gl.useProgram(null);
