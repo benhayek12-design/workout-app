@@ -23,7 +23,7 @@ Do NOT load: the `mesh` files, plan data.
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.
 2. Build Past weeks. Render the saved character from the same 28 score IDs. Draw each small body as a still from one shared viewer. Phones limit how many 3D canvases can be open at once.
 3. Add Save backup and Restore backup to Settings. Ask before replacing data. Keep body choice on the device and review drawings in memory. Recalculate all muscle scores from the restored log.
-4. Add `vite-plugin-pwa` with `display: standalone`. Cache the app, all four lazy-loaded statue files, fonts and all app pictures for offline use, even if only one statue was opened. Cache clips on first play or offer a download for the chosen character. Check picture fallback for uncached clips offline. Add an icon.
+4. Add `vite-plugin-pwa` with `display: standalone` and `orientation: 'portrait'` (see [upright phones](../../_shared/tech.md#upright-phones)). Cache the app, all four lazy-loaded statue files, fonts and all app pictures for offline use, even if only one statue was opened. Cache clips on first play or offer a download for the chosen character. Check picture fallback for uncached clips offline. Add an icon.
 5. Ask the browser to keep the data with `navigator.storage.persist()`.
 6. Run the full test suite, and fix anything earlier stages left open in their check notes.
 

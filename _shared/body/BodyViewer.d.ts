@@ -42,7 +42,12 @@ export function loadBody(id: BodyId): Promise<BodyShape>;
 export function createBodyViewer(
   canvas: HTMLCanvasElement,
   shape: BodyShape,
-  options?: { yaw?: number; onPick?: (muscle: MuscleId) => void },
+  options?: {
+    yaw?: number;
+    onPick?: (muscle: MuscleId) => void;
+    /** Where a touch is on the canvas. Needed only if the app turns the canvas on the screen. */
+    pointAt?: (event: PointerEvent) => { x: number; y: number };
+  },
 ): BodyViewer;
 
 export function levelColor(level: number): string;

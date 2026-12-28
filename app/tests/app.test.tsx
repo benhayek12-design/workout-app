@@ -57,13 +57,6 @@ test.each([
   expect(viewer.turnTo).toHaveBeenLastCalledWith(angle);
 });
 
-test('a sideways phone has a message to turn it upright, outside the app it covers', async () => {
-  await open();
-  const message = page.querySelector('.turn-upright')!;
-  expect(message.textContent).toBe('Turn your phone upright');
-  expect(message.closest('.app')).toBeNull(); // the hidden app must not hide the message too
-});
-
 test('Front and Back turn the body, even when pressed twice', async () => {
   await open();
   await press('Back');

@@ -25,31 +25,28 @@ export function App() {
   }
 
   return (
-    <>
-      <div className="app">
-        <main className="screen">
-          {tab === 'body' ? (
-            <BodyTab selected={muscle} onSelect={setMuscle} body={body} onBody={pickBody}
-              draft={reviews[body]} onReview={(draft) => setReviews({ ...reviews, [body]: draft })} />
-          ) : (
-            <PlanTab />
-          )}
-        </main>
-        <nav className="tabs" aria-label="Main">
-          {TABS.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              className="tab"
-              aria-current={tab === id ? 'page' : undefined}
-              onClick={() => setTab(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-      </div>
-      <p className="turn-upright">Turn your phone upright</p>
-    </>
+    <div className="app">
+      <main className="screen">
+        {tab === 'body' ? (
+          <BodyTab selected={muscle} onSelect={setMuscle} body={body} onBody={pickBody}
+            draft={reviews[body]} onReview={(draft) => setReviews({ ...reviews, [body]: draft })} />
+        ) : (
+          <PlanTab />
+        )}
+      </main>
+      <nav className="tabs" aria-label="Main">
+        {TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            className="tab"
+            aria-current={tab === id ? 'page' : undefined}
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+    </div>
   );
 }

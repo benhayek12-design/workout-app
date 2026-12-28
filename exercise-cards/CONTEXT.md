@@ -20,12 +20,11 @@ Follow these stages per exercise. Match each CSV slug to the app ID and the anim
 4. A batch of cards is done: do stage 4.
 5. A card is approved: do stage 5 for it. This is the last stage.
 
-## Pilot history and next handoff
+## Where we are now
 
-The template pilot for exercises 17, 24, 32, 52 and 67 is complete. Continue with missing work.
-The first 4 are common. Number 67 (Tibialis raise) tests what happens when the books do not help much.
+December 28, 2026. Stages 1 to 4 are done for all 69 exercises, with no open questions. Ben asked for the card text to be sent, and all of it is in the app data. If a card changes later, send that card again, but only when he asks.
 
-For stage 5, start with number 1 (Incline dumbbell curl). It tests the pinky twist, and [a brief](../animations/stages/02_brief/output/incline-curl.md) already exists. The sample pose is in `examples/`. Hammer curl has visual approval but still needs a checked form sheet.
+**Stage 5 is next.** No form sheet exists yet. Start with number 10 (Hammer curl), because Ben already approved its pose. It needs a checked form sheet before it can be filmed. Then do number 1 (Incline dumbbell curl), which tests the pinky twist and already has [a brief](../animations/stages/02_brief/output/incline-curl.md). After that, follow the order in [batches.json](../animations/_shared/batches.json).
 
 A pass on the files checked does not prove that all 69 are done. Card approval opens two separate paths.
 

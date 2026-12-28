@@ -1,8 +1,19 @@
-fail: Confirm the "Turn your phone upright" message on the iPhone.
+fail: Confirm that the app stays upright when the iPhone is turned sideways.
 
 # App 01 handoff
 
-Ben estimates 95% complete. The four characters are built. On December 28, 2026, Ben chose the final names: David, Hercules, Luna and Athena. Luna was Skinny Strong Girl and Athena was Muscular Female. The older notes below use those names. On the same day he tested the live app on his iPhone. Everything was good except sideways, where the character gets very small. He chose to make phones upright only, so a sideways phone now shows **Turn your phone upright**. Keep this stage open until he sees that message work on his iPhone.
+Ben estimates 95% complete. The four characters are built. On December 28, 2026, Ben chose the final names: David, Hercules, Luna and Athena. Luna was Skinny Strong Girl and Athena was Muscular Female. The older notes below use those names. On the same day he tested the live app on his iPhone.
+
+| Ben's iPhone check, December 28, 2026 | Result |
+|---|---|
+| All four characters look right and turn smoothly | good |
+| Taps pick the right muscle, with the right name | good |
+| The app remembers the last character | good |
+| Phone sideways | the character got very small. He wants the app to stay upright, with no message |
+
+The app now [turns itself back](../../../_shared/tech.md#upright-phones) on a sideways phone. On a computer, 682 test taps picked the same muscles upright and turned both ways, and dragging turned the statue by the same amount. This is not on the live app yet. It needs Ben's yes to go on `main`, and then his look on the iPhone. When he says it works, change the first line to `pass`.
+
+**When this goes on `main`:** `main` has its own copy of the tracker in `app/public/progress.html`, which the working branch does not have. Keep it.
 
 | Current label | Saved ID |
 |---|---|

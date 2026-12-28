@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BodyId, MuscleId } from '../types';
+import { pointOn } from '../lib/upright';
 import { createBodyViewer, loadBody, type BodyViewer, type MuscleLevels } from './BodyViewer.js';
 
 /** download = the shape did not arrive. draw = the phone cannot draw 3D. */
@@ -45,6 +46,7 @@ export function BodyView({ body, levels, turn, label, onPick, onFail, onReady }:
         try {
           viewer.current = createBodyViewer(canvas, shape, {
             yaw: latest.current.turn.angle,
+            pointAt: (e) => pointOn(canvas, e),
             onPick: (muscle) => latest.current.onPick?.(muscle),
           });
           viewer.current.setLevels(latest.current.levels);

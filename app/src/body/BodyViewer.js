@@ -622,10 +622,15 @@ export function createBodyViewer(canvas, shape, options = {}) {
   }
   const redraw = () => { if (!dead && !raf) raf = requestAnimationFrame(draw); };
 
-  function muscleAt(clientX, clientY) {
-    const r = canvas.getBoundingClientRect(), f = frame();
-    const x = ((clientX - r.left) / r.width - .5) * f.W;
-    const y = (.5 - (clientY - r.top) / r.height) * f.H + .9;
+  // The app gives its own version when it is turned on the screen.
+  const pointAt = options.pointAt ?? ((e) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  });
+  function muscleAt(point) {
+    const f = frame();
+    const x = (point.x / f.w - .5) * f.W;
+    const y = (.5 - point.y / f.h) * f.H + .9;
     // Review does not pick muscles; Body always uses the same base surface
     // for both its red overlay and the exact visible-triangle tap test.
     return pickBodyMuscle(baseGeometry, groups, x, y, yaw);
@@ -635,13 +640,13 @@ export function createBodyViewer(canvas, shape, options = {}) {
       if (review) return;
       cancelAnimationFrame(turnRaf);
       turnRaf = 0;
-      drag = { x: e.clientX, yaw, moved: 0 };
+      drag = { x: pointAt(e).x, yaw, moved: 0 };
       try { canvas.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
     },
-    pointermove(e) { if (!drag) return; const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); if (drag.moved > 6) { yaw = drag.yaw + dx / canvas.clientWidth * 4.2; redraw(); } },
+    pointermove(e) { if (!drag) return; const dx = pointAt(e).x - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); if (drag.moved > 6) { yaw = drag.yaw + dx / canvas.clientWidth * 4.2; redraw(); } },
     pointerup(e) {
       if (drag && drag.moved <= 6) {
-        const m = muscleAt(e.clientX, e.clientY);
+        const m = muscleAt(pointAt(e));
         if (m) options.onPick?.(m);
       }
       drag = null;

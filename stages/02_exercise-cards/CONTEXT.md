@@ -24,6 +24,14 @@ One job: let the user find any exercise from the Body tab or the new Exercises t
 
 Do NOT load: plan data, scoring rules, the `mesh` files. Read only the first two entries of `app/src/data/exercises.json` to see the shape.
 
+## What is ready (December 28, 2026)
+
+- All 69 exercises have muscle numbers, pictures, a description, three steps and one mistake in `_shared/data/`. Ben asked for this text to be sent, so all of it may be used.
+- The new text is longer than the text in the mockups. The longest step is 182 characters and the longest description is 140. Make sure that both fit at 375 px without being cut off.
+- Do not show book sources in the app. Ben decided this.
+- The app stays upright on phones. Follow [these rules](../../_shared/tech.md#upright-phones) for touches, safe areas and sheets.
+- No clips exist yet, so every exercise uses its pictures.
+
 ## Process
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.
 2. Build `components/ExerciseCard.tsx` from the Exercise card rules in product.md. It takes an exercise and has no plan or saving code, because the Plan tab uses it too. Copy `form-tips.json` to `app/src/data/` and `contract.ts` to `app/src/types.ts`, and add the tips file to `app/tests/copies.test.ts`. Add an optional `tips` input. When it is given, the card shows **How to do it**. The Exercises tab gives it. The Body tab does not. Check the [approval rules](../../exercise-cards/AGENTS.md). Use approved wording that Ben authorized for export. Leave unsent cards in the card workspace.
