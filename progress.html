@@ -84,13 +84,68 @@ dialog{padding:0;color:var(--ink);border:none;border-radius:19px;max-width:min(5
 @media(max-width:420px){.exbars div{display:flex;flex-direction:column;align-items:stretch;gap:3px}.exbars b{font-size:19px}.exbars span{font-size:12px}}
 #exerciseCount{margin-left:7px;padding:0 7px;border-radius:20px;background:#fdebec;color:#d72930;font-size:12px;letter-spacing:0;line-height:1.6}#exerciseCount:empty{display:none}
 @media(max-width:470px){.nav{gap:15px!important}.nav a{font-size:13px!important}}
+
+/* Cheat Sheet lives outside the regenerated exercise section. */
+.nav a{white-space:nowrap}
+@media(max-width:940px){
+ header .wrap{height:auto;flex-wrap:wrap;gap:0;padding-top:13px}
+ header .nav{order:3;margin:0;width:100%;height:auto;gap:24px;flex-wrap:wrap}
+ header .nav a{min-height:44px}
+}
+@media(max-width:500px){
+ header .nav{justify-content:space-between;gap:0 8px!important}
+ header .nav a{font-size:13px!important}
+}
+@media(max-width:380px){
+ header .nav{justify-content:flex-start;gap:0 19px!important}
+}
+#cheat-sheetPage{padding-bottom:6px}
+.csStart{padding:24px 26px;background:linear-gradient(110deg,#f0f2f5,#e3e7eb);border:0}
+.csStart .row,.csTools,.csFilters{flex-wrap:wrap}
+.csStart h2{font-size:25px}
+.csStart .label{margin-bottom:7px}
+.csText{line-height:1.55;color:#313945;overflow-wrap:anywhere;user-select:text}
+.csStart .csText{margin-top:13px;max-width:90ch;font-size:16px}
+.csTools{margin:20px 0 16px;gap:14px}
+.csFilters{gap:6px}
+.csFilters button{border:1px solid var(--line);border-radius:24px;padding:9px 14px;font-weight:600;font-size:14px;background:white}
+.csFilters [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+.csTools .search{max-width:320px;min-width:200px}
+.csGroup{margin-top:16px}
+.csGroup h2{padding:20px 24px 14px}
+.csItem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 20px;padding:16px 24px;border-top:1px solid var(--line)}
+.csItem .csText{grid-column:1}
+.csItem .btn{grid-column:2;grid-row:1/3;min-width:101px}
+.csItem h3{font-size:16px;letter-spacing:-.015em;overflow-wrap:anywhere}
+.csItem h3 small{display:block;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0;margin-top:4px}
+.csCopy svg{height:16px;width:16px}
+.csCopy.isCopied{background:#e3f6eb;color:#14643e;border-color:#a4d9bd}
+.csNote{padding:0 24px 16px;font-size:14px}
+.csGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;padding:0 24px 22px;margin:0}
+.csGrid dt{font-weight:600}.csGrid dd{margin:2px 0 0;color:var(--muted)}
+.csStage{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed}
+.csStage th,.csStage td{padding:12px 18px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.csStage thead{background:var(--tint)}.csStage th:first-child{width:86px}
+.csStage tbody th{color:#be212a}
+.csHint{font-size:14px;margin:15px 0 0}
+.csAnnounce{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:850px){.csTools .search{max-width:none;flex-basis:100%;order:-1}.csFilters button{padding:9px 12px}}
+@media(max-width:600px){
+ .csStart,.csItem{padding:16px}.csStart h2{font-size:22px}.csStart .csText{font-size:15px}
+ .csStart .btn{width:100%;margin-top:6px}.csGroup h2{padding:16px}.csNote{padding:0 16px 14px}
+ .csItem{gap:9px}.csItem .csText{grid-column:1/-1}.csItem .btn{grid-row:1;min-width:84px;padding:0 10px}
+ .csGrid{grid-template-columns:1fr;padding:0 16px 18px}
+ .csStage{font-size:13px}.csStage th,.csStage td{padding:10px 6px}.csStage th:first-child{width:50px}
+ .csFilters button{font-size:13px}.csTools{gap:10px}
+}
+@media print{.csTools,.csCopy{display:none}.csItem{break-inside:avoid}}
 </style>
 </head>
 <body>
 <header>
 <div class="wrap row between">
 <a class="brand" href="#overview"><span class="logo" data-icon="dumbbell"></span>Workout App</a>
-<nav class="nav" aria-label="Project"><a href="#overview">Overview</a><a href="#exercises">Exercises<b id="exerciseCount"></b></a><a href="#roadmap">Roadmap</a><a href="#log">Work log</a></nav>
+<nav class="nav" aria-label="Project"><a href="#overview">Overview</a><a href="#exercises">Exercises<b id="exerciseCount"></b></a><a href="#roadmap">Roadmap</a><a href="#log">Work log</a><a href="#cheat-sheet">Cheat Sheet</a></nav>
 <a class="btn repo" aria-label="GitHub repository" href="https://github.com/benhayek12-design/workout-app" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub<span data-icon="out"></span></a>
 </div>
 </header>
@@ -142,6 +197,59 @@ dialog{padding:0;color:var(--ink);border:none;border-radius:19px;max-width:min(5
 <p class="minor more">An app stage passes when its check starts with “pass”. Card and form checks validate the files submitted so far. The dashboard follows the working branch while it exists, then uses main.</p>
 </section>
 <section id="exercisesPage" class="page" hidden><div id="exercises"></div></section>
+<section id="cheat-sheetPage" class="page" hidden>
+<section class="panel csStart">
+<div class="row between"><div><div class="label">Workout App · ICM</div><h2>Start a new chat</h2></div><button type="button" class="btn csCopy dark"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy starter prompt</span></button></div>
+<p class="csText">Open benhayek12-design/workout-app on the claude/amazing-darwin-zn55hn branch. Read the root AGENTS.md and the relevant ICM guide. Give me a read-only status across App, Cards and Animations. Tell me what’s ready, what needs my input and what to do next. Wait for my instructions before editing or publishing.</p>
+</section>
+<p class="csHint">Copy a prompt into a new chat. Replace anything in brackets with your details.</p>
+<div class="row between csTools">
+<div role="group" aria-label="Filter cheat sheet" class="row csFilters"><button type="button" data-cs="all" aria-pressed="true">All</button><button type="button" data-cs="chat" aria-pressed="false">New chat</button><button type="button" data-cs="docs" aria-pressed="false">Documentation</button><button type="button" data-cs="work" aria-pressed="false">Tasks</button><button type="button" data-cs="stages" aria-pressed="false">Stage map</button><button type="button" data-cs="scope" aria-pressed="false">Saving</button><button type="button" data-cs="terms" aria-pressed="false">Terms</button></div>
+<label class="search"><span data-icon="search"></span><input type="search" id="csSearch" placeholder="Find a prompt or file" aria-label="Find a prompt or file"></label>
+</div>
+<p id="csMessage" role="status" class="csAnnounce"></p>
+<p class="panel pad" id="csEmpty" hidden>No matches in this section. Try another word or choose All.</p>
+<section class="panel csGroup" data-group="chat"><h2>Chat prompts</h2>
+<article class="csItem"><h3>Start a specific task</h3><p class="csText">Open benhayek12-design/workout-app on the working branch. Read AGENTS.md and the relevant ICM guide. Work on [workspace and stage]. My goal is [result]. Stop at [review point]. Keep changes local. Don’t delete anything or publish to main.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Get a second opinion</h3><p class="csText">Audit the workout-app workspace in read-only mode. Identify outdated files, conflicting instructions and missing dependencies. Give me a prioritized plan before making changes.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>End a session</h3><p class="csText">Update the handoff, documentation and progress tracker with what we completed. List open decisions and the next step. Commit and push only this work to the working branch. Don’t publish to main.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Update related documentation</h3><p class="csText">Update the project documentation to reflect [change]. Check the README and related guides for outdated information. Edit documentation only. Keep the app, data, approvals and main unchanged.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+</section><section class="panel csGroup" data-group="docs"><h2>Which file should I update?</h2><p class="csNote">For information files, ask for a documentation update. Say who the guide is for and what changed.</p>
+<article class="csItem"><h3>Project description on GitHub<small>Root README.md</small></h3><p class="csText">Update the GitHub README to explain the 69-exercise catalog and link to the tracker.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Your personal guide<small>START-HERE.md</small></h3><p class="csText">Update my getting-started guide so I know how to resume work in a new chat.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>How to run, test or publish the app<small>app/README.md</small></h3><p class="csText">Update the iPhone testing instructions in the app README.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Rules for future AI sessions<small>AGENTS.md in the relevant workspace</small></h3><p class="csText">Update the Cards AI instructions so future chats know [rule].</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>How the three ICMs fit together<small>Root CONTEXT.md</small></h3><p class="csText">Update the project map to explain when a card can move to animation.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>The sequence in one workspace<small>That workspace’s CONTEXT.md</small></h3><p class="csText">Update the Animations workflow to explain [change].</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Steps and acceptance criteria for one stage<small>That stage’s CONTEXT.md</small></h3><p class="csText">Update the App 02 stage guide to cover missing videos. Documentation only.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Current results and open issues<small>App stage’s output/check.md</small></h3><p class="csText">Update the App 01 handoff with these test results. Preserve history and leave it open.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>How a feature should behave<small>_shared/product.md</small></h3><p class="csText">Update the product requirements for exercise search. Don’t implement it yet.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>How a feature should look<small>_shared/design.md</small></h3><p class="csText">Document my new button design in the shared design rules.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+</section><section class="panel csGroup" data-group="work"><h2>Everyday tasks</h2><p class="csNote">A status request is read-only. “Check and refresh” can change automatic approvals.</p>
+<article class="csItem"><h3>Project status<small>Reports progress, missing work and open checks without edits.</small></h3><p class="csText">Read-only status across all three ICMs. What should I do next?</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Refresh the dashboard<small>Regenerates the dashboard’s exercise section and JSON from current files. Leaves approvals alone.</small></h3><p class="csText">Refresh tracker locally.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Validate and refresh<small>Runs card and form checks and rewrites reports. Can grant or revoke automatic card approvals.</small></h3><p class="csText">Cards — check and refresh.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Prepare one card<small>Prepares research notes and a draft card for that exercise.</small></h3><p class="csText">Cards — exercise 69.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Prepare a batch<small>Works through five exercises that lack cards, one at a time.</small></h3><p class="csText">Cards — next 5.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Independent review<small>Requests independent review of new or changed work. The writer cannot review its own work.</small></h3><p class="csText">Cards — AI check.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Prepare a form sheet<small>Records the approved card’s movement details for animation.</small></h3><p class="csText">Cards — prepare the form sheet for exercise 1. Stop before posing.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Prepare a brief<small>Checks prerequisites and prepares the movement plan.</small></h3><p class="csText">Animations — prepare the Hammer curl brief and stop for my review.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Export card text<small>Explicitly authorizes exporting that card’s wording to an existing app entry.</small></h3><p class="csText">Send approved card 32 to the app.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Edit the Overview<small>Changes what the dashboard displays.</small></h3><p class="csText">Update the tracker Overview layout to show [metric].</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Approve one pose<small>Name the exercise, item and character. Brief, pose, video and release approvals are separate.</small></h3><p class="csText">I approve the Hammer curl pose for David only.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+</section><section class="panel csGroup" data-group="stages"><h2>Stage map</h2><p class="csNote">Name the workspace as well as the number. App 02 builds the screens. Cards 02 researches an exercise. Animations 02 plans the movement.</p>
+<table aria-label="ICM stages" class="csStage"><thead><tr><th>Stage</th><th>App</th><th>Cards</th><th>Animations</th></tr></thead><tbody><tr><th scope="row">01</th><td>Body and characters</td><td>Find source pages</td><td>Rig characters</td></tr><tr><th scope="row">02</th><td>Exercise screens</td><td>Research notes</td><td>Movement brief</td></tr><tr><th scope="row">03</th><td>Scoring and storage</td><td>Write card</td><td>Pose and preview</td></tr><tr><th scope="row">04</th><td>Plan tab</td><td>Check and approve</td><td>Render videos</td></tr><tr><th scope="row">05</th><td>Custom plans</td><td>Form sheet</td><td>Install clips</td></tr><tr><th scope="row">06</th><td>History and offline</td><td>—</td><td>—</td></tr></tbody></table>
+</section><section class="panel csGroup" data-group="scope"><h2>Saving and publishing</h2><p class="csNote">The GitHub repository is public. The live tracker can read report data from the working branch even when main stays unchanged. Keep books, extracted pages and private model files out of Git.</p>
+<article class="csItem"><h3>Read-only</h3><p class="csText">Inspect and report. Make no changes.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Local only</h3><p class="csText">Make the requested edits on this computer only. Don’t commit or push.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Commit locally</h3><p class="csText">Save a Git checkpoint for these changes. Don’t push.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Working branch only</h3><p class="csText">Commit and push only the agreed changes to claude/amazing-darwin-zn55hn. Leave main unchanged.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>iPhone review build</h3><p class="csText">Update the separate iPhone review site with the tested draft. Verify access and send me the link. Leave main unchanged.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+<article class="csItem"><h3>Live release</h3><p class="csText">I approve publishing [specific change] to main. Verify the GitHub Pages release and send me the live link.</p><button type="button" class="btn csCopy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg><span>Copy</span></button></article>
+</section><section class="panel csGroup" data-group="terms"><h2>Organization terms</h2>
+<dl class="csGrid"><div><dt>Audit</dt><dd>Inspect and report problems.</dd></div><div><dt>Cleanup</dt><dd>Resolve organizational and consistency issues.</dd></div><div><dt>Refactor</dt><dd>Improve code structure while preserving behavior.</dd></div><div><dt>Consolidate</dt><dd>Combine overlapping information or tools.</dd></div><div><dt>Archive</dt><dd>Preserve historical material separately.</dd></div><div><dt>Standardize</dt><dd>Make names, formats and conventions consistent.</dd></div><div><dt>Synchronize</dt><dd>Bring copies up to date.</dd></div><div><dt>Source of truth</dt><dd>The authoritative file for a particular decision.</dd></div><div><dt>Handoff</dt><dd>Current results, open issues and the next step.</dd></div><div><dt>Dependency</dt><dd>Something needed before another task can proceed.</dd></div><div><dt>Acceptance criteria</dt><dd>The conditions for calling a task complete.</dd></div><div><dt>Regression check</dt><dd>Verify that existing features still work after a change.</dd></div></dl>
+</section>
+</section>
 <section id="logPage" class="page" hidden>
 <p class="sub" id="logIntro"></p>
 <div class="filter">
@@ -620,9 +728,57 @@ function render(){
  renderStages();renderLog();
  ['shortRoad','fullRoad'].forEach((id,i)=>open[i].forEach((state,j)=>$(id).children[j].open=state));
 }
+
+// The reference stays available offline, even when GitHub sync is paused.
+{
+ const sheet=$('cheat-sheetPage'),search=$('csSearch'),message=$('csMessage');
+ const filters=[...sheet.querySelectorAll('[data-cs]')];
+ let selected='all';
+ function filterSheet(){
+  const q=search.value.trim().toLowerCase();
+  let found=false;
+  for(const group of sheet.querySelectorAll('.csGroup')){
+   const items=[...group.querySelectorAll('.csItem,.csGrid div,.csStage tbody tr')];
+   const all=group.querySelector('h2').textContent.toLowerCase().includes(q);
+   for(const item of items)item.hidden=!all&&!item.innerText.toLowerCase().includes(q)&&!item.textContent.toLowerCase().includes(q);
+   group.hidden=(selected!=='all'&&selected!==group.dataset.group)||!items.some(i=>!i.hidden);
+   if(!group.hidden)found=true;
+  }
+  $('csEmpty').hidden=found;
+ }
+ for(const button of filters)button.onclick=()=>{
+  selected=button.dataset.cs;
+  for(const other of filters)other.setAttribute('aria-pressed',String(other===button));
+  filterSheet();
+ };
+ search.oninput=filterSheet;
+ for(const button of sheet.querySelectorAll('.csCopy')){
+  const block=button.closest('.csStart,.csItem'),text=block.querySelector('.csText');
+  const name=block.querySelector('h2,h3').firstChild.textContent;
+  const label=button.querySelector('span'),original=label.textContent;
+  button.setAttribute('aria-label','Copy prompt for '+name);
+  let timer;
+  button.onclick=async()=>{
+   clearTimeout(timer);
+   let copied=false;
+   try{await navigator.clipboard.writeText(text.textContent);copied=true}
+   catch{
+    const range=document.createRange(),selection=window.getSelection();
+    range.selectNodeContents(text);selection.removeAllRanges();selection.addRange(range);
+    try{copied=document.execCommand('copy')}catch{}
+    if(copied)selection.removeAllRanges();
+   }
+   label.textContent=copied?'Copied':'Text selected';
+   button.classList.toggle('isCopied',copied);
+   message.className=copied?'csAnnounce':'notice';
+   message.textContent=copied?'Copied '+name:'Text selected. Use the Copy command on your device.';
+   timer=setTimeout(()=>{label.textContent=original;button.classList.remove('isCopied')},2200);
+  };
+ }
+}
 function route(){
- const [anchor,item]=location.hash.slice(1).split('/'),page=['exercises','roadmap','log'].includes(anchor)?anchor:'overview';
- const titles={overview:'Project progress',exercises:'Exercises',roadmap:'Roadmap',log:'Work log'};
+ const [anchor,item]=location.hash.slice(1).split('/'),page=['exercises','roadmap','log','cheat-sheet'].includes(anchor)?anchor:'overview';
+ const titles={overview:'Project progress',exercises:'Exercises',roadmap:'Roadmap',log:'Work log','cheat-sheet':'Cheat Sheet'};
  document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!==page+"Page");
  document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('title').textContent=titles[page];document.title=titles[page]+' · Workout App';
