@@ -8,7 +8,6 @@ The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statue
 - Design and rights — [characters](../../_shared/characters.md), [design](../../_shared/design.md), [credits](../../_shared/credits.md).
 - For implementation — `../../_shared/contract.ts`, `../../_shared/data/muscles.json`, `../../_shared/body/BodyViewer.js`, `../../_shared/body/BodyViewer.d.ts`.
 - For the character picker — `../../app/src/features/explore/BodyTab.tsx`, `../../app/src/features/explore/BodyTab.css` and `../../app/src/lib/bodyChoice.ts`.
-- For review controls if needed — `../../app/src/features/explore/StatueReview.tsx`, `../../app/src/features/explore/ReviewPad.tsx`, `../../app/src/features/explore/review.ts`.
 
 Read and write the large mesh files by script only. Never paste their contents into chat.
 
@@ -30,14 +29,14 @@ Use the refined Athletic Grace mesh in `mesh-female.js`. Keep the `female` ID, i
 
 Use `mesh-muscle.js` for the Meshy Classical Strength draft. Compare the [previous and new shape](references/classical-strength-comparison.jpg), [twelve angles](references/classical-strength-rotation.jpg) and [28 red regions](references/classical-strength-muscles.jpg). Keep the ID `muscle` for existing selections. The former KAS224 scan and its head angles are historical references.
 
-Preserve the carved headband and curls. Check both profiles and the chin, throat, waistband and base as the statue turns. Keep the same marble and lighting as the other statues. Use the review tools for close inspection only.
+Preserve the carved headband and curls. Check both profiles and the chin, throat, waistband and base as the statue turns. Keep the same marble and lighting as the other statues. Use the pictures from `_tools/check_body.mjs` for close inspection.
 
 ## Check
 
 - In `app/`, run `npm test` and `npm run build`. Verify closed surfaces, valid indices and no new intersections. Check all 28 muscle taps and highlight boundaries, especially the neck, chest and feet.
 - Compare the marked angles before and after with the same camera and lighting. Inspect the front, both profiles, rear and a full turn at phone size and zoomed in. Check the fallback without the optional texture and compare David with his previous view.
 - Use the person icon to switch characters with a muscle selected. Check that the highlight follows the new pose, the checkmark moves to the chosen name and the choice survives a reload.
-- Test the red on the Body tab for each statue. Take screenshots there. **Review** hides the red while you inspect the statue. Rotate, move, pinch or use the zoom buttons up to 10×. Draw in color. Tap a marked angle to return to it and save each PNG before reloading. Attach the images manually.
+- Test the red on the Body tab for each statue. Take screenshots there. For close inspection, use the pictures that `_tools/check_body.mjs` saves on GitHub after a push. The app no longer has a tool for zooming and drawing. Ben had it removed on December 28, 2026.
 - [Publish and verify the review build](../../app/README.md#publish-an-iphone-review-build) before giving Ben the [no-login iPhone link](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) and matched views. Keep the live release separate and avoid workspace portal links.
 - Keep `output/check.md` short. Preserve the previous review in `output/review-history.md` before updating the handoff. Keep the first line `fail: <why>` while review is open. Update the [status table](../../_shared/characters.md) only for confirmed changes. Passing tests alone never finalizes a statue. Wait for Ben before moving on.
 
@@ -57,15 +56,15 @@ Each module exports a default object after a license comment. Keep the comment. 
 
 ### Full-body viewing
 
-The finished app has no zoom. Prioritize full-body definition, a smooth turn and accurate taps. Keep zoom and annotation in the development Review tool only. Modern David, Classical Strength, Athletic Grace and Marble Champion each use one 16-bit module across all interactions. Keep the high-poly masters outside the app. The UVs and normal maps of the separate Meshy low-poly exports only match their original geometry.
+The finished app has no zoom. Prioritize full-body definition, a smooth turn and accurate taps. Zoom is only for the picture checks and for keeping a muscle above the App 02 sheet. Modern David, Classical Strength, Athletic Grace and Marble Champion each use one 16-bit module across all interactions. Keep the high-poly masters outside the app. The UVs and normal maps of the separate Meshy low-poly exports only match their original geometry.
 
 For future full-body statues start with a High-Poly GLB from Meshy. Aim for about 100,000–115,000 triangles after optimization, including the platform, and check the actual vertex count after any seam splits. The 16-bit path accepts up to 65,536 vertices. These are working targets based on David. Verify motion and selection on physical phones before increasing the budget.
 
-### Optional high-detail assets for development Review only
+### Optional high-detail assets for close views only
 
-Keep the current standard mesh for drawing during rotation, all muscle taps and older devices. A separate `mesh.detail.js`, `mesh-muscle.detail.js`, `mesh-female.detail.js` or `mesh-gym-girl.detail.js` (in both shared and app body folders) is loaded only for Review at 2× or greater after the camera rests for 350 ms. The viewer falls back to the standard mesh during movement, when a detail file is absent or invalid, on download/upload failure, or without the WebGL 32-bit index extension. The detail file must use the same 29-group list in the same order, including neutral skin, and all 28 muscle weights, pose, scale, and shading. It is not a substitute for anatomically accurate geometry. Do not generate detail by subdividing the existing mesh alone.
+Keep the current standard mesh for drawing during rotation, all muscle taps and older devices. A separate `mesh.detail.js`, `mesh-muscle.detail.js`, `mesh-female.detail.js` or `mesh-gym-girl.detail.js` (in both shared and app body folders) is loaded only when `setReview()` zooms to 2× or greater, after the camera rests for 350 ms. The viewer falls back to the standard mesh during movement, when a detail file is absent or invalid, on download/upload failure, or without the WebGL 32-bit index extension. The detail file must use the same 29-group list in the same order, including neutral skin, and all 28 muscle weights, pose, scale, and shading. It is not a substitute for anatomically accurate geometry. Do not generate detail by subdividing the existing mesh alone.
 
-Keep the Meshy master outside the app. Reduce it to a single standard mesh, project the muscle weights onto the new surface, recalculate normals and eight-angle shadows, and export the matching fields. Build an extra variant only if a separate Review asset is requested. A baked tangent-space normal map can optionally add fine carving to either mesh: `normalMap` is a base64 PNG (maximum 2048 × 2048), `normalUV` is a base64 Uint16 pair per vertex normalized to 0–1, and `tangent` is a base64 Int8 xyz and handedness (±127) per vertex. Use UVs consistent with the image upload orientation. The viewer ignores the normal map on devices with insufficient shader capacity. Check the texture and untextured fallback with the shared marble finish.
+Keep the Meshy master outside the app. Reduce it to a single standard mesh, project the muscle weights onto the new surface, recalculate normals and eight-angle shadows, and export the matching fields. Build an extra variant only if Ben asks for one. A baked tangent-space normal map can optionally add fine carving to either mesh: `normalMap` is a base64 PNG (maximum 2048 × 2048), `normalUV` is a base64 Uint16 pair per vertex normalized to 0–1, and `tangent` is a base64 Int8 xyz and handedness (±127) per vertex. Use UVs consistent with the image upload orientation. The viewer ignores the normal map on devices with insufficient shader capacity. Check the texture and untextured fallback with the shared marble finish.
 
 The render resolution is capped at 2× display pixel density during motion and returns to up to 3× at rest. The exact triangle hit test uses height bins (yaw does not change height), preserving barycentric weights and skin neutrality. Test physical iPhone 12 Pro and an older supported iPhone before treating performance as verified.
 

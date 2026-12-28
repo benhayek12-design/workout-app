@@ -640,7 +640,7 @@ $('stories').innerHTML=[
 ['Muscle maps','All four characters share the same 28 muscle groups. Recent changes tightened the red boundaries, removed stray highlights and softened shadows across the statues.',github+'/commit/f957b42e62c216a64e4915390d20c55028d0dc23','Boundary changes'],
 ['Exercise data & scoring','The catalog covers 69 exercises, including Straight-leg deadlift. The app has four plans. The working branch caps contributions from helper muscles and assigns hammer curls to Brachialis. The exercise screens and score calculations are separate stages.',github+'/commit/'+draftTip,'Scoring changes'],
 ['Exercise animations','All four characters are rigged. The Hammer curl pose has visual approval and still needs a check against the form sheet. Incline dumbbell curl has a draft brief.',blob('animations/CONTEXT.md',branch),'Animation stages'],
-['Review tools & tests','Review mode supports zoom, drawing, undo and PNG export. The December 26 review recorded 54 passing app tests. The working branch also passed the build and Chrome checks for all four statues.',github+'/actions/runs/52044494184','Build checks']
+['Tests','After each push to the working branch, GitHub runs the app tests, the build and picture checks of all four statues. The drawing tool for testing the Body tab was removed on December 28, 2026.',github+'/actions/runs/52044494184','Build checks']
 ].map(([title,body,url,anchor])=>'<article><h3>'+title+'</h3><p>'+body+'</p>'+link(url,anchor)+'</article>').join('');
 let testCount=54,groupCount=28;
 let stageRef=draftTip, checks=['pass','','','','',''];

@@ -19,7 +19,7 @@ The app now [turns itself back](../../../_shared/tech.md#upright-phones) on a si
 **For the next stage**
 
 - App 02 and App 03 can start.
-- **Review** is still in the live app. It was made for testing App 01, and the final app has no zoom. No stage removes it yet. Ask Ben if it should go.
+- The **Review** button is gone. It was made for testing App 01, and Ben had it removed on December 28, 2026. The viewer still has `setReview()`. The picture checks use it, and App 02 can use it to keep the tapped muscle above the sheet.
 - Ben tested on his own iPhone. No test on an older iPhone is recorded.
 - The [iPhone review site](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) still has an older build. Update it before a draft test.
 

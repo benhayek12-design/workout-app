@@ -17,7 +17,7 @@ Last updated December 28, 2026.
 | App 03, scoring and saving | Not started. Ready to start. |
 | Animations | No videos yet. Ben approved the Hammer curl pose. It still needs a checked form sheet before filming. |
 
-**The live app is up to date.** `main` got the new names and the sideways fix on December 28, 2026. The **Review** button is still there. Ben has not said if it should go.
+**The live app is up to date.** `main` got the new names and the sideways fix on December 28, 2026. The **Review** button is gone too, because it was only for testing.
 
 ## Start a new chat
 
@@ -53,9 +53,9 @@ App 01 has passed, so this can start. It can run at the same time as App 02.
 1. Tap the [person icon at the bottom left](stages/01_body-tab/references/character-picker.png). A checkmark shows the current character. Tap a name to switch or tap outside to close the list. Turn your phone sideways. The app should not flip, and taps should still pick the right muscle.
 2. Drag left and right to rotate, then try **Front** and **Back**. Vertical swipes should leave the statue upright.
 3. Tap the chest, lats, quads and calves on each statue. Check the name, the angle and the red outline. Try the edges where the shoulders meet the upper arms and where the shins meet the calves. The middle of the shorts should stay clear. Switch characters and check that the same muscle remains selected.
-4. To report a highlight issue, take a screenshot on the Body tab. Note the statue and muscle. **Review** hides the red so you can inspect the stone and draw corrections. Save each marked angle as a PNG before reloading. Attach your screenshots or PNGs to the chat.
+4. To report a highlight issue, take a screenshot on the Body tab. Note the statue and muscle, and attach the screenshot to the chat.
 
-For Hercules’ jaw, open **Review** and turn to **344°**. For Athena’s top and shorts, select **Back** before opening **Review**. The [release notes](stages/01_body-tab/output/check.md) link to matching views of the characters and highlights.
+The [release notes](stages/01_body-tab/output/check.md) link to matching views of the characters and highlights.
 
 ## For each next stage
 
@@ -89,7 +89,7 @@ Where they differ, `_shared/` is right and `blueprint.pdf` is old.
 - **Pictures** include a start and an end picture for 65 exercises. Side neck hold, Farmer's walk, Heel-to-toe walk and Plank have one still each.
 - **Muscle percentages** now come from a review Ben supplied. They are estimates. See [percentages.md](_shared/percentages.md).
 - **Scoring example:** the exercises and scores changed. Use the one in [scoring.md](_shared/scoring.md). The scoring rule is the same.
-- **Body** has one icon for switching between four marble statues and a zoomable review tool. The [character rules](_shared/characters.md) cover each pose, outfit and muscle map.
+- **Body** has one icon for switching between four marble statues. The [character rules](_shared/characters.md) cover each pose, outfit and muscle map.
 - **Planned Exercises tab** goes between Body and Plan. It will list all 69 exercises with a search bar and filters for muscle and equipment. On Body, a tapped muscle will open a list of exercises instead of one card with buttons. Both are planned for stage 02. See the [product rules](_shared/product.md#exercises-tab).
 - **Form tips** are new: three steps and one common mistake for each exercise, shown on the Exercises and Plan tabs. Use the [card review process](exercise-cards/AGENTS.md) and export approved text only when Ben asks.
 - **Build order and folders:** use `CONTEXT.md` and `_shared/tech.md`. The blueprint's steps and folder map are older.

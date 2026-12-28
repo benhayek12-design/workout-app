@@ -43,7 +43,7 @@ Follow these rules in every new screen:
 
 - Use `var(--safe-top)`, `--safe-right`, `--safe-bottom` and `--safe-left`. Do not use `env(safe-area-inset-...)` in a screen.
 - For a touch or drag position, use `pointOn(element, event)`. For the size of an element, use `sizeOf(element)`. `getBoundingClientRect()` and `clientX` are wrong while the app is turned.
-- Put sheets and pop-ups inside `.app`, so they turn with it. A `<dialog>` opened with `showModal()` sits above the app and needs its own turn, like `.save-view` in `StatueReview.css`.
+- Put sheets and pop-ups inside `.app`, so they turn with it. A `<dialog>` opened with `showModal()` sits above the app and needs its own turn: `[data-phone-top] dialog { transform: rotate(-90deg); }`, and `rotate(90deg)` for `[data-phone-top='right']`. Limit its width with `dvh` and its height with `vw`.
 - `vw`, `vh` and width media queries measure the sideways screen. Inside the app, use `%` or flexible layouts.
 - A list that scrolls must be tried on a sideways phone too.
 - App 06 sets `orientation: 'portrait'` in the manifest. Android phones follow it. An iPhone still needs the turn.
