@@ -133,15 +133,15 @@ test('the character icon reveals all four names and marks only the current chara
   await togglePicker();
   expect(picker().getAttribute('aria-expanded')).toBe('true');
   const choices = page.querySelectorAll('[aria-label="Characters"] button');
-  expect([...choices].map(b => b.textContent)).toEqual(['David', 'Hercules', 'Skinny Strong Girl', 'Muscular Female']);
+  expect([...choices].map(b => b.textContent)).toEqual(['David', 'Hercules', 'Luna', 'Athena']);
   expect([...choices].map(b => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false', 'false']);
   expect(loadBody).toHaveBeenCalledExactlyOnceWith('david');
 
-  await press('Muscular Female');
+  await press('Athena');
   expect(picker().getAttribute('aria-expanded')).toBe('false');
   expect(document.activeElement).toBe(picker());
   await togglePicker();
-  expect(button('Muscular Female').getAttribute('aria-pressed')).toBe('true');
+  expect(button('Athena').getAttribute('aria-pressed')).toBe('true');
   expect(button('David').getAttribute('aria-pressed')).toBe('false');
 });
 
@@ -149,17 +149,17 @@ test('the icon, an outside tap and Escape dismiss the choices without changing t
   await open();
   await togglePicker();
   await togglePicker();
-  expect(button('Skinny Strong Girl')).toBeUndefined();
+  expect(button('Luna')).toBeUndefined();
   await togglePicker();
   await act(async () => page.querySelector<HTMLElement>('.character-dismiss')!.click());
-  expect(button('Skinny Strong Girl')).toBeUndefined();
+  expect(button('Luna')).toBeUndefined();
   await togglePicker();
   act(() => {
-    button('Skinny Strong Girl').focus();
-    button('Skinny Strong Girl').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    button('Luna').focus();
+    button('Luna').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   });
   expect(document.activeElement).toBe(picker());
-  expect(button('Skinny Strong Girl')).toBeUndefined();
+  expect(button('Luna')).toBeUndefined();
   expect(loadBody).toHaveBeenCalledExactlyOnceWith('david');
 });
 
@@ -185,8 +185,8 @@ test('the app opens with David and remembers a switch to Hercules', async () => 
 });
 
 test.each([
-  ['Skinny Strong Girl', 'female'],
-  ['Muscular Female', 'gym_girl'],
+  ['Luna', 'female'],
+  ['Athena', 'gym_girl'],
 ] as const)('%s loads on demand, keeps the muscle and is restored after reopening', async (label, id) => {
   await open();
   expect(loadBody).not.toHaveBeenCalledWith(id);

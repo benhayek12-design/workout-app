@@ -1,7 +1,7 @@
 // Executed inside the local Chrome page built by check_body.mjs.
 const canvas = document.getElementById('model');
 const report = {};
-const bodyName = ({ david: 'Modern David', muscle: 'Hercules', female: 'Skinny Strong Girl', gym_girl: 'Muscular Female' })[bodyId];
+const bodyName = ({ david: 'David', muscle: 'Hercules', female: 'Luna', gym_girl: 'Athena' })[bodyId];
 const send = (key, body) => fetch('/' + key, { method: 'POST', body });
 
 async function save(sheet, key) {

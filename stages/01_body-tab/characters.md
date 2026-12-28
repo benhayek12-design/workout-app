@@ -1,6 +1,6 @@
 # Character work · Stage 01
 
-The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statues. Use the names David, Hercules, Skinny Strong Girl and Muscular Female. Keep the [bottom-left character picker](references/character-picker.png) and start from the latest working branch. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
+The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statues. Use the names David, Hercules, Luna and Athena. Keep the [bottom-left character picker](references/character-picker.png) and start from the latest working branch. Work on `claude/amazing-darwin-zn55hn` and wait for fresh approval before publishing further changes.
 
 ## Inputs
 
@@ -18,11 +18,11 @@ Read and write the large mesh files by script only. Never paste their contents i
 - Keep taps and highlights aligned. The viewer interpolates primary and secondary group weights on the visible triangle. Only a tap outside the silhouette gets near-miss assistance. Check the three forearm regions separately, plus Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Keep the middle of the shorts neutral. Hip flexors sits on the front outer side of each hip. Outer hips and glutes are selectable on the sides and back.
 - Edit the source in `_shared/body/` first and copy the changed files exactly to `app/src/body/`. Preserve credits and unrelated details. Run the checks below, show matched views and stop for review.
 
-## Muscular Female
+## Athena
 
 Use the Marble Champion model in `mesh-gym-girl.js`. Preserve the `gym_girl` ID and use its own viewing angles. The top should have a smooth continuous surface on both sides with the centre folds and trim intact. Keep the ponytail neutral, including where it covers the back. Inspect the [matched views](references/marble-champion-comparison.jpg), [full turn](references/marble-champion-rotation.jpg) and [28 highlights](references/marble-champion-muscles.jpg).
 
-## Skinny Strong Girl
+## Luna
 
 Use the refined Athletic Grace mesh in `mesh-female.js`. Keep the `female` ID, its own angles and the 28 regions. Check the [front and back](references/athletic-grace-hd-comparison.jpg), [face and clothes](references/athletic-grace-hd-details.jpg), [full turn](references/athletic-grace-hd-rotation.jpg) and [28 regions](references/athletic-grace-hd-muscles.jpg). Preserve the strap edges, stitched hems, waistband, carved folds and hair detail. The tangent-space texture was baked from the high-poly master onto this surface. An edit to positions, normals or triangles needs a matching bake. Check with and without the normal map. UV boundaries duplicate identical positions and muscle weights. Weld coincident points before checking for open edges.
 

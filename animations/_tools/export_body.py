@@ -64,7 +64,7 @@ def main():
     empty_scene()
     mesh = bpy.data.meshes.new(body)
     mesh.from_pydata(points, [], faces)
-    # Skinny Strong Girl keeps her fine face, hair and clothing detail in a picture (a normal map).
+    # Luna keeps her fine face, hair and clothing detail in a picture (a normal map).
     picture = re.search(r'"?normalMap"?\s*:\s*"([^"]*)"', text)
     if picture:
         uv = field(text, "normalUV", "H")

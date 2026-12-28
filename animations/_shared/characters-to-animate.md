@@ -22,7 +22,7 @@ All four are rigged, with finger and thumb bones, and passed the bone check. Her
 |---|---|---|
 | Hercules | `muscle` | The main one. Pose on him first. |
 | David | `david` | Ben's straight version, made for the clips on December 26, 2026. The statue in the app still leans. Do not export that one. |
-| Skinny Strong Girl | `female` | Her fine face, hair and clothing detail is a picture (a normal map). The script keeps it. |
-| Muscular Female | `gym_girl` | Her long ponytail moves stiffly with her head. Check it when she lies down. |
+| Luna | `female` | Her fine face, hair and clothing detail is a picture (a normal map). The script keeps it. |
+| Athena | `gym_girl` | Her long ponytail moves stiffly with her head. Check it when she lies down. |
 
 If a statue changes in the app, run stage 01 again for that character.

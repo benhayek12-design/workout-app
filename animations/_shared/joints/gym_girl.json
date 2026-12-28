@@ -1,5 +1,5 @@
 {
-  "about": "Joint centers for Muscular Female in meters, measured on body.glb. x = the character's left, y = up from the floor, z = front. Right side is mirrored unless listed.",
+  "about": "Joint centers for Athena in meters, measured on body.glb. x = the character's left, y = up from the floor, z = front. Right side is mirrored unless listed.",
   "Hips": [0, 0.96, -0.01],
   "Spine": [0, 1.04, 0.01],
   "Spine1": [0, 1.13, 0.03],

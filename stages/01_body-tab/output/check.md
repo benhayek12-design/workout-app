@@ -1,15 +1,15 @@
-fail: Finalize the four character names and confirm the physical iPhone review.
+fail: Confirm the physical iPhone review.
 
 # App 01 handoff
 
-Ben estimates 95% complete. The four characters are built. Keep this stage open until Ben confirms the names and phone review.
+Ben estimates 95% complete. The four characters are built. On December 28, 2026, Ben chose the final names: David, Hercules, Luna and Athena. Luna was Skinny Strong Girl and Athena was Muscular Female. The older notes below use those names. Keep this stage open until Ben confirms the phone review.
 
 | Current label | Saved ID |
 |---|---|
 | David | `david` |
 | Hercules | `muscle` |
-| Skinny Strong Girl | `female` |
-| Muscular Female | `gym_girl` |
+| Luna | `female` |
+| Athena | `gym_girl` |
 
 Use the [character guide](../characters.md) and [shared rules](../../../_shared/characters.md). Keep the bottom-left picker, saved selection, 28 muscle IDs, per-character viewing angles and selected muscle across tab changes. Verify smooth rotation, tap targets, material and saved selection in portrait and landscape on the target iPhones.
 

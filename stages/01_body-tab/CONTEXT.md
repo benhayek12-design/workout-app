@@ -1,6 +1,6 @@
 # 01_body-tab - set up the app and show the 3D body
 
-Use the approved [character picker](references/character-picker.png) on the [Body tab](https://benhayek12-design.github.io/workout-app/) for David, Hercules, Skinny Strong Girl and Muscular Female. Keep all four designs, the shared marble finish and the separate muscle maps. Stage 01 remains open for final character names and the iPhone check. Keep the four saved IDs stable.
+Use the approved [character picker](references/character-picker.png) on the [Body tab](https://benhayek12-design.github.io/workout-app/) for David, Hercules, Luna and Athena. Keep all four designs, the shared marble finish and the separate muscle maps. Stage 01 remains open for the iPhone check. Keep the four saved IDs stable.
 
 The final app uses a full-body view with no zoom. Keep the draft Review tools during Stage 01.
 
@@ -35,4 +35,4 @@ Do NOT load: the `mesh` files, `BodyViewer.js`, the exercise or plan data.
 ## Check
 For the phone test, [publish and verify the draft](../../app/README.md#publish-an-iphone-review-build) on the [iPhone review site](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/). It opens without a workspace login. GitHub Pages stays on the approved release.
 
-`npm test` and `npm run build` pass. Confirm the four final display names with Ben. Ben opens the app on his iPhone. Check the picker in portrait and landscape, dismissal without selecting a muscle, and restoring the saved character on reload. Check all 28 regions on all four statues, including the three forearm groups, Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Confirm smooth rotation, no vertical tilt and correct labels for chest, lats, quads and calves on the phone. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.
+`npm test` and `npm run build` pass. The names David, Hercules, Luna and Athena are final. Ben opens the app on his iPhone. Check the picker in portrait and landscape, dismissal without selecting a muscle, and restoring the saved character on reload. Check all 28 regions on all four statues, including the three forearm groups, Outer quads, Ankles and feet, Brachialis, Hip flexors and Serratus anterior. Confirm smooth rotation, no vertical tilt and correct labels for chest, lats, quads and calves on the phone. Write `check.md`: first line `pass` or `fail: <why>`, then what was tested and anything the next stage should know.

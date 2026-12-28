@@ -1,13 +1,13 @@
 # Characters and muscles across all six stages
 
-The Body tab lists **David**, **Hercules**, **Skinny Strong Girl** and **Muscular Female**. Preserve each pose, outfit and muscle map, along with the shared marble finish and lighting. All four remain drafts pending the Stage 01 iPhone check. See the [release and review notes](../stages/01_body-tab/output/check.md) and [character guide](../stages/01_body-tab/characters.md).
+The Body tab lists **David**, **Hercules**, **Luna** and **Athena**. Preserve each pose, outfit and muscle map, along with the shared marble finish and lighting. All four remain drafts pending the Stage 01 iPhone check. See the [release and review notes](../stages/01_body-tab/output/check.md) and [character guide](../stages/01_body-tab/characters.md).
 
 | Character | Picker label and `BodyId` | File | Status |
 |---|---|---|---|
 | Modern David | David, `david` | `mesh.js` | Phone test build. Preserve the tilted waist, turned head and round platform. |
 | Classical Strength | Hercules, `muscle` | `mesh-muscle.js` | Phone test build. Keep the headband, stance, carved shorts and round platform. |
-| Athletic Grace | Skinny Strong Girl, `female` | `mesh-female.js` | Phone test build. Keep her high ponytail, relaxed hands and the baked detail on her hair, top and shorts. |
-| Marble Champion | Muscular Female, `gym_girl` | `mesh-gym-girl.js` | Phone test build. Keep the smooth top, raised piping, offset ponytail and fitted shorts. |
+| Athletic Grace | Luna, `female` | `mesh-female.js` | Phone test build. Keep her high ponytail, relaxed hands and the baked detail on her hair, top and shorts. |
+| Marble Champion | Athena, `gym_girl` | `mesh-gym-girl.js` | Phone test build. Keep the smooth top, raised piping, offset ponytail and fitted shorts. |
 
 The [person icon on Body](../stages/01_body-tab/references/character-picker.png) opens the character list. Draw the choices from `BODIES` in [bodyChoice.ts](../app/src/lib/bodyChoice.ts). David is the default. Use the saved choice on every screen that draws a body. The choice stays on the device. Keep Hercules’ existing ID `muscle` for saved choices, model loading and viewing angles.
 
@@ -49,6 +49,6 @@ Modern David is the supplied Meshy figure on a flat round plinth, with a turned 
 
 Hercules is the supplied Meshy Classical Strength model. Preserve the upright stance, distinctive headband, relaxed hands and the open gaps between arms and torso. Keep the 28 regions aligned to the new surface, including the thin area for Brachialis. Both feet select Ankles and feet. Keep the base and the trim on the shorts neutral. The [old SMK cast](https://open.smk.dk/artwork/image/KAS224) informed the previous pose and muscle regions.
 
-## Skinny Strong Girl and Muscular Female
+## Luna and Athena
 
-Skinny Strong Girl uses the supplied Athletic Grace model with a high ponytail, a scoop back, fitted shorts and a round platform. Keep the saved `female` ID and the 28 regions fitted to her stance. Muscular Female uses Marble Champion with a long ponytail, a racerback and a smooth top. Keep `gym_girl` for saved choices. Keep the hair neutral on the back. Both models use their own muscle maps and angles. See [credits](credits.md) before publishing.
+Luna uses the supplied Athletic Grace model with a high ponytail, a scoop back, fitted shorts and a round platform. Keep the saved `female` ID and the 28 regions fitted to her stance. Athena uses Marble Champion with a long ponytail, a racerback and a smooth top. Keep `gym_girl` for saved choices. Keep the hair neutral on the back. Both models use their own muscle maps and angles. See [credits](credits.md) before publishing.
