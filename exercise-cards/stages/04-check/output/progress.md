@@ -52,17 +52,17 @@ Notes: 60 of 69. Cards: 60 of 69. Approved: 50 of 69.
 | 46 | Dumbbell deadlift | Glutes | approved |
 | 47 | Barbell hip thrust | Glutes | approved |
 | 48 | Cable glute kickback | Glutes | approved |
-| 49 | Hip abduction | Outer hips | card ready for you to read |
-| 50 | Standing hip abduction | Outer hips | card ready for you to read |
-| 51 | Hip adduction | Inner thighs | card ready for you to read |
+| 49 | Hip abduction | Outer hips | draft awaiting review |
+| 50 | Standing hip abduction | Outer hips | draft awaiting review |
+| 51 | Hip adduction | Inner thighs | draft awaiting review |
 | 52 | Barbell squat | Quads | approved |
-| 53 | Leg press | Quads | card ready for you to read |
-| 54 | Bulgarian split squat | Quads | card ready for you to read |
-| 55 | Hack squat | Quads | card ready for you to read |
-| 56 | Front squat | Quads | card ready for you to read |
-| 57 | Goblet squat | Quads | card ready for you to read |
-| 58 | Dumbbell lunge | Quads | card ready for you to read |
-| 59 | Step-up | Quads | card ready for you to read |
+| 53 | Leg press | Quads | draft awaiting review |
+| 54 | Bulgarian split squat | Quads | draft awaiting review |
+| 55 | Hack squat | Quads | draft awaiting review |
+| 56 | Front squat | Quads | draft awaiting review |
+| 57 | Goblet squat | Quads | draft awaiting review |
+| 58 | Dumbbell lunge | Quads | draft awaiting review |
+| 59 | Step-up | Quads | draft awaiting review |
 | 60 | Leg extension | Quads | to do |
 | 61 | Romanian deadlift | Hamstrings | to do |
 | 62 | Seated leg curl | Hamstrings | to do |

@@ -4,7 +4,9 @@
     python -I _tools/status.py          counts per batch, and what to do next
     python -I _tools/status.py --all    one line per exercise
 """
+import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,11 +18,15 @@ def read(p):
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def step(ex):
+def step(ex, bodies):
     s = ROOT / "stages"
-    if (s / "03_animate/output" / ex / "approved.md").exists():
-        return 4
-    if (s / "03_animate/output" / ex / "motion.json").exists():
+    work = s / "03_animate/output" / ex
+    if (work / "motion.json").exists():
+        approval = work / "approved.md"
+        if approval.exists():
+            line = approval.read_text(encoding="utf-8-sig").partition("\n")[0]
+            if line.startswith("approved:") and set(bodies) <= set(re.split(r"[\s,:]+", line)):
+                return 4
         return 3
     brief = s / "02_brief/output" / f"{ex}.md"
     if brief.exists():
@@ -36,17 +42,26 @@ def form(ex):
     if "## Form from the books" not in text or "Not checked against the books yet" in text:
         return "Form: not from the books yet"
     check = s / "03_animate/output" / ex / "form-check.md"
-    passed = check.exists() and check.read_text(encoding="utf-8-sig").startswith("pass")
+    passed = check.exists() and check.read_text(encoding="utf-8-sig").partition("\n")[0].strip() == "pass"
     return "Form: from the books, " + ("previews match" if passed else "previews not checked")
 
 
 def main():
     bodies = read(ROOT / "_shared/settings.json")["bodies"]
     batches = read(ROOT / "_shared/batches.json")["batches"]
-    ids = [e["id"] for e in read(ROOT.parent / "_shared/data/exercises.json")]
+    catalog = ROOT.parent / "exercise-cards/shared/exercises.csv"
+    with catalog.open(encoding="utf-8-sig", newline="") as f:
+        ids = [row["slug"] for row in csv.DictReader(f)]
+    app = {e["id"] for e in read(ROOT.parent / "_shared/data/exercises.json")}
+    tips = read(ROOT.parent / "_shared/data/form-tips.json")
+    print(f"{len(ids)} exercises x {len(bodies)} characters = {len(ids)*len(bodies)} planned clips")
+    missing = set(ids) - (app & set(tips))
+    if missing:
+        print("Pending app data or tips:", ", ".join(sorted(missing)))
     listed = [e for b in batches for e in b["exercises"]]
-    if sorted(ids) != sorted(listed):
-        print("batches.json does not match the app's exercises:", sorted(set(ids) ^ set(listed)))
+    if len(set(ids)) != len(ids) or sorted(ids) != sorted(listed):
+        sys.exit("Each catalog slug must occur once in batches.json. Check duplicates and " +
+                 str(sorted(set(ids) ^ set(listed))))
 
     def made(ex, b):
         return (ROOT / f"stages/04_render/output/{ex}/{b}.mp4").exists()
@@ -59,7 +74,7 @@ def main():
         print(f"{b}: {'rigged' if rig else 'NOT rigged, do stage 01'}. {sum(made(e, b) for e in ids)} rendered, "
               f"{sum(inside(e, b) for e in ids)} of {len(ids)} in the app")
     for b in batches:
-        n = [step(e) for e in b["exercises"]]
+        n = [step(e, bodies) for e in b["exercises"]]
         done = sum(all(inside(e, x) for x in bodies) for e in b["exercises"])
         print(f"{b['name']}: {done} of {len(n)} finished for every character")
         for e, x in zip(b["exercises"], n):

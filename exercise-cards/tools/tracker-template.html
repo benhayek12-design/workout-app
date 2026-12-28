@@ -63,12 +63,12 @@ table{border-collapse:collapse;font-size:14px}td{border-top:1px solid var(--line
 @media(max-width:520px){.flow{padding-inline:4px}.ring{width:56px;height:56px}.ring b{font-size:18px}.flow button{padding-inline:2px}.flow strong{font-size:14px}.flow button:not(:last-child)::after{top:27px;left:calc(50% + 31px);width:calc(100% - 62px)}.turn{padding:18px 16px}.row{padding:12px 14px;grid-template-columns:24px minmax(0,1fr)}.tag{grid-column:2;grid-row:3;text-align:left}.bar h2{width:100%}.bar input,.bar select{flex:1;width:auto}.todo{grid-template-columns:minmax(0,1fr)}.dbody{padding-inline:12px}.box{padding:16px}.in{padding-left:0}}
 </style>
 <div class="wrap">
-<div class="top"><p class="muted" id="made"></p><button class="btn" id="copyStatus">Copy “status” for Claude</button></div>
+<div class="top"><p class="muted" id="made"></p><button class="btn" id="copyStatus">Copy refresh request</button></div>
 <section class="panel flow" id="flow" aria-label="The 8 steps"></section>
 <section class="panel turn" id="turn"></section>
 <div class="bar"><h2 id="count"></h2>
 <input id="find" type="search" placeholder="Find an exercise" aria-label="Find an exercise">
-<select id="show" aria-label="Show"><option value="all">All states</option><option value="you">Your turn</option><option value="ai">Claude’s turn</option><option value="going">Started</option><option value="new">Not started</option><option value="done">Finished</option></select>
+<select id="show" aria-label="Show"><option value="all">All states</option><option value="you">Your turn</option><option value="ai">AI review</option><option value="going">Started</option><option value="new">Not started</option><option value="done">Finished</option></select>
 <select id="muscle" aria-label="Main muscle"><option value="">All muscles</option></select>
 <button class="btn" id="clear" hidden>Show all</button></div>
 <section class="panel" id="list" style="overflow:hidden"></section>
@@ -104,7 +104,7 @@ const place=()=>{for(const e of L){
   e.state=x.s==='you'?'you':x.s==='fix'||x.s==='check'?x.s:x.s==='done'?'done':'next';
   e.next=e.state==='next'?(e.at==='pages'||e.at==='notes'?(e.steps.pose.s==='part'?'Pose drafted. Needs notes':'Next: notes'):'Next: '+S.find(([s])=>s===e.at)[1].toLowerCase()):x.t;
 }};
-const say=e=>({pages:`exercise ${e.id}`,notes:`exercise ${e.id}`,card:`exercise ${e.id}`,approve:'',form:`animation ${e.id}`,pose:`animation ${e.id}`,film:`animation ${e.id}`,app:`send to app ${e.id}`}[e.at]);
+const say=e=>e.at==='app'&&e.steps.app.t==='Pending app data or tips'?'Check app integration for '+e.name:({pages:`exercise ${e.id}`,notes:`exercise ${e.id}`,card:`exercise ${e.id}`,approve:'',form:`animation ${e.id}`,pose:`animation ${e.id}`,film:`animation ${e.id}`,app:`send to app ${e.id}`}[e.at]);
 
 // Ben's answers stay in this browser until he copies them. An answer is dropped when its card changes.
 let A={};try{A=JSON.parse(localStorage.getItem('tracker-answers')||'{}')}catch{}
@@ -116,7 +116,7 @@ const message=()=>{const yes=[],rest=[];for(const e of L){for(const k in A){if(k
   if(kind==='card')a.v==='yes'?yes.push(e.id):a.text.trim()&&rest.push(`Card ${e.id} (${e.name}), please change: ${a.text.trim()}`);
   else{const q=kind[0]==='q'?e.questions[+kind.slice(1)]:e.asks[+kind.slice(1)]?.q;if(q&&(a.v!=='change'||a.text.trim()))rest.push(`Exercise ${e.id} (${e.name}). Question: "${q}" My answer: ${a.v==='change'?a.text.trim():a.v}`)}}}
   return[yes.length?`I approve card${yes.length>1?'s':''} ${yes.join(', ')}.`:'',...rest].filter(Boolean)};
-const copy=async(t,b)=>{let ok=true;try{await navigator.clipboard.writeText(t)}catch{const x=document.createElement('textarea');x.value=t;($('box').open?$('box'):root).append(x);x.select();ok=document.execCommand('copy');x.remove()}const old=b.textContent;b.textContent=ok?'Copied. Paste it to Claude':'Could not copy';setTimeout(()=>b.textContent=old,2200)};
+const copy=async(t,b)=>{let ok=true;try{await navigator.clipboard.writeText(t)}catch{const x=document.createElement('textarea');x.value=t;($('box').open?$('box'):root).append(x);x.select();ok=document.execCommand('copy');x.remove()}const old=b.textContent;b.textContent=ok?'Copied. Paste into chat':'Could not copy';setTimeout(()=>b.textContent=old,2200)};
 
 let step='',open=null;
 function draw(){
@@ -177,7 +177,7 @@ function show(slug,keep){
   ${e.asks.map((a,i)=>`<section class="panel box"><h3>Question from the AI check</h3><p>${link(a.q)}</p>${answer(e,'a'+i,[['change','Answer']])}</section>`).join('')}
   ${e.questions.map((q,i)=>`<section class="panel box"><h3>Muscle question</h3><p>${link(q)}</p>${answer(e,'q'+i,[['Keep our list','Keep our list'],['Change it to match the books','Match the books'],['Ask the trainer','Ask the trainer'],['change','Other']])}</section>`).join('')}
   <section class="panel box"><h3>The 8 steps</h3>${S.map(([k,n])=>{const x=e.steps[k],b=part[k]();return`<details id="d-${k}"><summary>${dot(x)}<div><b>${n}</b><div class="muted">${esc(x.t)}</div></div></summary><div class="in">${found(e.reviews[k])}${k==='card'||k==='form'?e.problems.map(p=>`<div class="found fix">${esc(p)}</div>`).join(''):''}${b||(e.reviews[k]?'':'<p class="muted">Nothing here yet.</p>')}</div></details>`}).join('')}</section>
-  ${e.state==='next'&&cmd?`<section class="panel box"><h3>To do the next step</h3><p>Tell Claude <code>${cmd}</code></p><div class="acts"><button class="btn" data-copy="${cmd}">Copy</button></div></section>`:''}
+  ${e.state==='next'&&cmd?`<section class="panel box"><h3>To do the next step</h3><p>Ask for <code>${cmd}</code></p><div class="acts"><button class="btn" data-copy="${cmd}">Copy</button></div></section>`:''}
   <section class="panel box"><h3>Muscles and equipment</h3><p><b>Main:</b> ${esc(e.muscles[0])}</p><p><b>Works hard:</b> ${esc(e.muscles[1]||'none')}</p><p><b>Helps:</b> ${esc(e.muscles[2]||'none')}</p><p class="muted">${esc(e.form)}. Equipment: ${esc(e.gear)}</p></section>
   ${e.pictures.length?`<section class="panel box"><h3>Pictures in the app now</h3><div class="pics">${e.pictures.map((p,i)=>`<img src="${src(p)}" alt="${i?'End':'Start'} position" loading="lazy">`).join('')}</div></section>`:''}</div>`;
   for(const id of was)if(keep)$(id).open=true;
@@ -195,14 +195,14 @@ root.addEventListener('click',ev=>{
   else if(d.copy)copy(d.copy,b);
   else if(b.id==='copy')copy(message().join('\n'),b);
   else if(b.id==='forget'){A={};save();draw();if(open)show(open,true)}
-  else if(b.id==='copyStatus')copy('status',b);
+  else if(b.id==='copyStatus')copy('Refresh tracker from exercise-cards without changing approvals.',b);
   else if(b.id==='clear'){step='';$('find').value='';$('show').value='all';$('muscle').value='';draw()}
 });
 root.addEventListener('input',ev=>{const k=ev.target.dataset?.text;if(k){const e=L.find(e=>e.slug===open);A[e.slug+':'+k]={v:'change',text:ev.target.value,print:e.print};save();draw()}else if(['find','show','muscle'].includes(ev.target.id))list()});
 function load(d){
   D=d;L=d.list;place();prune();const was=$('muscle').value;
   $('muscle').innerHTML='<option value="">All muscles</option>'+[...new Set(L.map(e=>e.group))].sort().map(m=>`<option>${esc(m)}</option>`).join('');$('muscle').value=was;
-  $('made').textContent='Updated '+new Date(D.made).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'. Tell Claude “status” to update it, then reload.';
+  $('made').textContent='Updated '+new Date(D.made).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'. Ask for “refresh tracker” after changing files. Use “status” for a read-only report.';
   draw();if(open)show(open,true);
 }
 load(D);

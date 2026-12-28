@@ -7,7 +7,7 @@ Writes stages/05-animations/output/check.md.
 import re
 import sys
 
-from common import ANIMATIONS, CARDS, MOTION, SHARED, books, exercises, section, split_card
+from common import ANIMATIONS, CARDS, MOTION, SHARED, approved_bodies, character_ids, books, exercises, section, split_card
 
 MOMENTS = ["Start", "Way up", "Top", "Way down"]
 
@@ -43,9 +43,9 @@ def animation(slug):
         return "the brief waits for Ben"
     if not (work / "motion.json").exists():
         return "ready to pose"
-    if not read(work / "form-check.md").startswith("pass"):
+    if read(work / "form-check.md").partition("\n")[0].strip() != "pass":
         return "posed, but not checked against the book form"
-    if not (work / "approved.md").exists():
+    if approved_bodies(work) != set(character_ids()):
         return "matches the book form, and waits for Ben"
     films = len(list((stages / "04_render/output" / slug).glob("*.mp4")))
     return f"matches the book form. Filmed: {films}"
@@ -87,7 +87,7 @@ def main():
         rows.append(f"| {e['id']} | {e['name']} | {state} | {animation(e['slug'])} |")
     MOTION.mkdir(parents=True, exist_ok=True)
     first = "pass" if not fails else f"fail: {len(fails)} to fix"
-    summary = f"Form sheets ready: {ready} of {len(rows)}."
+    summary = f"Form sheets ready: {ready} of {len(rows)}. Validation covers existing sheets only."
     (MOTION / "check.md").write_text(
         f"{first}\n\n# Form check\n\n{summary}\n\n" + ("\n".join(fails) or "No problems found.\n")
         + "\n## All exercises\n\n| No. | Exercise | Form sheet | Animation |\n|---|---|---|---|\n" + "\n".join(rows) + "\n", encoding="utf-8")

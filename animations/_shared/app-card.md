@@ -17,4 +17,4 @@ For whoever builds the app's stage 02. This replaces the flipping start and end 
 - **No controls and no rotation.** Ben chose this. A tap may pause it.
 - **Reduce Motion is on:** show the start and end pictures side by side, as now.
 - **Play only the open card.** Lists keep their small still pictures.
-- **Offline.** Each clip may be up to 300 KB. One character's 68 clips stay under about 20 MB, and all 272 under about 82 MB. So download only the picked character's clips. Stage 06 saves a clip after it is first watched, or offers one download button for that character.
+- **Offline.** Each clip may be up to 300 KB. One character's 69 clips total up to about 21 MB, and all 276 about 83 MB. So download only the picked character's clips. Stage 06 saves a clip after it is first watched, or offers one download button for that character.

@@ -1,10 +1,20 @@
 # Workout app - build workspace
 
-This folder holds the finished plan for a free iPhone workout app and builds it in six stages. The working app comes out in `app/`.
+Start with the [project map](CONTEXT.md). The three ICMs share exercise IDs and feed one iPhone app. Stage numbers are local to each ICM. Name the workspace when you hand work to another chat.
 
-Work on `claude/amazing-darwin-zn55hn`. Check the latest `main` for published changes before editing. GitHub Pages publishes from `main`. Ben approved the [bottom-left character picker](stages/01_body-tab/references/character-picker.png) for this release. Keep future changes off `main` until he explicitly approves them. Stage 01 remains open for the iPhone check. Read the [latest review](stages/01_body-tab/output/check.md) before continuing.
+| Request | Where to start | Where to stop |
+|---|---|---|
+| Overall status, next task or progress | Run `python -B exercise-cards/tools/status.py` from this folder | Report the open checks and pending work. This command only reads files. |
+| App UI, scoring, plans or offline use | [App stages](CONTEXT.md#app-stages), then the matching guide below | That app stage’s check |
+| Research, exercise numbers, notes, card text, AI checks or form sheets | [Cards instructions](exercise-cards/AGENTS.md) and [stages](exercise-cards/CONTEXT.md) | Follow that workspace’s review rules |
+| Character rigs, exercise briefs, poses or clips | [Animation instructions](animations/AGENTS.md) and [stages](animations/CONTEXT.md) | Ben’s approval at the relevant step |
+| Dashboard or a stale report | [Tracker workflow](CONTEXT.md#progress-and-reports) | Verify the source files and working copy before any refresh |
 
-## iPhone review for every stage
+Run each workspace’s commands from its own folder unless the command gives a path from the project root. The app rules below govern work on the app. The branch and privacy rules apply everywhere.
+
+Work on `claude/amazing-darwin-zn55hn`. Check the latest `main` for published changes before editing. GitHub Pages publishes from `main`. Ben approved the [bottom-left character picker](stages/01_body-tab/references/character-picker.png) for this release. Keep future changes off `main` until he explicitly approves them. App 01 remains open for final names and the iPhone check. Read the [latest review](stages/01_body-tab/output/check.md) before continuing.
+
+## iPhone review for each app stage
 
 Ben approved [Workout · iPhone Review](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) for anyone with the link, without sign-in. Use this separate Site for drafts. Never send a `*.preview.chatgpt.site` portal, localhost or a workspace address as the phone link. Those portals have repeatedly denied Ben access.
 
@@ -31,7 +41,7 @@ The GitHub Pages link shows the approved release. Even when review access fails,
 | asked to do a stage | that stage's `CONTEXT.md` in `stages/` | its Check |
 | asked to work on a character, statue or body | [characters.md](stages/01_body-tab/characters.md) and the [latest review](stages/01_body-tab/output/check.md) | Ben’s visual review |
 | asked to start or continue | the lowest stage in [CONTEXT.md](CONTEXT.md) that is not complete | its Check |
-| asked for status | `stages/*/output/check.md` | report which stages pass |
+| asked for app stage checks | `stages/*/output/check.md` | report which app stages pass |
 | asked to change a rule or name | the file in `_shared/`, then the code | the stage's Check |
 
 ## Rules for every stage
@@ -42,3 +52,7 @@ The GitHub Pages link shows the approved release. Even when review access fails,
 4. `_shared/` wins over the mockups. The mockups show the look only. Their exercises and numbers are old.
 5. Add to the code in `app/`. Do not start over or rewrite another stage's work.
 6. No paid services, login or tracking.
+
+## Files to protect
+
+Keep private books, extracted pages, model files and credentials out of this public repo. Keep review history, original references and credit records. Preserve the stable exercise slugs and character IDs when labels change. Never approve a pose or video on Ben’s behalf. Only send card text to the app on his request.

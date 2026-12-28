@@ -4,7 +4,7 @@ The [Body tab](https://benhayek12-design.github.io/workout-app/) has four statue
 
 ## Inputs
 
-- Start with the **first entry only** in [output/check.md](output/check.md) and its comparison images. Older checks are history.
+- Start with the [current handoff](output/check.md) and its comparison images. The [review history](output/review-history.md) preserves older builds. Use the [reference index](references/README.md) to find comparisons.
 - Design and rights — [characters](../../_shared/characters.md), [design](../../_shared/design.md), [credits](../../_shared/credits.md).
 - For implementation — `../../_shared/contract.ts`, `../../_shared/data/muscles.json`, `../../_shared/body/BodyViewer.js`, `../../_shared/body/BodyViewer.d.ts`.
 - For the character picker — `../../app/src/features/explore/BodyTab.tsx`, `../../app/src/features/explore/BodyTab.css` and `../../app/src/lib/bodyChoice.ts`.
@@ -39,7 +39,7 @@ Preserve the carved headband and curls. Check both profiles and the chin, throat
 - Use the person icon to switch characters with a muscle selected. Check that the highlight follows the new pose, the checkmark moves to the chosen name and the choice survives a reload.
 - Test the red on the Body tab for each statue. Take screenshots there. **Review** hides the red while you inspect the statue. Rotate, move, pinch or use the zoom buttons up to 10×. Draw in color. Tap a marked angle to return to it and save each PNG before reloading. Attach the images manually.
 - [Publish and verify the review build](../../app/README.md#publish-an-iphone-review-build) before giving Ben the [no-login iPhone link](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) and matched views. Keep the live release separate and avoid workspace portal links.
-- Record what changed and what remains at the top of `output/check.md`. Keep the first line `fail: <why>` while review is open. Update the [status table](../../_shared/characters.md) only for confirmed changes. Passing tests alone never finalizes a statue. Wait for Ben before moving on.
+- Keep `output/check.md` short. Preserve the previous review in `output/review-history.md` before updating the handoff. Keep the first line `fail: <why>` while review is open. Update the [status table](../../_shared/characters.md) only for confirmed changes. Passing tests alone never finalizes a statue. Wait for Ben before moving on.
 
 ## Mesh format
 

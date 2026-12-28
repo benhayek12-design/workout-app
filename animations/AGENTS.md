@@ -4,6 +4,8 @@ Turns the workout app's statues into short looping exercise videos. Each exercis
 
 Ben decided: each video plays from one fixed angle. The user never rotates it. So the app plays a plain video and needs no new 3D viewer.
 
+Use the [69-exercise catalog](../exercise-cards/shared/exercises.csv) and [handoff rules](../CONTEXT.md#exercise-catalog). The [app](../stages/02_exercise-cards/CONTEXT.md) uses each slug as the exercise ID. A scheduled exercise may still need app data, a form sheet or approval. Check these before briefing.
+
 ## Where things live
 
 | Folder | What it holds |
@@ -24,7 +26,7 @@ Ben decided: each video plays from one fixed angle. The user never rotates it. S
 | asked to start or continue | run `python -I _tools/status.py`, then the lowest open stage | that stage's Check |
 | starting an exercise | [exercise-cards stage 5](../exercise-cards/stages/05-animations/CONTEXT.md), then [02_brief](stages/02_brief/CONTEXT.md) | Ben's look at the brief |
 | Ben approved a brief | [03_animate](stages/03_animate/CONTEXT.md) | Ben's look at `preview.png` |
-| Ben approved a preview | [04_render](stages/04_render/CONTEXT.md) | Ben's look at the MP4 |
+| Ben approved a preview and the form check passed | [04_render](stages/04_render/CONTEXT.md) | Ben's look at the MP4 |
 | Ben approved a clip | [05_add-to-app](stages/05_add-to-app/CONTEXT.md) | the script's result |
 | asked for status | run `python -I _tools/status.py` | report what it prints |
 

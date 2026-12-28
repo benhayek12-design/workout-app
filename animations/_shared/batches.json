@@ -1,7 +1,7 @@
 {
-  "about": "Every exercise ID in the app, easiest first. Finish a batch before the next one.",
+  "about": "Every exercise slug in the exercise-card catalog, easiest first. Finish a batch before the next one.",
   "batches": [
-    { "name": "1 Standing", "exercises": ["hammer-curl", "cross-body-hammer-curl", "barbell-curl", "reverse-curl", "lateral-raise", "overhead-extension", "dumbbell-shrug", "barbell-shrug", "goblet-squat", "barbell-squat", "front-squat", "romanian-deadlift", "barbell-romanian-deadlift", "dumbbell-deadlift", "barbell-deadlift", "barbell-row", "dumbbell-reverse-fly", "standing-hip-abduction", "single-leg-calf-raise", "tibialis-raise", "dumbbell-clean-and-press"] },
+    { "name": "1 Standing", "exercises": ["hammer-curl", "cross-body-hammer-curl", "barbell-curl", "reverse-curl", "lateral-raise", "overhead-extension", "dumbbell-shrug", "barbell-shrug", "goblet-squat", "barbell-squat", "front-squat", "romanian-deadlift", "barbell-romanian-deadlift", "straight-leg-deadlift", "dumbbell-deadlift", "barbell-deadlift", "barbell-row", "dumbbell-reverse-fly", "standing-hip-abduction", "single-leg-calf-raise", "tibialis-raise", "dumbbell-clean-and-press"] },
     { "name": "2 Cable", "exercises": ["rope-pushdown", "cable-curl", "cable-lateral-raise", "face-pull", "cable-fly", "cable-row", "cable-glute-kickback", "cable-crunch"] },
     { "name": "3 Bench and floor", "exercises": ["dumbbell-bench-press", "barbell-bench-press", "close-grip-bench-press", "incline-dumbbell-press", "shoulder-press", "incline-curl", "lying-triceps-extension", "wrist-curl", "reverse-wrist-curl", "single-arm-dumbbell-row", "hip-thrust", "barbell-hip-thrust", "push-up", "plank", "bicycle-crunch", "russian-twist", "neck-hold"] },
     { "name": "4 Pull-up bar and dips", "exercises": ["pull-up", "chin-up", "hanging-leg-raise", "dips"] },

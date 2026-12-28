@@ -1,8 +1,8 @@
 # The four characters
 
-Every exercise gets one clip per character: 68 exercises x 4 characters = 272 clips. The list is `bodies` in [settings.json](settings.json). `body` is the main one. Pose each exercise on it first.
+Every exercise gets one clip per character: 69 exercises x 4 characters = 276 clips. The list is `bodies` in [settings.json](settings.json). `body` is the main one. Pose each exercise on it first.
 
-**Finish all four character models before the first batch of renders.** The poses carry over to a new model. The videos do not. Changing one character later means rendering its 68 clips again.
+**Finish all four character models before the first batch of renders.** The poses carry over to a new model. The videos do not. Changing one character later means rendering its 69 clips again.
 
 ## What a new model needs
 

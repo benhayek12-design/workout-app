@@ -8,6 +8,8 @@ Every path is written from this folder, `exercise-cards/`. Run every command fro
 
 **The main rule:** never read a whole book. Work on one exercise at a time, and read only its pages.
 
+See the [three ICMs](../CONTEXT.md). This workspace owns the 69-exercise catalog and the words and form for each slug. The [app team](../stages/02_exercise-cards/CONTEXT.md) builds the interface. The [animation team](../animations/CONTEXT.md) turns checked form sheets into clips.
+
 ## Folder map
 
 | Folder or file | What it holds |
@@ -38,7 +40,9 @@ Every path is written from this folder, `exercise-cards/`. Run every command fro
 | `check` | Do `stages/04-check/CONTEXT.md`. |
 | `animation 1` | Do `stages/05-animations/CONTEXT.md` for that exercise. |
 | `send to app` | Run `python tools/send_to_app.py {number}` for each approved card. Only when Ben asks. |
-| `status` | Run `python tools/check_cards.py` and `python tools/check_forms.py`. Then show the summaries. Both scripts also update the Exercises tab in `../progress.html`. |
+| `status` | Run `python -B tools/status.py`. Report progress, gaps and pending reviews without changing files. |
+| `refresh tracker` | Run `python tools/make_tracker.py` to regenerate the HTML section and JSON from current files. |
+| `check and refresh` | Run `python tools/check_cards.py` then `python tools/check_forms.py`. The first can grant or revoke automatic card approvals. Both rewrite reports and the tracker. |
 
 ## Always
 

@@ -70,8 +70,10 @@ def main():
     read = lambda name: json.loads((DATA / name).read_text(encoding="utf-8"))
     entry = next((e for e in read("exercises.json") if e["id"] == ex), None)
     if not entry:
-        sys.exit(f"'{ex}' is not an exercise ID in the app.")
-    tips = read("form-tips.json")[ex]
+        sys.exit(f"No app entry for {ex}. Check the catalog handoff in ../CONTEXT.md before briefing.")
+    tips = read("form-tips.json").get(ex)
+    if not tips:
+        sys.exit(f"No app tips for {ex}. Check the catalog handoff in ../CONTEXT.md before briefing.")
     out = ROOT / "stages/02_brief/output" / f"{ex}.md"
     if "--refresh" in sys.argv:
         if not out.exists():

@@ -11,13 +11,13 @@ import re
 
 from check_cards import check_card
 from check_forms import check as check_form_sheet, details
-from common import (ANIMATIONS, APP_COPY, APP_DATA, CARDS, MOTION, NOTES, PAGE_MAP, ROOT, books, exercises, open_questions, read_csv,
-                    section, split_card)
+from common import (ANIMATIONS, APP_DATA, CARDS, MOTION, NOTES, PAGE_MAP, ROOT, books, exercises, open_questions, read_csv,
+                    approved_bodies, character_ids, section, split_card)
 from record_review import fingerprint, review
 
 PROGRESS = ROOT.parent / "progress.html"
 START, END = "<!-- exercises:start -->", "<!-- exercises:end -->"
-BODIES = ["muscle", "david", "female", "gym_girl"]
+BODIES = character_ids()
 # A step is: done, you (Ben), check (needs an AI check), fix (needs a correction), part, or todo.
 
 
@@ -48,16 +48,32 @@ def pages_step(rows):
     return cell("part", "Pages found by script. Checked when the notes are written")
 
 
+def film_step(folder):
+    films = [b for b in BODIES if (folder / f"{b}.mp4").exists()]
+    if not films:
+        return cell("todo", "Not filmed")
+    if len(films) < len(BODIES):
+        return cell("part", f"{len(films)} of {len(BODIES)} videos")
+    if any(read(folder / f"check-{b}.md").partition("\n")[0].strip() != "pass" for b in films):
+        return cell("part", "Video checks are incomplete")
+    remaining = set(films) - approved_bodies(folder)
+    if remaining:
+        return cell("you", "Review videos for " + ", ".join(sorted(remaining)))
+    return cell("done", "You approved the videos")
+
+
 def pose_step(slug, form_done):
     stages = ANIMATIONS / "stages"
     brief, work = read(stages / "02_brief/output" / f"{slug}.md"), stages / "03_animate/output" / slug
     if (work / "motion.json").exists():
         if not form_done:
             return cell("part", "A pose exists, but it is not compared with the books")
+        if "status: approved" not in brief or read(work / "form-check.md").partition("\n")[0].strip() != "pass":
+            return cell("part", "Needs an approved brief and a passing form check")
         state = checked(slug, "pose")
         if state["s"] != "done":
             return state
-        return cell("done", "You approved the pose") if (work / "approved.md").exists() else cell("you", "Look at the pose")
+        return cell("done", "You approved the pose") if approved_bodies(work) == set(BODIES) else cell("you", "Review the remaining poses")
     if not brief:
         return cell("todo", "Not started")
     if not form_done:
@@ -65,14 +81,15 @@ def pose_step(slug, form_done):
     return cell("part", "Ready to pose") if "status: approved" in brief else cell("you", "Look at the plan for the pose")
 
 
-def app_step(slug, card, clips):
-    """Compare the card with the words that the app has now."""
-    tips, exs = (json.loads(read(APP_DATA / n)) for n in ("form-tips.json", "exercises.json"))
-    now = next((e for e in exs if e["id"] == slug), {})
+def app_step(card, clips, now, tips):
+    """Track exported text and installed clips separately from approval."""
+    if not now or not tips:
+        return cell("todo", "Pending app data or tips")
     body = split_card(card)[1]
     line = lambda t: " ".join(t.split())
     steps = [line(x) for x in re.findall(r"^\d\. (.+)$", section(body, "Steps"), re.M)]
-    words = bool(card) and tips.get(slug, {}).get("steps") == steps and now.get("description") == line(section(body, "Description"))
+    words = (bool(card) and tips.get("steps") == steps and tips.get("mistake") == line(section(body, "Mistake"))
+             and now.get("description") == line(section(body, "Description")))
     if words and clips == len(BODIES):
         return cell("done", "Words and videos are in the app")
     if words or clips:
@@ -80,7 +97,10 @@ def app_step(slug, card, clips):
     return cell("todo", "Not sent")
 
 
-def main():
+def collect():
+    """Build the exercise list in memory. No writes or approval changes."""
+    entries = {e["id"]: e for e in json.loads(read(APP_DATA / "exercises.json"))}
+    tips = json.loads(read(APP_DATA / "form-tips.json"))
     codes, wanted, out = [b["code"] for b in books()], details(), []
     page_map = read_csv(PAGE_MAP) if PAGE_MAP.exists() else []
     app = ROOT.parent / "app/public"
@@ -88,7 +108,6 @@ def main():
         slug = e["slug"]
         note, card, form = (read(d / f"{slug}.md") for d in (NOTES, CARDS, MOTION))
         problems, status = check_card(e, codes) if card else ([], "")
-        form_problems = check_form_sheet(e, codes, wanted.get(slug, []))[0] if form else []
         rows = [r for r in page_map if r["id"] == e["id"]]
         s = {"pages": pages_step(rows)}
         s["notes"] = checked(slug, "notes") if note else cell("todo", "Not written")
@@ -99,13 +118,19 @@ def main():
             s["approve"] = cell("you", "It has a question for you")
         else:
             s["approve"] = cell("todo", "Waits for the AI checks" if card else "No card yet")
-        s["form"] = checked(slug, "form", form_problems) if form else cell("todo", "Not written")
+        if form:
+            form_problems, form_state = check_form_sheet(e, codes, wanted.get(slug, []))
+            s["form"] = checked(slug, "form", form_problems)
+            if not form_problems and form_state != "ready":
+                s["form"] = cell("part", "Form sheet is still a draft")
+        else:
+            form_problems = []
+            s["form"] = cell("todo", "Not written")
         s["pose"] = pose_step(slug, s["form"]["s"] == "done")
-        films = [b for b in BODIES if (ANIMATIONS / f"stages/04_render/output/{slug}/{b}.mp4").exists()]
-        watched = (ANIMATIONS / f"stages/04_render/output/{slug}/approved.md").exists()
-        s["film"] = (cell("todo", "Not filmed") if not films else cell("part", f"{len(films)} of {len(BODIES)} videos") if len(films) < len(BODIES)
-                     else cell("done", "You approved the videos") if watched else cell("you", "Watch the 4 videos"))
-        s["app"] = app_step(slug, card, sum((app / f"clips/{b}/{slug}.mp4").exists() for b in BODIES))
+        s["film"] = film_step(ANIMATIONS / "stages/04_render/output" / slug)
+        entry = entries.get(slug, {})
+        clips = sum((app / f"clips/{b}/{slug}.mp4").exists() for b in BODIES)
+        s["app"] = app_step(card, clips, entry, tips.get(slug))
         questions = open_questions(note)
         reviews = {}
         for step in ("notes", "card", "form", "pose"):
@@ -124,9 +149,14 @@ def main():
             "card": card and {"text": section(body, "Description"), "steps": re.findall(r"^\d\. (.+)$", section(body, "Steps"), re.M),
                               "mistake": section(body, "Mistake"), "sources": section(body, "Sources")},
             "pages": [[r["book"], r["pages"]] for r in rows if r["pages"].strip()],
-            "pictures": [f"app/public/pictures/{slug}-{w}.webp" for w in ("start", "end") if (app / f"pictures/{slug}-{w}.webp").exists()],
+            "pictures": [f"app/public/{pic}" for pic in entry.get("pictures", []) if (app / pic).is_file()],
             "shots": [{"src": p.relative_to(ROOT.parent).as_posix(), "draft": "/examples/" in p.as_posix(),
                        "who": p.stem.replace("preview", "").strip("-").replace("_", " ") or "muscle"} for p in shots]})
+    return out
+
+
+def main():
+    out = collect()
     data = {"made": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "books": {b["code"]: [b["title"], b["file"]] for b in books()}, "list": out}
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     (ROOT / "tracker.json").write_text(text + "\n", encoding="utf-8", newline="\n")

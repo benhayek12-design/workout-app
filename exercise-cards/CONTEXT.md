@@ -1,6 +1,8 @@
 # The 5 stages
 
-Do the stages in order. Each stage reads the files from the stage before it.
+[Project map](../CONTEXT.md) · [Instructions](AGENTS.md) · [69-exercise catalog](shared/exercises.csv) · [Progress](../progress.html#exercises)
+
+Follow these stages per exercise. Match each CSV slug to the app ID and the animation folder name. Run `python -B tools/status.py` here before resuming. It reports current files without changing approvals.
 
 | Stage | Job | Who does it | Result |
 |---|---|---|---|
@@ -18,9 +20,14 @@ Do the stages in order. Each stage reads the files from the stage before it.
 4. A batch of cards is done: do stage 4.
 5. A card is approved: do stage 5 for it. This is the last stage.
 
-## Do these 5 first
+## Pilot history and next handoff
 
-Do exercises 17, 24, 32, 52 and 67. Then stop, so that Ben can change the template.
+The template pilot for exercises 17, 24, 32, 52 and 67 is complete. Continue with missing work.
 The first 4 are common. Number 67 (Tibialis raise) tests what happens when the books do not help much.
 
-For stage 5, start with number 1 (Incline dumbbell curl). It tests the pinky twist, and the animations folder already has a draft pose for it.
+For stage 5, start with number 1 (Incline dumbbell curl). It tests the pinky twist, and [a brief](../animations/stages/02_brief/output/incline-curl.md) already exists. The sample pose is in `examples/`. Hammer curl has visual approval but still needs a checked form sheet.
+
+A pass on the files checked does not prove that all 69 are done. Card approval opens two separate paths.
+
+- **Text for App 02.** Only on Ben’s request, export a card to an existing app entry. For a missing entry use the [app data handoff](../CONTEXT.md#exercise-catalog).
+- **Movement for Animation 02.** Finish the [form sheet](stages/05-animations/CONTEXT.md) and its independent review. Continue with the [brief](../animations/stages/02_brief/CONTEXT.md). Ben approves the brief, pose and video separately.

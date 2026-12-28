@@ -5,9 +5,12 @@
 - No other library unless a stage needs it. Say why in the check notes.
 - Host on GitHub Pages from a public repository. Set Vite's `base` to the repository name. Load pictures with `import.meta.env.BASE_URL`.
 
+The folder map below includes planned components. See the [current handoff](../stages/01_body-tab/output/check.md) and [project map](../CONTEXT.md) for implementation status.
+
 ```
 app/
   public/pictures/       already here
+  public/clips/          approved animation clips, posters and clips.json when available
   public/icons/          Home Screen icon
   src/
     types.ts             copy of _shared/contract.ts

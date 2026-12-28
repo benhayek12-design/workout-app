@@ -37,4 +37,4 @@ Do NOT load: other exercises' output, the scripts, or `motion-sources.md` unless
 - `motion.json`, `preview.png`, one `preview-<body>.png` for each other character, `form-check.md` -> `output/<exercise-id>/`
 
 ## Check
-`check_form.py` says `pass`. Then Ben looks at the previews next to the app's two pictures. When he says yes, write `approved.md` in the same folder with one line that names the characters he approved: `approved: muscle female, <date>`. If `motion.json` changes later, delete `approved.md`, because Ben must look again.
+`check_form.py` says `pass`. Get an independent [pose check](../../../exercise-cards/stages/04-check/ai-check.md). Then Ben looks at all four previews alongside the available app pictures. When he says yes, write `approved.md` in the same folder with one line that names the characters he approved: `approved: muscle female, <date>`. If `motion.json` changes later, preserve the old approval with its revision in review history and request a new approval for the changed pose.

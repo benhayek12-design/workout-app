@@ -21,7 +21,7 @@ Do this stage only when the card has `status: approved`.
 2. If the notes do not describe a position, go back to stage 2. Do not guess. If no book shows it, write `not shown` and give the closest source.
 3. If the book form is different from the `form` in `shared/exercises.csv`, stop and ask Ben. The percentages are for the form in that file.
 4. Set `status: ready`. Run `python tools/check_forms.py`. Correct the problems it finds. Then get an AI check for the `form` step (`stages/04-check/ai-check.md`).
-5. Go to `../animations/`. Run `python -I _tools/brief.py {slug}`. If the brief already exists, add `--refresh`.
+5. Confirm that the independent form review passed and the slug has app data and tips. For missing entries follow the [catalog handoff](../../../CONTEXT.md#exercise-catalog). Go to `../animations/`. Run `python -I _tools/brief.py {slug}`. If the brief already exists, add `--refresh`.
 6. Follow `../animations/stages/02_brief/CONTEXT.md`, then `03_animate`. In stage 03, `check_form.py` compares each character with this sheet. The AI that posed it does not judge it: get an AI check for the `pose` step before Ben looks.
 7. If the previews do not match, change `motion.json` in `../animations/`. Do not change the sheet to match a wrong picture.
 

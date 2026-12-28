@@ -1,6 +1,36 @@
 # Workout app - the pipeline
 
-The flow in one line: body, then cards and scoring, then the plan, then extras, then offline use.
+## How the three ICMs work together
+
+| Workspace | Owns | Hands off |
+|---|---|---|
+| [App](AGENTS.md) | The six stages below, `_shared/` and `app/` | Four characters and the app data used by the other two workspaces |
+| [Exercise cards](exercise-cards/CONTEXT.md) | Index → notes → cards → independent checks → form sheets | Approved text for App 02 when Ben requests it, and a checked form sheet for Animation 02 |
+| [Animations](animations/CONTEXT.md) | Rigs → briefs → poses → renders → installation | Checked and approved clips for App 02 and the offline rules for App 06 |
+
+Use the full stage name. Cards 02 means research notes. Animation 02 means a movement brief. App 02 means the exercise interface. Research and animation preparation can continue while App 01 is open.
+
+## Exercise catalog
+
+[exercises.csv](exercise-cards/shared/exercises.csv) defines the 69 exercises in scope. Match its `slug` to the exercise `id` in [app data](_shared/data/exercises.json), the [animation batches](animations/_shared/batches.json) and each exercise’s output files. Keep the CSV numbers stable. Use the [character IDs](_shared/contract.ts) for the four variations.
+
+Exercise 69 is Straight-leg deadlift (`straight-leg-deadlift`), distinct from the two Romanian deadlifts. It belongs to the standing batch. The initial app data covers the first 68 exercises. Use the read-only status command below for the current difference. Until 69 has reviewed text, confirmed app data and media, report it as pending integration. Do not invent tips, pictures, source IDs or approvals to fill a gap.
+
+1. **Content.** Complete [Cards 04](exercise-cards/stages/04-check/CONTEXT.md) for the exercise. Use [Cards 05](exercise-cards/stages/05-animations/CONTEXT.md) for its form sheet and independent review.
+2. **App data.** Check the slug in `_shared/data/`. For a new entry, reconcile the CSV with the [contract](_shared/contract.ts), percentages, attribution, pictures and approved tips. Ben decides which percentages enter the app. The card export updates existing entries only and requires his request. Keep copies in `app/src/` synchronized and run the app data and copy checks.
+3. **Animation.** With the form sheet and app entry ready, refresh the brief. Ben reviews the brief, previews and videos separately. Check the form and independent pose review before rendering. Install approved character clips using [Animation 05](animations/stages/05_add-to-app/CONTEXT.md).
+4. **Interface.** App 02 can use pictures while clips are pending. Follow [playback and fallback rules](animations/_shared/app-card.md). App 06 handles offline use. Verify all 69 IDs before closing App 02.
+
+## Progress and reports
+
+From the root, run `python -B exercise-cards/tools/status.py` for a read-only summary. It compares the three workspaces with the saved tracker. For tracker tests run `python -B exercise-cards/tools/test_tracker.py`. For batch detail run `python -I _tools/status.py` from `animations/`.
+
+- The [dashboard](progress.html) reads [tracker.json](exercise-cards/tracker.json). Its exercise layout comes from [tracker-template.html](exercise-cards/tools/tracker-template.html). Edit that template for the generated section. Make other dashboard edits in the root HTML.
+- From `exercise-cards/`, `python tools/make_tracker.py` refreshes both tracker files. `check_cards.py` also changes automatic approvals and rewrites reports. `check_forms.py` rewrites the form report and tracker. Use those commands for updates only. Keep source files, reviews and their reports together in Git.
+- [GitHub Pages](https://benhayek12-design.github.io/workout-app/progress.html#overview) serves `app/public/progress.html` on `main`. It can fetch newer reports from the working branch. A working-branch push can update the visible counts. Publishing a new HTML release needs Ben’s separate approval.
+- A card or form validation pass describes the files checked. Track coverage separately. A visual pose approval alone cannot establish form accuracy. Only the app uses the six stage records as release checkpoints.
+
+## App stages
 
 | Stage | Job | Needs |
 |---|---|---|
@@ -11,9 +41,9 @@ The flow in one line: body, then cards and scoring, then the plan, then extras, 
 | [05_custom-plans](stages/05_custom-plans/CONTEXT.md) | edit plans, swap, build your own | 04 |
 | [06_history-and-offline](stages/06_history-and-offline/CONTEXT.md) | past weeks, backup, offline use | 05 |
 
-The [Body tab](https://benhayek12-design.github.io/workout-app/) is published from `main`. Stage 01 stays open for Ben’s iPhone review. The [character picker](stages/01_body-tab/references/character-picker.png) opens from the bottom-left person icon. The working build lists David, Hercules, Female and Gym Girl. Use the [latest review](stages/01_body-tab/output/check.md) and [character guide](stages/01_body-tab/characters.md) for follow-up work.
+The [Body tab](https://benhayek12-design.github.io/workout-app/) is published from `main`. Stage 01 stays open for final character names and Ben’s iPhone review. The [character picker](stages/01_body-tab/references/character-picker.png) opens from the bottom-left person icon. The working build lists David, Hercules, Skinny Strong Girl and Muscular Female. Use the [latest review](stages/01_body-tab/output/check.md) and [character guide](stages/01_body-tab/characters.md) for follow-up work.
 
-For every stage, [update and verify the iPhone review build](app/README.md#publish-an-iphone-review-build) before sending Ben the [review link](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/). It opens without sign-in. Avoid temporary workspace portals. Publishing to GitHub Pages still needs Ben’s explicit approval.
+For every app stage, [update and verify the iPhone review build](app/README.md#publish-an-iphone-review-build) before sending Ben the [review link](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/). It opens without sign-in. Avoid temporary workspace portals. Publishing to GitHub Pages still needs Ben’s explicit approval.
 
 All six stages use [the four characters and shared muscle rules](_shared/characters.md). The [28 muscle IDs](_shared/data/muscles.json) stay the same across taps, exercise cards, scoring, plans, history and offline use.
 
@@ -22,6 +52,6 @@ Stages 02 and 03 can run at the same time with two different AIs. They touch dif
 Factory (stable): `_shared/`
 Product: the code in `app/`, plus `output/check.md` in each stage.
 
-This breaks one ICM rule on purpose. Normally each stage writes to its own `output/`. Here all stages build one app, so code goes to `app/` and `output/` holds only the check result.
+This breaks one ICM rule on purpose. Normally each stage writes to its own `output/`. Here all stages build one app, so code goes to `app/` and `output/` holds the check result and its review history.
 
-A stage is complete when its `output/check.md` starts with `pass`.
+An app stage is complete when its `output/check.md` starts with `pass`.

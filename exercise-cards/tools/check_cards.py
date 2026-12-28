@@ -2,6 +2,7 @@
 """Stage 4. Check every card, and collect the questions for the trainer.
 
 Run from the workspace folder:  python tools/check_cards.py
+Applies automatic approvals before validation. For read-only status run python -B tools/status.py.
 Writes check.md, questions.md, progress.md and numbers.md to stages/04-check/output/.
 """
 import json
@@ -106,7 +107,7 @@ def main():
                 state = "card needs a fix"
                 fails.append(f"## {e['id']}. {e['name']}\n\n" + "\n".join(f"- {p}" for p in problems) + "\n")
             else:
-                state = "approved" if status == "approved" else "card ready for you to read"
+                state = "approved" if status == "approved" else "draft awaiting review"
                 done["approved"] += status == "approved"
         table.append(f"| {e['id']} | {e['name']} | {e['main'].rsplit(' ', 1)[0]} | {state} |")
     known = {e["slug"] for e in exs}

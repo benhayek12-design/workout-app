@@ -1,5 +1,6 @@
 """Shared helpers for the tools in this folder."""
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -22,6 +23,22 @@ try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
     pass
+
+
+def character_ids():
+    settings = ANIMATIONS / "_shared/settings.json"
+    return json.loads(settings.read_text(encoding="utf-8-sig"))["bodies"]
+
+
+def approved_bodies(folder):
+    """Only the named characters on the approval record's first line count."""
+    path = folder / "approved.md"
+    if not path.is_file():
+        return set()
+    line = path.read_text(encoding="utf-8-sig").partition("\n")[0]
+    if not line.startswith("approved:"):
+        return set()
+    return set(character_ids()).intersection(re.split(r"[\s,:]+", line))
 
 
 def read_csv(path):

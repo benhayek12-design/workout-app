@@ -2,7 +2,7 @@ pass
 
 # Form check
 
-Form sheets ready: 0 of 68.
+Form sheets ready: 0 of 69. Validation covers existing sheets only.
 
 No problems found.
 
@@ -78,3 +78,4 @@ No problems found.
 | 66 | Seated calf raise | to do | no brief yet |
 | 67 | Tibialis raise | to do | no brief yet |
 | 68 | Heel-to-toe walk | to do | no brief yet |
+| 69 | Straight-leg deadlift | to do | no brief yet |

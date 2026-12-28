@@ -1,5 +1,11 @@
 # Exercise animations - the pipeline
 
+[Project map](../CONTEXT.md) · [Animation instructions](AGENTS.md) · [Card form sheets](../exercise-cards/stages/05-animations/CONTEXT.md) · [App playback](../stages/02_exercise-cards/CONTEXT.md)
+
+Plan 69 exercises across four characters, or 276 final clips. [Batches](_shared/batches.json) use the slugs in the [exercise catalog](../exercise-cards/shared/exercises.csv). A batch entry reserves work. A missing app ID or tips entry is pending integration. Resolve that gap before creating the brief.
+
+Use approved cards and independently checked form sheets. A visual approval can predate the form sheet, as with Hammer curl. Confirm the current form check and pose review before rendering. Only install videos for the characters that passed their checks and received Ben’s approval. App 02 uses the [clip manifest](_shared/app-card.md), and App 06 owns offline behavior.
+
 The flow in one line: put bones in each character once, then for each exercise take the form from the books, write it down, pose it once, film it four times and add it to the app.
 
 | Stage | Job | Runs | Who checks |

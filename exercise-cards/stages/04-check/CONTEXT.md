@@ -18,7 +18,7 @@ One job: check all the cards, and give Ben a short list of decisions.
 5. When Ben decides, change `shared/exercises.csv`. Write the decision under the question in the notes file too, as `  - Ben decided (date): ...`. Then the question closes.
 6. Run the script again. It lists the cards that still have the old numbers. Correct them.
 
-The script makes all 4 output files again each time. Do not write decisions in them.
+The script applies the [automatic approval rules](../../AGENTS.md) and makes all 4 output files again each time. For status only, run `python -B tools/status.py` from `exercise-cards/`. Do not write decisions in them.
 
 ## Outputs
 
@@ -28,7 +28,7 @@ The script makes all 4 output files again each time. Do not write decisions in t
 | `{slug}.{step}.json` | `stages/04-check/reviews/` | the result of each AI check |
 | `check.md` | `stages/04-check/output/` | `pass` or `fail`, and each problem |
 | `questions.md` | `stages/04-check/output/` | where the books and our list disagree |
-| `progress.md` | `stages/04-check/output/` | the state of all 68 exercises |
+| `progress.md` | `stages/04-check/output/` | the state of all 69 exercises |
 | `numbers.md` | `stages/04-check/output/` | percentages that are different in the app |
 
 ## Checkpoint
@@ -44,3 +44,5 @@ The script makes all 4 output files again each time. Do not write decisions in t
 |---|---|
 | AI check | every notes file and card in the batch has a `pass`, or an `ask` that Ben can answer |
 | Cards | the first line of `check.md` is `pass` |
+
+A passing check applies to submitted cards. Count approvals and missing work separately. Continue approved cards to [form sheets](../05-animations/CONTEXT.md).

@@ -28,7 +28,7 @@ Keep the following groups distinct throughout the app.
 | Outer quads | `outer_quads` | None. It copies Quads and shows the Quads exercises |
 | Ankles and feet | `ankles_feet` | Heel-to-toe walk |
 
-There are 68 exercises, 132 pictures and four ready-made plans. Each plan covers all 28 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
+The [project catalog](../CONTEXT.md#exercise-catalog) covers 69 exercises. The app currently has 132 pictures and four ready-made plans. Each plan covers all 28 groups in both modes. Exercise data determines each muscle’s contribution. The statue controls only how that contribution is displayed.
 
 Each statue has its own red regions. Hands, kneecaps, the base and the middle of the shorts stay neutral. Hip flexors is a slanted area on the front outer side of each hip. Outer hips and glutes can be selected on the sides and back of the shorts. On David and Hercules, the oblique highlights follow the waist below the ribs. Keep the finger-shaped areas on the ribs in Serratus anterior. Tapping uses the visible surface and the same group weights as the red overlay. Use the shared viewer for exercise cards, plan previews, weekly totals and history.
 

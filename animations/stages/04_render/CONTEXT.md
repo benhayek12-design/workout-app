@@ -10,7 +10,7 @@ Do NOT load: the brief, or any motion rules. The movement is settled. If it look
 
 ## Process
 1. If `../03_animate/output/<exercise-id>/approved.md` is missing, stop and say so. Also stop if `form-check.md` in that folder does not start with `pass`, unless Ben says to film without the books. A form that changes later means filming all four characters again.
-2. Run `python _tools/render_clip.py <exercise-id> --body all`. Without a graphics card, allow about 10 minutes per character. To do one character, use `--body female`.
+2. Confirm the independent [pose review](../../../exercise-cards/stages/04-check/ai-check.md) is current and `approved.md` names every character being rendered. Run `python _tools/render_clip.py <exercise-id> --body all`. Without a graphics card, allow about 10 minutes per character. To do one character, use `--body female`.
 3. Run `python -I _tools/check_clip.py <exercise-id> --body all`.
 4. If the check fails on size, raise `crf` in the settings by 2 and render again. Report any other failure.
 5. Send Ben the MP4s.

@@ -12,6 +12,10 @@ The final Body experience uses one full-body view without zoom. During Stage 01 
 
 Use `claude/amazing-darwin-zn55hn` for further changes. Run `npm ci`, `npm test` and `npm run build` in `app/` before publishing.
 
+## Where app content comes from
+
+Use the [project map](../CONTEXT.md) on the working branch to trace the 69 exercise IDs from [card production](../exercise-cards/CONTEXT.md) to [animation](../animations/CONTEXT.md). Use [the playback rules](../animations/_shared/app-card.md) in the exercise interface. Source data lives in `../_shared/`. The app copy tests guard the matching files in `src/`.
+
 ## Publish an iPhone review build
 
 Use the existing **Workout · iPhone Review** Site (`workout-review-ben12`). Ben approved public access for anyone with the link. The Site hosts a snapshot and does not follow GitHub pushes automatically.
