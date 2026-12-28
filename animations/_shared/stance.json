@@ -1,0 +1,21 @@
+{
+  "about": "The standard stance. Every character is stood like this before any pose, so one motion.json fits all of them. Do not change it: every pose is measured from here.",
+  "Hips": [0, 0.9, 0.0],
+  "Spine": [0, 1.0, 0.0],
+  "Spine1": [0, 1.11, 0.0],
+  "Spine2": [0, 1.23, -0.01],
+  "Neck": [0, 1.43, -0.02],
+  "Head": [0, 1.52, 0.0],
+  "HeadTop": [0, 1.71, 0.02],
+  "LeftShoulder": [0.04, 1.38, 0.0],
+  "LeftArm": [0.185, 1.335, -0.02],
+  "LeftForeArm": [0.272, 1.055, -0.015],
+  "LeftHand": [0.3, 0.815, 0.02],
+  "LeftFingers": [0.285, 0.745, 0.035],
+  "LeftFingersEnd": [0.255, 0.665, 0.045],
+  "LeftUpLeg": [0.1, 0.85, 0.0],
+  "LeftLeg": [0.145, 0.45, 0.01],
+  "LeftFoot": [0.165, 0.085, -0.04],
+  "LeftToeBase": [0.205, 0.025, 0.08],
+  "LeftToeEnd": [0.225, 0.015, 0.16]
+}

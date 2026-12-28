@@ -1,0 +1,9 @@
+{
+  "camera": { "azimuth": 60 },
+  "plant": "feet",
+  "equipment": [{ "type": "cable", "from": [0, 2.05, 0.55], "handle": "rope" }],
+  "poses": {
+    "start": { "Spine": [8, 0, 0], "LeftArm": [-12, -28, 0], "LeftForeArm": [-105, 0, 0] },
+    "end": { "Spine": [8, 0, 0], "LeftArm": [-12, -20, 0], "LeftForeArm": [-22, 0, 0] }
+  }
+}

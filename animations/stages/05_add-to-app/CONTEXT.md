@@ -1,0 +1,21 @@
+# 05_add-to-app - put the videos in the app
+
+One job: copy approved clips into the app and keep the clip list right.
+
+## Inputs
+- Working (this run): `../04_render/output/<exercise-id>/approved.md`
+- Reference (every run): `../../_shared/app-card.md`
+
+Do NOT load: anything about posing or rendering.
+
+## Process
+1. Run `python -I _tools/add_to_app.py <exercise-id> --body all`. It refuses a clip that is not checked and approved.
+2. First clip only: give [app-card.md](../../_shared/app-card.md) to whoever builds the app's stage 02, so the exercise card knows how to play it.
+3. Commit on the app's working branch. Ben decides when it goes to `main`.
+
+## Outputs
+- `<exercise-id>.mp4`, `<exercise-id>.webp` -> `../app/public/clips/<body>/`
+- `clips.json`, the list of clips the app has -> `../app/public/clips/`
+
+## Check
+`python -I _tools/status.py` shows the exercise in the app for each character, and `npm run build` passes in `../app/`.

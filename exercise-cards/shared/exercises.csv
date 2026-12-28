@@ -1,0 +1,69 @@
+id,slug,name,equipment,form,main,works_hard,helps,search_terms
+1,incline-curl,Incline dumbbell curl,dumbbells and bench,"Incline bench, palms up",Biceps 100,Brachialis 70,Upper forearms 40; Inner forearms 20,incline dumbbell curl; incline curl; incline biceps curl
+2,cable-curl,Cable curl,cable,"Straight bar, palms up",Biceps 100,Brachialis 70,Upper forearms 40; Inner forearms 20,cable curl; low pulley curl; cable biceps curl
+3,barbell-curl,Barbell curl,barbell,"Straight bar, palms up",Biceps 100,Brachialis 70,Upper forearms 45; Inner forearms 25,barbell curl; barbell biceps curl; standing barbell curl
+4,rope-pushdown,Rope pushdown,cable,"Rope attachment, elbows fixed",Triceps 100,,Inner forearms 15,triceps pushdown; rope pushdown; push down; pushdown
+5,overhead-extension,Overhead extension,dumbbells,"Seated, one dumbbell",Triceps 100,,,overhead triceps extension; seated triceps extension; overhead dumbbell extension; dumbbell triceps extension; overhead extension
+6,close-grip-bench-press,Close-grip bench press,barbell and bench,Hands shoulder-width apart,Triceps 100,Chest 80; Front shoulders 55,,close grip bench press; close grip barbell bench press; narrow grip bench press
+7,lying-triceps-extension,Lying triceps extension,dumbbells and bench,"Dumbbells, upper arms still",Triceps 100,,,lying triceps extension; lying barbell triceps extension; lying dumbbell triceps extension; skull crusher; dumbbell triceps extension
+8,cross-body-hammer-curl,Cross-body hammer curl,dumbbells,"Neutral grip, across torso",Brachialis 100,Biceps 65; Upper forearms 60,Inner forearms 25; Outer forearms 15,cross body hammer curl; cross body curl; hammer curl
+9,reverse-curl,Reverse curl,dumbbells,"Dumbbells, palms down",Upper forearms 100,Brachialis 80; Biceps 55,Outer forearms 35; Inner forearms 20,reverse curl; reverse barbell curl; reverse grip curl
+10,hammer-curl,Hammer curl,dumbbells,"Neutral grip, elbows by sides",Brachialis 100,Biceps 65; Upper forearms 60,Inner forearms 25; Outer forearms 15,hammer curl; dumbbell hammer curl
+11,wrist-curl,Wrist curl,dumbbells and bench,"Palms up, forearms supported",Inner forearms 100,,,wrist curl
+12,farmers-walk,Farmer's walk,dumbbells,"Heavy, equal loads in both hands",Inner forearms 100,Traps 70,Outer forearms 40; Lower back 40; Obliques 35; Abs 30; Outer hips 25; Calves 20,farmer's walk; farmers walk; farmer's carry; farmer carry; loaded carry
+13,reverse-wrist-curl,Reverse wrist curl,dumbbells and bench,"Palms down, forearms supported",Outer forearms 100,,,reverse wrist curl; wrist extension
+14,dumbbell-bench-press,Dumbbell bench press,dumbbells and bench,"Flat bench, moderate elbow angle",Chest 100,Front shoulders 60; Triceps 55,,dumbbell bench press; flat dumbbell bench press; dumbbell press
+15,cable-fly,Cable fly,cable,"Standing, handles at chest height",Chest 100,,Front shoulders 45; Abs 20,cable fly; cable crossover; standing cable fly; cable crossover fly
+16,chest-press,Chest press,machine,"Seated, handles at mid-chest",Chest 100,Triceps 60; Front shoulders 55,,machine chest press; vertical chest press; seated chest press; chest press
+17,barbell-bench-press,Barbell bench press,barbell and bench,"Flat bench, medium grip",Chest 100,Front shoulders 65; Triceps 60,,barbell bench press; flat barbell bench press; bench press
+18,incline-dumbbell-press,Incline dumbbell press,dumbbells and bench,Bench at 30 degrees,Chest 100,Front shoulders 75; Triceps 55,,incline dumbbell bench press; incline dumbbell press
+19,dips,Dips,dip station,"Parallel bars, slight forward lean",Chest 100,Triceps 75; Front shoulders 50,,parallel bar dip; chest dip; triceps dip; dip
+20,push-up,Push-up,no equipment,Hands just outside shoulders,Chest 100,Front shoulders 65; Triceps 60; Serratus anterior 50,Abs 30; Obliques 20,push up; pushup
+21,machine-chest-fly,Machine chest fly,machine,"Seated, elbows slightly bent",Chest 100,,Front shoulders 45,pec deck; machine fly; machine chest fly; pec deck fly
+22,shoulder-press,Seated shoulder press,dumbbells and bench,"Dumbbells, back supported",Front shoulders 100,Side shoulders 80; Triceps 65,Serratus anterior 35; Traps 35,seated dumbbell shoulder press; dumbbell shoulder press; seated shoulder press; shoulder press; seated dumbbell press
+23,dumbbell-clean-and-press,Dumbbell clean and press,dumbbells,"Floor clean, then strict press",Front shoulders 100,Glutes 65; Quads 60; Triceps 60; Traps 55; Lower back 50; Side shoulders 50,Hamstrings 45; Serratus anterior 30,dumbbell clean and press; clean and press; clean and jerk; dumbbell clean
+24,lateral-raise,Lateral raise,dumbbells,"Dumbbells, soft elbows, to shoulder level",Side shoulders 100,,Front shoulders 35; Traps 30; Rear shoulders 20,dumbbell lateral raise; lateral raise; shoulder lateral raise
+25,cable-lateral-raise,Cable lateral raise,cable,"Low cable, arm out to side",Side shoulders 100,,Front shoulders 35; Traps 30; Rear shoulders 20,cable lateral raise; low pulley lateral raise; lateral raise
+26,reverse-pec-deck,Reverse pec deck,machine,"Chest supported, arms at shoulder level",Rear shoulders 100,Mid back 60,,reverse pec deck; pec deck rear delt; rear delt machine; machine rear deltoid fly; reverse machine fly
+27,face-pull,Face pull,cable,"Rope to forehead, rotate hands back",Rear shoulders 100,Mid back 75,Traps 30; Biceps 25; Brachialis 20,face pull
+28,dumbbell-reverse-fly,Dumbbell reverse fly,dumbbells,"Bent over, no chest support",Rear shoulders 100,Mid back 60,Lower back 35; Traps 20,bent over lateral raise; reverse fly; bent over reverse fly; rear lateral raise; rear deltoid raise
+29,dumbbell-shrug,Dumbbell shrug,dumbbells,"Dumbbells, straight upward shrug",Traps 100,,Inner forearms 40; Outer forearms 20,dumbbell shrug; shoulder shrug; shrug
+30,barbell-shrug,Barbell shrug,barbell,"Barbell, straight upward shrug",Traps 100,,Inner forearms 40; Outer forearms 20,barbell shrug; shoulder shrug; shrug
+31,cable-row,Seated cable row,cable,"Upright, close neutral handle",Mid back 100,Lats 80; Biceps 55,Brachialis 45; Rear shoulders 45; Upper forearms 35; Inner forearms 30,seated cable row; low pulley seated row; low pulley row; seated row
+32,barbell-row,Barbell row,barbell,"Bent over, pull toward sternum",Mid back 100,Lats 80; Rear shoulders 60; Lower back 55; Biceps 50,Brachialis 40; Upper forearms 35; Inner forearms 35; Abs 25,bent over row; barbell row; bent over barbell row
+33,pull-up,Pull-up,pull-up bar,"Overhand, shoulder-width grip",Lats 100,Mid back 80; Biceps 65; Brachialis 60,Upper forearms 45; Inner forearms 40; Rear shoulders 30; Abs 25,pull up; pullup
+34,lat-pulldown,Lat pulldown,machine,"Overhand, pull to upper chest",Lats 100,Mid back 60; Biceps 50,Brachialis 45; Upper forearms 35; Inner forearms 30; Rear shoulders 25,lat pulldown; lat pull down; front pulldown
+35,chin-up,Chin-up,pull-up bar,"Underhand, shoulder-width grip",Lats 100,Biceps 80; Mid back 60; Brachialis 55,Upper forearms 40; Inner forearms 40; Abs 25; Rear shoulders 25,chin up; reverse chin up
+36,single-arm-dumbbell-row,Single-arm dumbbell row,dumbbells and bench,"Bench support, elbow toward hip",Lats 100,Mid back 85; Biceps 50,Brachialis 40; Rear shoulders 40; Upper forearms 35; Inner forearms 35; Obliques 25,one arm dumbbell row; single arm dumbbell row; dumbbell row
+37,back-extension,Back extension,machine,"Seated lumbar machine, pelvis fixed",Lower back 100,,,machine back extension; seated back extension; back extension
+38,neck-hold,Side neck hold,no equipment,"Side pressure against hand, no motion",Neck 100,,,lateral neck flexion; neck side flexion; isometric neck; manual neck resistance; neck flexion
+39,cable-crunch,Cable crunch,cable,"Kneeling, curl ribs toward pelvis",Abs 100,,Obliques 40,cable crunch; kneeling cable crunch; high pulley crunch
+40,hanging-leg-raise,Hanging leg raise,pull-up bar,"Straight legs, curl pelvis upward",Abs 100,Hip flexors 75; Obliques 55,Inner forearms 30; Lats 25; Outer forearms 15,hanging leg raise; hanging knee raise; leg raise
+41,plank,Plank,no equipment,"Forearm plank, body straight",Abs 100,Obliques 65,Serratus anterior 30; Glutes 25,front plank; prone plank; plank
+42,russian-twist,Russian twist,no equipment,"Feet planted, rotate torso",Obliques 100,Abs 60,Hip flexors 20,russian twist; seated twist
+43,bicycle-crunch,Bicycle crunch,no equipment,Rotate ribs and alternate legs,Obliques 100,Abs 75; Hip flexors 50,,bicycle crunch; bicycle
+44,hip-thrust,Hip thrust,dumbbells and bench,"Dumbbell across hips, both feet down",Glutes 100,,Hamstrings 40; Inner thighs 25; Outer hips 20,dumbbell hip thrust; hip thrust; glute bridge
+45,barbell-deadlift,Barbell deadlift,barbell,"Conventional floor pull, no straps",Glutes 100,Lower back 80; Hamstrings 75; Quads 50,Inner forearms 45; Traps 45; Inner thighs 40; Lats 35; Abs 30; Obliques 25; Outer forearms 20,barbell deadlift; conventional deadlift; deadlift
+46,dumbbell-deadlift,Dumbbell deadlift,dumbbells,"From floor with knee bend, no straps",Glutes 100,Lower back 80; Hamstrings 75; Quads 50,Inner forearms 45; Traps 45; Inner thighs 35; Abs 30; Lats 25; Obliques 25; Outer forearms 20,dumbbell deadlift; deadlift
+47,barbell-hip-thrust,Barbell hip thrust,barbell and bench,"Barbell across hips, both feet down",Glutes 100,,Hamstrings 40; Inner thighs 25; Outer hips 20,barbell hip thrust; hip thrust; glute bridge
+48,cable-glute-kickback,Cable glute kickback,cable,Slight bend in working knee,Glutes 100,,Hamstrings 35; Outer hips 20,cable glute kickback; glute kickback; cable back kick; cable hip extension; cable kickback
+49,hip-abduction,Hip abduction,machine,"Seated, torso upright",Outer hips 100,,Glutes 35,seated hip abduction; machine hip abduction; hip abduction; seated machine hip abduction
+50,standing-hip-abduction,Standing hip abduction,no equipment,"Standing, leg out to side",Outer hips 100,,Glutes 25; Obliques 20,standing hip abduction; hip abduction
+51,hip-adduction,Hip adduction,machine,"Seated, squeeze inward",Inner thighs 100,,,seated hip adduction; machine hip adduction; machine adduction; hip adduction
+52,barbell-squat,Barbell squat,barbell,"High bar, thighs near parallel",Quads 100,Glutes 75; Inner thighs 50,Lower back 40; Hamstrings 35; Abs 30; Obliques 25,back squat; barbell squat; barbell back squat; squat
+53,leg-press,Leg press,machine,"Feet mid-platform, moderate depth",Quads 100,Glutes 65,Inner thighs 35,leg press; hip sled; angled leg press
+54,split-squat,Bulgarian split squat,dumbbells and bench,"Rear foot elevated, upright torso",Quads 100,Glutes 80,Inner thighs 40; Outer hips 40; Hamstrings 30; Abs 25; Inner forearms 25; Obliques 20,bulgarian split squat; rear foot elevated split squat; single leg squat; split squat
+55,hack-squat,Hack squat,machine,"Machine, feet mid-platform",Quads 100,Glutes 60,Inner thighs 35,hack squat; machine hack squat
+56,front-squat,Front squat,barbell,"Front rack, full comfortable depth",Quads 100,Glutes 60,Inner thighs 40; Abs 35; Lower back 35; Hamstrings 25; Obliques 25,front squat; barbell front squat
+57,goblet-squat,Goblet squat,dumbbells,Dumbbell held at chest height,Quads 100,Glutes 65,Inner thighs 40; Abs 35; Lower back 30; Mid back 30; Hamstrings 25,goblet squat; dumbbell squat
+58,dumbbell-lunge,Dumbbell lunge,dumbbells,"Forward lunge, medium stride",Quads 100,Glutes 80,Outer hips 40; Inner thighs 35; Hamstrings 35; Inner forearms 25; Abs 20; Obliques 20,dumbbell lunge; forward step lunge; forward lunge; lunge
+59,step-up,Step-up,bench,"Knee-height step, minimal push from floor",Quads 100,Glutes 95,Outer hips 45; Hamstrings 35; Calves 30; Inner thighs 25,step up
+60,leg-extension,Leg extension,machine,Seated knee extension,Quads 100,,,leg extension; leg knee extension; knee extension
+61,romanian-deadlift,Romanian deadlift,dumbbells,"Dumbbells, soft knees, hips back",Hamstrings 100,Glutes 75; Lower back 55,Inner forearms 35; Abs 25; Lats 25; Outer forearms 15,dumbbell romanian deadlift; romanian deadlift; stiff leg deadlift; stiff legged deadlift; rdl
+62,leg-curl,Seated leg curl,machine,"Seated, ankle near neutral",Hamstrings 100,,Calves 20,seated leg curl; seated leg knee curl; leg knee curl; leg curl
+63,barbell-romanian-deadlift,Barbell Romanian deadlift,barbell,"Barbell, soft knees, hips back",Hamstrings 100,Glutes 75; Lower back 55,Inner forearms 35; Abs 25; Lats 25; Outer forearms 15,barbell romanian deadlift; romanian deadlift; stiff leg deadlift; stiff legged deadlift; rdl
+64,calf-raise,Standing calf raise,machine,"Machine, knees nearly straight",Calves 100,,Ankles and feet 20,standing calf raise; machine standing calf raise; standing heel raise; calf raise
+65,single-leg-calf-raise,Single-leg calf raise,no equipment,"One foot, holding on to something steady",Calves 100,,Ankles and feet 15,single leg calf raise; one leg calf raise; one leg toe raise; calf raise
+66,seated-calf-raise,Seated calf raise,machine,"Machine, knees bent",Calves 100,,,seated calf raise; seated heel raise
+67,tibialis-raise,Tibialis raise,no equipment,"Heels planted, forefoot lifts",Shins 100,,,tibialis raise; tibialis anterior; dorsiflexion; toe raise
+68,heel-to-toe-walk,Heel-to-toe walk,no equipment,Slow tandem walk for balance,Ankles and feet 40,,Calves 30; Outer hips 30; Shins 25,heel to toe walk; tandem walk; tandem gait; heel to toe

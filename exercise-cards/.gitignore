@@ -1,0 +1,6 @@
+# The books and the pages copied from them are copyrighted. Keep them off GitHub.
+sources/*
+!sources/README.md
+stages/02-notes/pages/*
+!stages/02-notes/pages/.gitkeep
+__pycache__/

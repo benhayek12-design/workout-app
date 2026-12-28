@@ -1,0 +1,13 @@
+{
+  "camera": { "azimuth": 50 },
+  "plant": "feet",
+  "equipment": [{ "type": "barbell", "on": "Neck", "offset": [0, -0.03, -0.1], "grip": 0.42 }],
+  "poses": {
+    "start": { "LeftArm": [25, 0, 25], "LeftForeArm": [-130, 0, 0] },
+    "end": {
+      "Hips": [32, 0, 0], "Neck": [-15, 0, 0],
+      "LeftUpLeg": [-120, 18, 0], "LeftLeg": [112, 0, 0],
+      "LeftArm": [25, 0, 25], "LeftForeArm": [-130, 0, 0]
+    }
+  }
+}

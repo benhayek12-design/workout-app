@@ -1,0 +1,21 @@
+{
+  "camera": { "azimuth": 60, "height": 0.3 },
+  "plant": "none",
+  "palms": "back",
+  "equipment": [
+    { "type": "box", "size": [0.3, 0.08, 1.2], "center": [0, 0.4, -0.38], "rest": true },
+    { "type": "box", "size": [0.2, 0.36, 0.9], "center": [0, 0.18, -0.38] },
+    { "type": "dumbbell", "hand": "Left" },
+    { "type": "dumbbell", "hand": "Right" }
+  ],
+  "poses": {
+    "start": {
+      "move": [0, -0.33, 0], "Hips": [-90, 0, 0], "LeftUpLeg": [10, 12, 0], "LeftLeg": [80, 0, 0],
+      "LeftArm": [0, 0, 72], "LeftForeArm": [-90, 0, -72]
+    },
+    "end": {
+      "move": [0, -0.33, 0], "Hips": [-90, 0, 0], "LeftUpLeg": [10, 12, 0], "LeftLeg": [80, 0, 0],
+      "LeftArm": [-88, 0, 0], "LeftForeArm": [-5, 0, 0]
+    }
+  }
+}

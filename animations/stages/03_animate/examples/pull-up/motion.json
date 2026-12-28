@@ -1,0 +1,14 @@
+{
+  "camera": { "azimuth": 150 },
+  "plant": "hands",
+  "hands_at": [0, 2.2, 0],
+  "palms": "back",
+  "equipment": [{ "type": "bar", "center": [0, 2.2, 0] }],
+  "poses": {
+    "start": { "Hips": [-6, 0, 0], "LeftArm": [-14, 0, 150], "LeftLeg": [40, 0, 0] },
+    "end": { "Hips": [-10, 0, 0], "Neck": [-10, 0, 0], "LeftArm": [-60, 0, 50], "LeftForeArm": [-12, 0, 118], "LeftLeg": [40, 0, 0] }
+  },
+  "only": {
+    "gym_girl": { "poses": { "end": { "LeftForeArm": [-24, 0, 118] } } }
+  }
+}

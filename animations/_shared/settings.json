@@ -1,0 +1,16 @@
+{
+  "body": "muscle",
+  "bodies": [
+    "muscle",
+    "david",
+    "female",
+    "gym_girl"
+  ],
+  "size": 720,
+  "fps": 24,
+  "samples": 20,
+  "crf": 23,
+  "background": "#E6EAEC",
+  "max_kb": 300,
+  "max_seconds": 7
+}

@@ -1,0 +1,11 @@
+{
+  "exercise": "barbell-bench-press",
+  "step": "card",
+  "date": "2026-12-27",
+  "checked": "Second check. The whole card against the notes and the writing rules. Step 1 now says arms straight",
+  "fix": [],
+  "ask": [
+    "The card does not mention a spotter (a person who helps with the bar). nsca-technique p. 179 says this exercise needs one. Do you want the card to say so, for example in the description?"
+  ],
+  "fingerprint": "ea0e13ac2e23ae5c"
+}

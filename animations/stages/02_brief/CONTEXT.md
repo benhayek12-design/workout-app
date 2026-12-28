@@ -1,0 +1,26 @@
+# 02_brief - write down the movement
+
+One job: describe one exercise clearly enough that anyone could pose it.
+
+## Inputs
+- Working (this run): the exercise IDs Ben picked, or the next ones in `../../_shared/batches.json`
+- Working (this run): `../../../exercise-cards/stages/05-animations/output/<exercise-id>.md`, the form from the books. `brief.py` copies it in
+- Reference (every run): `../../_templates/brief.md`
+- Reference (every run): `../../_shared/look.md`
+
+Do NOT load: all of `exercises.json` or `form-tips.json`. The script takes out the one entry you need.
+
+## Process
+1. Run `python -I _tools/brief.py <exercise-id>`. It copies the template and fills in the app's name, equipment, steps, common mistake, the form from the books and Ben's own details.
+   - If it says "Not checked against the books yet", do [exercise-cards stage 5](../../../exercise-cards/stages/05-animations/CONTEXT.md) first. Go on without it only if Ben says so.
+   - If the brief already exists, run it with `--refresh`. A changed form sets the status back to draft.
+2. Open the app's start and end pictures, named in the brief. The new clip must show the same movement.
+3. Fill in **Start**, **End**, **Angle**, **Equipment in the scene** and **Motion from**. Use plain words, such as "upper arms stay by his sides". The book form wins over the app's pictures. Say how the hands turn, and when.
+4. Check it against the steps and the common mistake. The clip must never show the mistake. Tell Ben if the book form and the app's steps disagree.
+5. Set `status: ready`. Stop.
+
+## Outputs
+- `<exercise-id>.md` -> `output/`
+
+## Check
+Ben reads each brief and changes what is wrong. When he says yes, set `status: approved`.

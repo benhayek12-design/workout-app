@@ -1,0 +1,14 @@
+{
+  "camera": { "azimuth": 35, "height": 0.1 },
+  "plant": "feet",
+  "palms": "in",
+  "timing": { "move": 48, "back": 96 },
+  "equipment": [
+    { "type": "dumbbell", "hand": "Left" },
+    { "type": "dumbbell", "hand": "Right" }
+  ],
+  "poses": {
+    "start": {},
+    "end": { "LeftArm": [-8, 0, 0], "LeftForeArm": [-125, 0, 0] }
+  }
+}

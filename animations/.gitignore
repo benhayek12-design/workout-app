@@ -1,0 +1,6 @@
+# This repo is public. Never publish character or motion files.
+*.glb
+*.fbx
+*.blend
+*.blend1
+__pycache__/
