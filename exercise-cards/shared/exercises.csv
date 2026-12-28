@@ -67,3 +67,4 @@ id,slug,name,equipment,form,main,works_hard,helps,search_terms
 66,seated-calf-raise,Seated calf raise,machine,"Machine, knees bent",Calves 100,,,seated calf raise; seated heel raise
 67,tibialis-raise,Tibialis raise,no equipment,"Heels planted, forefoot lifts",Shins 100,,,tibialis raise; tibialis anterior; dorsiflexion; toe raise
 68,heel-to-toe-walk,Heel-to-toe walk,no equipment,Slow tandem walk for balance,Ankles and feet 40,,Calves 30; Outer hips 30; Shins 25,heel to toe walk; tandem walk; tandem gait; heel to toe
+69,straight-leg-deadlift,Straight-leg deadlift,barbell,"Barbell, legs as straight as possible, hips back",Hamstrings 100,Glutes 75; Lower back 55,Inner forearms 35; Abs 25; Lats 25; Outer forearms 15,stiff leg deadlift; stiff legged deadlift; straight leg deadlift

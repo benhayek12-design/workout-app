@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update the Exercises tab in ../progress.html. It shows all 68 exercises and the 8 steps.
+"""Update the Exercises tab in ../progress.html. It shows all the exercises and the 8 steps.
 
 Run from the workspace folder:  python tools/make_tracker.py
 It changes only the part between the two exercises: marks in progress.html, and tracker.json, the same data for the GitHub update.

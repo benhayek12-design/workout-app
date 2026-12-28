@@ -1,6 +1,6 @@
 # Exercise cards: start here
 
-This workspace turns about 5 PDF textbooks into 68 exercise cards for the workout app. Then it gives the same form to the animations.
+This workspace turns about 5 PDF textbooks into 69 exercise cards for the workout app. Then it gives the same form to the animations.
 
 It lives in the app's folder, next to `../animations/` and `../_shared/`.
 
@@ -13,14 +13,14 @@ Every path is written from this folder, `exercise-cards/`. Run every command fro
 | Folder or file | What it holds |
 |---|---|
 | `CONTEXT.md` | the 5 stages and which one to do next |
-| `shared/exercises.csv` | the 68 exercises, their muscles and percentages |
+| `shared/exercises.csv` | the 69 exercises, their muscles and percentages |
 | `shared/books.csv` | the books, with a short code for each one |
 | `shared/muscle-names.md` | the 28 muscle names and their book names |
 | `shared/card-template.md` | the exact card format |
 | `shared/writing-rules.md` | how to write the notes and cards |
 | `shared/form-details.md` | small form details that Ben wants to see in the animations |
 | `shared/form-sheet-template.md` | the format that the animations read |
-| `../progress.html` | the Exercises tab shows Ben all 68 exercises. He reads the cards and picks his answers there |
+| `../progress.html` | the Exercises tab shows Ben all 69 exercises. He reads the cards and picks his answers there |
 | `tracker.json` | the data of that tab. A script makes it |
 | `sources/` | the PDF books (private) |
 | `tools/` | the Python scripts |

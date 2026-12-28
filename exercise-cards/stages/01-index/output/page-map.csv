@@ -114,86 +114,87 @@ id,name,book,pages,muscle_table_pages,other_pages,match,checked
 33,Pull-up,stoppani,413,,414 71 400 120 133 17,strong,yes
 34,Lat pulldown,delavier,95,,,by hand,yes
 34,Lat pulldown,nsca-essentials,349,,,by hand,yes
-34,Lat pulldown,nsca-technique,218,,12,weak,yes
+34,Lat pulldown,nsca-technique,218-221,,12,weak,yes
 34,Lat pulldown,stoppani,414-415,,274 273 100 133,strong,yes
-35,Chin-up,contreras,16,,140 28 139 296 301,weak,no
-35,Chin-up,delavier,93,,,by hand,no
-35,Chin-up,stoppani,414-415,,42 77 118 120 209,strong,no
-36,Single-arm dumbbell row,delavier,102,,,by hand,no
-36,Single-arm dumbbell row,nsca-essentials,348,,,by hand,no
-36,Single-arm dumbbell row,nsca-technique,224-225,,,strong,no
-36,Single-arm dumbbell row,stoppani,407-408,,41 192 193,strong,no
-37,Back extension,contreras,202,,203 201,weak,no
-37,Back extension,delavier,118,,,by hand,no
-37,Back extension,nsca-essentials,346,,,by hand,no
+35,Chin-up,contreras,28-30,,16 140 139 296 301,weak,yes
+35,Chin-up,delavier,91 93,,,by hand,yes
+35,Chin-up,stoppani,414,,415 42 77 118 120 209,strong,yes
+36,Single-arm dumbbell row,delavier,102,,,by hand,yes
+36,Single-arm dumbbell row,nsca-essentials,348,,,by hand,yes
+36,Single-arm dumbbell row,nsca-technique,218 224-227,,,strong,yes
+36,Single-arm dumbbell row,stoppani,407,,408 41 192 193,strong,yes
+37,Back extension,contreras,201-202,,203,weak,yes
+37,Back extension,delavier,118,,,by hand,yes
+37,Back extension,nsca-essentials,346,,,by hand,yes
 37,Back extension,nsca-technique,,,316,by hand,no
-37,Back extension,stoppani,421-422,,42,strong,no
-38,Side neck hold,contreras,,,128,mention,no
-39,Cable crunch,delavier,183,,,by hand,no
-39,Cable crunch,stoppani,526-527,,536 122 131 195,strong,no
-40,Hanging leg raise,contreras,277-278,,116 117 118 115 101,strong,no
-40,Hanging leg raise,delavier,188,,,by hand,no
-40,Hanging leg raise,stoppani,532-533,,36 540 130 246 270,strong,no
-41,Plank,contreras,105-106,,114 112 107 109,strong,no
-41,Plank,nsca-technique,296-297,,299 304 307 316,strong,no
-41,Plank,stoppani,543-544,,,strong,no
-42,Russian twist,delavier,,,189,by hand,no
-42,Russian twist,stoppani,538-539,,201 203 212 227 232,strong,no
-43,Bicycle crunch,contreras,93-94,,,strong,no
-43,Bicycle crunch,stoppani,526-527,,193 194,strong,no
-44,Hip thrust,contreras,212-213,,216 217 219 218 214,strong,no
-44,Hip thrust,delavier,,,167,by hand,no
-44,Hip thrust,nsca-essentials,,,376,by hand,no
-44,Hip thrust,stoppani,,,,by hand,no
+37,Back extension,stoppani,421,,422 42,strong,yes
+38,Side neck hold,contreras,36 43-46,,35 41 42 128,by hand,yes
+39,Cable crunch,delavier,183,,,by hand,yes
+39,Cable crunch,stoppani,526-527,,536 122 131 195,strong,yes
+40,Hanging leg raise,contreras,115-118,,116 117 118 115 101,strong,yes
+40,Hanging leg raise,delavier,188,,,by hand,yes
+40,Hanging leg raise,stoppani,532,,36 540 130 246 270,strong,yes
+41,Plank,contreras,105-106,,114 112 107 109,strong,yes
+41,Plank,nsca-technique,296-299,,299 304 307 316,strong,yes
+41,Plank,stoppani,543,,,strong,yes
+42,Russian twist,delavier,189,,189,by hand,yes
+42,Russian twist,stoppani,538,,539 201 203 212 227 232,strong,yes
+43,Bicycle crunch,contreras,93-94,,,strong,yes
+43,Bicycle crunch,stoppani,526,,527 193 194,strong,yes
+44,Hip thrust,contreras,212-216,,217 219 218,strong,yes
+44,Hip thrust,delavier,167,,,by hand,yes
+44,Hip thrust,nsca-essentials,376,,,by hand,yes
+44,Hip thrust,stoppani,506,,,by hand,yes
 45,Barbell deadlift,contreras,,,,by hand,no
 45,Barbell deadlift,delavier,109-110,,,by hand,yes
-45,Barbell deadlift,nsca-technique,122-123,,117 155 331,strong,yes
-45,Barbell deadlift,stoppani,501,,502,by hand,yes
+45,Barbell deadlift,nsca-technique,10-11 97 122-124,,117 125 155 331,strong,yes
+45,Barbell deadlift,stoppani,211 501,,210 502,by hand,yes
 46,Dumbbell deadlift,contreras,,,,by hand,no
-46,Dumbbell deadlift,delavier,,,109,by hand,no
-46,Dumbbell deadlift,nsca-technique,122-123,,117 155 331,strong,no
-46,Dumbbell deadlift,stoppani,,,501,by hand,no
-47,Barbell hip thrust,contreras,212-213,,216 217 219 218 214,strong,no
-47,Barbell hip thrust,delavier,,,167,by hand,no
-47,Barbell hip thrust,nsca-essentials,376,,,by hand,no
-47,Barbell hip thrust,stoppani,,,,by hand,no
-48,Cable glute kickback,delavier,164,,,by hand,no
+46,Dumbbell deadlift,delavier,109-110,,,by hand,yes
+46,Dumbbell deadlift,nsca-technique,10-11 97 122-124,,117 155 331,strong,yes
+46,Dumbbell deadlift,stoppani,231 501,,,by hand,yes
+47,Barbell hip thrust,contreras,212-216,,217 219 218,strong,yes
+47,Barbell hip thrust,delavier,167,,,by hand,yes
+47,Barbell hip thrust,nsca-essentials,376,,,by hand,yes
+47,Barbell hip thrust,stoppani,506,,,by hand,yes
+48,Cable glute kickback,contreras,220-222,,,by hand,yes
+48,Cable glute kickback,delavier,164-166,,,by hand,yes
 48,Cable glute kickback,stoppani,,,,by hand,no
-49,Hip abduction,delavier,173,,,by hand,no
-50,Standing hip abduction,contreras,,,208,mention,no
-50,Standing hip abduction,delavier,,,169 171,by hand,no
-51,Hip adduction,delavier,152,,,by hand,no
+49,Hip abduction,delavier,170 173,,,by hand,yes
+50,Standing hip abduction,contreras,208,,208,mention,yes
+50,Standing hip abduction,delavier,169-171,,169 171,by hand,yes
+51,Hip adduction,delavier,152,,,by hand,yes
 52,Barbell squat,contreras,,,163,by hand,no
 52,Barbell squat,delavier,131-132,,,by hand,yes
 52,Barbell squat,nsca-essentials,370,,,by hand,yes
 52,Barbell squat,nsca-technique,107-111 113-114,97,112,by hand,yes
 52,Barbell squat,stoppani,485,,486,by hand,yes
 53,Leg press,contreras,,,151,mention,no
-53,Leg press,delavier,140,,,by hand,no
-53,Leg press,nsca-essentials,369,,,by hand,no
-53,Leg press,nsca-technique,132,,127,weak,no
-53,Leg press,stoppani,492-493,,102 44 514 82,strong,no
-54,Bulgarian split squat,contreras,192-193,,266 194 152 195,strong,no
-54,Bulgarian split squat,nsca-essentials,373,,,by hand,no
-54,Bulgarian split squat,nsca-technique,328-329,,,strong,no
-54,Bulgarian split squat,stoppani,497-498,,489,strong,no
-55,Hack squat,delavier,141,,,by hand,no
-55,Hack squat,stoppani,494-495,,490 514 44 126 80,strong,no
-56,Front squat,delavier,130,,,by hand,no
-56,Front squat,nsca-essentials,372,,,by hand,no
-56,Front squat,nsca-technique,97-98,,353 54 10,strong,no
-56,Front squat,stoppani,485-486,,488 121 132 134 192,strong,no
-57,Goblet squat,delavier,,,129,by hand,no
-57,Goblet squat,stoppani,488-489,,487 554,strong,no
-58,Dumbbell lunge,contreras,181-182,,185 184 180 186,strong,no
-58,Dumbbell lunge,delavier,162,,,by hand,no
-58,Dumbbell lunge,nsca-essentials,374-375,,,by hand,no
-58,Dumbbell lunge,nsca-technique,142-143,,9,strong,no
-58,Dumbbell lunge,stoppani,494-495,,483 496 41 83,strong,no
-59,Step-up,contreras,187-188,,185 190 191 286,strong,no
-59,Step-up,nsca-essentials,318,,,by hand,no
-59,Step-up,nsca-technique,135-136,,9 10 137,strong,no
-59,Step-up,stoppani,497-498,,483 41 83 289,strong,no
+53,Leg press,delavier,140,,,by hand,yes
+53,Leg press,nsca-essentials,369,,,by hand,yes
+53,Leg press,nsca-technique,97 127-129 131-132,,127,weak,yes
+53,Leg press,stoppani,492,,102 44 514 82,strong,yes
+54,Bulgarian split squat,contreras,192-193,,266 194 152 195,strong,yes
+54,Bulgarian split squat,nsca-essentials,373-374,,,by hand,yes
+54,Bulgarian split squat,nsca-technique,322 328-331,,,strong,yes
+54,Bulgarian split squat,stoppani,489,,489,strong,yes
+55,Hack squat,delavier,141,,,by hand,yes
+55,Hack squat,stoppani,44 80 81 214 494,,495 490 514 126,strong,yes
+56,Front squat,delavier,130,,,by hand,yes
+56,Front squat,nsca-essentials,372-373,,,by hand,yes
+56,Front squat,nsca-technique,9 97-101,,104 353 54 10,strong,yes
+56,Front squat,stoppani,485,,486 488 121 132 134 192,strong,yes
+57,Goblet squat,delavier,129,,,by hand,yes
+57,Goblet squat,stoppani,80 488,,489 487 554,strong,yes
+58,Dumbbell lunge,contreras,181,,182 185 184 180 186,strong,yes
+58,Dumbbell lunge,delavier,162,,,by hand,yes
+58,Dumbbell lunge,nsca-essentials,374-375,,,by hand,yes
+58,Dumbbell lunge,nsca-technique,97 142-145,,147 9,strong,yes
+58,Dumbbell lunge,stoppani,494,,495 483 496 41 83,strong,yes
+59,Step-up,contreras,188-190,,187 185 191 286,strong,yes
+59,Step-up,nsca-essentials,318,,,by hand,yes
+59,Step-up,nsca-technique,97 135-137 141,,9 10,strong,yes
+59,Step-up,stoppani,497,,498 483 41 83 289,strong,yes
 60,Leg extension,contreras,,,151 170,mention,no
 60,Leg extension,delavier,143,,,by hand,no
 60,Leg extension,nsca-essentials,378,,,by hand,no
@@ -231,3 +232,5 @@ id,name,book,pages,muscle_table_pages,other_pages,match,checked
 67,Tibialis raise,contreras,,,,by hand,no
 67,Tibialis raise,delavier,,,,by hand,no
 67,Tibialis raise,stoppani,510 519-520,,,by hand,yes
+69,Straight-leg deadlift,delavier,107,,,by hand,no
+69,Straight-leg deadlift,nsca-technique,155-158,97,11,by hand,no
