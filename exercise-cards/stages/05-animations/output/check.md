@@ -19,7 +19,7 @@ No problems found.
 | 7 | Lying triceps extension | to do | no brief yet |
 | 8 | Cross-body hammer curl | to do | no brief yet |
 | 9 | Reverse curl | to do | no brief yet |
-| 10 | Hammer curl | ready | matches the book form. Filmed: 0 |
+| 10 | Hammer curl | ready | matches the book form. Filmed: 4 |
 | 11 | Wrist curl | to do | no brief yet |
 | 12 | Farmer's walk | to do | no brief yet |
 | 13 | Reverse wrist curl | to do | no brief yet |

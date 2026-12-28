@@ -30,7 +30,7 @@ Do NOT load: plan data, scoring rules, the `mesh` files. Read only the first two
 - The new text is longer than the text in the mockups. The longest step is 182 characters and the longest description is 140. Make sure that both fit at 375 px without being cut off.
 - Do not show book sources in the app. Ben decided this.
 - The app stays upright on phones. Follow [these rules](../../_shared/tech.md#upright-phones) for touches, safe areas and sheets.
-- No clips exist yet, so every exercise uses its pictures.
+- Hammer curl has a clip for all four characters in `app/public/clips/`. Every other exercise uses its pictures.
 
 ## Process
 1. If an input is missing, or an earlier stage it needs has not passed, stop and say which.
