@@ -1,6 +1,6 @@
 # Characters and muscles across all six stages
 
-The Body tab lists **David**, **Hercules**, **Luna** and **Athena**. Preserve each pose, outfit and muscle map, along with the shared marble finish and lighting. All four remain drafts pending the Stage 01 iPhone check. See the [release and review notes](../stages/01_body-tab/output/check.md) and [character guide](../stages/01_body-tab/characters.md).
+The Body tab lists **David**, **Hercules**, **Luna** and **Athena**. Preserve each pose, outfit and muscle map, along with the shared marble finish and lighting. All four passed the Stage 01 iPhone check on December 28, 2026. See the [release and review notes](../stages/01_body-tab/output/check.md) and [character guide](../stages/01_body-tab/characters.md).
 
 | Character | Picker label and `BodyId` | File | Status |
 |---|---|---|---|

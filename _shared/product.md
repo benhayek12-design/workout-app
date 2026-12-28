@@ -2,7 +2,7 @@
 
 ## What is available
 
-The Body tab lets users rotate and annotate David, Hercules, Luna or Athena and tap any of 28 muscle groups. Use all four designs on future screens. The [shared character and muscle guide](characters.md) lists the separate forearm and lower-leg groups. Exercise cards, weekly scoring, plans and history are scheduled for later stages.
+The Body tab lets users rotate David, Hercules, Luna or Athena and tap any of 28 muscle groups. Use all four designs on future screens. The [shared character and muscle guide](characters.md) lists the separate forearm and lower-leg groups. Exercise cards, weekly scoring, plans and history are scheduled for later stages.
 
 ## Body tab
 
@@ -13,8 +13,6 @@ The Body tab lets users rotate and annotate David, Hercules, Luna or Athena and 
 - Front and Back buttons turn the body.
 - The bottom-left person icon opens the [character picker](../stages/01_body-tab/references/character-picker.png). Tapping a name closes the list and switches statues. Tapping outside closes it without selecting a muscle.
 - Default to David. The phone remembers the selected statue for the Body tab, plan previews and history. A change of statue keeps the same muscle selection, plan and log.
-- **Review** opens the current angle and temporarily hides the workout highlights. Rotate, move, zoom up to 10× and draw in color. Tap a marked angle to return to it. Undo, redo and clear work on drawings. **Done** returns to muscle selection. Marks stay in memory per statue until reload and never change workout data.
-- **Save** creates a PNG of the current marked view with the statue name, angle and zoom. Download or share each view separately. The app sends nothing automatically.
 - A switch shows **Exercise** (shades the muscles the open exercise works) or **Week** (shades what was checked off this week).
 - It works with no plan chosen.
 

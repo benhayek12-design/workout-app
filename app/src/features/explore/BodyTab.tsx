@@ -1,8 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
 import { BodyView, type BodyFailure } from '../../body/BodyView';
-import type { BodyViewer } from '../../body/BodyViewer.js';
-import { Icon, StatueReview } from './StatueReview';
-import type { ReviewDraft } from './review';
 import { BODIES } from '../../lib/bodyChoice';
 import muscleData from '../../data/muscles.json';
 import type { BodyId, Muscle, MuscleId } from '../../types';
@@ -17,11 +14,20 @@ interface BodyTabProps {
   onSelect: (muscle: MuscleId) => void;
   body: BodyId;
   onBody: (body: BodyId) => void;
-  draft?: ReviewDraft;
-  onReview: (draft: ReviewDraft) => void;
 }
 
-const unshaded = {};
+const paths = {
+  Person: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
+  Chevron: 'M5 15.5 12 8.5l7 7',
+  Check: 'M5 12l5 5L20 7',
+};
+
+function Icon({ name }: { name: keyof typeof paths }) {
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d={paths[name]} />
+  </svg>;
+}
 
 function CharacterPicker({ body, onBody, retry }: Pick<BodyTabProps, 'body' | 'onBody'> & { retry?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -70,12 +76,10 @@ function CharacterPicker({ body, onBody, retry }: Pick<BodyTabProps, 'body' | 'o
   );
 }
 
-export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: BodyTabProps) {
+export function BodyTab({ selected, onSelect, body, onBody }: BodyTabProps) {
   const muscle = MUSCLES.find((m) => m.id === selected);
   const [turn, setTurn] = useState({ angle: muscle?.faceAngle[body] ?? FRONT });
   const [failure, setFailure] = useState<BodyFailure | null>(null);
-  const [viewer, setViewer] = useState<BodyViewer | null>(null);
-  const [reviewing, setReviewing] = useState(false);
   const levels = useMemo(() => (selected ? { [selected]: 1 } : {}), [selected]);
 
   function pick(id: MuscleId) {
@@ -92,11 +96,11 @@ export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: B
   }
 
   return (
-    <div className={reviewing ? 'body-tab reviewing' : 'body-tab'}>
-      {!reviewing && <header className="body-tab-header" aria-live="polite">
+    <div className="body-tab">
+      <header className="body-tab-header" aria-live="polite">
         <h1 className="page-title">{muscle?.name ?? 'Body'}</h1>
         {!muscle && <p className="quiet">Tap a muscle</p>}
-      </header>}
+      </header>
 
       {failure ? (
         <div className="muscle-list">
@@ -120,30 +124,21 @@ export function BodyTab({ selected, onSelect, body, onBody, draft, onReview }: B
         <>
           <BodyView
             body={body}
-            levels={reviewing ? unshaded : levels}
+            levels={levels}
             turn={turn}
-            label={!reviewing && muscle ? `3D body, ${muscle.name} shaded` : '3D body'}
-            onPick={reviewing ? undefined : pick}
-            onReady={setViewer}
-            onFail={(why) => { setReviewing(false); setFailure(why); }}
+            label={muscle ? `3D body, ${muscle.name} shaded` : '3D body'}
+            onPick={pick}
+            onFail={setFailure}
           />
-          {reviewing ? (
-            <StatueReview viewer={viewer} draft={draft} name={BODIES.find((b) => b.id === body)!.label}
-              done={(next) => { onReview(next); setReviewing(false); }} />
-          ) : <>
-            <button type="button" className="button open-review" disabled={!viewer} onClick={() => setReviewing(true)}>
-              <Icon name="Draw" />Review
+          <div className="turn-buttons">
+            <button type="button" className="button" onClick={() => setTurn({ angle: FRONT })}>
+              Front
             </button>
-            <div className="turn-buttons">
-              <button type="button" className="button" onClick={() => setTurn({ angle: FRONT })}>
-                Front
-              </button>
-              <button type="button" className="button" onClick={() => setTurn({ angle: BACK })}>
-                Back
-              </button>
-            </div>
-            <CharacterPicker body={body} onBody={pickBody} />
-          </>}
+            <button type="button" className="button" onClick={() => setTurn({ angle: BACK })}>
+              Back
+            </button>
+          </div>
+          <CharacterPicker body={body} onBody={pickBody} />
         </>
       )}
     </div>

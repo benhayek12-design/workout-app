@@ -8,7 +8,7 @@ Vite, React and TypeScript. The rules and the folder map are in [../_shared/tech
 
 Tap a muscle. Use the icon to switch between **David**, **Hercules**, **Luna** and **Athena**. The list should close and the same muscle should stay highlighted. Reload and check that the phone remembers the character. Each statue has 28 selectable groups and its own viewing angles. Check the red at the chest, elbows, waist, knees and ankles.
 
-The final Body experience uses one full-body view without zoom. During Stage 01 only, use **Review** to inspect the unshaded statue, mark an angle and save a PNG. For the red overlay, take a screenshot before entering Review. Choose **Athena → Front → Review** to inspect the smooth top and trim. Turn to the back to check the ponytail and waistband. Choose **Hercules → Front** and check his face and jaw from the front and both profiles. All four statues are drafts. See the [release notes and comparisons](../stages/01_body-tab/output/check.md).
+The Body tab uses one full-body view without zoom. To report a problem, take a screenshot and name the statue and the muscle. All four statues passed the iPhone check on December 28, 2026. See the [release notes and comparisons](../stages/01_body-tab/output/check.md).
 
 Use `claude/amazing-darwin-zn55hn` for further changes. Run `npm ci`, `npm test` and `npm run build` in `app/` before publishing.
 

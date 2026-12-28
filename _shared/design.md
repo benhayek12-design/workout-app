@@ -14,7 +14,7 @@ Match `mockups/body-tab.png` and `mockups/plan-tab.png` for layout and style. Th
 
 - On Body, the bottom-left character icon opens a list of David, Hercules, Luna and Athena. The [picker](../stages/01_body-tab/references/character-picker.png) opens above the icon with a checkmark on the current character. Close the list on selection, another tap on the icon, a tap outside or Escape. Default to David and restore a saved choice. See [character status](characters.md).
 - Preserve the broad warm light, cool fill, soft shadows and fine mineral veins on all four statues. Grain and veins stay fixed to the stone during rotation.
-- Use the same 28 red regions in all views, including the three forearm groups, Outer quads and Ankles and feet. Review hides the highlights while drawing and has its own palette.
+- Use the same 28 red regions in all views, including the three forearm groups, Outer quads and Ankles and feet.
 - Muscle reds come from `levelColor()` in `BodyViewer.js`. Do not make up a second red scale.
 - Headings: Barlow Semi Condensed, 700. Text: Barlow, 400 to 600. Bundle the fonts with the app so they work offline.
 - Page title 40 px. Card title 22 px. Text 14 to 16 px. Nothing under 12 px.
