@@ -6,9 +6,9 @@ import { App } from '../src/App';
 import type { MuscleId } from '../src/types';
 
 // jsdom has no WebGL, so a stand-in takes the place of the 3D body.
-const viewer = { setLevels: vi.fn(), turnTo: vi.fn(), destroy: vi.fn() };
+const viewer = { setLevels: vi.fn(), turnTo: vi.fn(), focusOn: vi.fn(), destroy: vi.fn() };
 const { createBodyViewer, loadBody } = vi.hoisted(() => ({ createBodyViewer: vi.fn(), loadBody: vi.fn() }));
-vi.mock('../src/body/BodyViewer.js', () => ({ createBodyViewer, loadBody }));
+vi.mock('../src/body/BodyViewer.js', () => ({ createBodyViewer, loadBody, levelColor: () => 'red' }));
 
 let page: HTMLElement;
 let root: Root;

@@ -1,0 +1,117 @@
+.exercise-card {
+  display: grid;
+  gap: 10px;
+}
+
+.exercise-card h2 {
+  margin-top: 4px;
+  font: 700 22px/1.15 var(--heading);
+}
+
+.exercise-card h2 + .quiet {
+  margin-top: -6px;
+  font-size: 15px;
+}
+
+.motion {
+  position: relative;
+  overflow: hidden;
+  height: var(--motion-height, 240px);
+  border-radius: 14px;
+  background: #d8f1fd; /* the background of the exercise pictures */
+}
+
+.motion .picture {
+  background: none;
+}
+
+.motion > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.motion.clip {
+  background: #e3e7e9; /* the background of the clips */
+}
+
+/* The soft sides hide where a shadow on the floor would be cut off. */
+.motion video {
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.motion .waiting {
+  visibility: hidden;
+}
+
+.motion.side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.motion.side-by-side > * {
+  position: static;
+  min-width: 0;
+  min-height: 0;
+}
+
+.worked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+  font-size: 15px;
+}
+
+.worked li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.worked strong {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.shade {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.how-to-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
+  font-weight: 600;
+}
+
+.how-to-button span {
+  font-size: 14px;
+}
+
+.how-to ol {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding-left: 22px;
+}
+
+.how-to h3 {
+  margin-bottom: 4px;
+  font: 700 18px/1.2 var(--heading);
+}
