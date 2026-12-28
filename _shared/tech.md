@@ -5,9 +5,12 @@
 - No other library unless a stage needs it. Say why in the check notes.
 - Host on GitHub Pages from a public repository. Set Vite's `base` to the repository name. Load pictures with `import.meta.env.BASE_URL`.
 
+The folder map below includes planned components. See the [current handoff](../stages/01_body-tab/output/check.md) and [project map](../CONTEXT.md) for implementation status.
+
 ```
 app/
   public/pictures/       already here
+  public/clips/          approved animation clips, posters and clips.json when available
   public/icons/          Home Screen icon
   src/
     types.ts             copy of _shared/contract.ts
@@ -20,7 +23,7 @@ app/
     features/plan-picker/
     features/history/
     features/settings/
-    lib/                 bodyChoice.ts, scoring.ts, planRules.ts, storage.ts
+    lib/                 bodyChoice.ts, upright.ts, scoring.ts, planRules.ts, storage.ts
   tests/
 ```
 
@@ -31,3 +34,16 @@ app/
 - Only `lib/storage.ts` touches IndexedDB. `lib/scoring.ts` and `lib/planRules.ts` have no screen code.
 - If a picture is missing, show a plain placeholder. If the 3D body fails, show a list of muscles. If saving fails, tell the user and put the checkbox back.
 - Use the phone's local date, not UTC. A late workout must land on the right day.
+
+## Upright phones
+
+An iPhone does not let a web app lock the screen. Safari ignores `orientation` in the manifest and has no `screen.orientation.lock()`. So when a phone goes sideways, the app turns itself back by a quarter turn. `lib/upright.ts` sets `data-phone-top` on the page and `index.css` does the turn. Tablets and computers are left alone.
+
+Follow these rules in every new screen:
+
+- Use `var(--safe-top)`, `--safe-right`, `--safe-bottom` and `--safe-left`. Do not use `env(safe-area-inset-...)` in a screen.
+- For a touch or drag position, use `pointOn(element, event)`. For the size of an element, use `sizeOf(element)`. `getBoundingClientRect()` and `clientX` are wrong while the app is turned.
+- Put sheets and pop-ups inside `.app`, so they turn with it. A `<dialog>` opened with `showModal()` sits above the app and needs its own turn, like `.save-view` in `StatueReview.css`.
+- `vw`, `vh` and width media queries measure the sideways screen. Inside the app, use `%` or flexible layouts.
+- A list that scrolls must be tried on a sideways phone too.
+- App 06 sets `orientation: 'portrait'` in the manifest. Android phones follow it. An iPhone still needs the turn.

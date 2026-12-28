@@ -12,7 +12,7 @@ Match `mockups/body-tab.png` and `mockups/plan-tab.png` for layout and style. Th
 | fill | `#E6EAEC` | picture background, empty bars |
 | red | `#C4101F` | checkboxes |
 
-- On Body, the bottom-left character icon opens a list of David, Hercules, Skinny Strong Girl and Muscular Female. The [picker](../stages/01_body-tab/references/character-picker.png) opens above the icon with a checkmark on the current character. Use two columns on short screens. Close the list on selection, another tap on the icon, a tap outside or Escape. Default to David and restore a saved choice. See [character status](characters.md).
+- On Body, the bottom-left character icon opens a list of David, Hercules, Luna and Athena. The [picker](../stages/01_body-tab/references/character-picker.png) opens above the icon with a checkmark on the current character. Close the list on selection, another tap on the icon, a tap outside or Escape. Default to David and restore a saved choice. See [character status](characters.md).
 - Preserve the broad warm light, cool fill, soft shadows and fine mineral veins on all four statues. Grain and veins stay fixed to the stone during rotation.
 - Use the same 28 red regions in all views, including the three forearm groups, Outer quads and Ankles and feet. Review hides the highlights while drawing and has its own palette.
 - Muscle reds come from `levelColor()` in `BodyViewer.js`. Do not make up a second red scale.
@@ -21,5 +21,6 @@ Match `mockups/body-tab.png` and `mockups/plan-tab.png` for layout and style. Th
 - Buttons and checkboxes: touch area at least 44 x 44 px.
 - Three tabs at the bottom: Body, Exercises and Plan. Leave room for the iPhone's safe areas.
 - Design for 390 px wide. Check 375 and 430 too.
+- The app stays upright on phones. Ben chose this on December 28, 2026. He does not want it to flip, and he does not want a message about it. Do not design sideways phone layouts. See [how it works](tech.md#upright-phones).
 - No gradients, glow, emoji or decoration.
 - Use real buttons, labels and alt text.

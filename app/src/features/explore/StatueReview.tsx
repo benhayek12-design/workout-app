@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { BodyViewer, ReviewCamera } from '../../body/BodyViewer.js';
+import { sizeOf } from '../../lib/upright';
 import { ReviewPad } from './ReviewPad';
 import {
   COLORS, MAX_ZOOM, degrees, fit, markedImage, reframe, setStrokes,
@@ -102,7 +103,7 @@ export function StatueReview({ name, viewer, draft, done }: Props) {
   }
 
   function zoom(factor: number) {
-    const r = pad.current!.getBoundingClientRect();
+    const r = sizeOf(pad.current!);
     change(reframe(view, r, factor, { x: r.width / 2, y: r.height / 2 }));
     if (tool !== 'Draw' && factor > 1) setTool('Move');
   }
@@ -129,7 +130,7 @@ export function StatueReview({ name, viewer, draft, done }: Props) {
     setError(false);
     try {
       const frame = viewer.snapshot();
-      setFile(await markedImage(frame, pad.current.getBoundingClientRect(), name, view, strokes));
+      setFile(await markedImage(frame, sizeOf(pad.current), name, view, strokes));
     } catch {
       setError(true);
     } finally {

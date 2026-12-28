@@ -2,7 +2,7 @@
 
 ## What is available
 
-The Body tab lets users rotate and annotate David, Hercules, Skinny Strong Girl or Muscular Female and tap any of 28 muscle groups. Use all four designs on future screens. The [shared character and muscle guide](characters.md) lists the separate forearm and lower-leg groups. Exercise cards, weekly scoring, plans and history are scheduled for later stages.
+The Body tab lets users rotate and annotate David, Hercules, Luna or Athena and tap any of 28 muscle groups. Use all four designs on future screens. The [shared character and muscle guide](characters.md) lists the separate forearm and lower-leg groups. Exercise cards, weekly scoring, plans and history are scheduled for later stages.
 
 ## Body tab
 
@@ -22,13 +22,13 @@ The Body tab lets users rotate and annotate David, Hercules, Skinny Strong Girl 
 
 Ben picked a list over swiping and over buttons. The Body sheet and the Exercises tab share it.
 
-- **Main exercises** come first: every exercise whose `mainMuscle` is the chosen muscle. Outer quads has none of its own, so it uses the ones for Quads. Brachialis, Hip flexors and Serratus anterior have none, so they show only the second heading.
+- **Main exercises** come first: every exercise whose `mainMuscle` is the chosen muscle. Outer quads has none of its own, so it uses the ones for Quads. Hip flexors and Serratus anterior have none, so they show only the second heading.
 - **Also works [muscle]** comes next: every other exercise with that muscle in `worked`, highest % first. Leave out a heading that has no rows.
 - Each row shows the start picture, the name, the equipment and the % for the chosen muscle. The whole row is one button.
 
 ## Exercises tab
 
-The middle tab. It lists all 68 exercises and needs no plan.
+The middle tab. It lists all 69 exercises and needs no plan.
 
 - A search bar sits at the top. It matches any part of the exercise name, ignores capitals and updates the list with each letter. Keep its text at 16 px or more so iPhone Safari does not zoom in.
 - Two filter buttons sit below it: **All muscles** and **All equipment**. Each opens a sheet of choices. A filter in use turns dark and shows its choice.
@@ -44,7 +44,7 @@ The middle tab. It lists all 68 exercises and needs no plan.
 
 The same card is used on all three tabs. It shows:
 
-- the picture, flipping between start and end about once a second, like a GIF. If there is one still, show it. If the user has Reduce Motion on, show start and end side by side.
+- the [selected character’s clip](../animations/_shared/app-card.md) when available. Otherwise follow the character fallback, then alternate start and end pictures about once a second. For a single still, show it. With Reduce Motion, show static pictures side by side or the single still.
 - the name, equipment and description
 - each muscle worked, with its % and red shade
 - on the Exercises and Plan tabs only: a **How to do it** button. It starts closed. Tapping it shows three steps, then **Common mistake**. Tapping again hides them. The text comes from `data/form-tips.json`. The Body tab card leaves this out to stay short.

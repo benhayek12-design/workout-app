@@ -9,6 +9,25 @@
   --heading: 'Barlow Semi Condensed', system-ui, sans-serif;
   --text: 'Barlow', system-ui, sans-serif;
   --side: 20px;
+  /* The notch and the home bar, from the app's own point of view. */
+  --safe-top: env(safe-area-inset-top);
+  --safe-right: env(safe-area-inset-right);
+  --safe-bottom: env(safe-area-inset-bottom);
+  --safe-left: env(safe-area-inset-left);
+}
+
+[data-phone-top='left'] {
+  --safe-top: env(safe-area-inset-left);
+  --safe-right: env(safe-area-inset-top);
+  --safe-bottom: min(env(safe-area-inset-right), 34px);
+  --safe-left: env(safe-area-inset-bottom);
+}
+
+[data-phone-top='right'] {
+  --safe-top: env(safe-area-inset-right);
+  --safe-right: env(safe-area-inset-bottom);
+  --safe-bottom: min(env(safe-area-inset-left), 34px);
+  --safe-left: env(safe-area-inset-top);
 }
 
 *,
@@ -88,12 +107,28 @@ button {
   color: var(--surface);
 }
 
+/* A sideways phone: lib/upright.ts sets data-phone-top, and the app turns back so it stays upright. */
+
+[data-phone-top] .app {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+[data-phone-top='right'] .app {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
 /* Bottom tabs */
 
 .tabs {
   display: flex;
-  padding: 0 max(var(--side), env(safe-area-inset-right)) env(safe-area-inset-bottom)
-    max(var(--side), env(safe-area-inset-left));
+  padding: 0 max(var(--side), var(--safe-right)) var(--safe-bottom)
+    max(var(--side), var(--safe-left));
   border-top: 1px solid var(--line);
   background: var(--surface);
 }
@@ -118,7 +153,7 @@ button {
 
 .plan-tab {
   height: 100%;
-  padding: calc(env(safe-area-inset-top) + 20px) var(--side) 20px;
+  padding: calc(var(--safe-top) + 20px) var(--side) 20px;
   background: var(--surface);
 }
 

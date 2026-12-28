@@ -1,5 +1,6 @@
 import { useLayoutEffect, useReducer, useRef, type PointerEvent, type RefObject } from 'react';
 import type { ReviewCamera } from '../../body/BodyViewer.js';
+import { pointOn, sizeOf } from '../../lib/upright';
 import { drawInk, fit, reframe, unproject, type Point, type Stroke, type Tool } from './review';
 
 interface PadProps {
@@ -38,7 +39,7 @@ export function ReviewPad({ pad, view, tool, color, strokes, change, commit }: P
     ctx.resetTransform();
     ctx.clearRect(0, 0, width, height);
     const ink = gesture.current?.ink;
-    drawInk(ctx, canvas.getBoundingClientRect(), view, ink ? [...strokes, ink] : strokes);
+    drawInk(ctx, sizeOf(canvas), view, ink ? [...strokes, ink] : strokes);
   }
 
   // Repaint after a resize without recreating the observer for every pinch event.
@@ -54,17 +55,14 @@ export function ReviewPad({ pad, view, tool, color, strokes, change, commit }: P
     const canvas = pad.current!;
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
-      const r = canvas.getBoundingClientRect();
-      const anchor = { x: event.clientX - r.left, y: event.clientY - r.top };
-      change(reframe(view, r, Math.exp(-event.deltaY * .0025), anchor));
+      change(reframe(view, sizeOf(canvas), Math.exp(-event.deltaY * .0025), pointOn(canvas, event)));
     };
     canvas.addEventListener('wheel', wheel, { passive: false });
     return () => canvas.removeEventListener('wheel', wheel);
   }, [change, view, pad]);
 
   function point(e: PointerEvent<HTMLCanvasElement>): Point {
-    const r = e.currentTarget.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return pointOn(e.currentTarget, e);
   }
 
   function down(e: PointerEvent<HTMLCanvasElement>) {
@@ -74,7 +72,7 @@ export function ReviewPad({ pad, view, tool, color, strokes, change, commit }: P
     const start = point(e);
     touches.set(e.pointerId, start);
     const [a, b] = touches.values();
-    const size = e.currentTarget.getBoundingClientRect();
+    const size = sizeOf(e.currentTarget);
     // The second finger cancels the pending pen stroke, including its initial dot.
     gesture.current = b ? { view, start, pinch: pair(a, b) } : {
       view, start,
@@ -86,7 +84,7 @@ export function ReviewPad({ pad, view, tool, color, strokes, change, commit }: P
   function move(e: PointerEvent<HTMLCanvasElement>) {
     const g = gesture.current, touches = fingers.current;
     if (!g || !touches.has(e.pointerId)) return;
-    const p = point(e), size = e.currentTarget.getBoundingClientRect();
+    const p = point(e), size = sizeOf(e.currentTarget);
     touches.set(e.pointerId, p);
     if (g.pinch) {
       const [a, b] = touches.values();
@@ -132,9 +130,9 @@ export function ReviewPad({ pad, view, tool, color, strokes, change, commit }: P
       onPointerCancel={finish} onLostPointerCapture={finish}
       onDoubleClick={(e) => {
         if (tool === 'Draw') return;
-        const r = e.currentTarget.getBoundingClientRect();
-        change(view.zoom > 1 ? fit(view.yaw) : reframe(view, r, 3,
-          { x: e.clientX - r.left, y: e.clientY - r.top }, { x: r.width / 2, y: r.height / 2 }));
+        const size = sizeOf(e.currentTarget);
+        change(view.zoom > 1 ? fit(view.yaw) : reframe(view, size, 3,
+          pointOn(e.currentTarget, e), { x: size.width / 2, y: size.height / 2 }));
       }}
     />
   );

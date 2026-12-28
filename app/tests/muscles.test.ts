@@ -20,7 +20,7 @@ test('all statues have a viewing angle for each of the 28 distinct muscle groups
 });
 
 test('each muscle opens a card and all exercise contributions use current IDs', () => {
-  expect([...new Set(exercises.map(exercise => exercise.mainMuscle))].sort()).toEqual(ids.filter(id => !['outer_quads', 'brachialis', 'hip_flexors', 'serratus_anterior'].includes(id)));
+  expect([...new Set(exercises.map(exercise => exercise.mainMuscle))].sort()).toEqual(ids.filter(id => !['outer_quads', 'hip_flexors', 'serratus_anterior'].includes(id)));
   for (const exercise of exercises) {
     for (const id of Object.keys(exercise.worked)) expect(ids, exercise.id).toContain(id);
     // Heel-to-toe walk is a balance drill with no 100% muscle. Outer quads copies Quads.
