@@ -2,7 +2,7 @@ pass
 
 # Form check
 
-Form sheets ready: 0 of 69. Validation covers existing sheets only.
+Form sheets ready: 1 of 69. Validation covers existing sheets only.
 
 No problems found.
 
@@ -19,7 +19,7 @@ No problems found.
 | 7 | Lying triceps extension | to do | no brief yet |
 | 8 | Cross-body hammer curl | to do | no brief yet |
 | 9 | Reverse curl | to do | no brief yet |
-| 10 | Hammer curl | to do | the brief does not have the book form yet |
+| 10 | Hammer curl | ready | matches the book form. Filmed: 0 |
 | 11 | Wrist curl | to do | no brief yet |
 | 12 | Farmer's walk | to do | no brief yet |
 | 13 | Reverse wrist curl | to do | no brief yet |

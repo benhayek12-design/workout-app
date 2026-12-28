@@ -59,7 +59,7 @@ Checked December 28, 2026. It is a Windows computer.
 
 - **No Node.js.** `npm test` and `npm run build` cannot run here. They run on GitHub after a push to the working branch. Watch them with `gh run watch`. Ask Ben before each push.
 - **The iPhone Review Site is a ChatGPT Site.** Claude has no tool to update it. If you cannot update it, tell Ben. Then the phone test needs his clear yes to publish on `main`.
-- **No Blender or ffmpeg.** Animations 03 and 04 need them. See [setup](animations/setup/tools.md). Ask Ben before you install anything.
+- **Blender 5.3.1 and ffmpeg 9.1 are installed** for Animations 03 and 04. See [how to start them here](animations/setup/tools.md#on-bens-windows-computer). Ask Ben before you install anything else.
 - Run the Python checks before each push: `python _tools/check_data.py`, `python _tools/links.py` and `python -B exercise-cards/tools/status.py`.
 - Git has no name or email set. Use Ben's GitHub noreply address for a commit, never his personal email.
 - Several chats can share this folder. Check `git status` first, and do not undo changes that you did not make.

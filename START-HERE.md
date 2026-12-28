@@ -15,7 +15,7 @@ Last updated December 28, 2026.
 | App data | All 69 exercises have muscle numbers, card text and pictures. No screen shows them yet. |
 | App 02, exercise screens | Not started. Ready to start. |
 | App 03, scoring and saving | Not started. Ready to start. |
-| Animations | No videos yet. Ben approved the Hammer curl pose. It still needs a checked form sheet before filming. |
+| Animations | No videos yet. The Hammer curl form sheet is checked. The elbows are fixed, and the new pose matches the sheet. Ben approved the brief and the pose for all four characters. Ready to film when Ben says so. Blender and ffmpeg are installed. |
 
 **The live app is up to date.** `main` got the new names and the sideways fix on December 28, 2026. The **Review** button is gone too, because it was only for testing.
 
@@ -33,7 +33,7 @@ App 01 has passed, so this can start.
 
 Can run at the same time as the app work.
 
-> Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: start the animations with Hammer curl, exercise 10. I already approved its pose. Read exercise-cards/AGENTS.md, then do exercise-cards/stages/05-animations/CONTEXT.md for it: write the form sheet, and have another AI check it. Then compare the approved pose with the sheet. Tell me what must be installed before you can make the video, and ask before you install anything. Stop before you film. Use simple English. Ask me before you push, and never touch main without my clear yes.
+> Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: film Hammer curl, exercise 10. I approved its brief and pose, and Blender and ffmpeg are installed. Read animations/AGENTS.md and animations/setup/tools.md, then do animations/stages/04_render/CONTEXT.md for it. Show me the four videos, then stop so I can check them. Use simple English. Ask me before you push, and never touch main without my clear yes.
 
 ### 3. Build the scoring and saving
 

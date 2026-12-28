@@ -9,6 +9,18 @@ Three scripts need Blender: `export_body.py`, `rig_body.py` and `render_clip.py`
 
 A graphics card makes stage 04 much faster. The script uses one if it finds it.
 
+## On Ben's Windows computer
+
+Installed on December 28, 2026 with `winget`: Blender 5.3.1 and ffmpeg 9.1. `pip install bpy` does not work there, because it needs Python 3.13 and the computer has 3.14. Blender brings its own Python, so start each Blender script this way in PowerShell, from `animations/`:
+
+```
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python-exit-code 1 --python _tools/render_clip.py -- hammer-curl --body all --check
+```
+
+- Everything after the `--` that stands alone goes to the script. Use it in place of each `python _tools/...` command for the three scripts above.
+- If a script says "Install ffmpeg first", open a new terminal or restart the app, so that it finds ffmpeg.
+- For one character, `--check` takes about 10 seconds and `--large` about 45 seconds. Run at most two `--large` jobs at the same time.
+
 ## Test it
 
 From `animations/`:

@@ -9,6 +9,6 @@
   ],
   "poses": {
     "start": {},
-    "end": { "LeftArm": [-8, 0, 0], "LeftForeArm": [-125, 0, 0] }
+    "end": { "LeftForeArm": [-125, 0, 0] }
   }
 }

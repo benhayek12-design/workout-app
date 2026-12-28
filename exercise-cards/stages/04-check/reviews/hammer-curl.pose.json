@@ -1,0 +1,9 @@
+{
+  "exercise": "hammer-curl",
+  "step": "pose",
+  "date": "2026-12-28",
+  "checked": "Second check, after LeftArm was taken out of the end pose. All 9 Must see and 5 Must not see lines for all 4 characters, in the 4 new preview pictures (start, middle, end, both angles), the new motion.json and the joint measurements",
+  "fix": [],
+  "ask": [],
+  "fingerprint": "b347a29cd721b668"
+}
