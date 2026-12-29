@@ -636,7 +636,7 @@ $('pictures').innerHTML=models.map(([name,file],i)=>{
  [['comparison','Before and after'],['rotation','12 angles'],['muscles','28 highlights']].map(([suffix,label])=>link(blob(ref+suffix+'.jpg',mainTip),label)).join('')+'</div></details>';
 }).join('');
 $('stories').innerHTML=[
-['3D viewer','The app loads only the selected statue. Drag to rotate, use Front or Back, or pick from a list if 3D is unavailable. The viewer draws at up to 2× during motion and 3× at rest.',github+'/commit/401751336bc908799816ced819d4e211a98d87e2','Viewer release'],
+['3D viewer','The app loads only the selected statue. Drag to rotate, or pick from a list if 3D is unavailable. The viewer draws at up to 2× during motion and 3× at rest.',github+'/commit/401751336bc908799816ced819d4e211a98d87e2','Viewer release'],
 ['Muscle maps','All four characters share the same 28 muscle groups. Recent changes tightened the red boundaries, removed stray highlights and softened shadows across the statues.',github+'/commit/f957b42e62c216a64e4915390d20c55028d0dc23','Boundary changes'],
 ['Exercise data & scoring','The catalog covers 69 exercises, including Straight-leg deadlift. The app has four plans. The working branch caps contributions from helper muscles and assigns hammer curls to Brachialis. The exercise screens and score calculations are separate stages.',github+'/commit/'+draftTip,'Scoring changes'],
 ['Exercise animations','All four characters are rigged. The Hammer curl pose has visual approval and still needs a check against the form sheet. Incline dumbbell curl has a draft brief.',blob('animations/CONTEXT.md',branch),'Animation stages'],

@@ -30,6 +30,8 @@ The app now [turns itself back](../../../_shared/tech.md#upright-phones) on a si
 | Luna | `female` |
 | Athena | `gym_girl` |
 
+On December 28, 2026, after this stage passed, Ben had the **Front** and **Back** buttons removed. Dragging turns the statue, and tapping a muscle turns to it.
+
 Use the [character guide](../characters.md) and [shared rules](../../../_shared/characters.md). Keep the bottom-left picker, saved selection, 28 muscle IDs, per-character viewing angles and selected muscle across tab changes. Verify smooth rotation, tap targets, material and saved selection with the phone upright on the target iPhones.
 
 App 01 has passed. [App 02](../../02_exercise-cards/CONTEXT.md) and [App 03](../../03_scoring-and-storage/CONTEXT.md) can proceed independently. Use the [69-exercise catalog and handoff](../../../CONTEXT.md#exercise-catalog). The app data, card approvals and rendered clips each have their own progress.

@@ -10,7 +10,7 @@ The Body tab lets users rotate David, Hercules, Luna or Athena and tap any of 28
 - Tapping a muscle shows its name, highlights it and turns to its angle on the selected statue. Stage 02 adds a slide-up sheet with the exercises for that muscle.
 - The sheet shows the [exercise list](#exercise-list) for the tapped muscle. Tap a row to open its card in the same sheet. A back button returns to the list at the same scroll position. Closing the sheet shows the full statue again.
 - While the sheet is open, the statue zooms and moves so the tapped muscle stays visible above it. This works for every muscle, not just the upper body.
-- Front and Back buttons turn the body.
+- There are no Front and Back buttons. Ben removed them on December 28, 2026. Dragging turns the body, and tapping a muscle turns to it.
 - The bottom-left person icon opens the [character picker](../stages/01_body-tab/references/character-picker.png). Tapping a name closes the list and switches statues. Tapping outside closes it without selecting a muscle.
 - Default to David. The phone remembers the selected statue for the Body tab, plan previews and history. A change of statue keeps the same muscle selection, plan and log.
 - A switch shows **Exercise** (shades the muscles the open exercise works) or **Week** (shades what was checked off this week).

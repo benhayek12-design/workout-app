@@ -51,7 +51,7 @@ App 01 has passed, so this can start. App 02 is built, so its files should stay 
 ## Test the Body tab
 
 1. Tap the [person icon at the bottom left](stages/01_body-tab/references/character-picker.png). A checkmark shows the current character. Tap a name to switch or tap outside to close the list. Turn your phone sideways. The app should not flip, and taps should still pick the right muscle.
-2. Drag left and right to rotate, then try **Front** and **Back**. Vertical swipes should leave the statue upright.
+2. Drag left and right to rotate, all the way around to the back. Vertical swipes should leave the statue upright.
 3. Tap the chest, lats, quads and calves on each statue. Check the name, the angle and the red outline. Try the edges where the shoulders meet the upper arms and where the shins meet the calves. The middle of the shorts should stay clear. Switch characters and check that the same muscle remains selected.
 4. To report a highlight issue, take a screenshot on the Body tab. Note the statue and muscle, and attach the screenshot to the chat.
 

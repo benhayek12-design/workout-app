@@ -60,19 +60,9 @@
   text-align: center;
 }
 
-.turn-buttons,
 .character-picker {
   position: absolute;
   bottom: 8%;
-}
-
-.turn-buttons {
-  right: max(16px, var(--safe-right));
-  display: grid;
-  gap: 8px;
-}
-
-.character-picker {
   left: max(16px, var(--safe-left));
   z-index: 2;
 }
@@ -128,12 +118,6 @@
 
 @media (max-width: 399px) {
   .character-picker { left: max(8px, var(--safe-left)); }
-  .turn-buttons { right: max(8px, var(--safe-right)); }
-
-  .turn-buttons .button {
-    padding-inline: 8px;
-    font-size: 14px;
-  }
 }
 
 /* The body is behind this text in a close-up. */
@@ -141,14 +125,9 @@
   color: var(--ink);
 }
 
-/* The sheet covers the lower part, so the buttons move up to stay on the body. */
-.with-sheet .turn-buttons,
+/* The sheet covers the lower part, so the button moves up to stay on the body. */
 .with-sheet .character-picker {
   bottom: calc(var(--sheet) + 8px);
-}
-
-.with-sheet .turn-buttons {
-  grid-auto-flow: column;
 }
 
 .with-sheet .character-picker .body-buttons {
@@ -161,8 +140,6 @@
 
 /* The narrow layout again, because a sideways phone reports its long side as the width. */
 [data-phone-top] .character-picker { left: max(8px, var(--safe-left)); }
-[data-phone-top] .turn-buttons { right: max(8px, var(--safe-right)); }
-[data-phone-top] .turn-buttons .button { padding-inline: 8px; font-size: 14px; }
 
 /* The viewer lets the page scroll up and down. On a sideways phone that is the direction that turns the statue. */
 [data-phone-top] .body-view canvas { touch-action: none !important; }
