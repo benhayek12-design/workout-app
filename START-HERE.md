@@ -13,7 +13,7 @@ Last updated December 28, 2026.
 | App 01, Body tab | **Passed** on December 28, 2026. Ben tested it on his iPhone and it works. The names are David, Hercules, Luna and Athena, and the app stays upright on a sideways phone. |
 | Exercise cards | All 69 are written, checked and approved, with no open questions. |
 | App data | All 69 exercises have muscle numbers, card text and pictures. The new exercise screens show them all. |
-| App 02, exercise screens | **In the live app, not passed yet.** The tests on GitHub passed. [See the pictures and the tests](stages/02_exercise-cards/output/check.md). You tested it on your iPhone and it works. You asked for three changes. **How to do it** stays open and the video has a pause button, both finished but not in the live app yet. You still have to pick the video background. |
+| App 02, exercise screens | **In the live app, not passed yet.** The tests on GitHub passed. [See the pictures and the tests](stages/02_exercise-cards/output/check.md). You tested it on your iPhone and it works. You asked for three changes. **How to do it** stays open and the video has a pause button. Both are in the live app and wait for your iPhone test. You will pick the video background later. |
 | App 03, scoring and saving | Not started. Ready to start. |
 | Animations | Hammer curl is finished. Ben approved the videos of all four characters on December 28, 2026, and they are in the app folder. The new exercise card plays them. The next five have a checked form sheet and a brief: Cross-body hammer curl, Barbell curl, Reverse curl, Lateral raise and Overhead extension. Ben approved the [briefs](animations/stages/02_brief/output/) on December 28, 2026, and the poses are being made. He also approved the five briefs after that: Dumbbell shrug, Barbell shrug, Goblet squat, Barbell squat and Front squat. They are not posed yet. Five more briefs wait for his answer: Romanian deadlift, Barbell Romanian deadlift, Straight-leg deadlift, Dumbbell deadlift and Barbell deadlift. **Next: Ben reads these five briefs, and looks at the first five poses.** |
 
@@ -25,7 +25,7 @@ Copy one of these. Use a new chat for each one.
 
 ### 1. Finish the exercise screens
 
-They are in the live app. Your three changes from the iPhone test are left.
+They are in the live app with the open steps and the pause button. Your iPhone test of those two and the video background are left.
 
 > Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: finish App 02, the exercise screens. Read stages/02_exercise-cards/output/check.md, then do what is still open there. Fix what I report from my iPhone. Use simple English. Ask me before you push, and never touch main without my clear yes.
 

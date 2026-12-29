@@ -1,4 +1,4 @@
-fail: Ben has to pick the video background, and then see his three changes on his iPhone
+fail: Ben has to test the open steps and the pause button on his iPhone, and pick the video background
 
 # App 02 handoff
 
@@ -19,8 +19,8 @@ The exercise screens are built. They work in a browser on Ben's computer. Decemb
 | Check | State |
 |---|---|
 | Ben's first iPhone test, December 28, 2026 | the [live app](https://benhayek12-design.github.io/workout-app/) works. He asked for the three changes below |
-| **How to do it** always open | built. Not in the live app yet |
-| A pause button beside the character. A tap on the video does nothing | built. Not in the live app yet |
+| **How to do it** always open | in the live app since December 28, 2026. Ben has to test it on his iPhone |
+| A pause button beside the character. A tap on the video does nothing | in the live app since December 28, 2026. Ben has to test it on his iPhone |
 | A video background that is not so close to the gray of the character | Ben has to pick a color. Then the four Hammer curl videos get it, and he has to approve them again |
 
 ## What was tested
@@ -28,6 +28,8 @@ The exercise screens are built. They work in a browser on Ben's computer. Decemb
 `npm test` and `npm run build` passed [on GitHub](https://github.com/benhayek12-design/workout-app/actions/runs/52410172211) for commit `65f3987` on the working branch.
 
 With Ben's yes, the same app went on `main` in [this commit](https://github.com/benhayek12-design/workout-app/commit/9cf4135f8425f5677913ce10a62c122bdc8a17c2). The live app was then tested in Edge: a tap on the chest, all four characters, the search, all 69 cards and the Hammer curl video work. All 144 picture, video and page files match.
+
+The open steps and the pause button passed [on GitHub](https://github.com/benhayek12-design/workout-app/actions/runs/52433179376) for commit `2e1209c`. With Ben's yes they went on `main` as `375bdf0`. The live app was tested again: all 69 cards, the pause button at 375, 390 and 430 px, all four characters and the search work.
 
 For the other tests, the app ran in Microsoft Edge without a window, at iPhone sizes.
 
