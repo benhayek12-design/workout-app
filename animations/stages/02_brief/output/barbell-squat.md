@@ -1,6 +1,6 @@
 ---
 exercise: barbell-squat
-status: ready
+status: approved
 ---
 # Barbell squat - brief
 
@@ -57,3 +57,8 @@ One straight barbell with a plate on each end, on his upper back. No rack and no
 
 ## Motion from
 Pose file. There is a practice pose in `stages/03_animate/examples/barbell-squat/` to start from. He goes down first: four seconds down, two seconds up.
+
+**Ben decided on 2026-12-28**
+- No rack and no helpers in the clip.
+
+Ben approved this brief on 2026-12-28.

@@ -1,6 +1,6 @@
 ---
 exercise: barbell-shrug
-status: ready
+status: approved
 ---
 # Barbell shrug - brief
 
@@ -55,3 +55,8 @@ One straight barbell with a plate on each end, in both hands.
 
 ## Motion from
 Pose file. Only the two shoulder bones move. The bar follows the hands.
+
+**Ben decided on 2026-12-28**
+- Film it from the front, because his legs would hide the bar from behind.
+
+Ben approved this brief on 2026-12-28.

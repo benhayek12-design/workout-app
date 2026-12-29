@@ -1,6 +1,6 @@
 ---
 exercise: dumbbell-shrug
-status: ready
+status: approved
 ---
 # Dumbbell shrug - brief
 
@@ -52,3 +52,9 @@ Two dumbbells, one in each hand. The bar of each one points front to back, at th
 
 ## Motion from
 Pose file. Only the two shoulder bones move. In the app's second picture the hands turn and the dumbbells point to the sides. Do not copy that.
+
+**Ben decided on 2026-12-28**
+- Film it from behind, so you can see the muscle that works.
+- The clip follows the books, not the app's second picture. His hands do not turn at the top.
+
+Ben approved this brief on 2026-12-28.

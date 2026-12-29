@@ -38,8 +38,8 @@ No problems found.
 | 26 | Reverse pec deck | to do | no brief yet |
 | 27 | Face pull | to do | no brief yet |
 | 28 | Dumbbell reverse fly | to do | no brief yet |
-| 29 | Dumbbell shrug | ready | the brief waits for Ben |
-| 30 | Barbell shrug | ready | the brief waits for Ben |
+| 29 | Dumbbell shrug | ready | ready to pose |
+| 30 | Barbell shrug | ready | ready to pose |
 | 31 | Seated cable row | to do | no brief yet |
 | 32 | Barbell row | to do | no brief yet |
 | 33 | Pull-up | to do | no brief yet |
@@ -61,12 +61,12 @@ No problems found.
 | 49 | Hip abduction | to do | no brief yet |
 | 50 | Standing hip abduction | to do | no brief yet |
 | 51 | Hip adduction | to do | no brief yet |
-| 52 | Barbell squat | ready | the brief waits for Ben |
+| 52 | Barbell squat | ready | ready to pose |
 | 53 | Leg press | to do | no brief yet |
 | 54 | Bulgarian split squat | to do | no brief yet |
 | 55 | Hack squat | to do | no brief yet |
-| 56 | Front squat | ready | the brief waits for Ben |
-| 57 | Goblet squat | ready | the brief waits for Ben |
+| 56 | Front squat | ready | ready to pose |
+| 57 | Goblet squat | ready | ready to pose |
 | 58 | Dumbbell lunge | to do | no brief yet |
 | 59 | Step-up | to do | no brief yet |
 | 60 | Leg extension | to do | no brief yet |

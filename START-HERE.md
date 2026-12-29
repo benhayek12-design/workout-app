@@ -15,7 +15,7 @@ Last updated December 28, 2026.
 | App data | All 69 exercises have muscle numbers, card text and pictures. The new exercise screens show them all. |
 | App 02, exercise screens | **Built, not passed yet.** The tests on GitHub passed. [See the pictures and the tests](stages/02_exercise-cards/output/check.md). Still to do: your iPhone test. |
 | App 03, scoring and saving | Not started. Ready to start. |
-| Animations | Hammer curl is finished. Ben approved the videos of all four characters on December 28, 2026, and they are in the app folder. The new exercise card plays them. The next five have a checked form sheet and a brief: Cross-body hammer curl, Barbell curl, Reverse curl, Lateral raise and Overhead extension. Ben approved the [briefs](animations/stages/02_brief/output/) on December 28, 2026, and the poses are being made. The five after that have a checked form sheet and a brief that waits for Ben: Dumbbell shrug, Barbell shrug, Goblet squat, Barbell squat and Front squat. **Next: Ben looks at the poses, and at the five new briefs.** |
+| Animations | Hammer curl is finished. Ben approved the videos of all four characters on December 28, 2026, and they are in the app folder. The new exercise card plays them. The next five have a checked form sheet and a brief: Cross-body hammer curl, Barbell curl, Reverse curl, Lateral raise and Overhead extension. Ben approved the [briefs](animations/stages/02_brief/output/) on December 28, 2026, and the poses are being made. He also approved the five briefs after that: Dumbbell shrug, Barbell shrug, Goblet squat, Barbell squat and Front squat. They are not posed yet. **Next: Ben looks at the first five poses.** |
 
 **The live app does not have the exercise screens yet.** They go on `main` only after your clear yes. `main` got the new names and the sideways fix on December 28, 2026. The **Review** button is gone too, because it was only for testing.
 
@@ -31,7 +31,7 @@ They are built, and the tests on GitHub passed. Your iPhone test is left.
 
 ### 2. Start the next animations
 
-Hammer curl is finished. You approved five briefs, and their poses are being made. Five more briefs wait for your yes. This can run at the same time as the app work.
+Hammer curl is finished. You approved ten briefs. The poses for the first five are being made, and the next five are not posed yet. This can run at the same time as the app work.
 
 > Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: make the poses for the animation briefs that say "status: approved" in animations/stages/02_brief/output. Do not pose a brief that is not approved. Read animations/AGENTS.md and animations/stages/03_animate/CONTEXT.md first. Pose each exercise for all four characters and have another AI check the poses. Then stop and show me the pictures. Do not film anything before I approve the poses. Use simple English. Ask me before you push, and never touch main without my clear yes.
 

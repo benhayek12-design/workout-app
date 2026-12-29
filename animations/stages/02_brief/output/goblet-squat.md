@@ -1,6 +1,6 @@
 ---
 exercise: goblet-squat
-status: ready
+status: approved
 ---
 # Goblet squat - brief
 
@@ -57,3 +57,5 @@ One dumbbell, upright, in both hands. The lower plate hangs free. No rack.
 
 ## Motion from
 Pose file. He goes down first: four seconds down, two seconds up. Both hands hold one dumbbell, as in Overhead extension, so `_tools/render_clip.py` needs that part first.
+
+Ben approved this brief on 2026-12-28.

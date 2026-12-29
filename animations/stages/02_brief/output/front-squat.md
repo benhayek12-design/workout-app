@@ -1,6 +1,6 @@
 ---
 exercise: front-squat
-status: ready
+status: approved
 ---
 # Front squat - brief
 
@@ -58,3 +58,9 @@ One straight barbell with a plate on each end, on the front of his shoulders. No
 
 ## Motion from
 Pose file. He goes down first: four seconds down, two seconds up. In the app's pictures his elbows hang down and one hand lies on top of the bar. Do not copy that.
+
+**Ben decided on 2026-12-28**
+- No rack and no helpers in the clip.
+- The clip follows the books, not the app's pictures. His elbows stay high.
+
+Ben approved this brief on 2026-12-28.
