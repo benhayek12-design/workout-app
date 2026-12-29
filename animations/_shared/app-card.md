@@ -14,7 +14,7 @@ For whoever builds the app's stage 02. This replaces the flipping start and end 
 ```
 
 - `muted` and `playsinline` are both needed. Without them an iPhone will not play it by itself inside the page.
-- **No controls and no rotation.** Ben chose this. A tap may pause it.
+- **One pause button and no rotation.** The button sits beside the character, never on top of it. A tap on the video does nothing. Ben chose this on December 28, 2026.
 - **Reduce Motion is on:** show the start and end pictures side by side, as now.
 - **Play only the open card.** Lists keep their small still pictures.
 - **Offline.** Each clip may be up to 300 KB. One character's 69 clips total up to about 21 MB, and all 276 about 83 MB. So download only the picked character's clips. Stage 06 saves a clip after it is first watched, or offers one download button for that character.

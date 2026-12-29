@@ -9,15 +9,16 @@
 
 Reads stages/03_animate/output/<exercise>/motion.json. How to write it: _shared/motion-format.md
 Writes preview.png beside it (preview-<body>.png for the others), or stages/04_render/output/<exercise>/<body>.mp4 and <body>.webp
+Keeps a see-through copy in stages/04_render/clear/, so color_clip.py can change the background without filming again.
 Needs ffmpeg for the MP4. Look and size come from _shared/settings.json.
 """
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from color_clip import CLEAR, color, ffmpeg  # noqa: E402
 from common import *  # noqa: E402,F403
 from bpy_extras.object_utils import world_to_camera_view  # noqa: E402
 from mathutils import Quaternion  # noqa: E402
@@ -692,10 +693,6 @@ def aim(scene, azimuth, height, points):
     light("rim", middle - front * 2.4 + side * 1.4 + up * 2.2, middle, 45, 1.2, (1, 1, 1))
 
 
-def ffmpeg(*a):
-    subprocess.run(["ffmpeg", "-y", "-v", "error", *map(str, a)], check=True)
-
-
 def merge(base, change):
     """change wins. Used for the small fixes one character needs."""
     out = dict(base)
@@ -865,9 +862,8 @@ def film(exercise, body, settings, preview):
             scene.render.filepath = str(tmp / name)
             bpy.ops.render.render(write_still=True)
 
-        color = settings["background"].replace("#", "0x")
-        size = scene.render.resolution_x
         if preview:
+            back, size = settings["background"].replace("#", "0x"), scene.render.resolution_x
             other = motion.get("check_angle", (view["azimuth"] + 90) % 360)
             n = 0
             for angle in (view["azimuth"], other):
@@ -877,7 +873,7 @@ def film(exercise, body, settings, preview):
                     shoot(f"{n:03}.png")
                     n += 1
             out = folder / ("preview.png" if body == settings["body"] else f"preview-{body}.png")
-            ffmpeg("-i", tmp / "%03d.png", "-f", "lavfi", "-i", f"color={color}:s={size}x{size}", "-filter_complex",
+            ffmpeg("-i", tmp / "%03d.png", "-f", "lavfi", "-i", f"color={back}:s={size}x{size}", "-filter_complex",
                    "[1][0]overlay=shortest=1,tile=3x2", "-frames:v", 1, out)
             print(f"{rel(out)}: start, middle, end. Top row is the app's angle, bottom row is {other} degrees.")
             return
@@ -889,18 +885,11 @@ def film(exercise, body, settings, preview):
             shoot(name)
         for n, i in enumerate(order):
             shutil.copy(tmp / shots[i], tmp / f"{n:03}.png")
-        out = STAGES / "04_render" / "output" / exercise
-        out.mkdir(parents=True, exist_ok=True)
-        ffmpeg("-framerate", fps, "-i", tmp / "%03d.png", "-f", "lavfi", "-i",
-               f"color={color}:s={size}x{size}:r={fps}", "-filter_complex",
-               "[1][0]overlay=shortest=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-               "-c:v", "libx264", "-preset", "veryslow", "-crf", settings["crf"], "-an",
-               "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-               "-movflags", "+faststart", out / f"{body}.mp4")
-        ffmpeg("-i", tmp / "000.png", "-f", "lavfi", "-i", f"color={color}:s={size}x{size}", "-filter_complex",
-               "[1][0]overlay=shortest=1", "-frames:v", 1, "-quality", 82, out / f"{body}.webp")
-        print(f"{rel(out / f'{body}.mp4')}: {len(order) / fps:.1f} s, "
-              f"{(out / f'{body}.mp4').stat().st_size / 1000:.0f} KB")
+        clear = CLEAR / exercise / f"{body}.mkv"
+        clear.parent.mkdir(parents=True, exist_ok=True)
+        ffmpeg("-framerate", fps, "-i", tmp / "%03d.png", "-c:v", "ffv1", "-level", 3, clear)
+        clip = color(exercise, body, settings)
+        print(f"{rel(clip)}: {len(order) / fps:.1f} s, {clip.stat().st_size / 1000:.0f} KB")
 
 
 main()

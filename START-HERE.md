@@ -2,7 +2,7 @@
 
 [Open the iPhone review build in Safari](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/) to test the latest uploaded draft. It still has an older build than the live app. Anyone with the link can open it without signing in. If you see “You don’t have access to this portal”, close the old preview and use this link. Save it as your review bookmark.
 
-[Open the approved release](https://benhayek12-design.github.io/workout-app/) for the version on `main`. The two sites remember your character separately. In the review build, choose **David**, **Hercules**, **Luna** or **Athena**. Older builds call Hercules **Muscle**, Luna **Skinny Strong Girl** and Athena **Muscular Female**. App 01 has passed. The exercise screens are built and wait for your iPhone test. They are not in the approved release yet.
+[Open the approved release](https://benhayek12-design.github.io/workout-app/) for the version on `main`. The two sites remember your character separately. In the review build, choose **David**, **Hercules**, **Luna** or **Athena**. Older builds call Hercules **Muscle**, Luna **Skinny Strong Girl** and Athena **Muscular Female**. App 01 has passed. The exercise screens are in the live app and wait for your iPhone test.
 
 ## Where we are now
 
@@ -13,11 +13,11 @@ Last updated December 28, 2026.
 | App 01, Body tab | **Passed** on December 28, 2026. Ben tested it on his iPhone and it works. The names are David, Hercules, Luna and Athena, and the app stays upright on a sideways phone. |
 | Exercise cards | All 69 are written, checked and approved, with no open questions. |
 | App data | All 69 exercises have muscle numbers, card text and pictures. The new exercise screens show them all. |
-| App 02, exercise screens | **Built, not passed yet.** The tests on GitHub passed. [See the pictures and the tests](stages/02_exercise-cards/output/check.md). Still to do: your iPhone test. |
+| App 02, exercise screens | **In the live app, not passed yet.** The tests on GitHub passed. [See the pictures and the tests](stages/02_exercise-cards/output/check.md). You tested it on your iPhone and it works. You asked for three changes. **How to do it** stays open and the video has a pause button, both finished but not in the live app yet. You still have to pick the video background. |
 | App 03, scoring and saving | Not started. Ready to start. |
 | Animations | Hammer curl is finished. Ben approved the videos of all four characters on December 28, 2026, and they are in the app folder. The new exercise card plays them. The next five have a checked form sheet and a brief: Cross-body hammer curl, Barbell curl, Reverse curl, Lateral raise and Overhead extension. Ben approved the [briefs](animations/stages/02_brief/output/) on December 28, 2026, and the poses are being made. He also approved the five briefs after that: Dumbbell shrug, Barbell shrug, Goblet squat, Barbell squat and Front squat. They are not posed yet. Five more briefs wait for his answer: Romanian deadlift, Barbell Romanian deadlift, Straight-leg deadlift, Dumbbell deadlift and Barbell deadlift. **Next: Ben reads these five briefs, and looks at the first five poses.** |
 
-**The live app does not have the exercise screens yet.** They go on `main` only after your clear yes. `main` got the new names and the sideways fix on December 28, 2026. The **Review** button is gone too, because it was only for testing.
+**The live app is up to date.** Ben said yes to the exercise screens and the Hammer curl videos, and they went on `main` on December 28, 2026. `main` got the new names and the sideways fix on December 28, 2026. The **Review** button is gone too, because it was only for testing.
 
 ## Start a new chat
 
@@ -25,7 +25,7 @@ Copy one of these. Use a new chat for each one.
 
 ### 1. Finish the exercise screens
 
-They are built, and the tests on GitHub passed. Your iPhone test is left.
+They are in the live app. Your three changes from the iPhone test are left.
 
 > Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: finish App 02, the exercise screens. Read stages/02_exercise-cards/output/check.md, then do what is still open there. Fix what I report from my iPhone. Use simple English. Ask me before you push, and never touch main without my clear yes.
 
@@ -60,9 +60,9 @@ The [release notes](stages/01_body-tab/output/check.md) link to matching views o
 ## Test the exercise screens
 
 1. On **Body**, tap a muscle. The body moves closer and a list opens. The red muscle should stay above the list.
-2. Tap an exercise. Its muscles turn red, and stronger red means more work. Open **Hammer curl** to see the first video. Try it with each character.
+2. Tap an exercise. Its muscles turn red, and stronger red means more work. Open **Hammer curl** to see the first video. Pause it with the button beside the character. Try it with each character.
 3. Tap the back arrow, then the **X**. The whole body should come back.
-4. Open **Exercises**. Search for "curl", then pick a muscle and equipment. Open an exercise and tap **How to do it**. Go back. Your search and filters should still be there.
+4. Open **Exercises**. Search for "curl", then pick a muscle and equipment. Open an exercise. **How to do it** is already open. Go back. Your search and filters should still be there.
 5. **Week** is empty for now. It fills in after App 04.
 
 ## For each next stage

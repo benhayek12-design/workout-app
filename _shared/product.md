@@ -45,7 +45,7 @@ The same card is used on all three tabs. It shows:
 - the [selected character’s clip](../animations/_shared/app-card.md) when available. Otherwise follow the character fallback, then alternate start and end pictures about once a second. For a single still, show it. With Reduce Motion, show static pictures side by side or the single still.
 - the name, equipment and description
 - each muscle worked, with its % and red shade
-- on the Exercises and Plan tabs only: a **How to do it** button. It starts closed. Tapping it shows three steps, then **Common mistake**. Tapping again hides them. The text comes from `data/form-tips.json`. The Body tab card leaves this out to stay short.
+- on the Exercises and Plan tabs only: **How to do it** with three steps, then **Common mistake**. They are always open. Ben chose this on December 28, 2026. The text comes from `data/form-tips.json`. The Body tab card leaves this out to stay short.
 
 ## Plan tab
 

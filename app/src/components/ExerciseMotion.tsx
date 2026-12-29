@@ -1,6 +1,7 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { clipFor, loadClips, type Clips } from '../lib/clips';
 import type { BodyId, Exercise } from '../types';
+import { Icon } from './Icon';
 import { Picture } from './Picture';
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
@@ -44,6 +45,26 @@ function Pictures({ exercise, still }: { exercise: Exercise; still: boolean }) {
   );
 }
 
+/** A clip that repeats. Only the button pauses it, so touching the character does nothing. */
+function Clip({ clip, name, onFail }: { clip: string; name: string; onFail: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false); // Low Power Mode can keep it from starting
+  function toggle() {
+    if (playing) video.current?.pause();
+    else void video.current?.play();
+  }
+  return (
+    <div className="motion clip">
+      <video ref={video} src={`${clip}.mp4`} poster={`${clip}.webp`} width="720" height="720"
+        autoPlay muted loop playsInline disablePictureInPicture aria-label={`${name}, start to end`}
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={onFail} />
+      <button type="button" className="pause-button" aria-label={playing ? 'Pause video' : 'Play video'} onClick={toggle}>
+        <Icon name={playing ? 'Pause' : 'Play'} />
+      </button>
+    </div>
+  );
+}
+
 /** The character's clip, or the exercise's pictures when there is no clip. */
 export function ExerciseMotion({ exercise, body }: { exercise: Exercise; body: BodyId }) {
   const still = useReducedMotion();
@@ -57,13 +78,5 @@ export function ExerciseMotion({ exercise, body }: { exercise: Exercise; body: B
 
   const clip = clipFor(clips, exercise.id, body);
   if (still || !clip || clip === failed) return <Pictures exercise={exercise} still={still} />;
-  return (
-    <div className="motion clip">
-      {/* No controls. A tap pauses it, or starts it if Low Power Mode stopped it. */}
-      <video key={clip} src={`${clip}.mp4`} poster={`${clip}.webp`} width="720" height="720"
-        autoPlay muted loop playsInline disablePictureInPicture aria-label={`${exercise.name}, start to end`}
-        onClick={({ currentTarget: video }) => { if (video.paused) void video.play(); else video.pause(); }}
-        onError={() => setFailed(clip)} />
-    </div>
-  );
+  return <Clip key={clip} clip={clip} name={exercise.name} onFail={() => setFailed(clip)} />;
 }

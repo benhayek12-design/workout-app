@@ -3,4 +3,6 @@
 *.fbx
 *.blend
 *.blend1
+# See-through copies of the clips, about 23 MB each. They stay on this computer.
+stages/04_render/clear/
 __pycache__/
