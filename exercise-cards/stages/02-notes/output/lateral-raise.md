@@ -5,9 +5,14 @@
 - Hold one dumbbell in each hand with the palms facing each other and the thumbs around the handles. (nsca-technique p. 254)
 - Bend the elbows a little, and keep that same bend for the whole set. Only the shoulders move. (nsca-technique p. 254)
 - The dumbbells can start in front of the thighs (nsca-technique p. 254, nsca-essentials p. 383) or at the sides. (stoppani p. 388, delavier p. 47)
+  - Most sources: start at the sides. For: 4, Stoppani, Delavier, ACE (https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/) and StrengthLog (https://www.strengthlog.com/dumbbell-lateral-raise/). Against: 2, both NSCA books.
 - Light weights fit this exercise better than heavy ones. (delavier p. 47)
 - This exercise can hurt the small muscles deep in the shoulder, because the arms can turn in on the way up. If the shoulder hurts, start with the palms forward and end with the thumbs on top. (stoppani p. 388)
 - One book pauses for a second at the top. (stoppani p. 388)
+- One book lifts the arms a little above shoulder level. (stoppani p. 388)
+  - Most sources: stop at about shoulder level. For: 5, both NSCA books, Delavier, ACE (https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/) and StrengthLog (https://www.strengthlog.com/dumbbell-lateral-raise/). Against: 1, Stoppani.
+- The tilt of the dumbbells at the top: one NSCA book tips the hands as if you pour from a jug, so the front end goes lower. (nsca-essentials p. 383) ACE turns the front end a little up near the top, because this can be easier on the shoulder. (https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/)
+  - Most sources: a tie, 1 to 1. For safety the more careful advice wins. The palms still face the floor. The front end of each dumbbell is level with the back end or a little higher, never lower.
 
 ## Movement
 - Start: standing tall, arms hanging, elbows a little bent, palms facing each other, wrists straight. (nsca-technique p. 254, p. 256)

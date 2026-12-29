@@ -2,7 +2,7 @@ pass
 
 # Form check
 
-Form sheets ready: 1 of 69. Validation covers existing sheets only.
+Form sheets ready: 6 of 69. Validation covers existing sheets only.
 
 No problems found.
 
@@ -12,13 +12,13 @@ No problems found.
 |---|---|---|---|
 | 1 | Incline dumbbell curl | to do | the brief does not have the book form yet |
 | 2 | Cable curl | to do | no brief yet |
-| 3 | Barbell curl | to do | no brief yet |
+| 3 | Barbell curl | ready | the brief waits for Ben |
 | 4 | Rope pushdown | to do | no brief yet |
-| 5 | Overhead extension | to do | no brief yet |
+| 5 | Overhead extension | ready | the brief waits for Ben |
 | 6 | Close-grip bench press | to do | no brief yet |
 | 7 | Lying triceps extension | to do | no brief yet |
-| 8 | Cross-body hammer curl | to do | no brief yet |
-| 9 | Reverse curl | to do | no brief yet |
+| 8 | Cross-body hammer curl | ready | the brief waits for Ben |
+| 9 | Reverse curl | ready | the brief waits for Ben |
 | 10 | Hammer curl | ready | matches the book form. Filmed: 4 |
 | 11 | Wrist curl | to do | no brief yet |
 | 12 | Farmer's walk | to do | no brief yet |
@@ -33,7 +33,7 @@ No problems found.
 | 21 | Machine chest fly | to do | no brief yet |
 | 22 | Seated shoulder press | to do | no brief yet |
 | 23 | Dumbbell clean and press | to do | no brief yet |
-| 24 | Lateral raise | to do | no brief yet |
+| 24 | Lateral raise | ready | the brief waits for Ben |
 | 25 | Cable lateral raise | to do | no brief yet |
 | 26 | Reverse pec deck | to do | no brief yet |
 | 27 | Face pull | to do | no brief yet |

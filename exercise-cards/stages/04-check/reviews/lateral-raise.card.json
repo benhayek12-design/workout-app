@@ -2,8 +2,8 @@
   "exercise": "lateral-raise",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "The card is the same as the backup, apart from the status lines. Its muscle lines match exercises.csv, and it still agrees with the changed notes. The other text was not checked again.",
+  "checked": "Second check, because the notes changed. The whole card again against the corrected notes, exercises.csv and writing-rules.md. Shoulder height agrees with the new 5 to 1 line. Palms face the floor agrees with the new tilt line, which keeps the palms to the floor. The card does not mention the small tilt, which is not a mistake. The word limits are met.",
   "fix": [],
   "ask": [],
-  "fingerprint": "61f9da079a11fc17"
+  "fingerprint": "a673e672625dd945"
 }
