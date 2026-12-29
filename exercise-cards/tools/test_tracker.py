@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import make_tracker as tracker
-from common import ANIMATIONS, APP_DATA, approved_bodies, exercises
+from common import ANIMATIONS, APP_DATA, exercises
 
 
 class TrackerTests(unittest.TestCase):
@@ -22,29 +22,23 @@ class TrackerTests(unittest.TestCase):
             self.assertEqual(snapshot[e["id"]]["pictures"], ["app/public/" + p for p in e["pictures"]])
 
     def test_approvals_require_names_on_first_line(self):
-        with (
-            patch("common.character_ids", return_value=tracker.BODIES),
-            patch.object(Path, "is_file", return_value=True),
-            patch.object(Path, "read_text", return_value="approved: david, 2026-12-27\nmuscle female gym_girl"),
-        ):
-            self.assertEqual(approved_bodies(Path("example")), {"david"})
+        with patch.object(tracker.records, "read", return_value="approved: david, 2026-12-27\nmuscle female gym_girl"), \
+                patch.object(tracker.records, "bodies", return_value=tracker.BODIES), patch.object(tracker.records, "earlier", return_value={}):
+            self.assertEqual(set(tracker.records.approval("pose", "example")), {"david"})
 
-    def test_partial_video_approval_and_failed_check(self):
-        folder = Path("example")
-        with patch.object(Path, "exists", return_value=True), patch.object(tracker, "read") as report, \
-                patch.object(tracker, "approved_bodies") as approved:
-            report.return_value = "pass\n"
-            approved.return_value = {"david"}
-            self.assertEqual(tracker.film_step(folder)["s"], "you")
-            approved.return_value = set(tracker.BODIES)
-            self.assertEqual(tracker.film_step(folder)["s"], "done")
-            report.return_value = "fail"
-            self.assertEqual(tracker.film_step(folder)["s"], "part")
+    def test_video_steps(self):
+        ask = "Ben has not approved the video of David"
+        for stop, state in (([], "done"), ([ask], "you"), (["check-david.md does not say pass. Run check_clip.py", ask], "part"),
+                            (["the independent check of David's video is missing", ask], "check")):
+            with patch.object(Path, "exists", return_value=True), patch.object(tracker.records, "can_install", return_value=stop), \
+                    patch.object(tracker.records, "approved", return_value=set()), patch.object(tracker, "review", return_value=("none", {})):
+                self.assertEqual(tracker.film_step("example")["s"], state)
 
     def test_visual_approval_does_not_bypass_form_check(self):
-        with patch.object(Path, "exists", return_value=True), patch.object(
-                tracker, "read", return_value="status: approved"), patch.object(
-                tracker, "approved_bodies", return_value=set(tracker.BODIES)):
+        with patch.object(Path, "exists", return_value=True), patch.object(tracker, "read", return_value="status: approved"), \
+                patch.object(tracker.records, "brief_problem", return_value=""), \
+                patch.object(tracker.records, "form_check_problem", return_value="not done"), \
+                patch.object(tracker.records, "approved", return_value=set(tracker.BODIES)):
             self.assertEqual(tracker.pose_step("example", True)["s"], "part")
 
 

@@ -31,7 +31,7 @@ Ben has not approved any of these poses. Never write `approved.md` for him. Do n
 
 ## Next step
 
-1. Ben opens `progress.html` and presses **Review poses one by one**. His pasted answers are the approval.
+1. Ben opens `progress.html` and presses **Review poses one by one**. His pasted answers are the approval. Save them with `_tools/approve.py`, as [the pose guide](../CONTEXT.md) says. If they have no codes, ask him to refresh the page and copy again.
 2. If he says no to a pose, change it and run `python _tools/render_clip.py {exercise-id} --body all --large` from `animations/`. Then run `python -I _tools/check_form.py {exercise-id}` and get a new [pose check](../../../../exercise-cards/stages/04-check/ai-check.md).
 3. If he says yes, write `approved.md` as [the pose guide](../CONTEXT.md) says. Then go to [04_render](../../04_render/CONTEXT.md).
 4. Then pose the next ten. Read [these notes](../../02_brief/notes-for-posing.md) first.

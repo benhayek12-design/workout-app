@@ -50,7 +50,7 @@ See the [three ICMs](../CONTEXT.md). This workspace owns the 69-exercise catalog
 - Get facts from the pages you opened. Do not fill gaps from memory.
 - When sources disagree, use the answer that most of them give. If you are not sure, research other good sources. The full rule is in `shared/writing-rules.md`.
 - Do not change `shared/exercises.csv` unless Ben tells you to. One exception: the boss chat changes it by the rule above when it reviews a batch, and tells Ben each change.
-- The AI that writes a file never checks it. Use a new agent or a new chat, with `stages/04-check/ai-check.md`.
+- The AI that writes a file never checks it. The AI of the other company does, with `stages/04-check/ai-check.md`. See [checks and approvals](../AGENTS.md#checks-and-approvals).
 - Show Ben a card only when its AI check has a question for him. Correct each `fix` first, then check it again.
 - **Cards:** `tools/auto_approve.py` approves a card when the script and both AI checks pass, with no question left. Ben chose this rule on 2026-12-27. Open muscle questions do not stop it. Never write `approved` by hand unless Ben says it.
 - **Briefs:** the same script approves a brief when the script check, its form sheet and [its AI check](../animations/stages/02_brief/ai-check.md) all pass. Ben chose this rule on 2026-12-28.

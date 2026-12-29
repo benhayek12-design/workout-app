@@ -6,9 +6,11 @@
 """
 import csv
 import json
-import re
 import sys
 from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "_tools"))
+import records  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 STEPS = ["not started", "brief waiting for the AI check", "brief approved", "poses waiting for Ben", "poses approved"]
@@ -22,15 +24,10 @@ def step(ex, bodies):
     s = ROOT / "stages"
     work = s / "03_animate/output" / ex
     if (work / "motion.json").exists():
-        approval = work / "approved.md"
-        if approval.exists():
-            line = approval.read_text(encoding="utf-8-sig").partition("\n")[0]
-            if line.startswith("approved:") and set(bodies) <= set(re.split(r"[\s,:]+", line)):
-                return 4
-        return 3
+        return 4 if set(bodies) <= records.approved("pose", ex) else 3
     brief = s / "02_brief/output" / f"{ex}.md"
     if brief.exists():
-        return 2 if "status: approved" in brief.read_text(encoding="utf-8") else 1
+        return 1 if records.brief_problem(ex) else 2
     return 0
 
 
@@ -41,9 +38,7 @@ def form(ex):
     text = brief.read_text(encoding="utf-8-sig") if brief.exists() else ""
     if "## Form from the books" not in text or "Not checked against the books yet" in text:
         return "Form: not from the books yet"
-    check = s / "03_animate/output" / ex / "form-check.md"
-    passed = check.exists() and check.read_text(encoding="utf-8-sig").partition("\n")[0].strip() == "pass"
-    return "Form: from the books, " + ("previews match" if passed else "previews not checked")
+    return "Form: from the books, " + ("previews not checked" if records.form_check_problem(ex) else "previews match")
 
 
 def main():

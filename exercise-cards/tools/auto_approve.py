@@ -7,6 +7,7 @@ check_cards.py and record_review.py also run it, so nobody has to remember it.
 
 A card is approved when the script finds no problem, and the AI check of its notes and of the card both say pass.
 A brief is approved when the script finds no problem, and the AI check of its form sheet and of the brief both say pass.
+A check counts only when a different AI company made it. See ../AGENTS.md, "Checks and approvals".
 If one of those files changes later, the approval goes away until they pass again. It never changes a file that Ben approved himself.
 It never approves a pose or a video. Only Ben does that.
 """

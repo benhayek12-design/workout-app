@@ -1,9 +1,20 @@
 {
   "exercise": "romanian-deadlift",
   "step": "brief",
-  "date": "2026-12-28",
-  "checked": "Second round, new checklist. All 12 points, against the form sheet, the card, form-details.md and both app pictures. Each changed sentence checked for truth and for contradictions. Angle, reach of straight arms and the middle of the movement measured with rough test poses of Muscle in a temporary copy of the tool.",
+  "date": "2026-12-29",
+  "writer": {
+    "ai": "claude",
+    "model": "Claude Opus 5.6, from the commit"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "checked": "I checked all 12 points against the brief, form sheet, card, Ben’s form details, shared rules, and both attached pictures.",
   "fix": [],
   "ask": [],
-  "fingerprint": "f274ef8fa07b9743"
+  "inputs": {
+    "animations/stages/02_brief/output/romanian-deadlift.md": "b02c14f34c8b",
+    "exercise-cards/stages/05-animations/output/romanian-deadlift.md": "69bfd9a05eee"
+  }
 }

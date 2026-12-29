@@ -1,74 +1,69 @@
 #!/usr/bin/env python3
-"""Stage 4. Save the result of one AI check. The rules are in stages/04-check/ai-check.md.
-For a brief they are in ../animations/stages/02_brief/ai-check.md.
+"""Save the result of one AI check. The rules are in stages/04-check/ai-check.md.
+For a brief they are in ../animations/stages/02_brief/ai-check.md. Who may check is in ../AGENTS.md, "Checks and approvals".
 
 Run from the workspace folder:
-  python tools/record_review.py incline-curl notes --checked "All 15 facts against 5 pages"
-  python tools/record_review.py incline-curl card --checked "..." --fix "what is wrong" --ask "a question for Ben"
+  python tools/record_review.py incline-curl notes --writer claude --reviewer codex --reviewer-model gpt-6.2-sol --checked "All 15 facts against 5 pages"
+  python tools/record_review.py incline-curl card --writer ... --checked "..." --fix "what is wrong" --ask "a question for Ben"
 
-It keeps a fingerprint of the files. If one of them changes later, the result does not count any more.
+The writer and the reviewer must be two different AI companies. ChatGPT counts as codex.
+It keeps the version of each file it depends on. If one of them changes later, the result does not count any more.
+The check that was there before goes to stages/04-check/review-history/, so nothing is lost.
 """
 import argparse
 import datetime
-import hashlib
 import json
-import re
 import sys
+from pathlib import Path
 
-from common import ANIMATIONS, BRIEFS, CARDS, MOTION, NOTES, REVIEWS, find_exercise
+from common import find_exercise
 
-STEPS = ("notes", "card", "form", "brief", "pose")
-
-
-def files(slug, step):
-    """The files that a check depends on. The first one is the file that was checked."""
-    note, card, form = (d / f"{slug}.md" for d in (NOTES, CARDS, MOTION))
-    work = ANIMATIONS / "stages/03_animate/output" / slug
-    return {"notes": [note], "card": [card, note], "form": [form, card, note],
-            "brief": [BRIEFS / f"{slug}.md", form],
-            "pose": [work / "motion.json", form, *sorted(work.glob("preview*.png"))]}[step]
+sys.path.append(str(Path(__file__).resolve().parents[2] / "_tools"))
+import records  # noqa: E402
+from records import REVIEWERS, STEPS, WRITERS, files, fingerprint, review  # noqa: E402,F401
 
 
-def fingerprint(slug, step):
-    h = hashlib.sha256()
-    for p in files(slug, step):
-        data = p.read_bytes() if p.exists() else b""
-        if p.suffix == ".json":
-            data = data.replace(b"\r\n", b"\n")
-        if p.suffix == ".md":  # an approval changes only these two lines, so leave them out
-            data = re.sub(rb"(?m)^approved_by:.*\n", b"", data.replace(b"\r\n", b"\n"), count=1)
-            data = re.sub(rb"(?m)^status:.*$", b"", data, count=1)
-        h.update(p.name.encode() + b"\0" + data + b"\0")
-    return h.hexdigest()[:16]
+def ai(name):
+    name = name.strip().lower()
+    return {"chatgpt": "codex", "openai": "codex", "anthropic": "claude"}.get(name, name)
 
 
-def review(slug, step):
-    """(result, saved check). The result is none, old, pass, fix or ask."""
-    path = REVIEWS / f"{slug}.{step}.json"
-    if not path.exists():
-        return "none", {}
-    r = json.loads(path.read_text(encoding="utf-8"))
-    if r["fingerprint"] != fingerprint(slug, step):
-        return "old", r
-    return "fix" if r["fix"] else "ask" if r["ask"] else "pass", r
+def save(slug, step, result):
+    """Write the new check. Keep the old one in the history."""
+    records.REVIEWS.mkdir(parents=True, exist_ok=True)
+    path = records.REVIEWS / f"{slug}.{step}.json"
+    if path.exists():
+        history = records.REVIEWS.parent / "review-history"
+        history.mkdir(exist_ok=True)
+        with (history / f"{slug}.{step}.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(json.loads(records.read(path)), ensure_ascii=False) + "\n")
+    path.write_text(json.dumps({"exercise": slug, "step": step, "date": datetime.date.today().isoformat(), **result,
+                                "inputs": records.inputs(slug, step)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("exercise")
     a.add_argument("step", choices=STEPS)
+    a.add_argument("--writer", required=True, type=ai, choices=list(WRITERS), help="the AI that made this version of the file")
+    a.add_argument("--writer-model", default="unknown")
+    a.add_argument("--reviewer", required=True, type=ai, choices=REVIEWERS, help="the AI that checked it")
+    a.add_argument("--reviewer-model", required=True)
     a.add_argument("--checked", required=True, help="what you compared, in one line")
     a.add_argument("--fix", action="append", default=[])
     a.add_argument("--ask", action="append", default=[])
     x = a.parse_args()
+    if not records.different(x.writer, x.reviewer):
+        sys.exit(f"Not saved: {WRITERS[x.writer]} made this, so {WRITERS[x.writer]} cannot check it. "
+                 "Use the other company's AI. If it is not available, leave the file as waiting for its check.")
     slug = find_exercise(x.exercise)["slug"]
-    first = files(slug, x.step)[0]
-    if not first.exists():
-        sys.exit(f"There is nothing to check yet: {first.name} does not exist.")
-    REVIEWS.mkdir(parents=True, exist_ok=True)
-    (REVIEWS / f"{slug}.{x.step}.json").write_text(json.dumps({
-        "exercise": slug, "step": x.step, "date": datetime.date.today().isoformat(), "checked": x.checked,
-        "fix": x.fix, "ask": x.ask, "fingerprint": fingerprint(slug, x.step)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    missing = [name for name, v in records.inputs(slug, x.step).items() if not v]
+    if missing:
+        sys.exit("There is nothing to check yet. Missing: " + ", ".join(missing))
+    if x.step == "film" and not any(p.suffix == ".mp4" for p in files(slug, "film")):
+        sys.exit("There is nothing to check yet: no video is filmed.")
+    save(slug, x.step, {"writer": {"ai": x.writer, "model": x.writer_model}, "reviewer": {"ai": x.reviewer, "model": x.reviewer_model},
+                        "checked": x.checked, "fix": x.fix, "ask": x.ask})
     print(f"{slug} {x.step}: {review(slug, x.step)[0]}")
     import auto_approve
     import make_tracker

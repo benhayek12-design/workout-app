@@ -3,21 +3,20 @@
 
     python -I _tools/add_to_app.py hammer-curl [--body female | --body all]
 
-Needs approved.md, naming each character on its first line, and a passing check-<body>.md in stages/04_render/output/<exercise>/.
+For each character it needs three things for the video that is there now: a passing check-<body>.md, a pass from the other AI
+company, and Ben's approval in approved.md. The rules are in ../_tools/records.py.
 Writes ../app/public/clips/<body>/<exercise>.mp4 and .webp, and ../app/public/clips/clips.json
 """
 import json
-import re
 import shutil
 import sys
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / "_tools"))
+import records  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT.parent / "app/public/clips"
-
-
-def first_line(path):
-    return path.read_text(encoding="utf-8").splitlines()[0].strip() if path.exists() and path.stat().st_size else ""
 
 
 def main():
@@ -31,12 +30,9 @@ def main():
         sys.exit(f"'{exercise}' is not an exercise ID in the app.")
     source = ROOT / "stages/04_render/output" / exercise
     bodies = settings["bodies"] if body == "all" else [body]
-    approved = re.split(r"[\s,:]+", first_line(source / "approved.md"))
-    for b in bodies:  # stop before copying anything
-        if first_line(source / f"check-{b}.md") != "pass":
-            sys.exit(f"Stop: check-{b}.md does not say pass. Run check_clip.py.")
-        if b not in approved:
-            sys.exit(f"Stop: Ben has not approved this clip for '{b}'. approved.md must name it on its first line.")
+    stop = records.can_install(exercise, bodies)
+    if stop:  # before copying anything
+        sys.exit("Stop. Nothing was copied:\n  " + "\n  ".join(stop))
     for b in bodies:
         (APP / b).mkdir(parents=True, exist_ok=True)
         for kind in (".mp4", ".webp"):

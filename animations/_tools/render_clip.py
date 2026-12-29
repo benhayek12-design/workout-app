@@ -11,6 +11,7 @@ Reads stages/03_animate/output/<exercise>/motion.json. How to write it: _shared/
 Writes preview.png beside it (preview-<body>.png for the others), or stages/04_render/output/<exercise>/<body>.mp4 and <body>.webp
 Keeps a see-through copy in stages/04_render/clear/, so color_clip.py can change the background without filming again.
 Needs ffmpeg for the MP4. Look and size come from _shared/settings.json.
+The final film stops when a check or Ben's approval is missing or old. Previews always work. The rules are in ../_tools/records.py.
 """
 import shutil
 import sys
@@ -20,6 +21,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from color_clip import CLEAR, color, ffmpeg  # noqa: E402
 from common import *  # noqa: E402,F403
+sys.path.append(str(REPO / "_tools"))
+import records  # noqa: E402
 from bpy_extras.object_utils import world_to_camera_view  # noqa: E402
 from mathutils import Quaternion  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
@@ -798,6 +801,10 @@ def main():
     lost = [b for b in bodies if not (STAGES / "01_character/output" / b / "rigged.glb").exists()]
     if lost:
         sys.exit(f"No rigged.glb for: {', '.join(lost)}. Do stage 01 for them, or name one body.")
+    if not {"--preview", "--large", "--check"} & set(argv):  # the final film
+        stop = records.can_render(argv[0], bodies)
+        if stop:
+            sys.exit("Stop. Nothing was filmed:\n  " + "\n  ".join(stop))
     for b in bodies:
         film(argv[0], b, settings, next((k for k in ("check", "large") if f"--{k}" in argv), "--preview" in argv))
 

@@ -30,11 +30,17 @@ Do NOT load: other exercises' output, the scripts, or `motion-sources.md` unless
    - hair that goes through a bench
    - dents in the chest or shoulders when the arms go overhead
 5. Run it again with `--body all`. Open each `preview-<body>.png`. If one character needs a small change, add it under `only`. Do not make a second `motion.json`.
-6. Run `python -I _tools/check_form.py <exercise-id>`. It lists what the brief says the clip must and must not show. Look at the `--large` previews and write `yes` or `no` for each character. Fix each `no`, then run it again until it says `pass`.
+6. Run `python -I _tools/check_form.py <exercise-id>`. It lists what the brief says the clip must and must not show. Look at the `--large` previews and write `yes` or `no` for each character. Fix each `no`, then run it again until it says `pass`. When a picture changes, the answers of that character go back to `?`.
 7. After five tries without a good result, stop. Tell Ben what fails and suggest another route from [motion-sources.md](../../_shared/motion-sources.md).
 
 ## Outputs
 - `motion.json`, `preview.png`, one `preview-<body>.png` for each other character, `form-check.md` -> `output/<exercise-id>/`
 
 ## Check
-`check_form.py` says `pass`. Get an independent [pose check](../../../exercise-cards/stages/04-check/ai-check.md). Then Ben looks at all four previews alongside the available app pictures. When he says yes, write `approved.md` in the same folder with one line that names the characters he approved: `approved: muscle female, <date>`. If `motion.json` changes later, preserve the old approval with its revision in review history and request a new approval for the changed pose.
+`check_form.py` says `pass`. The [other company's AI](../../../AGENTS.md#checks-and-approvals) does the [pose check](../../../exercise-cards/stages/04-check/ai-check.md). Refresh the tracker. Then Ben looks at all four previews in `progress.html`, under **Review poses one by one**, and pastes his answers in the chat. Each answer has a code for the exact picture. Save it from the main folder:
+
+```
+python -I _tools/approve.py pose <exercise-id> David=<code> Luna=<code> --no "Athena=<code>: his reason" --ben-said "his own words"
+```
+
+It writes `approved.md` and keeps the history. It refuses a code when the picture changed after Ben looked. If he answers without codes, ask him to refresh the page and copy again. He can approve one character or all four.

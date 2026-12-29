@@ -1,8 +1,8 @@
 # The AI check of a brief
 
-One job: a second AI decides if a brief is good enough to pose. Ben chose this on December 28, 2026, so that he does not have to read each brief.
+One job: the AI of the other company decides if a brief is good enough to pose. Ben chose this on December 28, 2026, so that he does not have to read each brief.
 
-**The main rule:** the AI that wrote the brief never checks it. Use a new agent or a new chat.
+**The main rule:** Codex checks what Claude wrote, and Claude checks what Codex wrote. See [checks and approvals](../../../AGENTS.md#checks-and-approvals).
 
 ## Read
 
@@ -60,9 +60,9 @@ Use these again. Do not ask him.
 Run this from `exercise-cards/`:
 
 ```
-python tools/record_review.py barbell-row brief --checked "All 12 points, against the form sheet, the card and 2 pictures"
-python tools/record_review.py barbell-row brief --checked "..." --fix "Point 3: End does not say how the wrists are."
-python tools/record_review.py barbell-row brief --checked "..." --ask "A question that only Ben can answer?"
+python tools/record_review.py barbell-row brief --writer claude --reviewer codex --reviewer-model {model} --checked "All 12 points, against the form sheet, the card and 2 pictures"
+python tools/record_review.py barbell-row brief ... --fix "Point 3: End does not say how the wrists are."
+python tools/record_review.py barbell-row brief ... --ask "A question that only Ben can answer?"
 ```
 
 | Write | When |
@@ -81,6 +81,6 @@ Do not change the brief. The writer fixes it, and then it is checked again. Afte
 2. the AI check of the form sheet says pass,
 3. this check says pass.
 
-If the brief or the form sheet changes later, the approval goes away until it passes again. Never write `approved` by hand, unless Ben says it. A brief that Ben approved himself is never changed.
+If the brief or the form sheet changes later, the approval goes away until it passes again. Never write `approved` by hand, unless Ben says it. The script never changes a brief that Ben approved himself. If somebody edits it later, it needs this check before it can be posed or filmed.
 
 **This is only for briefs.** Ben still approves each pose and each video himself.

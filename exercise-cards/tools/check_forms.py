@@ -7,7 +7,12 @@ Writes stages/05-animations/output/check.md.
 import re
 import sys
 
-from common import ANIMATIONS, CARDS, MOTION, SHARED, approved_bodies, character_ids, books, exercises, section, split_card
+from pathlib import Path
+
+from common import ANIMATIONS, CARDS, MOTION, SHARED, character_ids, books, exercises, section, split_card
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "_tools"))
+import records  # noqa: E402
 
 MOMENTS = ["Start", "Way up", "Top", "Way down"]
 
@@ -39,13 +44,13 @@ def animation(slug):
         return "no brief yet"
     if "## Form from the books" not in brief or "Not checked against the books yet" in brief:
         return "the brief does not have the book form yet"
-    if "status: approved" not in brief:
+    if records.brief_problem(slug):
         return "the brief waits for its AI check"
     if not (work / "motion.json").exists():
         return "ready to pose"
-    if read(work / "form-check.md").partition("\n")[0].strip() != "pass":
+    if records.form_check_problem(slug):
         return "posed, but not checked against the book form"
-    if approved_bodies(work) != set(character_ids()):
+    if records.approved("pose", slug) != set(character_ids()):
         return "matches the book form, and waits for Ben"
     films = len(list((stages / "04_render/output" / slug).glob("*.mp4")))
     return f"matches the book form. Filmed: {films}"

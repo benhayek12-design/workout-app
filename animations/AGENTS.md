@@ -32,7 +32,7 @@ Use the [69-exercise catalog](../exercise-cards/shared/exercises.csv) and [hando
 
 ## Rules
 
-1. Nothing moves on until it is approved. **Briefs:** another AI checks each one with [this checklist](stages/02_brief/ai-check.md), and a script approves it when every check passes. Ben chose this on December 28, 2026. **Poses and videos:** only Ben approves them. Never write an approval by hand that he did not give.
+1. Nothing moves on until it is approved. The [checks and approvals](../AGENTS.md#checks-and-approvals) say who checks what. **Briefs:** the other company's AI checks each one with [this checklist](stages/02_brief/ai-check.md), and a script approves it when every check passes. Ben chose this on December 28, 2026. **Poses and videos:** only Ben approves them. Never write an approval by hand that he did not give.
 2. Run commands from this folder, `animations/`.
 3. Do not edit the statues in `../_shared/body/`. This workspace only reads them.
 4. Git branches and publishing follow [the app's rules](../AGENTS.md).

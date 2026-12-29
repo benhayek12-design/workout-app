@@ -11,6 +11,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / "_tools"))
+import records  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -58,6 +61,7 @@ def check(body, want):
         problems.append("the still picture is missing")
     verdict = "fail: " + "; ".join(problems) if problems else "pass"
     text = f"{verdict}\n\n{body}: {seconds:.1f} s, {kb:.0f} KB, {frames} frames, loop match {seam:.3f}\n"
+    text += f"version: {records.film_version(sys.argv[1], body)}\n"
     (folder / f"check-{body}.md").write_text(text, encoding="utf-8")
     print(text.strip())
     return not problems

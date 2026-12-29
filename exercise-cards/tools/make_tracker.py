@@ -6,7 +6,6 @@ It changes only the part between the two exercises: marks in progress.html, and 
 The design of the tab is in tools/tracker-template.html.
 """
 import datetime
-import hashlib
 import json
 import re
 
@@ -14,13 +13,13 @@ from check_briefs import check_brief
 from check_cards import check_card
 from check_forms import check as check_form_sheet, details
 from common import (ANIMATIONS, APP_DATA, CARDS, MOTION, NOTES, PAGE_MAP, ROOT, books, exercises, open_questions, read_csv,
-                    approved_bodies, character_ids, section, split_card)
-from record_review import fingerprint, review
+                    character_ids, section, split_card)
+from record_review import fingerprint, records, review
 
 PROGRESS = ROOT.parent / "progress.html"
 START, END = "<!-- exercises:start -->", "<!-- exercises:end -->"
 BODIES = character_ids()
-NAMES = {"david": "David", "muscle": "Hercules", "female": "Luna", "gym_girl": "Athena"}  # the names in the app
+NAMES = records.NAMES
 # A step is: done, you (Ben), check (needs an AI check), fix (needs a correction), part, or todo.
 
 
@@ -38,6 +37,7 @@ def checked(slug, step, problems=()):
         return cell("fix", "The script found a problem")
     result = review(slug, step)[0]
     return {"none": cell("check", "Waiting for the AI check"), "old": cell("check", "Changed since its check, so check again"),
+            "same": cell("check", "Needs a check by the other AI company"),
             "fix": cell("fix", "The AI check found a mistake"), "ask": cell("you", "The AI check has a question for you"),
             "pass": cell("done", "AI check passed")}[result]
 
@@ -51,18 +51,22 @@ def pages_step(rows):
     return cell("part", "Pages found by script. Checked when the notes are written")
 
 
-def film_step(folder):
-    films = [b for b in BODIES if (folder / f"{b}.mp4").exists()]
+def film_step(slug):
+    films = [b for b in BODIES if (records.FILMS / slug / f"{b}.mp4").exists()]
     if not films:
         return cell("todo", "Not filmed")
     if len(films) < len(BODIES):
         return cell("part", f"{len(films)} of {len(BODIES)} videos")
-    if any(read(folder / f"check-{b}.md").partition("\n")[0].strip() != "pass" for b in films):
+    stop = records.can_install(slug, films)
+    if not stop:
+        return cell("done", "You approved the videos")
+    if any("check_clip" in x or "say pass" in x for x in stop):
         return cell("part", "Video checks are incomplete")
-    remaining = set(films) - approved_bodies(folder)
-    if remaining:
-        return cell("you", "Review videos for " + ", ".join(sorted(remaining)))
-    return cell("done", "You approved the videos")
+    if any("independent check" in x for x in stop):
+        return checked(slug, "film") if review(slug, "film")[0] != "pass" else cell("check", "Waiting for the AI check")
+    remaining = [NAMES[b] for b in films if b not in records.approved("film", slug)]
+    changed = any("after Ben" in x for x in stop)
+    return cell("you", ("Changed after you approved it. " if changed else "") + "Review videos for " + ", ".join(remaining))
 
 
 def pose_step(slug, form_done):
@@ -71,17 +75,21 @@ def pose_step(slug, form_done):
     if (work / "motion.json").exists():
         if not form_done:
             return cell("part", "A pose exists, but it is not compared with the books")
-        if "status: approved" not in brief or read(work / "form-check.md").partition("\n")[0].strip() != "pass":
+        if records.brief_problem(slug) or records.form_check_problem(slug):
             return cell("part", "Needs an approved brief and a passing form check")
         state = checked(slug, "pose")
         if state["s"] != "done":
             return state
-        return cell("done", "You approved the pose") if approved_bodies(work) == set(BODIES) else cell("you", "Review the remaining poses")
+        valid = records.approved("pose", slug)
+        if valid == set(BODIES):
+            return cell("done", "You approved the pose")
+        changed = set(records.approval("pose", slug)) - valid
+        return cell("you", "Changed after you approved it, so look again" if changed else "Review the remaining poses")
     if not brief:
         return cell("todo", "Not started")
     if not form_done:
         return cell("part", "A draft plan exists. It waits for the form sheet")
-    if "status: approved" in brief:
+    if not records.brief_problem(slug):
         return cell("part", "Ready to pose")
     state = checked(slug, "brief", check_brief(slug))
     return cell(state["s"] if state["s"] != "done" else "part", "Plan for the pose. " + state["t"])
@@ -91,8 +99,8 @@ def shot(path):
     """One preview picture: which character it shows, whether Ben approved it, and a print that changes with the picture."""
     body = path.stem.replace("preview", "").strip("-") or "muscle"
     return {"src": path.relative_to(ROOT.parent).as_posix(), "draft": "/examples/" in path.as_posix(), "body": body,
-            "who": NAMES.get(body, body.replace("_", " ")), "ok": body in approved_bodies(path.parent),
-            "print": hashlib.sha256(path.read_bytes() + (path.parent / "motion.json").read_bytes()).hexdigest()[:12]}
+            "who": NAMES.get(body, body.replace("_", " ")), "ok": "/output/" in path.as_posix() and body in records.approved("pose", path.parent.name),
+            "print": records.version(path, path.parent / "motion.json")}
 
 
 def app_step(card, clips, now, tips):
@@ -141,16 +149,18 @@ def collect():
             form_problems = []
             s["form"] = cell("todo", "Not written")
         s["pose"] = pose_step(slug, s["form"]["s"] == "done")
-        s["film"] = film_step(ANIMATIONS / "stages/04_render/output" / slug)
+        s["film"] = film_step(slug)
         entry = entries.get(slug, {})
         clips = sum((app / f"clips/{b}/{slug}.mp4").exists() for b in BODIES)
         s["app"] = app_step(card, clips, entry, tips.get(slug))
         questions = open_questions(note)
         reviews = {}
-        for step in ("notes", "card", "form", "brief", "pose"):
+        for step in records.STEPS:
             result, r = review(slug, step)
             if r:
-                reviews[step] = {"result": result, **{k: r[k] for k in ("date", "checked", "fix", "ask")}}
+                who = r.get("reviewer", {})
+                reviews[step] = {"result": result, **{k: r[k] for k in ("date", "checked", "fix", "ask")},
+                                 **({"by": f"{records.WRITERS[who['ai']]} ({who['model']})"} if who else {})}
         body = split_card(card)[1]
         shots = [p for folder in ("output", "examples") for p in sorted((ANIMATIONS / "stages/03_animate" / folder / slug).glob("preview*.png"), key=lambda p: (len(p.stem) > 7, p.stem))]
         if any("/output/" in p.as_posix() for p in shots):

@@ -18,12 +18,12 @@ Exercise 69 is Straight-leg deadlift (`straight-leg-deadlift`), distinct from th
 
 1. **Content.** Complete [Cards 04](exercise-cards/stages/04-check/CONTEXT.md) for the exercise. Use [Cards 05](exercise-cards/stages/05-animations/CONTEXT.md) for its form sheet and independent review.
 2. **App data.** Check the slug in `_shared/data/`. For a new entry, reconcile the CSV with the [contract](_shared/contract.ts), percentages, attribution, pictures and approved tips. Ben decides which percentages enter the app. The card export updates existing entries only and requires his request. Keep copies in `app/src/` synchronized and run the app data and copy checks.
-3. **Animation.** With the form sheet and app entry ready, refresh the brief. Another AI [checks the brief](animations/stages/02_brief/ai-check.md). Ben reviews the previews and videos separately. Check the form and independent pose review before rendering. Install approved character clips using [Animation 05](animations/stages/05_add-to-app/CONTEXT.md).
+3. **Animation.** With the form sheet and app entry ready, refresh the brief. The [other company's AI](AGENTS.md#checks-and-approvals) checks the [brief](animations/stages/02_brief/ai-check.md), the poses and the videos. Ben reviews the previews and videos separately. Install approved character clips using [Animation 05](animations/stages/05_add-to-app/CONTEXT.md).
 4. **Interface.** App 02 can use pictures while clips are pending. Follow [playback and fallback rules](animations/_shared/app-card.md). App 06 handles offline use. Verify all 69 IDs before closing App 02.
 
 ## Progress and reports
 
-From the root, run `python -B exercise-cards/tools/status.py` for a read-only summary. It compares the three workspaces with the saved tracker. For the tests run `python -B exercise-cards/tools/test_tracker.py` and `python -B exercise-cards/tools/test_briefs.py`. For batch detail run `python -I _tools/status.py` from `animations/`.
+From the root, run `python -B exercise-cards/tools/status.py` for a read-only summary. It compares the three workspaces with the saved tracker. For the tests run `python -B _tools/test_records.py`, `python -B exercise-cards/tools/test_tracker.py` and `python -B exercise-cards/tools/test_briefs.py`. For batch detail run `python -I _tools/status.py` from `animations/`.
 
 - The [dashboard](progress.html) reads [tracker.json](exercise-cards/tracker.json). Its exercise layout comes from [tracker-template.html](exercise-cards/tools/tracker-template.html). Edit that template for the generated section. Make other dashboard edits in the root HTML.
 - From `exercise-cards/`, `python tools/make_tracker.py` refreshes both tracker files. `check_cards.py` also changes automatic approvals and rewrites reports. `check_forms.py` rewrites the form report and tracker. Use those commands for updates only. Keep source files, reviews and their reports together in Git.

@@ -94,7 +94,7 @@ let D=JSON.parse(document.getElementById('exerciseData').textContent),L=[];
 // On this computer the pictures and books sit next to this page. Anywhere else the pictures come from GitHub, and the books are private.
 const local=/^(file:|http:\/\/(localhost|127\.))/.test(location.protocol+'//'+location.hostname),raw='https://raw.githubusercontent.com/benhayek12-design/workout-app/claude/amazing-darwin-zn55hn/';
 const src=p=>local?p:raw+p;
-const S=[['pages','Find pages','Script finds, AI looks'],['notes','Notes','AI writes, another AI checks'],['card','Card','AI writes, another AI checks'],['approve','Approve','Automatic, or you'],['form','Form sheet','AI writes, another AI checks'],['pose','Pose','AI poses and checks, then you'],['film','Film','Script, then you'],['app','In the app','Script']];
+const S=[['pages','Find pages','Script finds, AI looks'],['notes','Notes','AI writes, another AI checks'],['card','Card','AI writes, another AI checks'],['approve','Approve','Automatic, or you'],['form','Form sheet','AI writes, another AI checks'],['pose','Pose','AI poses and checks, then you'],['film','Film','Script and another AI, then you'],['app','In the app','Script']];
 const MARK={done:'✓',you:'!',check:'?',fix:'×',part:'',todo:''};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // "stoppani p. 461" opens that page of the book on this computer
@@ -122,7 +122,7 @@ const set=(e,k,v,text='')=>{const key=e.slug+':'+k;if(A[key]&&A[key].v===v&&v!==
 const get=(e,k)=>A[e.slug+':'+k];
 const setPose=(p,v,text='')=>{A[p.e.slug+':'+p.k]={v,text,print:p.s.print};save();draw()};
 const message=()=>{const yes=[],rest=[];for(const e of L){
-  const ok=[];for(const s of e.shots){const a=A[e.slug+':p-'+s.body];if(a?.v==='yes')ok.push(s.who);else if(a?.text.trim())rest.push(`Pose of ${e.name} (${e.slug}), ${s.who}: not approved. ${a.text.trim()}`)}
+  const ok=[];for(const s of e.shots){const a=A[e.slug+':p-'+s.body];if(a?.v==='yes')ok.push(`${s.who} [${s.print}]`);else if(a?.text.trim())rest.push(`Pose of ${e.name} (${e.slug}), ${s.who} [${s.print}]: not approved. ${a.text.trim()}`)}
   if(ok.length)rest.push(`I approve the pose of ${e.name} (${e.slug}) for ${ok.join(', ')}.`);for(const k in A){if(k.split(':')[0]!==e.slug||k.includes(':p-'))continue;const a=A[k],kind=k.slice(e.slug.length+1);
   if(kind==='card')a.v==='yes'?yes.push(e.id):a.text.trim()&&rest.push(`Card ${e.id} (${e.name}), please change: ${a.text.trim()}`);
   else{const q=kind[0]==='q'?e.questions[+kind.slice(1)]:e.asks[+kind.slice(1)]?.q;if(q&&(a.v!=='change'||a.text.trim()))rest.push(`Exercise ${e.id} (${e.name}). Question: "${q}" My answer: ${a.v==='change'?a.text.trim():a.v}`)}}}
@@ -184,7 +184,7 @@ function show(slug,keep){
     pages:()=>e.pages.length?`<ul>${e.pages.map(([b,p])=>`<li>${esc(D.books[b][0])}: ${p.split(/\s+/).map(n=>local?`<a target="_blank" href="exercise-cards/sources/${D.books[b][1]}#page=${parseInt(n)}">page ${esc(n)}</a>`:`page ${esc(n)}`).join(', ')}</li>`).join('')}</ul>`:'<p>No page in the 5 books.</p>',
     notes:()=>e.note?md(e.note):'',card:()=>e.card?`<p>${link('Sources: '+e.card.sources.replace(/^- /gm,'').replace(/\n/g,', '))}</p>`:'',approve:()=>'',form:()=>e.sheet?md(e.sheet):'',
     pose:()=>e.shots.length?`<div class="shots">${e.shots.map(s=>`<figure><a target="_blank" href="${src(s.src)}"><img src="${src(s.src)}" alt="Pose preview, ${esc(s.who)}" loading="lazy"></a><figcaption>${esc(s.who)}${s.draft?' (early example)':''}</figcaption></figure>`).join('')}</div>`:'',film:()=>'',app:()=>''};
-  const found=r=>r?`<div class="found ${r.result}"><b>${{pass:'AI check passed',fix:'AI check found a mistake',ask:'AI check has a question',old:'This check is old'}[r.result]}</b> <span class="muted">${r.date}. ${esc(r.checked)}</span>${[...r.fix,...r.ask].map(x=>`<p>${link(x)}</p>`).join('')}</div>`:'';
+  const found=r=>r?`<div class="found ${r.result}"><b>${{pass:'AI check passed',fix:'AI check found a mistake',ask:'AI check has a question',old:'This check is old',same:'Needs a check by the other AI company'}[r.result]}</b> <span class="muted">${r.date}. ${r.by?`Checked by ${esc(r.by)}. `:''}${esc(r.checked)}</span>${[...r.fix,...r.ask].map(x=>`<p>${link(x)}</p>`).join('')}</div>`:'';
   const cmd=say(e);root.append($('send'));
   $('box').innerHTML=`<div class="dhead"><div><h2 id="dname">${e.id}. ${esc(e.name)}</h2><span class="tag ${e.state}">${esc(e.next)}</span></div><button class="sq" data-go="-1" aria-label="Previous exercise">←</button><button class="sq" data-go="1" aria-label="Next exercise">→</button><button class="sq" data-close aria-label="Close">×</button></div><div class="dbody">
   ${e.card?`<section class="panel box cardtext"><h3>The card</h3><p>${esc(e.card.text)}</p><ol>${e.card.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="wrong"><b>Common mistake:</b> ${esc(e.card.mistake)}</p>${e.steps.approve.s==='you'?answer(e,'card',[['yes','Approve'],['change','Ask for a change']]):e.steps.approve.s==='done'?answer(e,'card',[['change','Approved. Ask for a change']]):''}</section>`:''}

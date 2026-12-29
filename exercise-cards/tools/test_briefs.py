@@ -1,7 +1,6 @@
 """Run python -B tools/test_briefs.py from exercise-cards. It works in a temporary folder and changes no real file."""
 import contextlib
 import io
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -68,19 +67,21 @@ class BriefTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         root = Path(folder.name)
-        self.d = {name: root / name for name in ("briefs", "forms", "cards", "notes", "reviews")}
+        self.d = {name: root / name for name in ("briefs", "forms", "cards", "notes", "reviews", "no-cards")}
         for p in self.d.values():
             p.mkdir()
         self.brief, self.form = self.d["briefs"] / "x.md", self.d["forms"] / "x.md"
         self.write(self.brief, BRIEF)
         self.write(self.form, SHEET)
+        for name in ("cards", "notes"):
+            self.write(self.d[name] / "x.md", name)
         for target, value in (
             ("check_briefs.BRIEFS", self.d["briefs"]), ("check_briefs.MOTION", self.d["forms"]),
-            ("auto_approve.BRIEFS", self.d["briefs"]), ("auto_approve.CARDS", self.d["cards"]),
+            ("auto_approve.BRIEFS", self.d["briefs"]), ("auto_approve.CARDS", self.d["no-cards"]),
             ("auto_approve.exercises", lambda: [{"slug": "x", "name": "X"}]),
-            ("record_review.BRIEFS", self.d["briefs"]), ("record_review.MOTION", self.d["forms"]),
-            ("record_review.CARDS", self.d["cards"]), ("record_review.NOTES", self.d["notes"]),
-            ("record_review.REVIEWS", self.d["reviews"]),
+            ("records.ROOT", root), ("records.BRIEFS", self.d["briefs"]), ("records.FORMS", self.d["forms"]),
+            ("records.CARDS", self.d["cards"]), ("records.NOTES", self.d["notes"]),
+            ("records.REVIEWS", self.d["reviews"]),
         ):
             p = patch(target, value)
             p.start()
@@ -89,9 +90,9 @@ class BriefTests(unittest.TestCase):
     def write(self, path, text):
         path.write_text(text, encoding="utf-8", newline="\n")
 
-    def save(self, step, fix=(), ask=()):
-        self.write(self.d["reviews"] / f"x.{step}.json", json.dumps(
-            {"fix": list(fix), "ask": list(ask), "fingerprint": record_review.fingerprint("x", step)}))
+    def save(self, step, fix=(), ask=(), reviewer="codex"):
+        record_review.save("x", step, {"writer": {"ai": "claude", "model": "a"}, "reviewer": {"ai": reviewer, "model": "b"},
+                                       "checked": "all", "fix": list(fix), "ask": list(ask)})
 
     def run_it(self):
         with contextlib.redirect_stdout(io.StringIO()):
@@ -108,6 +109,11 @@ class BriefTests(unittest.TestCase):
         self.save("brief")
         self.assertEqual(self.run_it(), {"exercise": "x", "status": "approved", "approved_by": "AI check"})
         self.assertEqual(self.run_it()["status"], "approved")
+
+    def test_the_same_company_cannot_approve_it(self):
+        self.save("form")
+        self.save("brief", reviewer="claude")
+        self.assertEqual(self.run_it()["status"], "ready")
 
     def test_a_mistake_or_a_question_stops_it(self):
         self.save("form")

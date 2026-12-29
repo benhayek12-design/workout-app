@@ -18,11 +18,11 @@ Do NOT load: all of `exercises.json` or `form-tips.json`. The script takes out t
 3. Fill in **Start**, **End**, **Angle**, **Equipment in the scene** and **Motion from**. Use plain words, such as "upper arms stay by his sides". The book form wins over the app's pictures. Say how the hands turn, and when.
 4. Check it against the steps and the common mistake. The clip must never show the mistake. Tell Ben if the book form and the app's steps disagree.
 5. Set `status: ready`. From `../../../exercise-cards/`, run `python -B tools/check_briefs.py` and fix what it finds.
-6. Have a new agent or a new chat check it with [ai-check.md](ai-check.md). The AI that wrote the brief never checks it. Fix each mistake, then have it checked again. Stop when every brief passes or has a question for Ben.
+6. Have the [other company's AI](../../../AGENTS.md#checks-and-approvals) check it with [ai-check.md](ai-check.md). Fix each mistake, then have it checked again. Stop when every brief passes or has a question for Ben.
 7. Tell Ben in a short list: the start, the end, the camera angle, and each difference from the app's pictures.
 
 ## Outputs
 - `<exercise-id>.md` -> `output/`
 
 ## Check
-[The AI check](ai-check.md) passes, and the script writes `status: approved` and `approved_by: AI check`. Never write that by hand. Ben answers only the questions that the check could not settle. He can still change any brief, and his word wins: then remove `approved_by`.
+[The AI check](ai-check.md) passes, and the script writes `status: approved` and `approved_by: AI check`. Never write that by hand. Ben answers only the questions that the check could not settle. He can still change any brief, and his word wins. Write his choice in the brief, and the other AI checks the new version.

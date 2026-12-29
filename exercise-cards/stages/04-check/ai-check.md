@@ -1,8 +1,8 @@
 # The AI check
 
-One job: a second AI looks for mistakes in work that it did not write.
+One job: the AI of the other company looks for mistakes in work that it did not write.
 
-**The main rule:** the AI that wrote the file never checks it. Use a new agent or a new chat. It starts with this page and the files below, and nothing else.
+**The main rule:** Codex checks what Claude wrote, and Claude checks what Codex wrote. A new chat of the same company is not enough. The full rule is in [checks and approvals](../../../AGENTS.md#checks-and-approvals). The checker starts with this page and the files below, and nothing else.
 
 ## What to check at each step
 
@@ -12,7 +12,8 @@ One job: a second AI looks for mistakes in work that it did not write.
 | `card` | `stages/03-cards/output/{slug}.md` | the notes and `shared/writing-rules.md` | a step that the notes do not support, a step for a different version, hard words, steps that a beginner could not follow, unsafe advice |
 | `form` | `stages/05-animations/output/{slug}.md` | the notes, the card and `shared/form-details.md` | a position that does not match, missing hands or wrists, something that a picture cannot show |
 | `brief` | `../animations/stages/02_brief/output/{slug}.md` | its own checklist: `../animations/stages/02_brief/ai-check.md` | the 12 points there |
-| `pose` | the preview pictures in `../animations/stages/03_animate/output/{slug}/` | the form sheet | each `Must see` and `Must not see`, for all 4 characters |
+| `pose` | the preview pictures in `../animations/stages/03_animate/output/{slug}/` | the form sheet | each `Must see` and `Must not see`, for all 4 characters. Answer from the pictures only. If you cannot open them, do not save a result |
+| `film` | the videos in `../animations/stages/04_render/output/{slug}/` | the form sheet, the brief and the approved previews | the whole movement, not one moment: play it, or take at least 12 frames across it. Look for a jump in the loop, a joint or weight that slips, wrong speed, bad light and wrong background |
 
 ## Process
 
@@ -23,10 +24,12 @@ One job: a second AI looks for mistakes in work that it did not write.
 5. Save the result with one command for each step. The page number to give is the one in the book code, for example `stoppani p. 461`.
 
 ```
-python tools/record_review.py incline-curl notes --checked "All 15 facts against 5 pages"
-python tools/record_review.py incline-curl card --checked "..." --fix "Step 2 says X, but stoppani p. 461 says Y."
-python tools/record_review.py incline-curl card --checked "..." --ask "The books disagree about X. Which one do you want?"
+python tools/record_review.py incline-curl notes --writer claude --reviewer codex --reviewer-model {model} --checked "All 15 facts against 5 pages"
+python tools/record_review.py incline-curl card ... --fix "Step 2 says X, but stoppani p. 461 says Y."
+python tools/record_review.py incline-curl card ... --ask "The books disagree about X. Which one do you want?"
 ```
+
+`--writer` is the AI that made this version. Look in the handover or in `git log`. The tool refuses a writer and a reviewer of the same company. A checker that can only read gives its result to the chat that asked, and that chat saves it word for word.
 
 | Write | When | Result |
 |---|---|---|
