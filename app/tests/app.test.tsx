@@ -57,15 +57,18 @@ test.each([
   expect(viewer.turnTo).toHaveBeenLastCalledWith(angle);
 });
 
-test('Front and Back turn the body, even when pressed twice', async () => {
+test('tapping the same muscle again turns the body back to it', async () => {
   await open();
-  await press('Back');
-  expect(viewer.turnTo).toHaveBeenLastCalledWith(Math.PI);
-  await press('Front');
-  expect(viewer.turnTo).toHaveBeenLastCalledWith(0);
+  tapMuscle('lats');
   viewer.turnTo.mockClear();
-  await press('Front'); // the user may have dragged the body since
-  expect(viewer.turnTo).toHaveBeenCalledWith(0);
+  tapMuscle('lats'); // the user may have dragged the body since
+  expect(viewer.turnTo).toHaveBeenCalledWith(2.7);
+});
+
+test('there are no Front and Back buttons', async () => {
+  await open();
+  expect(button('Front')).toBeUndefined();
+  expect(button('Back')).toBeUndefined();
 });
 
 test('leaving the Body tab destroys the viewer and coming back keeps the muscle', async () => {

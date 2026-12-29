@@ -9,8 +9,7 @@ import { BodySheet } from './BodySheet';
 import './BodyTab.css';
 
 const FRONT = 0;
-const BACK = Math.PI;
-/** The character and turn buttons sit on the body, just above the sheet. */
+/** The character button sits on the body, just above the sheet. */
 const BUTTON_ROW = 56;
 
 const SHADES = [
@@ -162,14 +161,6 @@ export function BodyTab({ exploring, onExplore, top, body, onBody }: BodyTabProp
             onFail={setFailure}
           />
           <Switch label="Shade the body by" options={SHADES} value={shade} onChange={setShade} />
-          <div className="turn-buttons">
-            <button type="button" className="button" onClick={() => setTurn({ angle: FRONT })}>
-              Front
-            </button>
-            <button type="button" className="button" onClick={() => setTurn({ angle: BACK })}>
-              Back
-            </button>
-          </div>
           <CharacterPicker body={body} onBody={pickBody} />
         </>
       )}
