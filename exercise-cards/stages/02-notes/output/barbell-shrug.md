@@ -4,6 +4,7 @@
 - The bar starts on the floor or on a stand. Stand facing it, with the feet a little apart. (delavier p. 121) The feet are shoulder width apart. (stoppani p. 424)
 - Both hands hold the bar from above, so the palms face the body. (stoppani p. 424, delavier p. 121, photo stoppani p. 424)
 - The books disagree about the hand width: shoulder width (stoppani p. 424), or a little wider (delavier p. 121).
+  - Most sources: about shoulder width. The two books are a tie, so web pages decide. For: 3, Stoppani, ACE (https://www.acefitness.org/resources/everyone/exercise-library/72/shrug/) and BarBend (https://barbend.com/shrugs/). Against: 1, Delavier. NSCA allows both when lifting any bar from the floor (nsca-technique p. 11, general advice), so it does not count.
 - Keep the back straight and the abs tight. (delavier p. 121)
 - The arms: straight (stoppani p. 424), and relaxed (delavier p. 121). They do not help with the lift.
 - For heavy weights, one palm can face the body and the other palm can face forward. (delavier p. 121, stoppani p. 424) Change the hands after each set, so that both sides do the same work. (delavier p. 121)
@@ -12,9 +13,9 @@
 
 ## Movement
 - Start: standing tall, with the bar in front of the thighs and the arms straight. Both palms face the body. (stoppani p. 424, photo p. 424) The wrists look straight. (photo stoppani p. 424)
-- Way up: lift the shoulders toward the ears, as high as possible, with the arms straight. (stoppani p. 424) Keep the back straight and the abs tight. (delavier p. 121) The hands do not turn. (drawing delavier p. 121)
+- Way up: lift the shoulders toward the ears, as high as possible, with the arms straight. (stoppani p. 424) They go straight up. (https://www.strengthlog.com/barbell-shrug/) Keep the back straight and the abs tight. (delavier p. 121) The hands do not turn. (drawing delavier p. 121)
 - Top: hold for a second. (stoppani p. 424)
-- Way down: lower the bar back to the start. (stoppani p. 424) The page does not give the speed. The dumbbell version says to go slowly. (stoppani p. 427)
+- Way down: lower the bar back to the start. (stoppani p. 424) The page does not give the speed. ACE says to go slowly, and straight, with no roll (https://www.acefitness.org/resources/everyone/exercise-library/72/shrug/). The dumbbell version also says to go slowly. (stoppani p. 427)
 
 ## Muscles in the books
 - delavier p. 121: Traps (upper part) the most, and levator scapulae. The drawing colors only the upper part of the trapezius. We have no name for the levator scapulae.

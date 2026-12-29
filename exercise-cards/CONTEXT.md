@@ -24,7 +24,7 @@ Follow these stages per exercise. Match each CSV slug to the app ID and the anim
 
 December 28, 2026. Stages 1 to 4 are done for all 69 exercises, with no open questions. Ben asked for the card text to be sent, and all of it is in the app data. If a card changes later, send that card again, but only when he asks.
 
-**Stage 5 has started.** Six form sheets are ready and checked: Hammer curl, Cross-body hammer curl, Barbell curl, Reverse curl, Lateral raise and Overhead extension. See [the list](stages/05-animations/output/check.md). For the next ones, follow the order in [batches.json](../animations/_shared/batches.json). Incline dumbbell curl already has [a brief](../animations/stages/02_brief/output/incline-curl.md), but it still needs its form sheet.
+**Stage 5 has started.** Eleven form sheets are ready and checked: Hammer curl, Cross-body hammer curl, Barbell curl, Reverse curl, Lateral raise, Overhead extension, Dumbbell shrug, Barbell shrug, Goblet squat, Barbell squat and Front squat. See [the list](stages/05-animations/output/check.md). For the next ones, follow the order in [batches.json](../animations/_shared/batches.json). Incline dumbbell curl already has [a brief](../animations/stages/02_brief/output/incline-curl.md), but it still needs its form sheet.
 
 A pass on the files checked does not prove that all 69 are done. Card approval opens two separate paths.
 

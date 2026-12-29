@@ -2,8 +2,8 @@
   "exercise": "barbell-squat",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "Muscle lines match shared/exercises.csv exactly. All other text is the same as the backup from before the change, only the muscle numbers changed. The description still agrees with the notes. Steps were not compared with the book pages again.",
+  "checked": "Description, 3 steps, mistake and sources against the notes, nsca-technique p. 108 to p. 110, delavier p. 132 and the writing rules, with the safety bar line. Word limits counted.",
   "fix": [],
   "ask": [],
-  "fingerprint": "a4e9f97319fe4e88"
+  "fingerprint": "b49f038777f8327e"
 }

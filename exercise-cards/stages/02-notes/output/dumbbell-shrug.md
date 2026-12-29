@@ -5,12 +5,13 @@
 - Hold one dumbbell in each hand, with the arms relaxed at the sides. (delavier p. 122, stoppani p. 427)
 - The head is upright or bent a little forward. (delavier p. 122)
 - The books disagree about the path. The shoulders go straight up toward the ears (stoppani p. 427), or they go up and also roll from front to back (delavier p. 122). Our form is straight up. Delavier says that nobody can roll the shoulders with heavy weights. (delavier p. 122)
+  - Most sources: straight up. For: 3, Stoppani, StrengthLog (https://www.strengthlog.com/dumbbell-shrug/), which says that the shoulders do not move forward or back, and ACE (https://www.acefitness.org/resources/everyone/exercise-library/75/standing-shrug/), which says not to rotate the shoulders. Against: 1, Delavier.
 - It can also be done sitting on the end of a flat bench, or one arm at a time. (stoppani p. 427)
 - Breathing: not shown.
 
 ## Movement
 - Start: standing tall, arms hanging at the sides. (stoppani p. 427, delavier p. 122) The shrug pages do not say where the palms face. The drawings show the palms facing the body. (drawings delavier p. 122) NSCA also says to hold dumbbells this way when lifting them from the floor. (nsca-technique p. 11, general advice) The wrists look straight. (drawings delavier p. 122)
-- Way up: lift the shoulders slowly toward the ears. (stoppani p. 427) The arms stay relaxed. (delavier p. 122) The hands do not turn. (drawings delavier p. 122)
+- Way up: lift the shoulders slowly toward the ears. (stoppani p. 427) The arms stay relaxed (delavier p. 122) and straight (https://www.strengthlog.com/dumbbell-shrug/). The hands do not turn: the palms face the body and the wrists stay straight. (ACE https://www.acefitness.org/resources/everyone/exercise-library/75/standing-shrug/)
 - Top: the shoulders are high, near the ears. Pause for a moment and squeeze hard. (stoppani p. 427)
 - Way down: slow, back to the start. (stoppani p. 427)
 

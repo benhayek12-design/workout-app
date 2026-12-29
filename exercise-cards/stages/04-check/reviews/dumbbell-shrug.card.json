@@ -2,8 +2,8 @@
   "exercise": "dumbbell-shrug",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "The card is the same as the backup, apart from the status lines. Its muscle lines match exercises.csv, and it still agrees with the changed notes. The other text was not checked again.",
+  "checked": "Second check, all lines against the current notes, stoppani p. 427, delavier p. 122 and the writing rules. The card did not change, and it still fits.",
   "fix": [],
   "ask": [],
-  "fingerprint": "0065d9a60071ab93"
+  "fingerprint": "7e75b74cada4c4e9"
 }
