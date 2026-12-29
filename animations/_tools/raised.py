@@ -69,9 +69,12 @@ def add_bones(arm, meshes, short):
             new.head, new.tail, new.roll, new.parent = old.head, old.tail, old.roll, old.parent
     bpy.ops.object.mode_set(mode="OBJECT")
     for m in meshes:
+        old = m.data.attributes.get("custom_normal")  # the file's own light directions. They do not fit raised arms
+        if old:
+            m.data.attributes.remove(old)
         join(m)
         crease = m.vertex_groups.new(name="Crease")
-        web = np.zeros(len(m.data.vertices))
+        web, level = np.zeros(len(m.data.vertices)), np.zeros(len(m.data.vertices))
         soft = m.vertex_groups.new(name="SoftShoulder")
         for side, (joint, way, elbow, low) in spots.items():
             group = m.vertex_groups.get(real[side + "Arm"])
@@ -98,6 +101,7 @@ def add_bones(arm, meshes, short):
                 d = (m.matrix_world @ v.co - joint).dot(way) / long
                 s = w / total * ease((d + CAP[0]) / CAP[1])
                 x = s * STEPS
+                level[v.index] = min(20 * w / total * (1 - w / total), 1)
                 web[v.index] = min(6 * s * (1 - s), 1) * (1 - ease((d / long - 0.4) / 0.15))
                 rest = max(1 - x, 0)
                 share = {}
@@ -137,6 +141,12 @@ def add_bones(arm, meshes, short):
             np.maximum.at(wide, a, web[b] * 0.93)
             np.maximum.at(wide, b, web[a] * 0.93)
             web = wide
+            wide = level.copy()
+            np.maximum.at(wide, a, level[b] * 0.93)
+            np.maximum.at(wide, b, level[a] * 0.93)
+            level = wide
+        # The skin is level here now, so the picture with fine detail does not fit it any more. marble() fades it out.
+        m.data.attributes.new("Level", "FLOAT", "POINT").data.foreach_set("value", np.maximum(level, web).astype(np.float32))
         for i in np.flatnonzero(web > 0.02):
             crease.add([int(i)], float(web[i]), "REPLACE")
         mod = m.modifiers.new("flat", "SMOOTH")

@@ -6,6 +6,7 @@
   "equipment": [
     { "type": "box", "size": [0.34, 0.08, 0.42], "center": [0, 0.38, 0.0] },
     { "type": "box", "size": [0.3, 0.24, 0.06], "center": [0, 0.62, -0.14] },
+    { "type": "box", "size": [0.08, 0.3, 0.035], "center": [0, 0.53, -0.18] },
     { "type": "box", "size": [0.1, 0.34, 0.3], "center": [0, 0.17, 0.0] },
     { "type": "dumbbell", "hand": "Both", "plate": 0.06 }
   ],

@@ -606,6 +606,10 @@ def marble(detail=None):
         tex.image = detail
         link.new(tex.outputs["Color"], bump.inputs["Color"])
         link.new(bump.outputs["Normal"], b.inputs["Normal"])
+        level, less = n.new("ShaderNodeAttribute"), n.new("ShaderNodeMath")  # raised.py sets it. Without it, full detail
+        level.attribute_name, less.operation, less.inputs[0].default_value = "Level", "SUBTRACT", 1
+        link.new(level.outputs["Fac"], less.inputs[1])
+        link.new(less.outputs[0], bump.inputs["Strength"])
     return m
 
 
