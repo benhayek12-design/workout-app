@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import *  # noqa: E402,F403
+from armpits import open_armpits  # noqa: E402
 import bmesh  # noqa: E402
 
 # bone: (parent, where it ends)
@@ -189,6 +190,7 @@ def main():
     if "hand" in info:
         for side in ("Left", "Right"):
             hand_weights(mesh, joints, info["hand"], side)
+    open_armpits(mesh, {k: to_blender(v) for k, v in joints.items() if len(v) == 3 and k.startswith(("Left", "Right"))})
     bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
     bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
     mesh.parent = arm

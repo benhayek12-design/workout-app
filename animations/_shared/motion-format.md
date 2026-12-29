@@ -45,14 +45,18 @@ The script closes the fingers and thumb round anything the character holds. Do n
 
 - `"palms"`: which way the palms face when the arms hang down. `"in"` for a hammer curl, `"front"` for a normal curl, `"back"` for a reverse curl, a bench press or a pull-up. Put it at the top, or inside a pose if the wrists turn during the movement.
 - `"turn_out"`: more degrees past `palms`, inside one pose. With `"palms": "front"` it lifts the pinky side, as at the top of a dumbbell curl. Try 40 first. `--check` prints how many degrees higher the pinky side is. Aim for 10 to 25. It does nothing on a barbell, because both hands hold one bar.
-- On a barbell or a fixed bar, the wrists line up with the bar by themselves.
+- On a barbell or a fixed bar, the wrists line up with the bar by themselves. They can still bend toward the palm. Look at them from the side, and use `"LeftHand"` in both poses to make them straight.
 - With dumbbells, the arms move out just enough to keep the weights off the legs. Set `"clear": false` to stop that.
+
+## Arms above the head
+
+Add `"raised": true` at the top when the upper arms go up past the ears. One arm bone would turn the shoulder into a tube. This adds small helper bones (`_tools/raised.py`), so the shoulder and the armpit bend in a natural way. Leave it out when the arms stay below that.
 
 ## Equipment
 
 | `type` | Fields |
 |---|---|
-| `dumbbell` | `hand`: `"Left"` or `"Right"`. It follows the grip. Use `palms` to turn it. |
+| `dumbbell` | `hand`: `"Left"` or `"Right"`. It follows the grip. Use `palms` to turn it. `"Both"`: one short upright dumbbell. Both open hands push up under its top plate, as in an overhead extension. `plate`: plate radius. |
 | `barbell` | in both hands. Or `on: "Neck"` for a back squat, `on: "Hips"` for a hip thrust, with `offset` from that bone. `grip: 0.42` puts the hands on it, that far from the middle. `plate`: plate radius. |
 | `cable` | `from`: the pulley. `hand`: `"Left"`, `"Right"` or `"Both"`. `"handle": "rope"` adds a rope for both hands. |
 | `bar` | a fixed bar. `center`, `length`. |

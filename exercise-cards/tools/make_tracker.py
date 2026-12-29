@@ -6,6 +6,7 @@ It changes only the part between the two exercises: marks in progress.html, and 
 The design of the tab is in tools/tracker-template.html.
 """
 import datetime
+import hashlib
 import json
 import re
 
@@ -86,6 +87,14 @@ def pose_step(slug, form_done):
     return cell(state["s"] if state["s"] != "done" else "part", "Plan for the pose. " + state["t"])
 
 
+def shot(path):
+    """One preview picture: which character it shows, whether Ben approved it, and a print that changes with the picture."""
+    body = path.stem.replace("preview", "").strip("-") or "muscle"
+    return {"src": path.relative_to(ROOT.parent).as_posix(), "draft": "/examples/" in path.as_posix(), "body": body,
+            "who": NAMES.get(body, body.replace("_", " ")), "ok": body in approved_bodies(path.parent),
+            "print": hashlib.sha256(path.read_bytes() + (path.parent / "motion.json").read_bytes()).hexdigest()[:12]}
+
+
 def app_step(card, clips, now, tips):
     """Track exported text and installed clips separately from approval."""
     if not now or not tips:
@@ -143,7 +152,7 @@ def collect():
             if r:
                 reviews[step] = {"result": result, **{k: r[k] for k in ("date", "checked", "fix", "ask")}}
         body = split_card(card)[1]
-        shots = [p for folder in ("output", "examples") for p in sorted((ANIMATIONS / "stages/03_animate" / folder / slug).glob("preview*.png"))]
+        shots = [p for folder in ("output", "examples") for p in sorted((ANIMATIONS / "stages/03_animate" / folder / slug).glob("preview*.png"), key=lambda p: (len(p.stem) > 7, p.stem))]
         if any("/output/" in p.as_posix() for p in shots):
             shots = [p for p in shots if "/output/" in p.as_posix()]
         out.append({
@@ -155,8 +164,7 @@ def collect():
                               "mistake": section(body, "Mistake"), "sources": section(body, "Sources")},
             "pages": [[r["book"], r["pages"]] for r in rows if r["pages"].strip()],
             "pictures": [f"app/public/{pic}" for pic in entry.get("pictures", []) if (app / pic).is_file()],
-            "shots": [{"src": p.relative_to(ROOT.parent).as_posix(), "draft": "/examples/" in p.as_posix(),
-                       "who": (lambda b: NAMES.get(b, b.replace("_", " ")))(p.stem.replace("preview", "").strip("-") or "muscle")} for p in shots]})
+            "shots": [shot(p) for p in shots]})
     return out
 
 

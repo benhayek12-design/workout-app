@@ -1,0 +1,35 @@
+{
+  "camera": { "azimuth": 35, "height": 0.1 },
+  "plant": "feet",
+  "palms": "back",
+  "clear": false,
+  "timing": { "move": 48, "back": 96 },
+  "equipment": [
+    { "type": "dumbbell", "hand": "Left" },
+    { "type": "dumbbell", "hand": "Right" }
+  ],
+  "poses": {
+    "start": { "LeftArm": [-20, 0, -6] },
+    "end": { "LeftArm": [-20, 0, -6], "LeftForeArm": [-135, 0, 8] }
+  },
+  "only": {
+    "muscle": {
+      "poses": {
+        "start": { "LeftHand": [-10, 0, 0] },
+        "end": { "LeftHand": [-10, 0, 0] }
+      }
+    },
+    "female": {
+      "poses": {
+        "start": { "LeftArm": [-25, 0, -6] },
+        "end": { "LeftArm": [-25, 0, -6], "LeftForeArm": [-135, 0, 8] }
+      }
+    },
+    "gym_girl": {
+      "poses": {
+        "start": { "LeftArm": [-26, 0, -6] },
+        "end": { "LeftArm": [-26, 0, -6], "LeftForeArm": [-135, 0, 8] }
+      }
+    }
+  }
+}

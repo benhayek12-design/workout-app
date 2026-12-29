@@ -27,6 +27,10 @@ from mathutils.bvhtree import BVHTree  # noqa: E402
 
 # ---------- posing ----------
 
+# Two open hands under one plate, in degrees. turn: the fingers point in. lift: the fingers are higher than the wrists.
+PLATE = {"turn": 10, "lift": 8}
+
+
 class Rig:
     def __init__(self, arm, joints=None):
         self.arm = arm
@@ -132,8 +136,9 @@ class Rig:
 
     # ---------- hands ----------
 
-    def close_hands(self, joints, sides, radius=0.015):
-        """Work out, once per character, how each hand closes on a handle of this radius."""
+    def close_hands(self, joints, sides, radius=0.015, flat_hand=False):
+        """Work out, once per character, how each hand closes on a handle of this radius.
+        flat_hand keeps the hand open instead, to push against a plate."""
         self.hands = {}
         data = joints.get("hand") if joints else None
         for side in sides if data and "LeftThumb2" in self.bones else ():
@@ -150,6 +155,9 @@ class Rig:
             if tip.dot(palm) < 0:
                 palm.negate()
             thick = data["thick"]
+            if flat_hand:
+                self.hands[side] = self.open_hand(side, data, at, ahead, across, palm, knuckle, tip)
+                continue
             # The handle lies against the palm, just under the knuckles.
             middle = knuckle + palm * (radius + thick * 1.25) - ahead * 0.004
             flat = lambda v: Vector((v.dot(ahead), v.dot(palm)))
@@ -188,6 +196,55 @@ class Rig:
             self.hands[side] = {"turns": {side + n: s @ q @ s.inverted() for n, q in turns.items()},
                                 "middle": s @ (middle - head("Hand")), "axis": s @ across}
 
+    def open_hand(self, side, data, at, ahead, across, palm, knuckle, tip):
+        """The fingers and thumb lie flat. The fingers bend back a little, because the palm is tilted under the plate."""
+        head = lambda n: self.rest_head[side + n]
+        axis, turns, before, last = ahead.cross(palm), {}, knuckle, 0
+        for name, end in zip(("Fingers", "Fingers2", "Fingers3"), (head("Fingers2"), head("Fingers3"), knuckle + tip)):
+            bone = end - before
+            angle = -math.radians(PLATE["lift"]) - math.atan2(bone.dot(palm), bone.dot(ahead))
+            turns[name] = Quaternion(axis, angle - last)
+            before, last = end, angle
+        base, joint, end = head("Thumb"), head("Thumb2"), at(data["thumb"][2])
+        way = (ahead * 0.8 + across * 0.6 - palm * 0.35).normalized()  # a little down, so the tip stays under the plate
+        q1 = (joint - base).rotation_difference(way)
+        q2 = (q1 @ (end - joint)).rotation_difference(way)
+        turns["Thumb"], turns["Thumb2"] = q1, q1.inverted() @ q2 @ q1
+        s = self.stance[side + "Hand"]
+        wide = (at(data["index"][0]) - at(data["pinky"][0])).length
+        return {"turns": {side + n: s @ q @ s.inverted() for n, q in turns.items()},
+                "middle": s @ (knuckle + palm * data["thick"] * 1.25 - head("Hand")), "axis": s @ across,
+                "ahead": s @ ahead, "palm": s @ palm, "half": wide / 2 + data["thick"]}
+
+    def hold_plate(self):
+        """Both open hands push up under the top plate of one upright dumbbell. The palms face up, the fingers point
+        back and the handle is between the hands. Only the forearms swing in to get there. The upper arms stay."""
+        up, spots = Vector((0, 0, 1)), []
+        turn, lift = math.radians(PLATE["turn"]), math.radians(PLATE["lift"])
+        for side, sign in (("Left", 1), ("Right", -1)):
+            h, arm, fore, hand = self.hands[side], side + "Arm", side + "ForeArm", side + "Hand"
+            level = Vector((-sign * math.sin(turn), math.cos(turn), 0))
+            across = Vector((-sign * math.cos(turn), -math.sin(turn), 0))
+            ahead, palm = level * math.cos(lift) + up * math.sin(lift), up * math.cos(lift) - level * math.sin(lift)
+            want = (Matrix((ahead, across, palm)).transposed()
+                    @ Matrix((h["ahead"], h["axis"], h["palm"]))).to_quaternion()
+            to_handle = across * (h["half"] + 0.015) - level * 0.03
+            elbow, wrist = self.head(fore), self.head(hand)
+            now = wrist - elbow
+            x = (-to_handle.x - (want @ h["middle"]).x - elbow.x) / now.length
+            x = max(-0.9, min(0.9, x))
+            level_x = Vector((0, now.y, now.z)).normalized() * math.sqrt(1 - x * x)
+            q = now.rotation_difference(level_x + Vector((x, 0, 0)))
+            new_fore = q @ self.added[fore]
+            self.turn_bone(fore, self.added[arm].inverted() @ new_fore)
+            self.added[fore], self.added[hand] = new_fore, q @ self.added[hand]
+            bpy.context.view_layer.update()
+            self.turn_hand(side, want @ self.added[hand].inverted())
+            spots.append(grip(self, side)[0] + to_handle)
+        self.plate = (spots[0] + spots[1]) / 2
+        if getattr(self, "raised", None):
+            self.raised.follow(self)
+
     def forearm(self, side):
         return (self.stance[side + "ForeArm"] @ (self.rest_head[side + "Hand"] - self.rest_head[side + "ForeArm"])
                 ).normalized()
@@ -211,7 +268,11 @@ class Rig:
             return
         axis = self.turned(side + "Hand") @ self.hands[side]["axis"]
         way = way if axis.dot(way) > 0 else -way
-        q = axis.rotation_difference(way)
+        self.turn_hand(side, axis.rotation_difference(way))
+
+    def turn_hand(self, side, q):
+        """Turn a hand further by q. Half of the twist goes to the forearm."""
+        q = -q if q.w < 0 else q  # the short way round
         u = (self.head(side + "Hand") - self.head(side + "ForeArm")).normalized()
         twist = 2 * math.atan2(Vector((q.x, q.y, q.z)).dot(u), q.w)
         fore, hand = side + "ForeArm", side + "Hand"
@@ -242,6 +303,8 @@ class Rig:
         plant='feet' keeps both feet flat and still. plant='hands' keeps the hands at hands_at."""
         added = {}
         turns = dict(turns)
+        if getattr(self, "raised", None):
+            turns.update(self.raised.turns(self, turns))
         for hand in self.hands.values():
             turns.update(hand["turns"])
         for side, degrees in (twist or {}).items():
@@ -386,7 +449,15 @@ def add_equipment(items, rig):
     for item in items:
         kind = item["type"]
         if kind == "dumbbell":
-            obj = bar([(0, 0.15, 0.015), (0.095, 0.05, 0.05), (-0.095, 0.05, 0.05)], iron)
+            r, both = item.get("plate", 0.05), item["hand"] == "Both"
+            obj = bar([(0, 0.1, 0.015), (0.07, 0.04, r), (-0.07, 0.04, r)] if both
+                      else [(0, 0.15, 0.015), (0.095, 0.05, r), (-0.095, 0.05, r)], iron)
+            if both:  # upright, with the open palms under the top plate
+
+                def place(obj=obj):
+                    obj.location = rig.plate - Vector((0, 0, 0.05))
+                moving.append((obj, place))
+                continue
             axis = (rig.hands[item["hand"]]["axis"] if item["hand"] in rig.hands and "along" not in item
                     else to_blender(item.get("along", [0, 0, 1])).normalized())
             offset = to_blender(item.get("offset", [0, 0, 0]))
@@ -611,6 +682,16 @@ def points_now(meshes, solids):
     return found
 
 
+def inside(tree, p):
+    """Is this point inside the body? From inside, the first surface that a line meets is seen from behind."""
+    back = 0
+    for way in ((0.3, 0.1, 0.95), (-0.9, 0.3, 0.3), (0.5, -0.8, 0.3)):
+        way = Vector(way).normalized()
+        hit, normal, _, _ = tree.ray_cast(p, way)
+        back += hit is not None and normal.dot(way) > 0
+    return back > 1
+
+
 def overlap(meshes, solids):
     """How deep the equipment goes into the body and where, leaving out the hands. Below zero is a gap, in meters."""
     graph = bpy.context.evaluated_depsgraph_get()
@@ -636,7 +717,7 @@ def overlap(meshes, solids):
                 hit, normal, face, far = tree.find_nearest(p)
                 if hit is None:
                     continue
-                deep = far if (p - hit).dot(normal) < 0 and far < 0.08 else -far
+                deep = far if (p - hit).dot(normal) < 0 and far < 0.08 and inside(tree, p) else -far
                 if deep > worst:
                     worst = deep
                     g = max(m.data.vertices[faces[face][0]].groups, key=lambda g: g.weight)
@@ -739,18 +820,30 @@ def film(exercise, body, settings, preview):
 
     joints = ROOT / "_shared/joints" / f"{body}.json"
     joints = read_json(joints) if joints.exists() else {}
+    if motion.get("raised"):
+        import raised
+        raised.add_bones(arm, meshes, short)
     rig = Rig(arm, joints)
+    if motion.get("raised"):
+        rig.raised = raised
+        for side in ("Left", "Right"):
+            for n in raised.names(side):
+                rig.stance[n] = rig.stance[side + "Arm"]
+            for n in raised.low_names(side):
+                rig.stance[n] = rig.stance[side + "ForeArm"]
     if not source:
         rig.stand_on_floor(meshes)
     items = motion.get("equipment", [])
-    holding = set()
+    holding, under_plate = set(), False
     for x in items:
-        if x["type"] == "dumbbell" or (x["type"] == "cable" and x.get("hand", "Both") != "Both"):
+        if x["type"] == "dumbbell" and x["hand"] == "Both":
+            under_plate = True
+        elif x["type"] == "dumbbell" or (x["type"] == "cable" and x.get("hand", "Both") != "Both"):
             holding.add(x["hand"])
         elif x["type"] in ("cable", "bar") or (x["type"] == "barbell" and (not x.get("on") or x.get("grip"))):
             holding |= {"Left", "Right"}
     if not source:
-        rig.close_hands(joints, sorted(holding))
+        rig.close_hands(joints, ("Left", "Right") if under_plate else sorted(holding), flat_hand=under_plate)
     if source:
         for b in arm.pose.bones:  # the file's own motion sets every bone
             b.matrix_basis = Matrix()
@@ -800,6 +893,8 @@ def film(exercise, body, settings, preview):
                 elif hands:
                     p = hands[0].lerp(hands[1], k)
                     rig.reach(side, Vector((sign * p.x, p.y, p.z)))
+            if under_plate:
+                rig.hold_plate()
             if across and rig.hands:
                 spots = {s: grip(rig, s)[0] for s in ("Left", "Right")}
                 way = (carried(rig, held["on"], Vector())[1] @ Vector((1, 0, 0)) if held else
@@ -823,7 +918,7 @@ def film(exercise, body, settings, preview):
                 up = seat.matrix_world.to_3x3() @ Vector((0, 0, 1))
                 moves[end] = moves[end] - up.normalized() * (gap + 0.006)
     watch = [x for x in solids if x.parent and "cable" not in x]  # what must not go into the body
-    if not source and any(x["type"] == "dumbbell" for x in items) and motion.get("clear", True):
+    if not source and any(x["type"] == "dumbbell" and x["hand"] != "Both" for x in items) and motion.get("clear", True):
         for end, i in ((0, 0), (1, count - 1)):
             while away[end] < 30:
                 go(i)

@@ -1,3 +1,3 @@
 pass
 
-rigged.glb: 42,939 points, 85,874 triangles, 32 bones, motions: none, 2.4 MB
+rigged.glb: 44,094 points, 88,184 triangles, 32 bones, motions: none, 2.5 MB
