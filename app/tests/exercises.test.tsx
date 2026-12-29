@@ -193,20 +193,14 @@ test('a filter sheet closes without a choice with Close, Escape or a tap outside
   }
 });
 
-test('How to do it opens and closes for all 69 exercises', async () => {
+test('How to do it is always open for all 69 exercises', async () => {
   await press('Exercises');
   for (const { id, name } of EXERCISES) {
     await openRow(id);
     expect(text('.exercise-card h2')).toBe(name);
-    const toggle = page.querySelector<HTMLElement>('.how-to-button')!;
-    const panel = page.querySelector<HTMLElement>('.how-to-button + div')!;
-    expect(panel.hidden, id).toBe(true);
-    await act(async () => toggle.click());
-    expect(panel.hidden, id).toBe(false);
-    expect([...panel.querySelectorAll('li')].map((li) => li.textContent), id).toEqual(TIPS[id].steps);
-    expect(panel.querySelector('p')!.textContent, id).toBe(TIPS[id].mistake);
-    await act(async () => toggle.click());
-    expect(panel.hidden, id).toBe(true);
+    expect(all('.how-to li').map((li) => li.textContent), id).toEqual(TIPS[id].steps);
+    expect(text('.how-to p'), id).toBe(TIPS[id].mistake);
+    expect(all('.how-to button, .how-to [hidden]'), id).toEqual([]);
     await press('Exercises', '.exercises-back');
   }
 });

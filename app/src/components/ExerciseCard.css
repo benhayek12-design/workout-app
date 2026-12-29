@@ -46,6 +46,19 @@
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 
+/* Beside the character, never on top of the movement. */
+.motion .pause-button {
+  inset: auto 3px 3px auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
 .motion .waiting {
   visibility: hidden;
 }
@@ -87,27 +100,14 @@
   border-radius: 3px;
 }
 
-.how-to-button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--fill);
-  font-weight: 600;
-}
-
-.how-to-button span {
-  font-size: 14px;
+.how-to {
+  margin-top: 6px;
 }
 
 .how-to ol {
   display: grid;
   gap: 8px;
-  margin: 12px 0 16px;
+  margin: 6px 0 16px;
   padding-left: 22px;
 }
 

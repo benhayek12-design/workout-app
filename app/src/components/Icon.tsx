@@ -5,6 +5,8 @@ const paths = {
   Back: 'M15.5 5 8.5 12l7 7',
   Down: 'M5 8.5l7 7 7-7',
   Close: 'M6 6l12 12M18 6 6 18',
+  Pause: 'M9 5.5v13M15 5.5v13',
+  Play: 'M8 5.5v13l10.5-6.5Z',
 };
 
 export function Icon({ name }: { name: keyof typeof paths }) {

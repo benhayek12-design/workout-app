@@ -12,7 +12,7 @@ With nothing selected, the Body tab shows the full body. A tapped muscle moves t
 
 ## Test the exercise screens
 
-Tap a muscle on **Body**, then an exercise. Open **Exercises** and try the search, both filters and **How to do it**. See the [App 02 check](../stages/02_exercise-cards/output/check.md) for the expected lists and pictures of each screen.
+Tap a muscle on **Body**, then an exercise. Open **Exercises** and try the search and both filters. **How to do it** is always open on a card. See the [App 02 check](../stages/02_exercise-cards/output/check.md) for the expected lists and pictures of each screen.
 
 Use `claude/amazing-darwin-zn55hn` for further changes. Run `npm ci`, `npm test` and `npm run build` in `app/` before publishing.
 

@@ -1,4 +1,3 @@
-import { useId, useState } from 'react';
 import { levelColor } from '../body/BodyViewer.js';
 import { equipmentText, muscleName, workedMuscles } from '../lib/exercises';
 import type { BodyId, Exercise, FormTips } from '../types';
@@ -14,20 +13,14 @@ interface ExerciseCardProps {
 }
 
 function HowToDoIt({ tips }: { tips: FormTips }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
   return (
     <div className="how-to">
-      <button type="button" className="how-to-button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-        How to do it <span aria-hidden="true">{open ? 'Hide' : 'Show'}</span>
-      </button>
-      <div id={id} hidden={!open}>
-        <ol>
-          {tips.steps.map((step) => <li key={step}>{step}</li>)}
-        </ol>
-        <h3>Common mistake</h3>
-        <p>{tips.mistake}</p>
-      </div>
+      <h3>How to do it</h3>
+      <ol>
+        {tips.steps.map((step) => <li key={step}>{step}</li>)}
+      </ol>
+      <h3>Common mistake</h3>
+      <p>{tips.mistake}</p>
     </div>
   );
 }

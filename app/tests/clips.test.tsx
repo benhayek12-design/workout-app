@@ -46,6 +46,25 @@ test('the picked character plays, then Hercules, then the pictures', async () =>
   expect(fetched).toHaveBeenCalledTimes(1); // the list is read once
 });
 
+test('only the button pauses the clip', async () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue();
+  await show('hammer-curl', 'female');
+  const button = () => page.querySelector('button')!;
+  const says = (type: string) => act(async () => void video()!.dispatchEvent(new Event(type)));
+  expect(button().getAttribute('aria-label')).toBe('Play video'); // it has not started yet
+  await says('play');
+  expect(button().getAttribute('aria-label')).toBe('Pause video');
+  await act(async () => video()!.click());
+  expect(pause).not.toHaveBeenCalled();
+  await act(async () => button().click());
+  expect(pause).toHaveBeenCalledOnce();
+  await says('pause');
+  await act(async () => button().click());
+  expect(play).toHaveBeenCalledOnce();
+  vi.restoreAllMocks();
+});
+
 test('a clip that does not load, or Reduce Motion, shows the pictures', async () => {
   await show('push-up', 'muscle');
   await act(async () => void video()!.dispatchEvent(new Event('error')));
