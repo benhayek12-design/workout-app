@@ -2,8 +2,8 @@
   "exercise": "romanian-deadlift",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "Muscle lines, name, equipment and form match shared/exercises.csv exactly. Compared with the backup, only the muscle numbers changed. The description and steps still agree with the corrected notes.",
+  "checked": "The text is the same as in the first round today, and the corrected notes still support every step. 'Feet hip width apart' has 4 sources to 1. All steps have 30 words or fewer. No run of 8 words from a book page.",
   "fix": [],
   "ask": [],
-  "fingerprint": "82362f0dbda2c2a6"
+  "fingerprint": "bc7ea2470129f6da"
 }

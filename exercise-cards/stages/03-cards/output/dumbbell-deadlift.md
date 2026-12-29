@@ -18,8 +18,8 @@ Lift two dumbbells from the floor until you stand tall. It works your buttocks, 
 
 ## Steps
 1. Stand between two dumbbells. Bend your hips and knees with your back flat. Hold them outside your knees, palms facing each other, arms straight.
-2. Push through your heels and stand up. Let your hips and shoulders rise together, and keep your arms straight. Stand tall for a moment without leaning back.
-3. Bend your hips and knees together to lower the dumbbells slowly to the floor. Keep your back flat and your arms straight.
+2. Push through your whole foot and stand up. Let your hips and shoulders rise together, and keep your arms straight. Stand tall for a moment without leaning back.
+3. Push your hips back first, then bend your knees to lower the dumbbells slowly to the floor. Keep your back flat and your arms straight.
 
 ## Mistake
 Lifting your hips before your shoulders. Use less weight, and let your hips and shoulders rise at the same time.
@@ -30,3 +30,5 @@ Lifting your hips before your shoulders. Use less weight, and let your hips and 
 - nsca-technique p. 124
 - stoppani p. 501
 - delavier p. 109
+- https://fitnessvolt.com/dumbbell-deadlifts/
+- https://www.puregym.com/exercises/legs/hamstring-exercises/deadlifts/dumbbell-deadlift/

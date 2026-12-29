@@ -2,8 +2,8 @@
   "exercise": "barbell-romanian-deadlift",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "Muscle lines, name, equipment and form match shared/exercises.csv exactly. Compared with the backup, only the muscle numbers changed. The description and steps still agree with the corrected notes.",
+  "checked": "The text is the same as in the first round today, and the corrected notes support every step, now also 'without leaning back' (nsca-essentials p. 377). 'Feet hip width apart' has 3 sources to 1. All steps have 30 words or fewer. No run of 8 words from a book page.",
   "fix": [],
   "ask": [],
-  "fingerprint": "9b48ff1b1420cbb9"
+  "fingerprint": "f8ed89abc8fd79ef"
 }

@@ -2,8 +2,8 @@
   "exercise": "dumbbell-deadlift",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "Muscle lines match shared/exercises.csv exactly. All other text is the same as the backup from before the change, only the muscle numbers changed. The description still agrees with the notes. Steps were not compared with the book pages again.",
+  "checked": "Second round: step 2 (whole foot) and step 3 (hips back first, then the knees) against the new notes and the Fitness Volt and PureGym pages. Both links are right. Word limits are fine. No copied run of 8 words. The rest is the same as in round one.",
   "fix": [],
   "ask": [],
-  "fingerprint": "cd433dcf3289f32f"
+  "fingerprint": "ca42d43e0fd11b5e"
 }

@@ -17,7 +17,7 @@ approved_by: AI check
 Hold two dumbbells and lean forward by pushing your hips back. It works the back of your thighs, your buttocks and your lower back.
 
 ## Steps
-1. Stand tall, feet shoulder width apart, knees slightly bent. Hold the dumbbells in front of your thighs, palms facing your legs, arms straight.
+1. Stand tall, feet hip width apart, knees slightly bent. Hold the dumbbells in front of your thighs, palms facing your legs, arms straight.
 2. Push your hips back and lower the dumbbells close to your legs. Keep your back flat. Stop just below your knees, or sooner if you feel a stretch.
 3. Push your hips forward to stand up slowly. Keep your arms straight and the dumbbells close to your legs. Stand tall without leaning back.
 
@@ -31,3 +31,5 @@ Rounding your back to go lower. Stop higher, and keep your back flat the whole t
 - nsca-essentials p. 377
 - delavier p. 107
 - https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift
+- https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift
+- https://onepeloton.com/blog/how-to-do-a-rdl

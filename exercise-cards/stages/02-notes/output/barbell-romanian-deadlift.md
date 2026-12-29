@@ -5,12 +5,14 @@ Both NSCA books and Stoppani teach the same exercise as our list. (nsca-techniqu
 - Contreras uses no weight and stands on one leg. (contreras p. 199)
 
 ## Form
-- The feet are shoulder width apart. (stoppani p. 503)
+- Feet: shoulder width apart (stoppani p. 503), or hip width apart (https://www.acefitness.org/continuing-education/certified/may-2025/8865/the-ace-do-it-better-series-the-romanian-deadlift/). The pages that we read from both NSCA books do not say.
+  - Most sources: hip width apart. For: 3 sources, ACE, BarBend (https://barbend.com/romanian-deadlift/) and Gymshark (https://www.gymshark.com/blog/article/the-ultimate-guide-to-romanian-deadlifts-plus-the-best-variations). Against: 1, Stoppani.
 - The knees are bent a little and stay like that the whole time. (nsca-technique p. 117, stoppani p. 503) NSCA Essentials allows a little more bend. (nsca-essentials p. 377)
 - Both hands hold the bar from above, so the palms face the legs. (nsca-technique p. 117, nsca-essentials p. 377, stoppani p. 503) The hands are shoulder width apart (stoppani p. 503), or much wider in another version (nsca-technique p. 117).
+  - Most sources: about shoulder width apart. For: 2 sources, Stoppani and ACE (https://www.acefitness.org/continuing-education/certified/may-2025/8865/the-ace-do-it-better-series-the-romanian-deadlift/). Against: 1, BarBend, which goes a little wider (https://barbend.com/romanian-deadlift/). Gymshark says just outside the hips, which is almost the same (https://www.gymshark.com/blog/article/the-ultimate-guide-to-romanian-deadlifts-plus-the-best-variations). NSCA allows a normal grip and a very wide grip, so it does not count here.
 - Another way: one palm faces forward and the other faces back. (stoppani p. 503)
 - Keep the back flat, in its natural shape, with the shoulder blades together. (nsca-essentials p. 377)
-- Look down, so that the neck does not bend back. (contreras p. 199, no weight, on one leg)
+- Look down, so that the neck does not bend back. (contreras p. 199, no weight, on one leg) ACE keeps the chin in and looks at the floor. (https://www.acefitness.org/continuing-education/certified/may-2025/8865/the-ace-do-it-better-series-the-romanian-deadlift/)
 - Breathe in on the way down. Breathe out at the end of the way up. (delavier p. 107, version with straight legs)
 
 ## Movement
@@ -18,9 +20,9 @@ Both NSCA books and Stoppani teach the same exercise as our list. (nsca-techniqu
 - Way down: push the hips back and let the upper body lean forward. The bar stays as close to the legs as possible. (nsca-technique p. 117, p. 118) NSCA Essentials keeps it touching the thighs. (nsca-essentials p. 377) The weight moves from the middle of the feet to the heels. (nsca-technique p. 118)
 - Bottom: the books disagree about how low to go. The arms hang straight down, and the hands do not turn. (photo stoppani p. 503)
   - Just below the knees. (nsca-technique p. 118, nsca-essentials p. 377) Stop higher if the back cannot stay flat. (nsca-technique p. 118)
-  - Until the plates touch the floor, or as low as the body allows. (stoppani p. 503)
-  - The card stops just below the knees. Two of the three books say so, and it is the more careful advice.
-- Way up: push the hips forward and stand up slowly, with the bar close. (nsca-technique p. 118, nsca-essentials p. 377) The arms stay straight. (nsca-technique p. 118)
+  - Down to the floor, or to the lowest point that the body can reach. (stoppani p. 503)
+  - Most sources: it is a tie, 2 to 2, so the more careful advice wins: just below the knees. Just below the knees: both NSCA books. The shins: BarBend (https://barbend.com/romanian-deadlift/) and Gymshark (https://www.gymshark.com/blog/article/the-ultimate-guide-to-romanian-deadlifts-plus-the-best-variations). Only Stoppani goes to the floor. ACE allows the knees or the middle of the shins (https://www.acefitness.org/continuing-education/certified/may-2025/8865/the-ace-do-it-better-series-the-romanian-deadlift/), and StrengthLog names no place (https://www.strengthlog.com/romanian-deadlift/), so they do not count here.
+- Way up: push the hips forward and stand up slowly, with the bar close. (nsca-technique p. 118, nsca-essentials p. 377) The arms stay straight. (nsca-technique p. 118) The top is the same as the start. (nsca-technique p. 118, stoppani p. 503) Do not lean back or arch the lower back too much. (nsca-essentials p. 377, https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift, dumbbell version)
 
 ## Muscles in the books
 - nsca-technique p. 97: Glutes, Hamstrings.

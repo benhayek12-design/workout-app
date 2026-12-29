@@ -2,8 +2,8 @@
   "exercise": "barbell-romanian-deadlift",
   "step": "notes",
   "date": "2026-12-28",
-  "checked": "Recheck after one wording fix in the Lower back answer: it now says the Glutes and one of the Hamstrings muscles, which matches Table 1 of the IUSCA study (biceps femoris only). All answers, counts and linked pages were checked in the round just before. Diff against the backup: only the decision lines are new, and none contradicts another line. Form facts were not checked against every book page again.",
+  "checked": "Recheck of the 2 changed lines. 'How low' is now in our own words and still matches stoppani p. 503. The new line about not leaning back matches nsca-essentials p. 377 and Sweat (dumbbell version). First round: all form and movement lines against the book pages as pictures and 4 web pages through a page reader. The part from 'Muscles in the books' on is the same as the last commit, quick look only, studies not opened again. No run of 8 words from a book page.",
   "fix": [],
   "ask": [],
-  "fingerprint": "ed16e4967757e567"
+  "fingerprint": "3f37ff9f2bd80691"
 }

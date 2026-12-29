@@ -2,8 +2,8 @@
   "exercise": "straight-leg-deadlift",
   "step": "card",
   "date": "2026-12-28",
-  "checked": "Muscle lines, name, equipment and form match shared/exercises.csv exactly. Compared with the backup, only the muscle numbers and the form text (legs almost straight) changed. The description and steps still agree with the corrected notes.",
+  "checked": "The text is the same as in the first round today, and the corrected notes still support every step: hip width, shoulder width, the tiny knee bend, and the stop at the knees or the middle of the shins. All steps have 30 words or fewer. No run of 8 words from a book page.",
   "fix": [],
   "ask": [],
-  "fingerprint": "d5dd73f203c21665"
+  "fingerprint": "0f585dab008006bf"
 }

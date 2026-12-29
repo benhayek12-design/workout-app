@@ -4,7 +4,9 @@ The books call it the stiff-leg or stiff-legged deadlift. (nsca-technique p. 155
 
 ## Form
 - Feet between hip and shoulder width (nsca-technique p. 11, stoppani p. 420), or a little apart (delavier p. 107).
+  - Most sources: hip width apart. For: 3 sources, SetForSet (https://setforset.com/blogs/news/straight-leg-deadlifts), Fitness Volt (https://fitnessvolt.com/stiff-leg-deadlift/) and Inspire (https://www.inspireusafoundation.org/?p=6560). Against: 1, StrengthLog, which says shoulder width (https://www.strengthlog.com/stiff-legged-deadlift/). NSCA and Stoppani allow both, so they do not count here.
 - Hands shoulder width apart (stoppani p. 420), or a little wider (nsca-technique p. 11).
+  - Most sources: shoulder width apart. For: 5 sources, Stoppani, SetForSet (https://setforset.com/blogs/news/straight-leg-deadlifts), Fitness Volt (https://fitnessvolt.com/stiff-leg-deadlift/), Inspire (https://www.inspireusafoundation.org/?p=6560) and Weight Training Guide (https://weighttraining.guide/exercises/barbell-straight-back-stiff-leg-deadlift). Against: none. NSCA allows both.
 - Overhand grip. (delavier p. 107, stoppani p. 420) Stoppani also allows one palm forward and one palm back. (stoppani p. 420)
 - To get the bar from the floor, first lift it like a normal deadlift, with the back flat. (nsca-technique p. 155)
 - Keep the stomach muscles tight. (delavier p. 107)
@@ -12,12 +14,17 @@ The books call it the stiff-leg or stiff-legged deadlift. (nsca-technique p. 155
 
 ## Movement
 - Start: standing tall, with the bar in front of the thighs. (stoppani p. 420, photo nsca-technique p. 157) The arms are straight, the palms face the body, and the wrists look straight. (photo nsca-technique p. 157) Delavier starts with the bar on the floor. (delavier p. 107)
+  - Most sources: start standing tall. For: 5 sources, NSCA (nsca-technique p. 155), Stoppani, SetForSet (https://setforset.com/blogs/news/straight-leg-deadlifts), Fitness Volt (https://fitnessvolt.com/stiff-leg-deadlift/) and Weight Training Guide (https://weighttraining.guide/exercises/barbell-straight-back-stiff-leg-deadlift). Against: 3, Delavier, StrengthLog (https://www.strengthlog.com/stiff-legged-deadlift/) and Inspire (https://www.inspireusafoundation.org/?p=6560).
+- No page says how the wrists are during the lift. They look straight in the photos of the start (photo nsca-technique p. 157) and of the lift (photo nsca-technique p. 158), and the palms face the body in both. So the clip keeps them like that the whole time.
+- Eyes: look ahead at the start, and at the floor in the middle of the lift. (https://fitnessvolt.com/stiff-leg-deadlift/) Weight Training Guide keeps the head up. (https://weighttraining.guide/exercises/barbell-straight-back-stiff-leg-deadlift)
+  - Most sources: it is a tie, 1 to 1, so the more careful advice wins: look at the floor, so that the neck does not bend back. In the photo of the lift, the face also points to the floor (photo nsca-technique p. 158).
 - Knees: the sources disagree. See "Different from our list". The knees do not move during the lift. (nsca-technique p. 156)
-- Way down: bend forward slowly at the hips. The back stays flat or a little arched, and the arms stay straight. (nsca-technique p. 155, p. 156) The bar goes down in front of the legs. (stoppani p. 420)
+- Way down: bend forward slowly at the hips. The back stays flat or a little arched, and the arms stay straight. (nsca-technique p. 155, p. 156) The bar goes down in front of the legs. (stoppani p. 420) It stays close to them. (https://setforset.com/blogs/news/straight-leg-deadlifts, https://weighttraining.guide/exercises/barbell-straight-back-stiff-leg-deadlift)
 - Bottom: the books are different. Almost everybody should stop at the knees or the middle of the shins (nsca-technique p. 155). Stoppani goes down toward the ankles (stoppani p. 420). Delavier goes lower, but does not put the bar back on the floor (delavier p. 107).
+  - Most sources: it is a tie, 2 to 2, so the more careful advice wins: stop at the knees or the middle of the shins. The knees or the middle of the shins: NSCA, and SetForSet, which says the middle of the shins (https://setforset.com/blogs/news/straight-leg-deadlifts). The floor: StrengthLog (https://www.strengthlog.com/stiff-legged-deadlift/) and Inspire (https://www.inspireusafoundation.org/?p=6560). Only Stoppani goes toward the ankles, and only Delavier stops between the shins and the floor. Fitness Volt names no place (https://fitnessvolt.com/stiff-leg-deadlift/), so it does not count here. The clip stops at the middle of the shins, because NSCA and SetForSet both allow it.
 - Stop sooner if the back starts to round, the knees become fully straight, or the heels lift. (nsca-technique p. 156)
 - Way up: raise the bar by straightening the hips. The back, knees and arms stay the same. (nsca-technique p. 156)
-- Top: standing tall, the same as the start. (nsca-technique p. 156)
+- Top: standing tall, the same as the start. (nsca-technique p. 156) Do not lean back. (https://fitnessvolt.com/stiff-leg-deadlift/)
 - After the last rep, bend the hips and knees together to put the bar on the floor. (nsca-technique p. 156)
 
 ## Muscles in the books

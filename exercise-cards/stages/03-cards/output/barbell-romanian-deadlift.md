@@ -17,7 +17,7 @@ approved_by: AI check
 Hold a barbell and lean forward by pushing your hips back. It works the back of your thighs, your buttocks and your lower back.
 
 ## Steps
-1. Stand tall with the bar in front of your thighs, palms facing your legs, arms straight. Put your feet shoulder width apart and bend your knees slightly.
+1. Stand tall with the bar in front of your thighs, palms facing your legs, arms straight. Put your feet hip width apart and bend your knees slightly.
 2. Push your hips back and slide the bar down close to your legs. Keep your back flat. Stop just below your knees, or sooner if your back rounds.
 3. Push your hips forward to stand up slowly. Keep the bar close and your arms straight. Stand tall without leaning back.
 
@@ -29,3 +29,4 @@ Letting the bar move away from your legs. Keep it close the whole time, and push
 - nsca-technique p. 118
 - nsca-essentials p. 377
 - stoppani p. 503
+- https://www.acefitness.org/continuing-education/certified/may-2025/8865/the-ace-do-it-better-series-the-romanian-deadlift/

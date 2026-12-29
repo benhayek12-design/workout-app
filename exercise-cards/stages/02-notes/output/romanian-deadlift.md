@@ -6,22 +6,27 @@ Only Stoppani teaches it with dumbbells. (stoppani p. 503) The other pages are c
 - Contreras uses no weight and stands on one leg. (contreras p. 199)
 
 ## Form
-- The feet are shoulder width apart. (stoppani p. 503)
+- Feet: shoulder width apart (stoppani p. 503), or hip width apart (https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift).
+  - Most sources: hip width apart. For: 4 sources, NASM, Sweat (https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift), Peloton (https://onepeloton.com/blog/how-to-do-a-rdl) and Liftosaur (https://www.liftosaur.com/exercises/dumbbell-romanian-deadlift). Against: 1, Stoppani.
 - The knees are bent a little (stoppani p. 503), and stay like that the whole time (nsca-technique p. 117, barbell version).
-- Hold a dumbbell in each hand in front of the thighs, with the palms facing the legs. (stoppani p. 503) NASM holds them at the sides, with the palms facing each other. (https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift) The card follows the book.
+- Hold a dumbbell in each hand in front of the thighs, with the palms facing the legs. (stoppani p. 503) NASM holds them at the sides, with the palms facing each other. (https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift)
+  - Most sources: in front of the thighs, with the palms facing the legs. For: 3 sources, Stoppani, Sweat (https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift) and Peloton (https://onepeloton.com/blog/how-to-do-a-rdl). Against: 2 that hold them at the sides, NASM and Liftosaur, which does not name the palms (https://www.liftosaur.com/exercises/dumbbell-romanian-deadlift).
 - Keep the back flat, in its natural shape, with the shoulder blades together. (nsca-essentials p. 377, barbell version)
-- Look down, so that the neck does not bend back. (contreras p. 199, no weight, on one leg)
+- Look down, so that the neck does not bend back. (contreras p. 199, no weight, on one leg) The neck stays in line with the back. (https://onepeloton.com/blog/how-to-do-a-rdl) Liftosaur looks ahead. (https://www.liftosaur.com/exercises/dumbbell-romanian-deadlift)
+  - Most sources: for the version with dumbbells it is a tie, 1 to 1, so the more careful advice wins: look at the floor. For: Sweat, which calls looking straight ahead a mistake (https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift). Against: Liftosaur.
 - Breathe in on the way down. Breathe out at the end of the way up. (delavier p. 107, barbell version with straight legs)
 
 ## Movement
-- Start: standing tall with the knees bent a little. The arms hang in front of the thighs, and the palms face the legs. (stoppani p. 503) The arms are straight. (nsca-technique p. 118, barbell version) How the wrists start: not shown.
-- Way down: push the hips back and lean forward from the hips. The dumbbells go down along the legs. (stoppani p. 503) The knees do not bend more. (nsca-technique p. 118, barbell version)
+- Start: standing tall with the knees bent a little. The arms hang in front of the thighs, and the palms face the legs. (stoppani p. 503) The arms are straight. (nsca-technique p. 118, barbell version) No page says how the wrists are. In the photo of the bottom they look straight (photo stoppani p. 503), so the clip keeps them straight the whole time. The palms face the legs at the start and at the bottom, so the hands do not turn. (stoppani p. 503)
+- Way down: push the hips back and lean forward from the hips. The dumbbells go down along the legs. (stoppani p. 503) They stay close to the legs. (https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift, https://onepeloton.com/blog/how-to-do-a-rdl) The knees do not bend more. (nsca-technique p. 118, barbell version)
 - Bottom: the sources disagree about how low to go. In the photo, the arms hang straight down and the palms face the legs. (photo stoppani p. 503)
   - To the floor, or as low as the body allows. (stoppani p. 503)
   - Just below the knees, or higher if the back cannot stay flat. (nsca-technique p. 118, nsca-essentials p. 377, both barbell version)
   - Until the back of the thighs feels a stretch, near the middle of the shins. (https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift)
-  - The card stops just below the knees or at the stretch, because it is the more careful advice.
+  - Most sources: do not go to the floor. For: 5 sources, both NSCA books, NASM, Sweat (https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift) and Peloton (https://onepeloton.com/blog/how-to-do-a-rdl). Against: 1, Stoppani. Three of the 5 stop just below the knees: both NSCA books, and Peloton at the top of the shins. NASM goes a little lower, and Sweat allows both. Liftosaur names no place on the legs, so it does not count here. The card stops just below the knees, or sooner at a stretch. It is also the more careful advice.
 - Way up: push the hips forward and stand up slowly. (stoppani p. 503, nsca-essentials p. 377, barbell version) The arms stay straight. (nsca-technique p. 118, barbell version)
+- Top: stand tall, the same as the start. (stoppani p. 503) Do not lean back. (https://sweat.com/blogs/fitness/how-to-dumbbell-romanian-deadlift) NASM stops just before the hips are fully straight. (https://www.nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift)
+  - Most sources: stand tall, the same as the start. For: 6 sources, Stoppani, Sweat, Peloton (https://onepeloton.com/blog/how-to-do-a-rdl), Liftosaur (https://www.liftosaur.com/exercises/dumbbell-romanian-deadlift) and both NSCA books (nsca-technique p. 118, nsca-essentials p. 377, both barbell version). Against: 1, NASM.
 
 ## Muscles in the books
 - nsca-technique p. 97, barbell version: Glutes, Hamstrings.
