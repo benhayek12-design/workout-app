@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STEPS = ["not started", "brief waiting for Ben", "brief approved", "poses waiting for Ben", "poses approved"]
+STEPS = ["not started", "brief waiting for the AI check", "brief approved", "poses waiting for Ben", "poses approved"]
 
 
 def read(p):

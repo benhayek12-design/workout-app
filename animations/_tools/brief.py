@@ -48,7 +48,7 @@ def refresh(out, form, tips):
     text = re.sub(r"(\*\*Common mistake\. Never show this:\*\*).*", lambda m: f"{m[1]} {tips['mistake']}", text)
     old = section(text, "Form from the books")
     if form.startswith("**Not checked") and "**Must see**" not in form and not old:
-        form = ""  # nothing new to bring in, so keep Ben's approval
+        form = ""  # nothing new to bring in, so keep the approval
     if form and old:
         start = text.index("## Form from the books")
         text = text[:start] + f"## Form from the books\n{form}\n\n" + text[text.index("\n## ", start) + 1:]
@@ -57,9 +57,10 @@ def refresh(out, form, tips):
     if text == before:
         print(f"{out.name}: nothing new from the books or the cards.")
         return
+    text = re.sub(r"^approved_by: .*\n", "", text, count=1, flags=re.M)
     text = re.sub(r"^status: .*$", "status: draft", text, count=1, flags=re.M)
     out.write_text(text, encoding="utf-8")
-    print(f"{out.name}: the form or the steps are new, so the status is draft again. Make Start and End match it. Then Ben approves it.")
+    print(f"{out.name}: the form or the steps are new, so the status is draft again. Make Start and End match it. Set status: ready. Then another AI checks it.")
 
 
 def main():

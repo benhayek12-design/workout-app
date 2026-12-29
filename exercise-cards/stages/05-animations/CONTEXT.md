@@ -47,7 +47,7 @@ The full list is in `../animations/_shared/motion-format.md`.
 
 | After step | AI shows | Ben decides |
 |---|---|---|
-| 5 | the brief, with the book form in it | if this is the form that he wants |
+| 5 | nothing, unless the AI check of the brief has a question | the answer to that question |
 | 6 | the previews of all 4 characters | if the pose is ready to film |
 
 ## Audit

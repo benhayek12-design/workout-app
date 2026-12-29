@@ -18,6 +18,7 @@ MOTION = ROOT / "stages/05-animations/output"
 APP_DATA = ROOT.parent / "_shared/data"
 APP_COPY = ROOT.parent / "app/src/data"
 ANIMATIONS = ROOT.parent / "animations"
+BRIEFS = ANIMATIONS / "stages/02_brief/output"
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Stage 4. Save the result of one AI check. The rules are in stages/04-check/ai-check.md.
+For a brief they are in ../animations/stages/02_brief/ai-check.md.
 
 Run from the workspace folder:
   python tools/record_review.py incline-curl notes --checked "All 15 facts against 5 pages"
@@ -14,9 +15,9 @@ import json
 import re
 import sys
 
-from common import ANIMATIONS, CARDS, MOTION, NOTES, REVIEWS, find_exercise
+from common import ANIMATIONS, BRIEFS, CARDS, MOTION, NOTES, REVIEWS, find_exercise
 
-STEPS = ("notes", "card", "form", "pose")
+STEPS = ("notes", "card", "form", "brief", "pose")
 
 
 def files(slug, step):
@@ -24,6 +25,7 @@ def files(slug, step):
     note, card, form = (d / f"{slug}.md" for d in (NOTES, CARDS, MOTION))
     work = ANIMATIONS / "stages/03_animate/output" / slug
     return {"notes": [note], "card": [card, note], "form": [form, card, note],
+            "brief": [BRIEFS / f"{slug}.md", form],
             "pose": [work / "motion.json", form, *sorted(work.glob("preview*.png"))]}[step]
 
 

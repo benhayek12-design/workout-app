@@ -24,15 +24,15 @@ Use the [69-exercise catalog](../exercise-cards/shared/exercises.csv) and [hando
 | first time on this computer | [setup/tools.md](setup/tools.md) | the test at the end |
 | a character is new, changed or has no `rigged.glb` | [01_character](stages/01_character/CONTEXT.md) | Ben's look at the test pose |
 | asked to start or continue | run `python -I _tools/status.py`, then the lowest open stage | that stage's Check |
-| starting an exercise | [exercise-cards stage 5](../exercise-cards/stages/05-animations/CONTEXT.md), then [02_brief](stages/02_brief/CONTEXT.md) | Ben's look at the brief |
-| Ben approved a brief | [03_animate](stages/03_animate/CONTEXT.md) | Ben's look at `preview.png` |
+| starting an exercise | [exercise-cards stage 5](../exercise-cards/stages/05-animations/CONTEXT.md), then [02_brief](stages/02_brief/CONTEXT.md) | the [AI check of the brief](stages/02_brief/ai-check.md) |
+| a brief says `status: approved` | [03_animate](stages/03_animate/CONTEXT.md) | Ben's look at `preview.png` |
 | Ben approved a preview and the form check passed | [04_render](stages/04_render/CONTEXT.md) | Ben's look at the MP4 |
 | Ben approved a clip | [05_add-to-app](stages/05_add-to-app/CONTEXT.md) | the script's result |
 | asked for status | run `python -I _tools/status.py` | report what it prints |
 
 ## Rules
 
-1. Nothing moves on until Ben approves it. Only Ben approves. Never write an approval he did not give.
+1. Nothing moves on until it is approved. **Briefs:** another AI checks each one with [this checklist](stages/02_brief/ai-check.md), and a script approves it when every check passes. Ben chose this on December 28, 2026. **Poses and videos:** only Ben approves them. Never write an approval by hand that he did not give.
 2. Run commands from this folder, `animations/`.
 3. Do not edit the statues in `../_shared/body/`. This workspace only reads them.
 4. Git branches and publishing follow [the app's rules](../AGENTS.md).

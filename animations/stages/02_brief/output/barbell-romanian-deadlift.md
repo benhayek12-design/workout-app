@@ -1,6 +1,7 @@
 ---
 exercise: barbell-romanian-deadlift
-status: ready
+status: approved
+approved_by: AI check
 ---
 # Barbell Romanian deadlift - brief
 
@@ -57,4 +58,4 @@ His hips are pushed back and his upper body leans forward from the hips. His kne
 One straight barbell with a plate on each end, in both hands. The plates do not touch the floor. No rack.
 
 ## Motion from
-Pose file. He goes down first: four seconds down, two seconds up. The bar follows the front of his legs, so check the middle of the movement too. It must not go into his thighs or knees. The app's first step still says feet shoulder width apart. Most sources say hip width, so use hip width.
+Pose file. He goes down first: four seconds down, two seconds up. The bar follows the front of his legs, so check the middle of the movement too. It must not go into his thighs or knees. Keep his arms straight, even if the bar then hangs a little above the middle of his thighs. In the app's first picture the bar is at the top of his thighs and his knees are almost straight. In the second picture the bar is level with his knees, not below them, and his knees bend more. Do not copy that. The app's first step still says feet shoulder width apart. Most sources say hip width, so use hip width.

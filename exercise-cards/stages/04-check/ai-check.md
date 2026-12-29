@@ -11,6 +11,7 @@ One job: a second AI looks for mistakes in work that it did not write.
 | `notes` | `stages/02-notes/output/{slug}.md` | the pages in `stages/02-notes/pages/{slug}.pdf` | a fact that is not on its page, a wrong page number, a wrong muscle, an important mistake or safety point that is missing, a wrong count in a `Most sources:` line |
 | `card` | `stages/03-cards/output/{slug}.md` | the notes and `shared/writing-rules.md` | a step that the notes do not support, a step for a different version, hard words, steps that a beginner could not follow, unsafe advice |
 | `form` | `stages/05-animations/output/{slug}.md` | the notes, the card and `shared/form-details.md` | a position that does not match, missing hands or wrists, something that a picture cannot show |
+| `brief` | `../animations/stages/02_brief/output/{slug}.md` | its own checklist: `../animations/stages/02_brief/ai-check.md` | the 12 points there |
 | `pose` | the preview pictures in `../animations/stages/03_animate/output/{slug}/` | the form sheet | each `Must see` and `Must not see`, for all 4 characters |
 
 ## Process
@@ -43,5 +44,5 @@ python tools/record_review.py incline-curl card --checked "..." --ask "The books
 
 ## What a pass means
 
-The AI found no problem. A card is approved automatically when its notes and the card both pass. Ben still approves each pose and video himself.
+The AI found no problem. A card is approved automatically when its notes and the card both pass. A brief is approved automatically when its form sheet and the brief both pass. Ben still approves each pose and video himself.
 If someone changes a file after its check, the result no longer counts, and the tracker says `check again`.

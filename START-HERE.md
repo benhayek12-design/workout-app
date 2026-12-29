@@ -15,7 +15,7 @@ Last updated December 28, 2026.
 | App data | All 69 exercises have muscle numbers, card text and pictures. The new exercise screens show them all. |
 | App 02, exercise screens | **In the live app, not passed yet.** The tests on GitHub passed. [See the pictures and the tests](stages/02_exercise-cards/output/check.md). You tested it on your iPhone and it works. You asked for three changes. **How to do it** stays open and the video has a pause button. Both are in the live app and wait for your iPhone test. You will pick the video background later. |
 | App 03, scoring and saving | Not started. Ready to start. |
-| Animations | Hammer curl is finished. Ben approved the videos of all four characters on December 28, 2026, and they are in the app folder. The new exercise card plays them. The next five have a checked form sheet and a brief: Cross-body hammer curl, Barbell curl, Reverse curl, Lateral raise and Overhead extension. Ben approved the [briefs](animations/stages/02_brief/output/) on December 28, 2026, and the poses are being made. He also approved the five briefs after that: Dumbbell shrug, Barbell shrug, Goblet squat, Barbell squat and Front squat. They are not posed yet. Five more briefs wait for his answer: Romanian deadlift, Barbell Romanian deadlift, Straight-leg deadlift, Dumbbell deadlift and Barbell deadlift. **Next: Ben reads these five briefs, and looks at the first five poses.** |
+| Animations | Hammer curl is finished. Ben approved the videos of all four characters on December 28, 2026, and they are in the app folder. The new exercise card plays them. The next five have a checked form sheet and a brief: Cross-body hammer curl, Barbell curl, Reverse curl, Lateral raise and Overhead extension. Ben approved the [briefs](animations/stages/02_brief/output/) on December 28, 2026, and the poses are being made. He also approved the five briefs after that: Dumbbell shrug, Barbell shrug, Goblet squat, Barbell squat and Front squat. They are not posed yet. Since December 28, 2026, another AI approves the briefs with [a checklist](animations/stages/02_brief/ai-check.md). It approved five more: Romanian deadlift, Barbell Romanian deadlift, Straight-leg deadlift, Dumbbell deadlift and Barbell deadlift. Ben still approves each pose and video. **Next: Ben looks at the first five poses.** |
 
 **The live app is up to date.** Ben said yes to the exercise screens and the Hammer curl videos, and they went on `main` on December 28, 2026. `main` got the new names and the sideways fix on December 28, 2026. The **Review** button is gone too, because it was only for testing.
 
@@ -31,7 +31,7 @@ They are in the live app with the open steps and the pause button. Your iPhone t
 
 ### 2. Start the next animations
 
-Hammer curl is finished. You approved ten briefs. The poses for the first five are being made, and the next five are not posed yet. Five more briefs, for the deadlifts, wait for your answer. This can run at the same time as the app work.
+Hammer curl is finished. Fifteen more briefs are approved: ten by you, and five deadlifts by another AI with a checklist. The poses for the first five are being made. The other ten are not posed yet. This can run at the same time as the app work.
 
 > Work in my workout-app folder, on the branch claude/amazing-darwin-zn55hn. Read AGENTS.md and "Where we are now" in START-HERE.md first. Task: make the poses for the animation briefs that say "status: approved" in animations/stages/02_brief/output. Do not pose a brief that is not approved. Read animations/AGENTS.md and animations/stages/03_animate/CONTEXT.md first. Pose each exercise for all four characters and have another AI check the poses. Then stop and show me the pictures. Do not film anything before I approve the poses. Use simple English. Ask me before you push, and never touch main without my clear yes.
 
@@ -46,7 +46,7 @@ App 01 has passed, so this can start. App 02 is built, so its files should stay 
 - [Open the tracker](https://benhayek12-design.github.io/workout-app/progress.html#overview) to see the six app stages and the 69 exercises. For local progress, ask for “read-only status across all three ICMs”.
 - For a screen or a feature, start with the [app stages](CONTEXT.md#app-stages).
 - For an exercise, start with [card research and review](exercise-cards/AGENTS.md). For example, ask for “exercise 69” to prepare Straight-leg deadlift.
-- For movement, start with the [animation guide](animations/AGENTS.md). Review the brief, then the four previews, then the videos. Each approval covers only what you reviewed.
+- For movement, start with the [animation guide](animations/AGENTS.md). Another AI checks the brief. You review the four previews, then the videos. Each approval covers only what you reviewed.
 
 ## Test the Body tab
 

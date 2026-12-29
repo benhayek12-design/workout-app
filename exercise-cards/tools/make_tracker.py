@@ -9,6 +9,7 @@ import datetime
 import json
 import re
 
+from check_briefs import check_brief
 from check_cards import check_card
 from check_forms import check as check_form_sheet, details
 from common import (ANIMATIONS, APP_DATA, CARDS, MOTION, NOTES, PAGE_MAP, ROOT, books, exercises, open_questions, read_csv,
@@ -79,7 +80,10 @@ def pose_step(slug, form_done):
         return cell("todo", "Not started")
     if not form_done:
         return cell("part", "A draft plan exists. It waits for the form sheet")
-    return cell("part", "Ready to pose") if "status: approved" in brief else cell("you", "Look at the plan for the pose")
+    if "status: approved" in brief:
+        return cell("part", "Ready to pose")
+    state = checked(slug, "brief", check_brief(slug))
+    return cell(state["s"] if state["s"] != "done" else "part", "Plan for the pose. " + state["t"])
 
 
 def app_step(card, clips, now, tips):
@@ -134,7 +138,7 @@ def collect():
         s["app"] = app_step(card, clips, entry, tips.get(slug))
         questions = open_questions(note)
         reviews = {}
-        for step in ("notes", "card", "form", "pose"):
+        for step in ("notes", "card", "form", "brief", "pose"):
             result, r = review(slug, step)
             if r:
                 reviews[step] = {"result": result, **{k: r[k] for k in ("date", "checked", "fix", "ask")}}

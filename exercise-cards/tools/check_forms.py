@@ -40,7 +40,7 @@ def animation(slug):
     if "## Form from the books" not in brief or "Not checked against the books yet" in brief:
         return "the brief does not have the book form yet"
     if "status: approved" not in brief:
-        return "the brief waits for Ben"
+        return "the brief waits for its AI check"
     if not (work / "motion.json").exists():
         return "ready to pose"
     if read(work / "form-check.md").partition("\n")[0].strip() != "pass":

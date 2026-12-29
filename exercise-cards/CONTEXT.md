@@ -29,4 +29,4 @@ December 28, 2026. Stages 1 to 4 are done for all 69 exercises, with no open que
 A pass on the files checked does not prove that all 69 are done. Card approval opens two separate paths.
 
 - **Text for App 02.** Only on Ben’s request, export a card to an existing app entry. For a missing entry use the [app data handoff](../CONTEXT.md#exercise-catalog).
-- **Movement for Animation 02.** Finish the [form sheet](stages/05-animations/CONTEXT.md) and its independent review. Continue with the [brief](../animations/stages/02_brief/CONTEXT.md). Ben approves the brief, pose and video separately.
+- **Movement for Animation 02.** Finish the [form sheet](stages/05-animations/CONTEXT.md) and its independent review. Continue with the [brief](../animations/stages/02_brief/CONTEXT.md). Another AI [checks the brief](../animations/stages/02_brief/ai-check.md), and a script approves it. Ben approves the pose and the video separately.

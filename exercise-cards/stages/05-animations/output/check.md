@@ -54,8 +54,8 @@ No problems found.
 | 42 | Russian twist | to do | no brief yet |
 | 43 | Bicycle crunch | to do | no brief yet |
 | 44 | Hip thrust | to do | no brief yet |
-| 45 | Barbell deadlift | ready | the brief waits for Ben |
-| 46 | Dumbbell deadlift | ready | the brief waits for Ben |
+| 45 | Barbell deadlift | ready | ready to pose |
+| 46 | Dumbbell deadlift | ready | ready to pose |
 | 47 | Barbell hip thrust | to do | no brief yet |
 | 48 | Cable glute kickback | to do | no brief yet |
 | 49 | Hip abduction | to do | no brief yet |
@@ -70,12 +70,12 @@ No problems found.
 | 58 | Dumbbell lunge | to do | no brief yet |
 | 59 | Step-up | to do | no brief yet |
 | 60 | Leg extension | to do | no brief yet |
-| 61 | Romanian deadlift | ready | the brief waits for Ben |
+| 61 | Romanian deadlift | ready | ready to pose |
 | 62 | Seated leg curl | to do | no brief yet |
-| 63 | Barbell Romanian deadlift | ready | the brief waits for Ben |
+| 63 | Barbell Romanian deadlift | ready | ready to pose |
 | 64 | Standing calf raise | to do | no brief yet |
 | 65 | Single-leg calf raise | to do | no brief yet |
 | 66 | Seated calf raise | to do | no brief yet |
 | 67 | Tibialis raise | to do | no brief yet |
 | 68 | Heel-to-toe walk | to do | no brief yet |
-| 69 | Straight-leg deadlift | ready | the brief waits for Ben |
+| 69 | Straight-leg deadlift | ready | ready to pose |

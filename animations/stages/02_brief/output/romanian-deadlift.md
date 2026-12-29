@@ -1,6 +1,7 @@
 ---
 exercise: romanian-deadlift
-status: ready
+status: approved
+approved_by: AI check
 ---
 # Romanian deadlift - brief
 
@@ -50,10 +51,10 @@ He stands tall with his feet hip width apart, his knees bent a little and his ba
 His hips are pushed back and his upper body leans forward from the hips. His knees have the same small bend as at the start. The dumbbells are just below his knees, close to the front of his legs. His back is flat and his neck is in line with it. His arms hang straight, his palms still face his legs and his wrists are straight.
 
 ## Angle
-120 degrees. It is from the side and a little behind, so you can see the back of his thighs, the muscle that works. It also shows his hips going back and his flat back. The three deadlifts for the hamstrings use the same angle, so they are easy to compare.
+120 degrees. It is from the side and a little behind, so you can see the back of his thighs, the muscle that works. It also shows his hips going back and his flat back. All the deadlifts use the same angle, so they are easy to compare.
 
 ## Equipment in the scene
 Two dumbbells, one in each hand. The bar of each one points from side to side, at the start and at the bottom. They do not touch each other and do not go into his legs.
 
 ## Motion from
-Pose file. He goes down first: four seconds down, two seconds up. In the app's first picture the dumbbells are at the sides and point front to back. Do not copy that. The app's first step still says feet shoulder width apart. Most sources say hip width, so use hip width.
+Pose file. He goes down first: four seconds down, two seconds up. The dumbbells follow the front of his legs, so check the middle of the movement too. They must stay close to his legs and in front of them, and must not go into his thighs or knees. The tool can move the arms out to the sides to keep the weights off the legs. Do not let it. In both of the app's pictures the dumbbells point mostly front to back and the palms face each other. In the first picture they are also at his sides, and his knees are straighter than in the second. Do not copy that. The app's first step still says feet shoulder width apart. Most sources say hip width, so use hip width.

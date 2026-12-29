@@ -1,6 +1,7 @@
 ---
 exercise: straight-leg-deadlift
-status: ready
+status: approved
+approved_by: AI check
 ---
 # Straight-leg deadlift - brief
 
@@ -48,7 +49,7 @@ status: ready
 He stands tall with his feet hip width apart. His legs are almost straight, with a tiny bend in his knees. The bar is in front of his thighs. His arms are straight. Both palms face his body, with his hands shoulder width apart. His wrists are straight.
 
 ## End
-His upper body is bent far forward at the hips. His knees have the same tiny bend as at the start, less than in Barbell Romanian deadlift. The bar is at the middle of his shins, close to his legs, and lower than in Barbell Romanian deadlift. His back is flat or a little arched. His eyes look at the floor. His arms and wrists are straight, and his palms still face his body. His heels are on the floor.
+His upper body is bent far forward at the hips. His knees have the same tiny bend as at the start. The bar is at the middle of his shins, close to his legs. His back is flat or a little arched. His eyes look at the floor. His arms and wrists are straight, and his palms still face his body. His heels are on the floor.
 
 ## Angle
 120 degrees, the same as the two Romanian deadlifts. You can see the back of his thighs, his almost straight legs and how low the bar goes.
@@ -57,4 +58,4 @@ His upper body is bent far forward at the hips. His knees have the same tiny ben
 One straight barbell with a plate on each end, in both hands. The plates do not touch the floor. He stands on the floor, not on a box.
 
 ## Motion from
-Pose file. He goes down first: four seconds down, two seconds up. Start from the Barbell Romanian deadlift pose. Make the knees straighter and the bar lower, so the two clips look different.
+Pose file. He goes down first: four seconds down, two seconds up. Start from the Barbell Romanian deadlift pose. Make the knees straighter and the bar lower, so the two clips look different. With straight arms and almost straight legs, the bar reaches the middle of his shins only when his upper body is about level with the floor or a little lower. The back must not round there. Check the middle of the movement too: the bar must stay close to his legs and must not go into them. In the app's first picture there is no important difference. In the second picture the bar stops just below his knees, and the app's second step allows the knees or the middle of the shins. In the clip, the bar goes to the middle of his shins.
