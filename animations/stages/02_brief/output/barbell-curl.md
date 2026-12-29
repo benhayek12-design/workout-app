@@ -1,6 +1,6 @@
 ---
 exercise: barbell-curl
-status: ready
+status: approved
 ---
 # Barbell curl - brief
 
@@ -54,3 +54,5 @@ One straight barbell with a plate on each end, in both hands.
 
 ## Motion from
 Pose file.
+
+Ben approved this brief on 2026-12-28.

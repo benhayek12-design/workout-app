@@ -1,6 +1,6 @@
 ---
 exercise: reverse-curl
-status: ready
+status: approved
 ---
 # Reverse curl - brief
 
@@ -55,3 +55,5 @@ Two dumbbells, one in each hand. The bar of each one points from side to side th
 Pose file. If the arms must come a little forward to clear the thighs, use the same small angle in both poses, so that the elbows stay still.
 
 **Good to know:** the app's end picture shows the elbows out to the sides. The form sheet keeps them in the same place, so the clip does that.
+
+Ben approved this brief on 2026-12-28.

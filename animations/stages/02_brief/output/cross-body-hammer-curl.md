@@ -1,6 +1,6 @@
 ---
 exercise: cross-body-hammer-curl
-status: ready
+status: approved
 ---
 # Cross-body hammer curl - brief
 
@@ -62,8 +62,10 @@ Two dumbbells, one in each hand. The bar of each one points front to back when h
 ## Motion from
 Pose file. Write the left arm and the right arm apart, because the script copies left to right.
 
-**Questions for Ben**
-- One arm or both? A video can be 7 seconds at most, and one slow lift fills that. This brief shows the left arm only. The steps on the card say to do the other arm.
-- How far across? With the elbow at his side, the hand stops near the middle of the chest. To get closer to the other shoulder, the elbow must come forward. This brief keeps the elbow at his side, as the form sheet says.
+**Ben decided on 2026-12-28**
+- One arm. The clip shows the left arm only, because one slow lift fills the 7 seconds that a video can be.
+- The elbow stays at his side, so the hand stops near the middle of the chest.
 
 **Good to know:** the app's end picture shows the dumbbell in front of the shoulder on the same side. It does not cross the body. The clip follows the steps and the form sheet.
+
+Ben approved this brief on 2026-12-28.

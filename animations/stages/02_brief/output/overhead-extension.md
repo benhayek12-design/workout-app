@@ -1,6 +1,6 @@
 ---
 exercise: overhead-extension
-status: ready
+status: approved
 ---
 # Overhead extension - brief
 
@@ -54,5 +54,7 @@ One dumbbell, held upright by both hands. One bench with a seat and a low back s
 ## Motion from
 Pose file. The script cannot yet hold one dumbbell with two open hands. It puts a dumbbell in one hand and closes the fingers around it. The pose chat must add this first.
 
-**Question for Ben**
-- Sitting or standing? The app's pictures show him standing. The card, the exercise list and the form sheet say sitting on a bench. This brief uses sitting, so the clip will not match those two pictures.
+**Ben decided on 2026-12-28**
+- Sitting on a bench, like the card. The app's pictures show him standing, so the clip will not match those two pictures.
+
+Ben approved this brief on 2026-12-28.

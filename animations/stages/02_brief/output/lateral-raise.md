@@ -1,6 +1,6 @@
 ---
 exercise: lateral-raise
-status: ready
+status: approved
 ---
 # Lateral raise - brief
 
@@ -58,3 +58,5 @@ Two dumbbells, one in each hand. The bar of each one points front to back, at th
 
 ## Motion from
 Pose file. Set the tilt of the dumbbells at the forearm. If the whole arm turns in to lift the elbow, the front ends tip down.
+
+Ben approved this brief on 2026-12-28.
