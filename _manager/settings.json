@@ -1,0 +1,21 @@
+{
+  "max_workers": 3,
+  "max_blender": 1,
+  "max_rounds": 3,
+  "max_failures": 3,
+  "pose_group": 5,
+  "poll_seconds": 0.5,
+  "max_minutes": {"write": 45, "check": 15},
+  "roles": {
+    "notes": {"writer": "codex", "reviewer": "claude"},
+    "card": {"writer": "codex", "reviewer": "claude"},
+    "form": {"writer": "codex", "reviewer": "claude"},
+    "brief": {"writer": "codex", "reviewer": "claude"},
+    "pose": {"writer": "codex", "reviewer": "claude"},
+    "film": {"writer": "codex", "reviewer": "claude"}
+  },
+  "workers": {
+    "claude": {"connected": false, "model": ""},
+    "codex": {"connected": false, "model": "gpt-6.2-sol"}
+  }
+}

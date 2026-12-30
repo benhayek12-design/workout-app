@@ -1,0 +1,57 @@
+# The manager
+
+One chat gives small jobs to AI workers, lets the other company's AI check each result, and tells Ben what needs him. The three workspaces keep their own stages and rules. This folder only decides who does what, and when.
+
+**Phase 2 is a trial.** No real AI is connected yet. A real job can be planned here, but it waits with the reason "not connected yet". Only pretend workers run, in a throwaway project. Connecting Claude and Codex is Phase 4 and needs Ben's yes.
+
+## If you are the manager
+
+1. Run `python -B _manager/manager.py status` from the main folder. It changes no file. It shows what works, what waits and why, what waits for Ben, and what comes next. You need nothing from an older chat.
+2. Turn Ben's request into jobs with `plan --until STEP` and `--exercises SLUG ...` or `--next N`. Keep the stop that he named: "until the pose review" is `--until pose`, and then no video job exists.
+3. Start them with `run`. Read the short reports with `history SLUG` and `show ID`. Open the work itself only when something is stuck.
+4. When a result is wrong, look up how professionals solve that problem, and send the worker the method with the correction. The rule is in [how Ben likes to work](../AGENTS.md#how-ben-likes-to-work).
+5. Give Ben only the questions that the files cannot answer. Save his words with `answer ID --ben-said "his words"`. That file is public, so leave private things out. Save his approval of a pose or a video with [approve.py](../_tools/approve.py), never here.
+6. Tell him what is done, what is open and what needs him.
+
+| Ben says | Command after `python -B _manager/manager.py` |
+|---|---|
+| what is going on? | `status` |
+| do the next 5 briefs | `plan --until brief --next 5`, then `run`. It also makes the form sheets that are still missing |
+| let the other AI check this finished brief once more | `plan --until brief --exercises barbell-deadlift --writer claude --again`, then `run` |
+| stop everything | `pause`. Running workers finish their job. `cancel ID` stops one now |
+| go on | `resume`, then `run` |
+| what happened with this exercise? | `history romanian-deadlift` |
+| show me how it works | `demo`. It uses pretend workers in a temporary folder |
+
+## What it makes sure of
+
+The rules are in [checks and approvals](../AGENTS.md#checks-and-approvals). [records.py](../_tools/records.py) holds them for every script, also for this one.
+
+- **The other company checks.** If its AI is not there, the job waits. It never swaps.
+- **One owner for each file.** Two jobs never write the same file. A file with unsaved work of another chat is left alone.
+- **Workers get a copy.** The manager looks at the result first, and then copies only the files that the job may change.
+- **The end of a worker is no proof.** The files, the script and the other AI decide.
+- **Only Ben approves poses and videos.** After a passed check these jobs wait for him.
+- **Three rounds.** After three failed checks, or three crashes, the job is stuck and the manager looks at it.
+- **Shared files have one writer.** Only the manager saves checks and refreshes the tracker and `progress.html`.
+
+## Where things live
+
+| File | What it holds |
+|---|---|
+| [manager.py](manager.py) | the commands |
+| [core.py](core.py), [steps.py](steps.py), [workers.py](workers.py) | jobs and order, what each step needs, starting and stopping workers |
+| [settings.json](settings.json) | how many workers, who writes and who checks |
+| [worker.md](worker.md) | what a worker is told |
+| [pretend.py](pretend.py), [test_manager.py](test_manager.py) | pretend workers and the tests |
+| `handovers/`, `decisions.jsonl` | short reports and Ben's answers. They are public, so no private text |
+| `.local/` | running jobs, copies and logs. Only on this computer, not in Git |
+
+After a change here, run `python -B _manager/test_manager.py`. It takes about half a minute.
+
+## Before real AIs are connected (Phase 4)
+
+- `workers.py` must stop a real AI together with every program that it started. Pretend workers start none. Codex named a Windows Job Object as the way to do it.
+- A pose worker needs Blender and the private rigs in its copy. Try that with one exercise first.
+- A video check needs pictures from the whole movement, because a checker cannot watch an MP4.
+- Ben has to sign in once for Claude, and he decides the limits for each week.

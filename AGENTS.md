@@ -8,6 +8,7 @@ Start with the [project map](CONTEXT.md). The three ICMs share exercise IDs and 
 | App UI, scoring, plans or offline use | [App stages](CONTEXT.md#app-stages), then the matching guide below | That app stage’s check |
 | Research, exercise numbers, notes, card text, AI checks or form sheets | [Cards instructions](exercise-cards/AGENTS.md) and [stages](exercise-cards/CONTEXT.md) | Follow that workspace’s review rules |
 | Character rigs, exercise briefs, poses or clips | [Animation instructions](animations/AGENTS.md) and [stages](animations/CONTEXT.md) | Ben’s approval at the relevant step |
+| Several jobs at once, or who works on what | [The manager](_manager/AGENTS.md). Run `python -B _manager/manager.py status` | It is a trial with pretend workers. Real workers need Ben’s yes for Phase 4 |
 | Dashboard or a stale report | [Tracker workflow](CONTEXT.md#progress-and-reports) | Verify the source files and working copy before any refresh |
 
 Run each workspace’s commands from its own folder unless the command gives a path from the project root. The app rules below govern work on the app. The branch and privacy rules apply everywhere.
@@ -91,6 +92,7 @@ Checked December 28, 2026. It is a Windows computer.
 - Simple English and short answers. Everyday words on the cards.
 - Tell him what changed and what is not done. Ask one clear question when you need a decision.
 - When sources disagree, use the answer that most of them give.
+- When something looks or works wrong, such as an elbow that does not bend like a real one, look up how professionals solve it before you try a fix. Use good sources and name them. Then fix the cause, and compare the result with the real thing. Ben asked for this on December 29, 2026.
 
 ## Files to protect
 

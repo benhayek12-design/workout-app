@@ -1,0 +1,1057 @@
+"""Run with python -B _manager/test_manager.py. All jobs use throwaway projects."""
+import sys
+
+sys.dont_write_bytecode = True
+
+import contextlib
+import hashlib
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import tempfile
+import time
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
+
+import pretend
+import workers
+from core import Manager, Refused, safe
+from pretend import ANIM, CHECKS, HERE, build, dump, load, records_at, run, write
+from steps import make, output
+from workers import git_env
+
+FIXTURE = None
+SETTINGS = {"poll_seconds": 0.05}
+INPUT = "fixture/input.txt"
+OUTPUT = "fixture/output.md"
+MISSING = "fixture/new.md"
+OLD = b"The old output.\n"
+
+
+def array(value):
+    return json.loads(value) if isinstance(value, str) else value
+
+
+def hashes(root):
+    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in root.rglob("*") if p.is_file()}
+
+
+def lines(path):
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+class ProjectTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name) / "project"
+        shutil.copytree(FIXTURE, self.root)
+        self.records = records_at(self.root)
+        batches = load(self.root / ANIM / "batches.json")["batches"]
+        self.slugs = [slug for batch in batches for slug in batch["exercises"]]
+        self.manager = self.open_manager()
+        self.addCleanup(self.stop_workers)
+
+    def open_manager(self, pretend=True, **settings):
+        return Manager(self.root, pretend=pretend, settings={**SETTINGS, **settings})
+
+    def stop_workers(self):
+        for job in self.manager.status()["jobs"]:
+            if job["state"] in {"working", "checking"}:
+                self.manager.cancel(job["id"])
+
+    def app_job(self, subject="app-test", **changes):
+        return {"subject": subject, "step": "app", "goal": "Write a test example.",
+                "inputs": [INPUT], "outputs": [OUTPUT], "writer": "codex", "reviewer": "claude",
+                "done_when": "The example is ready.", "stop_when": "A file is missing.",
+                "needs": [], "after": [], **changes}
+
+    def app(self, subject="app-test", **changes):
+        return self.manager.add(self.app_job(subject, **changes))
+
+    def exercise(self, slug, step, **changes):
+        work = make(self.records, self.root, slug, step)
+        return self.manager.add({**work, "subject": slug, "step": step, "writer": "codex",
+                                 "reviewer": "claude", "needs": [], "after": [], **changes})
+
+    def behave(self, **rules):
+        dump(self.root / "pretend.json", rules)
+
+    def app_behaves(self, write_words=None, check_words=None, subject="app-test"):
+        rules = {}
+        if write_words is not None:
+            rules[f"{subject}.app.write"] = write_words
+        if check_words is not None:
+            rules[f"{subject}.app.check"] = check_words
+        self.behave(**rules)
+
+    def state(self, job):
+        return self.manager.show(job)["state"]
+
+    def expect(self, job, state):
+        row = self.manager.show(job)
+        self.assertEqual(row["state"], state, row)
+        return row
+
+    def wait_for(self, condition, tick=True):
+        end = time.monotonic() + 60  # Only for a real hang. Blender can keep this computer very busy.
+        while time.monotonic() < end:
+            if condition():
+                return
+            if tick:
+                self.manager.tick()
+            time.sleep(SETTINGS["poll_seconds"])
+        self.fail(f"Timed out waiting for work. {self.manager.status()['jobs']}")
+
+    def approval(self, kind, slug, body):
+        version = self.records.pose_version if kind == "pose" else self.records.film_version
+        run(self.root, sys.executable, "-B", "_tools/approve.py", kind, slug,
+            f"{body}={version(slug, body)}", "--ben-said", "Yes, I looked at this one.")
+
+    def attempts(self, job, role):
+        base = self.root / "_manager/.local/work"
+        return [p for p in base.glob(f"{job}-*/job.json") if load(p)["role"] == role]
+
+    def cli(self, *args, timeout=60):
+        code = "import sys; from pathlib import Path; import manager; "
+        code += "manager.ROOT = Path(sys.argv.pop(1)); sys.exit(manager.main())"
+        return subprocess.run([sys.executable, "-B", "-c", code, str(self.root), *args], cwd=HERE,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+
+    def save_notes_review(self, slug, *options):
+        run(self.root / "exercise-cards", sys.executable, "-B", "tools/record_review.py",
+            slug, "notes", "--writer", "claude", "--reviewer", "codex",
+            "--reviewer-model", "pretend", "--checked", "Read the notes.", *options)
+
+    def child_manager(self, patch=""):
+        code = """import os
+import sys
+import time
+from pathlib import Path
+from core import Manager
+
+root = Path(sys.argv[1])
+""" + patch + "\nManager(root, pretend=True, settings={'poll_seconds': 0.05}).run()"
+        process = subprocess.Popen([sys.executable, "-B", "-c", code, str(self.root)], cwd=HERE,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        self.addCleanup(self.stop_child, process)
+        return process
+
+    @staticmethod
+    def stop_child(process):
+        if process.poll() is None:
+            process.kill()
+        process.communicate(timeout=60)
+
+    def expect_child_exit(self, process, code):
+        _, stderr = process.communicate(timeout=60)
+        self.assertEqual(process.returncode, code, stderr.decode(errors="replace"))
+
+
+class ReviewTests(ProjectTest):
+    def test_the_writer_cannot_check_its_own_work(self):
+        for ai in ("claude", "codex"):
+            with self.subTest(ai=ai), self.assertRaises(Refused):
+                self.app(writer=ai, reviewer=ai)
+        self.assertEqual(self.manager.status()["jobs"], [])
+
+    def test_a_different_name_for_the_same_company_is_refused(self):
+        with self.assertRaises(Refused):
+            self.app(writer="codex", reviewer="chatgpt")
+
+    def test_the_disconnected_reviewer_waits_and_is_never_swapped(self):
+        self.manager = self.open_manager(pretend=False)
+        job = self.app(start="check", writer="claude", reviewer="codex")
+        self.assertEqual(self.manager.why_not(job), "Codex is not connected yet")
+        self.manager.run()
+        row = self.expect(job, "to_check")
+        self.assertEqual((row["writer"], row["reviewer"]), ("claude", "codex"))
+        self.assertFalse(self.attempts(job, "check"))
+
+    def test_write_and_pass_finishes_the_job_and_saves_both_handovers(self):
+        job = self.app(request="test pass")
+        self.manager.run()
+        self.expect(job, "done")
+        self.assertNotEqual((self.root / OUTPUT).read_bytes(), OLD)
+        history = lines(self.root / "_manager/handovers/app-test.jsonl")
+        self.assertEqual(self.manager.history("app-test"), history)
+        self.assertEqual([(h["role"], h["ai"], h["model"]) for h in history],
+                         [("write", "codex", "pretend"), ("check", "claude", "pretend")])
+        for handover in history:
+            self.assertEqual((handover["job"], handover["request"]), (job, "test pass"))
+            self.assertEqual(handover["files"][OUTPUT], self.records.version(self.root / OUTPUT))
+
+    def test_a_fix_goes_back_to_the_writer_then_passes(self):
+        self.app_behaves(check_words=["fix", "pass"])
+        job = self.app()
+        self.manager.run()
+        self.expect(job, "done")
+        self.assertEqual(len(self.attempts(job, "write")), 2)
+        writes = sorted((load(p) for p in self.attempts(job, "write")), key=lambda data: data["attempt"])
+        self.assertTrue(writes[1]["findings"])
+        self.assertTrue(all(not load(p)["findings"] for p in self.attempts(job, "check")))
+
+    def test_three_fixes_leave_the_job_stuck(self):
+        self.app_behaves(check_words=["fix"])
+        job = self.app()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["rounds"], 3)
+        self.assertEqual(len(self.attempts(job, "check")), 3)
+
+    def test_a_checker_question_waits_for_ben_and_saves_his_answer(self):
+        self.app_behaves(check_words=["ask", "pass"])
+        job = self.app()
+        self.manager.run()
+        self.expect(job, "ben")
+        answer = "Use the short example."
+        self.manager.answer(job, answer)
+        self.expect(job, "to_fix")
+        saved, = lines(self.root / "_manager/decisions.jsonl")
+        self.assertEqual((saved["job"], saved["ben_said"]), (job, answer))
+        self.assertTrue(saved["question"])
+        self.manager.run()
+        self.expect(job, "done")
+        self.assertTrue(any(answer in json.dumps(load(p)["answers"]) for p in self.attempts(job, "write")))
+
+    def test_a_writer_question_with_no_output_goes_back_to_the_queue(self):
+        self.app_behaves(write_words=["ask", "ok"])
+        job = self.app(outputs=[MISSING])
+        self.manager.run()
+        self.expect(job, "ben")
+        self.assertFalse((self.root / MISSING).exists())
+        self.manager.answer(job, "Yes, make the example.")
+        self.expect(job, "queued")
+        self.manager.run()
+        self.expect(job, "done")
+
+    def test_a_blocked_writer_leaves_the_old_file_alone(self):
+        self.app_behaves(write_words=["blocked"])
+        job = self.app()
+        self.manager.run()
+        self.expect(job, "stuck")
+        self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
+
+    def test_a_blocked_checker_cannot_finish_the_job(self):
+        self.app_behaves(check_words=["blocked"])
+        job = self.app(start="check")
+        self.manager.run()
+        self.expect(job, "stuck")
+        self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
+
+    def test_a_pass_with_a_fix_is_a_failure(self):
+        self.app_behaves(check_words=["mixed", "pass"])
+        job = self.app(start="check")
+        self.manager.run()
+        self.assertEqual(self.expect(job, "done")["failures"], 0)
+        self.assertEqual(len(self.attempts(job, "check")), 2)
+        self.assertEqual([h["result"] for h in self.manager.history("app-test")], ["failed", "done"])
+
+    def test_a_checker_that_did_not_read_the_files_cannot_pass(self):
+        self.app_behaves(check_words=["blind"])
+        job = self.app(start="check")
+        self.manager.run()
+        self.assertIn("could not read or see", self.expect(job, "stuck")["reason"])
+        self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
+
+    def test_a_checker_that_edits_cannot_pass_or_copy_its_edit(self):
+        self.app_behaves(check_words=["edits"])
+        job = self.app(start="check")
+        self.manager.run()
+        self.expect(job, "stuck")
+        self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
+
+    def test_handovers_and_answers_hide_paths_addresses_and_keys(self):
+        self.app_behaves(write_words=["ask"])
+        secrets = [str(self.root), str(Path.home()), "ben@example.invalid",
+                   "sk-" + "S" * 32, "ghp_" + "g" * 36, "aB3cD4eF5gH6iJ7kL8mN9oP0qR1sT2uV3wX4yZ5aB6cD7eF8gH9"]
+        message = " ".join(secrets)
+        job = self.app(outputs=[MISSING], request=message)
+        self.manager.run()
+        self.manager.answer(job, message + " " + "word " * 120)
+        handover, = lines(self.root / "_manager/handovers/app-test.jsonl")
+        decision, = lines(self.root / "_manager/decisions.jsonl")
+        for safe in (handover["request"], decision["ben_said"]):
+            for secret in secrets:
+                self.assertNotIn(secret, safe)
+            self.assertTrue(safe.startswith(". ~ "))
+            self.assertIn("[removed]", safe)
+        self.assertLessEqual(len(handover["request"]), 400)
+        self.assertTrue(decision["ben_said"].endswith("word " * 120))
+
+    def test_review_and_decision_keep_long_text_but_handovers_stay_short(self):
+        slug = self.slugs[0]
+        self.behave(**{f"{slug}.notes.check": ["ask"]})
+        job = self.exercise(slug, "notes", start="check")
+        self.manager.tick()
+        row = self.expect(job, "checking")
+        self.wait_for(lambda: not workers.alive(row["pid"], row["pid_started"]), tick=False)
+        file = Path(row["folder"]) / "result.json"
+        result = load(file)
+        question = "Which example? " * 300
+        checked = "Read the notes. " * 60
+        dump(file, dict(result, ask=[question], checked=checked))
+        self.manager.tick()
+        self.expect(job, "ben")
+        _, saved = self.records.review(slug, "notes")
+        self.assertEqual(saved["checked"], checked)
+        self.assertEqual(saved["ask"], [question[:4000]])
+        self.assertEqual(self.manager.history(slug)[0]["question"], question[:400])
+        answer = "Use the first example. " * 200
+        self.manager.answer(job, answer)
+        decision, = lines(self.root / "_manager/decisions.jsonl")
+        self.assertEqual(decision["question"], question[:4000])
+        self.assertEqual(decision["ben_said"], answer[:4000])
+        self.assertEqual(self.manager.show(job)["answers"], [answer])
+
+
+class FileTests(ProjectTest):
+    def test_git_errors_block_jobs_and_only_a_missing_git_entry_is_skipped(self):
+        job = self.app()
+        git = self.root / ".git"
+        moved = self.root.parent / "git-backup"
+        git.rename(moved)
+        self.assertEqual(self.manager.why_not(job), "")
+        write(git, "gitdir: missing-repository\n")
+        reason = "Git could not say which files have unsaved work"
+        self.assertEqual(self.manager.why_not(job), reason)
+        self.assertEqual(self.manager.status()["jobs"][0]["why_not"], reason)
+        self.assertEqual(self.manager.tick()["started"], [])
+        self.expect(job, "queued")
+    def fails_without_copying(self, word):
+        if word == "hang":
+            self.manager = self.open_manager(max_minutes={"write": 0.005, "check": 15})
+        self.app_behaves(write_words=[word])
+        job = self.app(outputs=[OUTPUT, MISSING])
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["failures"], 3)
+        self.assertEqual(len(self.attempts(job, "write")), 3)
+        self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
+        self.assertFalse((self.root / MISSING).exists())
+
+    def test_a_crash_retries_then_sticks_without_copying(self):
+        self.fails_without_copying("crash")
+
+    def test_half_an_output_retries_then_sticks_without_copying(self):
+        self.fails_without_copying("half")
+
+    def test_an_empty_delivery_retries_then_sticks_without_copying(self):
+        self.fails_without_copying("empty")
+
+    def test_broken_json_retries_then_sticks_without_copying(self):
+        self.fails_without_copying("broken")
+
+    def test_a_hung_worker_times_out_retries_and_leaves_old_bytes(self):
+        self.fails_without_copying("hang")
+
+    def test_somebody_elses_changed_output_is_kept_and_retry_is_refused(self):
+        self.app_behaves(write_words=["slow"])
+        job = self.app()
+        self.assertIn(job, self.manager.tick()["started"])
+        write(self.root / OUTPUT, b"Another chat wrote this.\n")
+        self.manager.run()
+        self.assertIn("Somebody else changed", self.expect(job, "stuck")["reason"])
+        self.assertEqual((self.root / OUTPUT).read_bytes(), b"Another chat wrote this.\n")
+        with self.assertRaises(Refused):
+            self.manager.retry(job)
+
+    def test_a_changed_input_makes_the_writer_try_again_without_a_failure(self):
+        self.app_behaves(write_words=["slow", "ok"])
+        job = self.app()
+        self.assertIn(job, self.manager.tick()["started"])
+        write(self.root / INPUT, "Changed while the writer worked.\n")
+        self.manager.run()
+        self.assertEqual(self.expect(job, "done")["failures"], 0)
+        self.assertEqual(len(self.attempts(job, "write")), 2)
+
+    def test_a_changed_file_makes_the_checker_try_again_without_a_failure(self):
+        self.app_behaves(check_words=["slow", "pass"])
+        job = self.app(start="check")
+        self.assertIn(job, self.manager.tick()["started"])
+        write(self.root / INPUT, "Changed during the check.\n")
+        self.manager.run()
+        self.assertEqual(self.expect(job, "done")["failures"], 0)
+        self.assertEqual(len(self.attempts(job, "check")), 2)
+
+    def test_an_output_changed_after_delivery_cannot_be_checked(self):
+        job = self.app()
+        self.manager.tick()
+        self.manager.pause()
+        self.manager.run()
+        self.expect(job, "to_check")
+        write(self.root / OUTPUT, "Changed after delivery.\n")
+        self.manager.resume()
+        self.manager.run()
+        self.assertIn("after the AI delivered it", self.expect(job, "stuck")["reason"])
+        self.assertFalse(self.attempts(job, "check"))
+
+
+class SchedulingTests(ProjectTest):
+    def test_cancel_retries_the_same_worker_when_stopping_fails(self):
+        self.app_behaves(write_words=["hang"])
+        job = self.app()
+        waiting = self.app("app-waiting")
+        self.assertEqual(self.manager.tick()["started"], [job])
+        row = self.expect(job, "working")
+        self.addCleanup(self.manager.cancel, job)
+        identity = row["pid"], row["pid_started"]
+        stop = workers.stop
+
+        def fail_once(pid, started):
+            if (pid, started) == identity:
+                raise OSError("Access denied")
+            return stop(pid, started)
+
+        with patch.object(workers, "stop", side_effect=fail_once), self.assertRaises(OSError):
+            self.manager.cancel(job)
+        row = self.expect(job, "stuck")
+        self.assertEqual((row["pid"], row["pid_started"]), identity)
+        self.assertIn("could not be stopped", self.manager.status()["jobs"][0]["reason"])
+        self.assertIn("owns", self.manager.why_not(waiting))
+        with self.assertRaises(Refused):
+            self.manager.retry(job)
+        self.manager.cancel(job)
+        self.assertIsNone(self.expect(job, "cancelled")["pid"])
+        self.assertFalse(workers.alive(*identity))
+        self.assertEqual(self.manager.why_not(waiting), "")
+    def test_a_second_job_for_the_same_file_waits_then_runs(self):
+        self.app_behaves(write_words=["slow"], subject="app-first")
+        first = self.app("app-first")
+        second = self.app("app-second")
+        self.assertEqual(self.manager.tick()["started"], [first])
+        self.assertTrue(self.manager.why_not(second))
+        self.expect(second, "queued")
+        self.manager.run()
+        self.expect(first, "done")
+        self.expect(second, "done")
+
+    def test_at_most_three_workers_run_at_once(self):
+        jobs = [self.app(f"app-{i}", outputs=[f"fixture/out-{i}.md"]) for i in range(5)]
+        self.behave(**{f"app-{i}.app.write": ["slow"] for i in range(5)})
+        first = self.manager.tick()
+        self.assertEqual(first["started"], jobs[:3])
+        self.assertEqual(first["active"], 3)
+        def drained():
+            tick = self.manager.tick()
+            self.assertLessEqual(tick["active"], 3)
+            return not tick["active"]
+
+        self.wait_for(drained, tick=False)
+        for job in jobs:
+            self.expect(job, "done")
+
+    def test_a_global_pause_lets_running_work_finish_and_resume_starts_more(self):
+        first = self.app("app-first")
+        second = self.app("app-second", outputs=[MISSING])
+        self.manager.pause(second)
+        self.manager.tick()
+        self.manager.pause()
+        self.manager.run()
+        self.expect(first, "to_check")
+        self.expect(second, "queued")
+        self.assertTrue(self.manager.status()["paused"])
+        self.manager.resume()
+        self.manager.run()
+        self.expect(first, "done")
+        self.expect(second, "queued")
+        self.manager.resume(second)
+        self.manager.run()
+        self.expect(second, "done")
+
+    def test_cancelling_stops_only_that_worker_and_releases_the_output(self):
+        self.app_behaves(write_words=["hang"], subject="app-first")
+        first = self.app("app-first")
+        second = self.app("app-second")
+        other = self.app("app-other", outputs=[MISSING])
+        self.assertEqual(self.manager.tick()["started"], [first, other])
+        self.manager.cancel(first)
+        self.expect(first, "cancelled")
+        self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
+        self.manager.run()
+        self.expect(second, "done")
+        self.expect(other, "done")
+
+    def test_retry_clears_failure_and_round_counts(self):
+        self.app_behaves(check_words=["mixed"])
+        job = self.app()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["failures"], 3)
+        self.app_behaves(check_words=["pass"])
+        self.manager.retry(job)
+        row = self.expect(job, "to_check")
+        self.assertEqual((row["rounds"], row["failures"]), (0, 0))
+        self.manager.run()
+        self.expect(job, "done")
+
+    def test_commands_answer_during_a_slow_review_and_cancellation_holds(self):
+        job = self.exercise(self.slugs[0], "notes", start="check")
+        other = self.open_manager()
+        process = self.child_manager("""
+record_review = Manager._record_review
+def slow(self, job, result):
+    (root / "saving-review").touch()
+    time.sleep(3)
+    return record_review(self, job, result)
+Manager._record_review = slow
+""")
+        self.wait_for(lambda: (self.root / "saving-review").is_file() or process.poll() is not None,
+                      tick=False)
+        self.assertIsNone(process.poll())
+        for name, args in (("pause", ()), ("resume", ()), ("cancel", (job,))):
+            start = time.monotonic()
+            try:
+                getattr(other, name)(*args)
+            except Refused as exc:
+                self.fail(f"{name} was refused during the review. {exc}")
+            self.assertLess(time.monotonic() - start, 1, f"{name} waited for the review")
+        self.expect_child_exit(process, 0)
+        self.expect(job, "cancelled")
+
+    def test_cancelling_during_the_writer_script_keeps_the_old_output(self):
+        job = self.app()
+        other = self.open_manager()
+        process = self.child_manager("""
+import steps
+
+script_check = steps.script_check
+def slow(*args):
+    (root / "checking-output").touch()
+    time.sleep(3)
+    return script_check(*args)
+steps.script_check = slow
+""")
+        self.wait_for(lambda: (self.root / "checking-output").is_file() or process.poll() is not None,
+                      tick=False)
+        self.assertIsNone(process.poll())
+        try:
+            other.cancel(job)
+        except Refused as exc:
+            self.fail(f"Cancellation was refused during the script check. {exc}")
+        self.expect_child_exit(process, 0)
+        self.expect(job, "cancelled")
+        self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
+
+    def test_a_second_run_is_refused_while_the_first_is_alive(self):
+        self.app_behaves(write_words=["hang"])
+        job = self.app()
+        process = self.child_manager()
+        self.wait_for(lambda: self.state(job) == "working", tick=False)
+        self.assertIsNone(process.poll())
+        with self.assertRaises(Refused):
+            self.open_manager().run()
+        self.stop_child(process)
+        self.manager.cancel(job)
+
+    def test_a_new_manager_finishes_the_worker_left_by_a_killed_manager(self):
+        self.app_behaves(write_words=["slow"])
+        job = self.app()
+        process = self.child_manager()
+        self.wait_for(lambda: self.state(job) == "working", tick=False)
+        self.assertIsNone(process.poll())
+        attempt, = self.attempts(job, "write")
+        self.assertFalse(attempt.with_name("result.json").exists())
+        self.stop_child(process)
+        self.manager = self.open_manager()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "done")["failures"], 0)
+        self.assertEqual(len(self.attempts(job, "write")), 1)
+
+
+class RecoveryTests(ProjectTest):
+    def test_a_new_manager_checks_the_files_delivered_before_a_crash(self):
+        slug = self.slugs[-1]
+        job = self.exercise(slug, "form")
+        process = self.child_manager("""
+deliver = Manager._deliver
+def crash(self, job, project, changes):
+    deliver(self, job, project, changes)
+    os._exit(9)
+Manager._deliver = crash
+""")
+        self.expect_child_exit(process, 9)
+        name = output(slug, "form")
+        delivered = (self.root / name).read_bytes()
+        self.manager = self.open_manager()
+        self.manager.run()
+        self.expect(job, "done")
+        self.assertEqual((self.root / name).read_bytes(), delivered)
+        self.assertEqual(self.records.review(slug, "form")[0], "pass")
+        self.assertFalse((self.root / CHECKS / "review-history" / f"{slug}.form.jsonl").exists())
+        self.assertEqual([h["role"] for h in self.manager.history(slug)], ["write", "check"])
+
+    def test_a_new_manager_does_not_save_a_check_twice(self):
+        slug = self.slugs[0]
+        job = self.exercise(slug, "notes", start="check")
+        review = self.root / CHECKS / "reviews" / f"{slug}.notes.json"
+        history = self.root / CHECKS / "review-history" / f"{slug}.notes.jsonl"
+        old_review = load(review)
+        process = self.child_manager("""
+record_review = Manager._record_review
+def crash(self, job, result):
+    record_review(self, job, result)
+    os._exit(9)
+Manager._record_review = crash
+""")
+        self.expect_child_exit(process, 9)
+        self.assertEqual(lines(history), [old_review])
+        saved = load(review)
+        self.assertNotEqual(saved, old_review)
+        self.manager = self.open_manager()
+        self.manager.run()
+        self.expect(job, "done")
+        self.assertEqual(self.records.review(slug, "notes"), ("pass", saved))
+        self.assertEqual(lines(history), [old_review])
+
+    def test_three_crashes_in_separate_rounds_do_not_stop_a_job(self):
+        self.app_behaves(write_words=["crash", "ok"], check_words=["fix", "crash", "fix", "crash", "pass"])
+        job = self.app()
+        self.manager.run()
+        row = self.expect(job, "done")
+        self.assertEqual((row["failures"], row["rounds"]), (0, 2))
+        self.assertEqual(sum(h["result"] == "failed" for h in self.manager.history("app-test")), 3)
+
+    def test_a_delivery_resets_failures_before_the_check(self):
+        self.manager = self.open_manager(max_failures=2)
+        self.app_behaves(write_words=["crash", "ok"], check_words=["crash", "pass"])
+        job = self.app()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "done")["failures"], 0)
+
+    def test_safe_hides_other_home_paths_and_preserves_long_names(self):
+        for prefix, suffix in (("/c/Users/AnotherPerson", "/a.txt"),
+                               ("/mnt/c/Users/AnotherPerson", "/b.txt"),
+                               (r"C:\Users\AnotherPerson", r"\c.txt"),
+                               ("/home/another-person", "/d.txt"),
+                               ("/Users/AnotherPerson", "/e.txt")):
+            with self.subTest(prefix=prefix):
+                self.assertEqual(safe(prefix + suffix, self.root), "~" + suffix)
+        for name in ("seated-dumbbell-overhead-triceps-extension",
+                     "seated-dumbbell-overhead-triceps-extension-2026.md",
+                     "fixture/seated-dumbbell-overhead-triceps-extension-2026"):
+            with self.subTest(name=name):
+                self.assertEqual(safe(name, self.root), name)
+
+    def interrupt_delivery(self):
+        job = self.app(outputs=[OUTPUT, MISSING])
+        process = self.child_manager("""
+deliver = Manager._deliver
+def crash(self, job, project, changes):
+    deliver(self, job, project, [name for name in changes if name == "fixture/output.md"])
+    os._exit(9)
+Manager._deliver = crash
+""")
+        self.expect_child_exit(process, 9)
+        attempt, = self.attempts(job, "write")
+        project = attempt.parent / "project"
+        delivered = (project / OUTPUT).read_bytes()
+        self.assertNotEqual(delivered, OLD)
+        self.assertEqual((self.root / OUTPUT).read_bytes(), delivered)
+        self.assertFalse((self.root / MISSING).exists())
+        return job, project
+
+    def test_recovery_copies_the_rest_of_a_partial_delivery(self):
+        job, project = self.interrupt_delivery()
+        self.manager = self.open_manager()
+        self.manager.run()
+        self.expect(job, "done")
+        for name in (OUTPUT, MISSING):
+            self.assertEqual((self.root / name).read_bytes(), (project / name).read_bytes())
+
+    def test_recovery_refuses_a_third_version_in_a_partial_delivery(self):
+        job, _ = self.interrupt_delivery()
+        other = b"Somebody else wrote this after the crash.\n"
+        write(self.root / OUTPUT, other)
+        self.manager = self.open_manager()
+        self.manager.run()
+        self.assertIn(OUTPUT, self.expect(job, "stuck")["reason"])
+        self.assertEqual((self.root / OUTPUT).read_bytes(), other)
+        self.assertFalse((self.root / MISSING).exists())
+        self.assertFalse(self.attempts(job, "check"))
+
+
+class ExerciseTests(ProjectTest):
+    def test_check_only_job_runs_the_real_stage_script_before_saving(self):
+        slug = self.slugs[0]
+        card = self.root / output(slug, "card")
+        write(card, pretend.document(self.root, slug, "card", wrong=True))
+        job = self.exercise(slug, "card", start="check")
+        self.manager.tick()
+        self.manager.pause()
+
+        script_check = self.manager._script_check
+
+        def check(job, folder):
+            self.assertEqual(folder, self.root)
+            with contextlib.closing(sqlite3.connect(self.manager.db, timeout=0)) as db:
+                db.execute("BEGIN IMMEDIATE")
+            return script_check(job, folder)
+
+        with patch.object(self.manager, "_script_check", side_effect=check):
+            self.wait_for(lambda: self.state(job) != "checking")
+        row = self.expect(job, "to_fix")
+        self.assertEqual(row["rounds"], 1)
+        self.assertTrue(row["findings"])
+        self.assertEqual(self.manager.history(slug)[-1]["findings"], row["findings"])
+        self.assertNotEqual(self.records.review(slug, "card")[0], "pass")
+
+    def test_add_refuses_to_relabel_known_writers(self):
+        slug = self.slugs[0]
+        self.save_notes_review(slug)
+        with self.assertRaisesRegex(Refused, "was written by Claude, not by Codex"):
+            self.exercise(slug, "notes", start="check")
+        job = self.app(start="check")
+        self.manager.cancel(job)
+        for start in ("write", "check", "fix"):
+            with self.assertRaisesRegex(Refused, "was written by Codex, not by Claude"):
+                self.app(start=start, writer="claude", reviewer="codex")
+        self.app(start="check")
+    def plan_again(self, slug, step, **options):
+        try:
+            return self.manager.plan([slug], step, again=True, **options)
+        except TypeError as exc:
+            self.fail(str(exc))
+
+    def test_cli_rechecks_only_the_finished_step_using_its_recorded_writer(self):
+        slug = self.slugs[0]
+        self.save_notes_review(slug)
+        result = self.cli("plan", "--until", "notes", "--exercises", slug, "--again")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len(self.manager.status()["jobs"]), 1)
+        job = self.manager.status()["jobs"][0]
+        self.assertEqual((job["step"], job["state"], job["writer"], job["reviewer"]),
+                         ("notes", "to_check", "claude", "codex"))
+
+    def test_again_leaves_earlier_steps_done_and_does_not_guess_the_writer(self):
+        slug = self.slugs[0]
+        plan = self.plan_again(slug, "form")
+        self.assertEqual(plan["added"], [])
+        self.assertIn("I do not know which AI wrote", " ".join(plan["notes"]))
+        jobs = self.plan_again(slug, "form", writer="codex")["added"]
+        self.assertEqual(len(jobs), 1)
+        row = self.expect(jobs[0], "to_check")
+        self.assertEqual((row["step"], row["writer"], row["reviewer"]), ("form", "codex", "claude"))
+        self.assertEqual([job["id"] for job in self.manager.status()["jobs"]], jobs)
+
+    def test_again_refuses_pose_and_film(self):
+        for step in ("pose", "film"):
+            with self.subTest(step=step):
+                with self.assertRaises(Refused) as refusal:
+                    self.plan_again(self.slugs[0], step)
+                self.assertTrue(str(refusal.exception).strip())
+        self.assertEqual(self.manager.status()["jobs"], [])
+
+    def test_until_brief_uses_real_checks_and_scripts_and_makes_no_pose(self):
+        slug = self.slugs[-1]
+        self.behave(**{f"{slug}.brief.write": ["wrong", "ok"]})
+        planned = self.manager.plan([slug], "brief")["added"]
+        self.assertEqual([self.manager.show(job)["step"] for job in planned], ["form", "brief"])
+        self.manager.run()
+        for job in planned:
+            self.expect(job, "done")
+        self.assertEqual(self.manager.show(planned[-1])["rounds"], 1)
+        self.assertFalse((self.records.POSES / slug).exists())
+        self.assertEqual(self.records.brief_problem(slug), "")
+        self.assertIn("approved_by: AI check", self.records.read(self.records.BRIEFS / f"{slug}.md"))
+        state, check = self.records.review(slug, "brief")
+        self.assertEqual(state, "pass")
+        self.assertEqual(check["writer"], {"ai": "codex", "model": "pretend"})
+        self.assertEqual(check["reviewer"], {"ai": "claude", "model": "pretend"})
+        run(self.root / "exercise-cards", sys.executable, "-B", "tools/make_tracker.py")
+        status = run(self.root / "exercise-cards", sys.executable, "-B", "tools/status.py")
+        self.assertIn("dashboard match local inputs", status)
+
+    def test_only_one_blender_writer_runs_at_a_time(self):
+        slugs = self.slugs[:2]
+        self.behave(**{f"{slug}.pose.write": ["slow"] for slug in slugs})
+        first, second = self.manager.plan(slugs, "pose")["added"]
+        self.assertEqual(self.manager.tick()["started"], [first])
+        self.expect(second, "queued")
+        self.manager.run()
+        self.expect(first, "ben")
+        self.expect(second, "ben")
+
+    def test_a_pose_waits_for_ben_and_only_the_approved_character_is_filmed(self):
+        slug = self.slugs[0]
+        pose, = self.manager.plan([slug], "pose", characters=["female"])["added"]
+        self.manager.run()
+        self.expect(pose, "ben")
+        self.assertEqual(self.records.review(slug, "pose")[0], "pass")
+        self.assertEqual(self.records.approved("pose", slug), set())
+        female = self.exercise(slug, "film", characters=["female"])
+        self.assertIn("Ben has not approved the pose of Luna", self.manager.why_not(female))
+        self.manager.run()
+        self.expect(female, "queued")
+        self.assertFalse(self.attempts(female, "write"))
+        self.assertFalse((self.records.FILMS / slug).exists())
+        self.approval("pose", slug, "female")
+        self.manager.run()
+        self.expect(pose, "done")
+        self.expect(female, "ben")
+        self.assertEqual({p.stem for p in (self.records.FILMS / slug).glob("*.mp4")}, {"female"})
+        self.approval("film", slug, "female")
+        self.manager.run()
+        self.expect(female, "done")
+        david = self.exercise(slug, "film", characters=["david"])
+        self.assertIn("Ben has not approved the pose of David", self.manager.why_not(david))
+        self.manager.run()
+        self.expect(david, "queued")
+        self.assertFalse(self.attempts(david, "write"))
+
+
+
+class BoundaryTests(ProjectTest):
+    def test_a_file_saved_again_with_the_same_words_is_not_unsaved_work(self):
+        """Windows line endings: Git needs the setting of the computer to see that nothing changed."""
+        home = self.root.parent / "home"
+        write(home / ".gitconfig", "[core]\n\tautocrlf = true\n")
+        run(self.root, "git", "config", "--unset", "core.autocrlf")
+        path = self.root / OUTPUT
+        path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+        with patch.dict(os.environ, {"HOME": str(home), "USERPROFILE": str(home)}):
+            subprocess.run(["git", "add", OUTPUT], cwd=self.root, env=git_env(throwaway=False), check=True, capture_output=True)
+            os.utime(path, (1, 1))
+            self.assertEqual(self.open_manager(pretend=False)._git_changes(), [])
+
+    def test_add_refuses_bad_paths_and_every_protected_output(self):
+        paths = ("/absolute", "C:/drive", r"file\backslash", "../escape", "fixture/../escape",
+                 ".git/config", "_manager/no.txt", "_tools/no.py", "progress.html",
+                 "exercise-cards/tracker.json", f"{CHECKS}/no.md",
+                 "animations/stages/approval-history.jsonl", "fixture/approved.md", "app/public/clips/no.mp4")
+        for path in paths:
+            with self.subTest(path=path), self.assertRaises(Refused):
+                self.app(outputs=[path])
+        with self.assertRaises(Refused):
+            self.app(inputs=["../escape"])
+        self.assertEqual(self.manager.status()["jobs"], [])
+
+    def rejected_edit(self, word):
+        self.app_behaves(write_words=[word])
+        job = self.app()
+        before = hashes(self.root / "fixture")
+        self.manager.run()
+        self.expect(job, "stuck")
+        self.assertEqual(hashes(self.root / "fixture"), before)
+        self.assertEqual(len(self.attempts(job, "write")), 1)
+
+    def test_writing_outside_the_outputs_copies_nothing(self):
+        self.rejected_edit("outside")
+
+    def test_deleting_an_output_copies_nothing(self):
+        self.rejected_edit("delete")
+
+    def test_a_writer_cannot_approve_its_own_work(self):
+        self.rejected_edit("approve")
+
+    def test_unsaved_work_from_another_chat_keeps_the_writer_waiting(self):
+        write(self.root / OUTPUT, "Somebody else's unsaved work.\n")
+        job = self.app()
+        self.assertIn(f"Another chat has unsaved work in {OUTPUT}", self.manager.why_not(job))
+        self.manager.run()
+        self.expect(job, "queued")
+        self.assertFalse(self.attempts(job, "write"))
+        self.assertEqual((self.root / OUTPUT).read_text(encoding="utf-8"), "Somebody else's unsaved work.\n")
+
+    def test_add_refuses_duplicate_jobs_and_unknown_fields_or_dependencies(self):
+        for changes in ({"needs": ["APP-9999"]}, {"after": ["APP-9999"]}, {"extra": True}):
+            with self.subTest(changes=changes), self.assertRaises(Refused):
+                self.app(**changes)
+        self.app()
+        with self.assertRaises(Refused):
+            self.app()
+
+    def test_the_sixth_pose_waits_for_all_five_in_the_first_group(self):
+        jobs = self.manager.plan(self.slugs, "pose")["added"]
+        poses = [self.manager.show(job) for job in jobs if self.manager.show(job)["step"] == "pose"]
+        self.assertEqual(len(poses), 6)
+        self.assertTrue(all(not array(p["after"]) for p in poses[:5]))
+        self.assertEqual(set(array(poses[5]["after"])), {p["id"] for p in poses[:5]})
+
+    def test_planning_never_guesses_who_wrote_a_file(self):
+        slug = self.slugs[0]
+        (self.root / CHECKS / "reviews" / f"{slug}.notes.json").unlink()
+        plan = self.manager.plan([slug], "notes")
+        self.assertEqual(plan["added"], [])
+        self.assertIn("I do not know which AI wrote", " ".join(plan["notes"]))
+        job, = self.manager.plan([slug], "notes", writer="claude")["added"]
+        row = self.expect(job, "to_check")
+        self.assertEqual((row["writer"], row["reviewer"]), ("claude", "codex"))
+
+    def test_plan_refuses_bad_exercises_or_steps_without_adding_partial_work(self):
+        slug = self.slugs[0]
+        for slugs, until in (([slug, "../outside"], "pose"), ([slug, "_tools/records.py"], "pose"), ([slug], "bad")):
+            with self.subTest(slugs=slugs, until=until), self.assertRaises(Refused):
+                self.manager.plan(slugs, until)
+        self.assertEqual(self.manager.status()["jobs"], [])
+
+    def test_plan_does_not_add_another_open_job_for_the_same_step(self):
+        slug = self.slugs[-1]
+        form, = self.manager.plan([slug], "form")["added"]
+        plan = self.manager.plan([slug], "brief")
+        self.assertIn(f"{slug} form already has the open job {form}", plan["notes"])
+        self.assertEqual(len(plan["added"]), 1)
+        brief = self.manager.show(plan["added"][0])
+        self.assertEqual(brief["step"], "brief")
+        self.assertEqual(array(brief["needs"]), [form])
+        self.assertEqual({row["id"] for row in self.manager.status()["jobs"]}, {form, brief["id"]})
+
+    def test_status_and_show_leave_every_file_unchanged_with_a_database(self):
+        job = self.app()
+        before = hashes(self.root)
+        self.assertEqual(self.manager.status()["jobs"][0]["id"], job)
+        self.assertEqual(self.manager.show(job)["id"], job)
+        self.assertEqual(hashes(self.root), before)
+
+    def test_status_and_show_do_not_create_a_database(self):
+        before = hashes(self.root)
+        self.assertFalse((self.root / "_manager/.local").exists())
+        self.assertEqual(self.manager.status()["jobs"], [])
+        with contextlib.suppress(Refused):
+            self.manager.show("APP-9999")
+        self.assertEqual(hashes(self.root), before)
+        self.assertFalse((self.root / "_manager/.local").exists())
+
+    def test_pretend_requires_a_marker_and_refuses_its_own_project_even_with_one(self):
+        (self.root / "THROWAWAY").unlink()
+        with self.assertRaises(Refused):
+            self.open_manager()
+        write(self.root / "THROWAWAY", "Test marker.\n")
+        for name in ("core.py", "steps.py", "workers.py", "manager.py", "pretend.py"):
+            shutil.copyfile(HERE / name, self.root / "_manager" / name)
+        code = """from pathlib import Path
+from core import Manager, Refused
+try:
+    Manager(Path.cwd().parent, pretend=True)
+except Refused:
+    raise SystemExit(0)
+raise SystemExit('Pretend work was allowed in the manager project.')
+"""
+        run(self.root / "_manager", sys.executable, "-B", "-c", code)
+
+
+class CommandLineTests(ProjectTest):
+    def test_status_uses_words_for_the_next_steps(self):
+        make_slug, check_slug, fix_slug, ask_slug = self.slugs[:4]
+        (self.root / output(make_slug, "notes")).unlink()
+        (self.root / CHECKS / "reviews" / f"{check_slug}.notes.json").unlink()
+        self.save_notes_review(fix_slug, "--fix", "Correct the notes.")
+        self.save_notes_review(ask_slug, "--ask", "Which example should I use?")
+        result = self.cli("status")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for slug, words in ((make_slug, "to make"), (check_slug, "needs the check by the other AI"),
+                            (fix_slug, "needs a correction"), (ask_slug, "waits for Ben")):
+            with self.subTest(slug=slug):
+                self.assertTrue(any(slug in line and "notes" in line and words in line
+                                    for line in result.stdout.splitlines()), result.stdout)
+
+    def test_status_says_how_many_jobs_finished_today_and_when_all_are_finished(self):
+        first = self.app()
+        second = self.app("app-second", outputs=[MISSING])
+        self.manager.pause(second)
+        self.manager.run()
+        self.expect(first, "done")
+        result = self.cli("status")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        count = next((line for line in result.stdout.splitlines() if "today" in line.lower()), "")
+        self.assertRegex(count, r"\b1\b")
+        self.assertNotIn("All jobs are finished.", result.stdout)
+        self.manager.cancel(second)
+        result = self.cli("status")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("All jobs are finished.", result.stdout)
+
+    def assert_database_error(self):
+        result = self.cli("status")
+        message = (result.stdout + result.stderr).strip()
+        self.assertEqual(result.returncode, 1, message)
+        self.assertEqual(len(message.splitlines()), 1, message)
+        self.assertNotIn("Traceback", message)
+
+    def test_a_broken_database_prints_one_line_and_exits_one(self):
+        self.app()
+        path = self.root / "_manager/.local/manager.db"
+        self.addCleanup(path.write_bytes, path.read_bytes())
+        path.write_bytes(b"This is not a database.\n")
+        self.assert_database_error()
+
+    def test_a_locked_database_prints_one_line_and_exits_one(self):
+        self.app()
+        with contextlib.closing(sqlite3.connect(self.root / "_manager/.local/manager.db")) as db:
+            db.execute("BEGIN EXCLUSIVE")
+            self.assert_database_error()
+
+
+class DemoTests(unittest.TestCase):
+    def test_throwaway_git_is_isolated_and_build_requires_a_clean_safe_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            config = base / "gitconfig"
+            write(config, "[core]\n\tbare = true\n")
+            env = {"GIT_DIR": str(FIXTURE / ".git"), "GIT_WORK_TREE": str(FIXTURE),
+                   "GIT_INDEX_FILE": str(base / "wrong-index"), "GIT_CONFIG_GLOBAL": str(config),
+                   "GIT_CONFIG_SYSTEM": str(config), "GIT_CONFIG_NOSYSTEM": "0"}
+            slug = pretend.load(FIXTURE / ANIM / "batches.json")["batches"][0]["exercises"][0]
+            with patch.dict(os.environ, env):
+                project = build(base / "project", [slug])
+                self.assertFalse((base / "wrong-index").exists())
+                self.assertEqual(run(project, "git", "status", "--porcelain", "-uall"), "")
+                write(project / "new.md", "Unsaved work.\n")
+                self.assertEqual(Manager(project, pretend=True)._git_changes(), ["new.md"])
+            with self.assertRaises(ValueError):
+                build(project, [slug])
+            with self.assertRaises(ValueError):
+                build(HERE / "throwaway-must-be-refused", [slug])
+
+            commit = pretend.commit
+
+            def dirty_commit(root):
+                commit(root)
+                write(root / "new.md", "Unsaved work.\n")
+
+            with patch.object(pretend, "commit", side_effect=dirty_commit):
+                with self.assertRaisesRegex(RuntimeError, "unsaved work"):
+                    build(base / "dirty", [slug])
+
+    def test_demo_cleans_up_its_temporary_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            env = {**os.environ, "TEMP": folder, "TMP": folder, "TMPDIR": folder}
+            result = subprocess.run([sys.executable, "-B", str(HERE / "manager.py"), "demo"],
+                                    cwd=HERE, env=env, capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace", timeout=180)
+            with self.subTest(check="exit"):
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            with self.subTest(check="cleanup"):
+                self.assertEqual(list(Path(folder).iterdir()), [])
+
+
+def run_suite(case):
+    import io
+
+    stream = io.StringIO()
+    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(case))
+    return result, stream.getvalue()
+
+
+def main():
+    global FIXTURE
+    with tempfile.TemporaryDirectory() as folder:
+        FIXTURE = build(Path(folder) / "template")
+        write(FIXTURE / INPUT, "Read this pretend input.\n")
+        write(FIXTURE / OUTPUT, OLD)
+        run(FIXTURE, "git", "add", "fixture")
+        run(FIXTURE, "git", "-c", "user.name=Pretend Test", "-c", "user.email=pretend@example.invalid",
+            "commit", "-q", "--no-gpg-sign", "-m", "Add manager test inputs")
+        cases = (DemoTests, ExerciseTests, CommandLineTests, FileTests, RecoveryTests, ReviewTests,
+                 SchedulingTests, BoundaryTests)
+        with ThreadPoolExecutor(max_workers=len(cases)) as pool:
+            results = list(pool.map(run_suite, cases))
+    for _, output in results:
+        print(output, end="")
+    return int(not all(result.wasSuccessful() for result, _ in results))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

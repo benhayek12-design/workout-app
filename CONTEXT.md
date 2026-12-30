@@ -8,6 +8,8 @@
 | [Exercise cards](exercise-cards/CONTEXT.md) | Index → notes → cards → independent checks → form sheets | Approved text for App 02 when Ben requests it, and a checked form sheet for Animation 02 |
 | [Animations](animations/CONTEXT.md) | Rigs → briefs → poses → renders → installation | Checked and approved clips for App 02 and the offline rules for App 06 |
 
+[The manager](_manager/AGENTS.md) sits above the three. It gives out jobs, lets the other company's AI check them and keeps the short reports. It has no stages of its own and never approves for Ben.
+
 Use the full stage name. Cards 02 means research notes. Animation 02 means a movement brief. App 02 means the exercise interface. Research and animation preparation can continue next to the app work.
 
 ## Exercise catalog
