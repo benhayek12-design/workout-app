@@ -20,6 +20,7 @@ Match `mockups/body-tab.png` and `mockups/plan-tab.png` for layout and style. Th
 - Page title 40 px. Card title 22 px. Text 14 to 16 px. Nothing under 12 px.
 - Buttons and checkboxes: touch area at least 44 x 44 px.
 - Three tabs at the bottom: Body, Exercises and Plan. Leave room for the iPhone's safe areas.
+- For a short time there is a fourth, [Quiz](product.md#quiz-tab-temporary).
 - Design for 390 px wide. Check 375 and 430 too.
 - The app stays upright on phones. Ben chose this on December 28, 2026. He does not want it to flip, and he does not want a message about it. Do not design sideways phone layouts. See [how it works](tech.md#upright-phones).
 - No gradients, glow, emoji or decoration.
