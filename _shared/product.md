@@ -57,6 +57,17 @@ The same card is used on all three tabs. It shows:
 - Never ask how hard a set was or how many reps were left. Ben rejected that.
 - Tapping the exercise name opens its card, with **How to do it**.
 
+## Quiz tab (temporary)
+
+Ben asked for it on December 29, 2026. It asks people what they think of the app, and it goes away later.
+
+- It is the fourth tab. It has 8 questions to tap and 4 short ones to write about Body, Exercises, Plan and the whole app, then a box for notes. Every question can be skipped.
+- Keep it short. Ask only what tells Ben what to change or build next. He took out the scores from 1 to 5 on December 29, 2026, because they give no real information. He also took out which character people like most.
+- The answers stay on the phone, also after a visit to another tab or after the app is reopened. If the phone cannot save them, the quiz says so.
+- **Send my answers** opens the phone's share sheet with the answers as text. The user picks Messages or email and sends them to Ben. **Copy my answers** is there too. The app sends nothing by itself, because of the rule of no paid services, login or tracking.
+- The words are in `app/src/features/quiz/questions.ts`. Change them when a tab changes.
+- To remove it: delete `app/src/features/quiz/` and `app/tests/quiz.test.tsx`, the quiz code in `app/src/App.tsx`, this section and the line about it in [design.md](design.md).
+
 ## The switch
 
 - It changes sets, reps and set values from then on. Boxes already checked keep the mode they were logged with.

@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { EVERYTHING, ExercisesTab, type Browsing } from './features/exercises/ExercisesTab';
 import { BodyTab, type Exploring } from './features/explore/BodyTab';
 import { PlanTab } from './features/plan/PlanTab';
+import { QuizTab } from './features/quiz/QuizTab';
+import { useQuizAnswers } from './features/quiz/useQuizAnswers';
 import { bodyChoice } from './lib/bodyChoice';
 import type { BodyId } from './types';
 
@@ -9,6 +11,7 @@ const TABS = [
   { id: 'body', label: 'Body' },
   { id: 'exercises', label: 'Exercises' },
   { id: 'plan', label: 'Plan' },
+  { id: 'quiz', label: 'Quiz' }, // temporary, see _shared/product.md
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -20,6 +23,8 @@ export function App() {
   const [browsing, setBrowsing] = useState<Browsing>(EVERYTHING);
   const sheetTop = useRef(0);
   const listTop = useRef(0);
+  const quizTop = useRef(0);
+  const quiz = useQuizAnswers();
   const [body, setBody] = useState<BodyId>(bodyChoice.getBody);
 
   function pickBody(id: BodyId) {
@@ -37,6 +42,7 @@ export function App() {
           <ExercisesTab browsing={browsing} onBrowse={setBrowsing} top={listTop} body={body} />
         )}
         {tab === 'plan' && <PlanTab />}
+        {tab === 'quiz' && <QuizTab quiz={quiz} top={quizTop} />}
       </main>
       <nav className="tabs" aria-label="Main">
         {TABS.map(({ id, label }) => (
