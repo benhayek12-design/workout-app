@@ -25,7 +25,7 @@ Exercise 69 is Straight-leg deadlift (`straight-leg-deadlift`), distinct from th
 
 ## Progress and reports
 
-From the root, run `python -B exercise-cards/tools/status.py` for a read-only summary. It compares the three workspaces with the saved tracker. For the tests run `python -B _tools/test_records.py`, `python -B exercise-cards/tools/test_tracker.py`, `python -B exercise-cards/tools/test_briefs.py` and `python -B _manager/test_dashboard.py`. For batch detail run `python -I _tools/status.py` from `animations/`.
+From the root, run `python -B exercise-cards/tools/status.py` for a read-only summary. It compares the three workspaces with the saved tracker. For the tests run `python -B _tools/test_records.py`, `python -B _tools/test_backup.py`, `python -B exercise-cards/tools/test_tracker.py`, `python -B exercise-cards/tools/test_briefs.py` and `python -B _manager/test_dashboard.py`. For batch detail run `python -I _tools/status.py` from `animations/`.
 
 - The [dashboard](progress.html) has two versions: live on this computer, and the saved report. [How they differ](_manager/AGENTS.md#the-dashboard). It shows 9 steps for each exercise, from the pages in the books to the app.
 - [make_tracker.py](exercise-cards/tools/make_tracker.py) collects the data for both and saves the report in [tracker.json](exercise-cards/tracker.json) and `progress.html`. The markup of the exercise pages comes from [tracker-template.html](exercise-cards/tools/tracker-template.html). All scripts and the other pages are in `progress.html`, outside the two `exercises:` marks. The part between the marks is generated, so never edit it by hand.

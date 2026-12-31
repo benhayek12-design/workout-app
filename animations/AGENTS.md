@@ -16,6 +16,7 @@ Use the [69-exercise catalog](../exercise-cards/shared/exercises.csv) and [hando
 | `_templates/` | the blank brief |
 | `_tools/` | the scripts the stages call |
 | [setup/tools.md](setup/tools.md) | what to install once |
+| [quality-plan/](quality-plan/plan-for-ben.md) | the plan that Ben approved on December 31, 2026. Only step A is open. Jobs start from [Open work](../START-HERE.md#open-work), never from the plan |
 
 ## Route by what just happened
 

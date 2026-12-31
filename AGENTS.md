@@ -9,7 +9,7 @@ Start with the [project map](CONTEXT.md). The three ICMs share exercise IDs and 
 | App UI, scoring, plans or offline use | [App stages](CONTEXT.md#app-stages), then the matching guide below | That app stage’s check |
 | Research, exercise numbers, notes, card text, AI checks or form sheets | [Cards instructions](exercise-cards/AGENTS.md) and [stages](exercise-cards/CONTEXT.md) | Follow that workspace’s review rules |
 | Character rigs, exercise briefs, poses or clips | [Animation instructions](animations/AGENTS.md) and [stages](animations/CONTEXT.md) | Ben’s approval at the relevant step |
-| Several jobs at once, or who works on what | [The manager](_manager/AGENTS.md). Run `python -B _manager/manager.py status` | Codex and Claude are built in but switched off. Codex writes, Claude only checks. Ben decides when the first real work starts |
+| Several jobs at once, or who works on what | [The manager](_manager/AGENTS.md). Run `python -B _manager/manager.py status` | Codex and Claude passed the pilot and are switched off again. Codex writes, Claude only checks. Ben decides when real work starts |
 | Open the dashboard | [The dashboard](_manager/AGENTS.md#the-dashboard). Run `python -B _manager/dashboard.py`, or double-click `dashboard.cmd` | It works only on this computer |
 | A stale report, or a change to the dashboard | [Tracker workflow](CONTEXT.md#progress-and-reports) | Verify the source files and working copy before any refresh |
 
@@ -62,7 +62,7 @@ Ben chose these rules on December 29, 2026. All three workspaces and the app cod
 
 1. **The AI of a different company checks the work.** Codex checks what Claude made. Claude checks what Codex made. ChatGPT counts as Codex. Another chat or another model of the same company does not count.
 2. **No swap.** If the other AI is not available, the work waits for its check. Say so.
-3. **Heavy jobs go to Codex,** because Ben has a higher limit there. Claude plans, does short jobs and checks.
+3. **Both AIs make things.** Ben chose this on December 31, 2026, because he has Claude Max now. [This table](animations/quality-plan/plan-for-ben.md#18-who-does-what-claude-or-codex) shows who starts with what. In the manager only Codex writes, until job C5 of that plan is done.
 4. **The checker only reports.** It starts fresh, reads the real files and pictures, and changes nothing. The AI that made the work corrects it, and then it is checked again. After three rounds with the same problem, stop and tell Ben.
 5. **A check belongs to exact files.** Save it with [record_review.py](exercise-cards/tools/record_review.py). It names both AIs and their models. If one of the files changes, the check does not count any more. For app code, write both AIs, the commit and the result in the stage's `output/check.md`.
 6. **Only Ben approves poses, videos, app stages and publishing.** Save his answer with [approve.py](_tools/approve.py), with his own words and the codes that the dashboard shows. In the [live dashboard](_manager/AGENTS.md#the-dashboard) he can press the buttons himself. An AI never presses them for him. Never write `approved.md` by hand. A changed picture or video needs a new yes.
@@ -99,4 +99,4 @@ Checked December 28, 2026. It is a Windows computer.
 
 ## Files to protect
 
-Keep private books, extracted pages, model files and credentials out of this public repo. Keep review history, original references and credit records. Preserve the stable exercise slugs and character IDs when labels change. Never approve a pose or video on Ben’s behalf. See [checks and approvals](#checks-and-approvals). Only send card text to the app on his request.
+Keep private books, extracted pages, model files and credentials out of this public repo. The 3D bodies exist only on Ben’s computer and in his private copy. After each change to one, run `python -B _tools/backup.py` for a [new copy](_tools/backup.py). It knows the place. Never write that place in a page, because the project is public. Keep review history, original references and credit records. Preserve the stable exercise slugs and character IDs when labels change. Never approve a pose or video on Ben’s behalf. See [checks and approvals](#checks-and-approvals). Only send card text to the app on his request.
