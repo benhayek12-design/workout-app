@@ -45,7 +45,7 @@ Read all of these files, in the folder `project`. The first ones are the work th
 
 Look at each of these pictures:
 {pictures}
-
+{questions}
 Characters: {characters}
 
 Ben decided:
@@ -65,3 +65,5 @@ Rules:
 ## Delivery
 
 Pretend workers write `result.json` beside `job.json`. Real workers start inside `project` and return only the JSON in their last message. The wrapper supplies the actual model and token counts and saves the result outside the sandbox.
+
+Codex writes its files itself, inside its Windows sandbox. Claude has no tool that writes. It returns the text of each file, and the wrapper writes only the files that the job allows. The film room is no AI: it runs the scripts of the project with Blender.

@@ -12,8 +12,10 @@ One job: the AI of the other company looks for mistakes in work that it did not 
 | `card` | `stages/03-cards/output/{slug}.md` | the notes and `shared/writing-rules.md` | a step that the notes do not support, a step for a different version, hard words, steps that a beginner could not follow, unsafe advice |
 | `form` | `stages/05-animations/output/{slug}.md` | the notes, the card and `shared/form-details.md` | a position that does not match, missing hands or wrists, something that a picture cannot show |
 | `brief` | `../animations/stages/02_brief/output/{slug}.md` | its own checklist: `../animations/stages/02_brief/ai-check.md` | the 12 points there |
-| `pose` | the preview pictures in `../animations/stages/03_animate/output/{slug}/` | the form sheet | each `Must see` and `Must not see`, for all 4 characters. Answer from the pictures only. If you cannot open them, do not save a result |
-| `film` | the videos in `../animations/stages/04_render/output/{slug}/` | the form sheet, the brief and the approved previews | the whole movement, not one moment: play it, or take at least 12 frames across it. Look for a jump in the loop, a joint or weight that slips, wrong speed, bad light and wrong background |
+| `pose` | in `../animations/stages/03_animate/output/{slug}/`: the large pictures and `numbers.md`. The sheets of the movement | the form sheet | each `Must see` and `Must not see`, for all 4 characters. Answer from the pictures only. In the second table of `numbers.md`: joints that bend further or less than the form sheet says. If you cannot open the pictures, do not save a result |
+| `film` | the sheets of the videos in `../animations/stages/04_render/output/{slug}/`, and each `check-<body>.md` | the form sheet, the brief and the approved previews | the whole movement, not one moment. Look for a jump in the loop, a joint or weight that slips, body parts that go through each other, bad light and wrong background. The script measured the speed |
+
+**Sheets.** You cannot play a video. From `animations/`, `python -B _tools/sheets.py {slug} --pose` puts the moving previews on sheets, with the time beside each picture. Without `--pose` it takes the finished videos, over two loops. Five older poses have no moving preview, so check their pictures only.
 
 ## Process
 

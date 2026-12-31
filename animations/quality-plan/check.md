@@ -1,4 +1,4 @@
-fail: one last short check is open, see the end of this page
+pass
 
 # Check of the animation plan (job Plan A1)
 
@@ -113,7 +113,7 @@ Claude (Opus 5.6) agrees with all 25 points and corrected [the plan](plan-for-be
 | 18 | The exam and the jobs C2, D1, E1 to E3 have limits that a script can test. Each move gets its own limits | 14, 15, 16, 20 |
 | 19 | Research comes first. After three rounds the system stops and tells Ben. Nothing starts again by itself | 17 |
 | 20 | A3 says that the repair had already started. Its state stands in START-HERE | 3, 6, 20 |
-| 21 | New file with all 69 exercises, their group and their moves. The 13th machine is Back extension, in group 7. The counts stay estimates | [the list](moves-first-count.csv), 6, 14 |
+| 21 | New file with all 69 exercises, their group and their moves. The 13th machine is Back extension, in group 7. The counts stay estimates | [the list](../stages/01_character/moves/moves.json), 6, 14 |
 | 22 | The shrugs are only a hint. The knee versions get checked by the other company. The sentence about the pilot is right now | 18 |
 | 23 | 97 different pictures, 157 with the stops | 12 |
 | 24 | The number of open files is right | 6 |
@@ -188,4 +188,20 @@ GPT-6 (Codex)
 - **3, 12, 14, 20, 24 and 28:** the words that Codex wrote, in the plan and in [Open work](../../START-HERE.md#open-work).
 - **B1:** the same kind of fault came back three times, because the script picked the newest copy by its name. Now `--check` looks at every copy in the place, as [restic](https://restic.readthedocs.io/en/latest/045_working_with_repos.html), a known backup program, reads all its files in a full check. A test has folders with wrong names and `9-00-00`, and none of them hides a damaged copy.
 
-Ben's rule stops the rounds after three. So Claude started no fourth check. It waits for the next Codex chat, only for these seven points.
+Ben's rule stops the rounds after three. So Claude started no fourth check by itself. Ben heard what was left, and then said: "Can you finish the new plan implementation".
+
+## Last short check
+
+Codex (`gpt-6.3-astra` on High) looked only at these seven points on December 31, 2026. Its answer, unchanged:
+
+PASS
+
+- B1 solved — No other folder can hide a damaged `bodies *` copy, whatever its name or date. Copies renamed outside that pattern are skipped.
+- 3 solved
+- 12 solved
+- 14 solved
+- 20 solved — A3 is already finished.
+- 24 solved
+- 28 solved
+
+GPT-6 (Codex)

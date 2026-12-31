@@ -461,8 +461,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_video_decisions_use_the_current_clip_check(self):
         slug, records = self.slug, self.records
-        pretend.produce(self.root, {"step": "film", "subject": slug, "attempt": 1, "outputs": [],
-                                    "characters": ["david"]}, False)
+        pretend.room_film(self.root, self.root, slug, ["david"])
         code = records.film_version(slug, "david")
         base = {"do": "decide", "kind": "film", "slug": slug}
         self.post({**base, "yes": {"david": code}}, expected=400)

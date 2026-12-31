@@ -29,6 +29,11 @@ RIGS = ROOT / "animations/stages/01_character/output"
 BRIEFS = ROOT / "animations/stages/02_brief/output"
 POSES = ROOT / "animations/stages/03_animate/output"
 FILMS = ROOT / "animations/stages/04_render/output"
+MOVES = ROOT / "animations/stages/01_character/moves/moves.json"
+TOOLS = ROOT / "animations/_tools"
+# These five were posed before the film room existed. Ben looks at still pictures of them, and that stays valid.
+# The Overhead extension is not here: he said no to it, so its new pose goes through the film room.
+BY_STILLS = ("hammer-curl", "barbell-curl", "cross-body-hammer-curl", "reverse-curl", "lateral-raise")
 
 STEPS = ("notes", "card", "form", "brief", "pose", "film")
 WRITERS = {"claude": "Claude", "codex": "Codex", "gemini": "Gemini", "local": "Local AI"}
@@ -174,13 +179,28 @@ def version(*paths):
     return hashlib.sha256(b"".join(clean(p) for p in paths)).hexdigest()[:12]
 
 
-def preview(slug, body):
-    return POSES / slug / ("preview.png" if body == settings()["body"] else f"preview-{body}.png")
+def preview(slug, body, new=False):
+    """The still picture of a pose. The film room saves it as WebP, which is eight times smaller. The six old ones are PNG.
+    new: the name that the film room uses, also when there is no picture yet."""
+    name = "preview" if body == settings()["body"] else f"preview-{body}"
+    small = POSES / slug / f"{name}.webp"
+    return small if new or small.is_file() else POSES / slug / f"{name}.png"
+
+
+def moving(slug, body):
+    """The small video of the whole movement. Ben says yes to this one before the real film."""
+    return POSES / slug / f"moving-{body}.mp4"
+
+
+def by_room(slug):
+    """Did the film room make the previews of this exercise? Five older ones have still pictures only, until they are made again."""
+    return slug not in BY_STILLS or any((POSES / slug).glob("moving-*.mp4"))
 
 
 def pose_version(slug, body):
-    """The picture and the movement. The dashboard shows the same code."""
-    return version(preview(slug, body), POSES / slug / "motion.json")
+    """The still picture, the movement, and the moving preview when there is one. The dashboard shows the same code."""
+    small = moving(slug, body)
+    return version(preview(slug, body), POSES / slug / "motion.json", *[small] * small.is_file())
 
 
 def film_version(slug, body):
@@ -191,14 +211,98 @@ def rig_version(body):
     return version(RIGS / body / "rigged.glb")
 
 
+# ---------- what made a picture ----------
+
+SCRIPTS = ("common", "body", "goals", "equipment", "look", "film", "measure", "elbows")
+
+
+def recipe(slug, body):
+    """A short code for everything that makes the pictures of this character: the movement, the film scripts, the standard
+    stance, the joints and the body itself. A new code means that the pictures can look different now."""
+    motion = json.loads(read(POSES / slug / "motion.json") or "{}")
+    bones = {bone for part in (motion, motion.get("only", {}).get(body, {})) for pose in part.get("poses", {}).values() for bone in pose}
+    names = [*SCRIPTS, *["raised"] * bool(motion.get("raised")),
+             *["hips"] * (body in ("david", "muscle") and any("Leg" in bone for bone in bones))]
+    shared = ROOT / "animations/_shared"
+    parts = [POSES / slug / "motion.json", *(TOOLS / f"{name}.py" for name in names), shared / "stance.json",
+             shared / f"joints/{body}.json", RIGS / body / "rigged.glb"]
+    if not all(p.is_file() for p in parts):
+        return ""
+    h = hashlib.sha256()
+    for p in parts:
+        data = p.read_bytes()
+        h.update(p.name.encode() + b"\0" + (data if p.suffix == ".glb" else data.replace(b"\r\n", b"\n")) + b"\0")
+    return h.hexdigest()[:12]
+
+
+def made(slug):
+    """{character: {"picture": the version of the preview, "filmed": what made it, "measured": what its numbers are about}}"""
+    return json.loads(read(POSES / slug / "made.json") or "{}")
+
+
+def save_made(slug, body, filmed=False, measured=False):
+    """Write down what made the preview or the numbers of this character. compare.py uses it too, when it proved that
+    changed scripts still give the same picture. It is not a file of the pose check, so that check stays valid."""
+    code = recipe(slug, body)
+    more = {"picture": pose_version(slug, body), "filmed": code} if filmed else {}
+    if measured:
+        more["measured"] = code
+    with one_at_a_time():
+        now = made(slug)
+        now[body] = now.get(body, {}) | more
+        path = POSES / slug / "made.json"
+        text = json.dumps({b: now[b] for b in bodies() if b in now}, indent=1) + "\n"
+        when_free(lambda: path.write_text(text, encoding="utf-8", newline="\n"))
+
+
+def look_problem(slug, body):
+    """Would a film made now look like the preview? Previews from before December 31, 2026 have no code. For them
+    nobody can tell, so they stay valid until compare.py writes one down."""
+    entry = made(slug).get(body, {})
+    if not entry.get("filmed"):
+        return f"the preview of {NAMES[body]} was not made by the film room" if by_room(slug) else ""
+    if by_room(slug) and not moving(slug, body).is_file():
+        return f"the moving preview of {NAMES[body]} is missing"
+    if entry["picture"] != pose_version(slug, body):
+        return f"the preview of {NAMES[body]} was changed without the film room"
+    if entry["filmed"] != recipe(slug, body):
+        return (f"a film script or the body of {NAMES[body]} changed after the preview. "
+                f"Run compare.py {slug} --save from animations/_tools")
+    return ""
+
+
+def over_the_limit(page):
+    """The numbers of this numbers.md that are over their limit, as sentences: "Luna: The feet slide: 3.1, left at 2.1 s. Limit 1 mm"."""
+    found = []
+    for line in read(page).splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        if line.startswith("| ") and len(cells) == len(bodies()) + 2:
+            found += [(b, f"{NAMES[b]}: {cells[0]}: {c.replace('**', '')}. Limit {cells[1]}") for b, c in zip(bodies(), cells[2:]) if "**" in c]
+    return [text for b in bodies() for body, text in found if body == b]
+
+
+def numbers_problem(slug):
+    """Every picture was measured, no number is over its limit, and nothing changed after that."""
+    page, seen = POSES / slug / "numbers.md", made(slug)
+    if not page.is_file():
+        return "numbers.md is missing. Run room.py" if by_room(slug) else ""
+    if first_line(page) != "pass":
+        return "numbers.md does not say pass"
+    old = [NAMES[b] for b in bodies() if not seen.get(b, {}).get("measured") or seen[b]["measured"] != recipe(slug, b)]
+    return f"the numbers are old: {', '.join(old)}. Run room.py" if old else ""
+
+
 # ---------- checks by an AI ----------
 
 def files(slug, step):
     """The files that a check depends on. The first one is the file that was checked."""
     note, card, form, brief = (d / f"{slug}.md" for d in (NOTES, CARDS, FORMS, BRIEFS))
     motion = POSES / slug / "motion.json"
+    pose = POSES / slug
+    room = [*sorted(pose.glob("preview*.webp")), *sorted(pose.glob("moving-*.mp4")),
+            *[pose / "numbers.md"] * (by_room(slug) and (pose / "numbers.md").is_file())]
     return {"notes": [note], "card": [card, note], "form": [form, card, note], "brief": [brief, form],
-            "pose": [motion, form, brief, *sorted((POSES / slug).glob("preview*.png"))],
+            "pose": [motion, form, brief, *sorted(pose.glob("preview*.png")), *room],
             "film": [*sorted((FILMS / slug).glob("*.mp4")), *sorted((FILMS / slug).glob("*.webp")), motion, form, brief]}[step]
 
 
@@ -319,6 +423,31 @@ def brief_problem(slug):
     return "the brief or its form sheet changed after its approval, so the other AI has to check it again"
 
 
+def moves():
+    """Which body passed which move, and which moves each exercise needs."""
+    return json.loads(read(MOVES) or "{}")
+
+
+def moves_problem(slug):
+    """What this exercise still waits for before anybody poses or films it, or "" when nothing is missing. An exercise
+    that is not in the list waits too, because nobody has said yet what it needs. Ben says yes to a new move with the
+    first pose that uses it. So a pose that is there already may be corrected when the checks of the move passed."""
+    enough = {"pass", "ben"} if (POSES / slug / "motion.json").is_file() else {"pass"}
+    data = moves()
+    needs = data.get("exercises", {}).get(slug)
+    if needs is None:
+        return f"{slug} is not in moves.json, so nobody knows which body moves it needs"
+    stop = []
+    for key in needs["moves"]:
+        move = data["moves"][key]
+        late = [NAMES.get(b, b) for b in bodies() if move.get(b) not in enough]
+        if late:
+            who = "" if len(late) == len(bodies()) else f" for {', '.join(late)}"
+            stop.append(f"the body move “{move['name']}” is not ready{who}")
+    stop += [f"the film script cannot do “{skill}” yet" for skill in needs["also"] if data["film_script"].get(skill) != "ready"]
+    return ". ".join(stop)
+
+
 def answered_versions(slug):
     """{character: the version that the answers in form-check.md are about}"""
     line = re.search(r"(?m)^Versions: (.+)$", read(POSES / slug / "form-check.md"))
@@ -338,7 +467,7 @@ CHECK_WORDS = {"none": "is missing", "old": "is old, because a file changed afte
 
 
 def pose_problems(slug):
-    stop = [x for x in (brief_problem(slug), form_check_problem(slug)) if x]
+    stop = [x for x in (brief_problem(slug), moves_problem(slug), numbers_problem(slug), form_check_problem(slug)) if x]
     result = review(slug, "pose")[0]
     if result != "pass":
         stop.append(f"the independent pose check {CHECK_WORDS[result]}")
@@ -352,7 +481,7 @@ def approval_problems(kind, slug, body):
     name = NAMES[body]
     if not pose_version(slug, body):
         return [f"The pose of {name} is missing"]
-    stop = pose_problems(slug)
+    stop = [*pose_problems(slug), *filter(None, [look_problem(slug, body)])]
     if not (RIGS / body / "rigged.glb").is_file():
         stop.append(f"The body file for {name} is missing")
     return stop
@@ -372,6 +501,8 @@ def can_render(slug, chosen):
             stop.append(f"the pose of {name} changed after Ben approved it")
         elif not given[b]["rig"] or given[b]["rig"] != rig_version(b):
             stop.append(f"the body of {name} may have changed after Ben approved the pose. Make a new preview and ask Ben again")
+        elif look_problem(slug, b):
+            stop.append(look_problem(slug, b))
     return stop
 
 

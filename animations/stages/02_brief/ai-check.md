@@ -30,7 +30,7 @@ Answer each point with yes or no. Each no is a `fix`.
 | 9 | **Pace.** Does it go in the right direction first? Two seconds for the effort, four for the lowering. |
 | 10 | **App pictures.** Does it say something about each picture, even "no important difference"? Look at the height of the weight, the bend of the knees, where the palms face, and if the weight is on the floor. Does it say where the app's steps are different? The form sheet wins. |
 | 11 | **Look.** One fixed angle, the whole body in the picture, no gym room, no text, and no background color in the brief? |
-| 12 | **Can it be posed?** Is each hard part named? Can straight arms reach the height in the brief? The tool plays the first half backwards for the second half: does the brief say so if the way down is different from the way up? If the weight can go through the legs in the middle, does the brief warn about it? |
+| 12 | **Can it be posed?** Is each hard part named? Can straight arms reach the height in the brief? The tool plays the first half backwards for the second half: does the brief say so if the way down is different from the way up? If the weight can go through the legs in the middle, does the brief warn about it? Do the [body moves](../01_character/moves/moves.json) of this exercise fit the brief? |
 
 For point 12, these heights help. On Hercules (`muscle`): the hands hang at 75 cm with straight arms, the knee is at 51 cm, and the middle of the shin is at 29 cm.
 

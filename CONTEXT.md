@@ -16,7 +16,7 @@ Use the full stage name. Cards 02 means research notes. Animation 02 means a mov
 
 [exercises.csv](exercise-cards/shared/exercises.csv) defines the 69 exercises in scope. Match its `slug` to the exercise `id` in [app data](_shared/data/exercises.json), the [animation batches](animations/_shared/batches.json) and each exercise’s output files. Keep the CSV numbers stable. Use the [character IDs](_shared/contract.ts) for the four variations.
 
-Exercise 69 is Straight-leg deadlift (`straight-leg-deadlift`), distinct from the two Romanian deadlifts. It belongs to the standing batch. The app data covers all 69 exercises, with text and pictures. Use the read-only status command below for any difference. Do not invent tips, pictures, source IDs or approvals to fill a gap.
+Exercise 69 is Straight-leg deadlift (`straight-leg-deadlift`), distinct from the two Romanian deadlifts. It belongs to the standing batch. The app data covers all 69 exercises, with text and pictures. Use the read-only status command below for any difference. A new exercise follows [this checklist](_shared/new-exercise.md). Do not invent tips, pictures, source IDs or approvals to fill a gap.
 
 1. **Content.** Complete [Cards 04](exercise-cards/stages/04-check/CONTEXT.md) for the exercise. Use [Cards 05](exercise-cards/stages/05-animations/CONTEXT.md) for its form sheet and independent review.
 2. **App data.** Check the slug in `_shared/data/`. For a new entry, reconcile the CSV with the [contract](_shared/contract.ts), percentages, attribution, pictures and approved tips. Ben decides which percentages enter the app. The card export updates existing entries only and requires his request. Keep copies in `app/src/` synchronized and run the app data and copy checks.
@@ -25,9 +25,9 @@ Exercise 69 is Straight-leg deadlift (`straight-leg-deadlift`), distinct from th
 
 ## Progress and reports
 
-From the root, run `python -B exercise-cards/tools/status.py` for a read-only summary. It compares the three workspaces with the saved tracker. For the tests run `python -B _tools/test_records.py`, `python -B _tools/test_backup.py`, `python -B exercise-cards/tools/test_tracker.py`, `python -B exercise-cards/tools/test_briefs.py` and `python -B _manager/test_dashboard.py`. For batch detail run `python -I _tools/status.py` from `animations/`.
+From the root, run `python -B exercise-cards/tools/status.py` for a read-only summary. It compares the three workspaces with the saved tracker. All tests at once: `python -B _tools/test_all.py`. It takes about a minute. For batch detail run `python -I _tools/status.py` from `animations/`.
 
-- The [dashboard](progress.html) has two versions: live on this computer, and the saved report. [How they differ](_manager/AGENTS.md#the-dashboard). It shows 9 steps for each exercise, from the pages in the books to the app.
+- The [dashboard](progress.html) has two versions: live on this computer, and the saved report. [How they differ](_manager/dashboard.md). It shows 9 steps for each exercise, from the pages in the books to the app.
 - [make_tracker.py](exercise-cards/tools/make_tracker.py) collects the data for both and saves the report in [tracker.json](exercise-cards/tracker.json) and `progress.html`. The markup of the exercise pages comes from [tracker-template.html](exercise-cards/tools/tracker-template.html). All scripts and the other pages are in `progress.html`, outside the two `exercises:` marks. The part between the marks is generated, so never edit it by hand.
 - From `exercise-cards/`, `python tools/make_tracker.py` refreshes both tracker files. `check_cards.py` also changes automatic approvals and rewrites reports. `check_forms.py` rewrites the form report and tracker. Use those commands for updates only. Keep source files, reviews and their reports together in Git.
 - [GitHub Pages](https://benhayek12-design.github.io/workout-app/progress.html#overview) serves `app/public/progress.html` on `main`. It can fetch newer reports from the working branch. A working-branch push can update the visible counts. Publishing a new HTML release needs Ben’s separate approval.
@@ -46,7 +46,16 @@ From the root, run `python -B exercise-cards/tools/status.py` for a read-only su
 
 The [Body tab](https://benhayek12-design.github.io/workout-app/) is published from `main`. Stage 01 passed on December 28, 2026. See [where we are now](START-HERE.md#where-we-are-now). The [character picker](stages/01_body-tab/references/character-picker.png) opens from the bottom-left person icon. It lists David, Hercules, Luna and Athena. Use the [latest review](stages/01_body-tab/output/check.md) and [character guide](stages/01_body-tab/characters.md) for follow-up work.
 
-For every app stage, [update and verify the iPhone review build](app/README.md#publish-an-iphone-review-build) before sending Ben the [review link](https://workout-review-ben12.woodsyfrond8192.chatgpt.site/). It opens without sign-in. Avoid temporary workspace portals. Publishing to GitHub Pages still needs Ben’s explicit approval.
+For every app stage, Ben gets a draft on his phone first. [How that works](setup/iphone-review.md). Publishing to GitHub Pages still needs his explicit approval.
+
+### Rules for every app stage
+
+1. Do one stage, then stop. Ben tests it before the next one starts.
+2. Read only the files listed under Inputs.
+3. Every stage uses the [shared character rules](_shared/characters.md) and [28 muscle groups](_shared/data/muscles.json). Use the exact IDs in `_shared/contract.ts`. Keep the single person icon on Body and the saved character choice across screens.
+4. `_shared/` wins over the mockups. The mockups show the look only. Their exercises and numbers are old.
+5. Add to the code in `app/`. Do not start over or rewrite another stage's work.
+6. For a report about all stages, read `stages/*/output/check.md`.
 
 All six stages use [the four characters and shared muscle rules](_shared/characters.md). The [28 muscle IDs](_shared/data/muscles.json) stay the same across taps, exercise cards, scoring, plans, history and offline use.
 

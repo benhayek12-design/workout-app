@@ -23,7 +23,7 @@ import pretend
 import workers
 from core import Manager, Refused, safe
 from pretend import ANIM, CHECKS, HERE, build, dump, load, records_at, run, write
-from steps import make, output, state
+from steps import make, order as in_order, output, state
 from workers import git_env
 
 FIXTURE = None
@@ -64,7 +64,7 @@ class ProjectTest(unittest.TestCase):
 
     def stop_workers(self):
         for job in self.manager.status()["jobs"]:
-            if job["state"] in {"working", "checking"}:
+            if job["state"] in core.ACTIVE:
                 self.manager.cancel(job["id"])
 
     def app_job(self, subject="app-test", **changes):
@@ -522,14 +522,14 @@ Manager._record_review = slow
 import steps
 
 script_check = steps.script_check
-def slow(*args):
+def slow(*args, **more):
     (root / "checking-output").touch()
     end = time.monotonic() + 60
     while not (root / "finish-output-check").is_file():
         if time.monotonic() >= end:
             raise TimeoutError("The test did not release the output check")
         time.sleep(0.05)
-    return script_check(*args)
+    return script_check(*args, **more)
 steps.script_check = slow
 """)
         self.wait_for(lambda: (self.root / "checking-output").is_file() or process.poll() is not None,
@@ -938,21 +938,33 @@ class ExerciseTests(ProjectTest):
         self.assertEqual(self.records.review(slug, "pose")[0], "pass")
         self.assertEqual(load(max(self.attempts(job, "write")))["findings"], row["findings"])
 
-    def test_repeated_declined_video_uses_the_round_limit_without_another_review(self):
+    def test_a_no_to_a_video_corrects_the_pose_first_until_the_round_limit(self):
         slug = self.slugs[0]
-        self.manager.plan([slug], "pose", characters=["female"])
+        self.manager.settings["max_rounds"] = 2
+        pose, film = self.manager.plan([slug], "film", characters=["female"])["added"]
         self.manager.run()
         self.approval("pose", slug, "female")
         self.manager.run()
-        job, = self.manager.plan([slug], "film", characters=["female"])["added"]
-        self.manager.run()
-        self.expect(job, "ben")
+        self.expect(film, "ben")
+        first = self.records.film_version(slug, "female")
         self.decline("film", slug, "female")
-        self.behave(**{f"{slug}.film.write": ["empty"]})
         self.manager.run()
-        self.assertEqual(self.expect(job, "stuck")["rounds"], self.manager.settings["max_rounds"])
-        self.assertEqual(len(self.attempts(job, "check")), 1)
-        self.assertEqual(len(self.attempts(job, "write")), self.manager.settings["max_rounds"])
+        self.expect(pose, "done")
+        row = self.expect(film, "queued")
+        again = row["needs"][-1]
+        self.assertNotEqual(again, pose)
+        self.assertEqual(self.manager.why_not(film), f"Job {again} waits for Ben")
+        correction = self.expect(again, "ben")
+        self.assertEqual((correction["step"], correction["characters"]), ("pose", ["female"]))
+        self.assertEqual(load(self.attempts(again, "write")[0])["findings"], ["The wrist is bent"])
+        self.approval("pose", slug, "female")
+        self.manager.run()
+        self.assertEqual(self.expect(film, "ben")["rounds"], 1)
+        self.assertNotEqual(self.records.film_version(slug, "female"), first)
+        self.decline("film", slug, "female")
+        self.manager.run()
+        self.assertEqual(self.expect(film, "stuck")["rounds"], 2)
+        self.assertEqual([job["step"] for job in self.manager.status()["jobs"]], ["pose", "film", "pose"])
 
     def test_no_at_the_round_limit_does_not_start_another_writer(self):
         slug = self.slugs[0]
@@ -966,20 +978,18 @@ class ExerciseTests(ProjectTest):
 
     def test_a_declined_version_gives_the_new_job_bens_findings(self):
         slug = self.slugs[0]
-        from pretend import seed_pose, produce
-        seed_pose(self.root, slug)
-        for step in ("pose", "film"):
-            with self.subTest(step=step):
-                if step == "film":
-                    produce(self.root, {"step": "film", "subject": slug, "attempt": 1,
-                                        "outputs": [], "characters": ["female"]}, False)
-                self.decline(step, slug, "female")
-                self.assertEqual(state(self.records, self.root, slug, step), "fix")
-                with self.manager.reader() as db:
-                    drafts, _ = self.manager._drafts(db, [slug], step, "codex", ["female"], "", False)
-                self.assertEqual(drafts[0][-1]["step"], step)
-                self.assertEqual(drafts[0][-1]["start"], "fix")
-                self.assertEqual(drafts[0][-1]["findings"], ["The wrist is bent"])
+        def drafts(step):
+            self.decline(step, slug, "female")
+            self.assertEqual(state(self.records, self.root, slug, step), "fix")
+            with self.manager.reader() as db:
+                chain, = self.manager._drafts(db, [slug], step, "codex", ["female"], "", False)[0]
+            return [(job["step"], job["start"], job["findings"]) for job in chain]
+
+        pretend.seed_pose(self.root, slug)
+        self.assertEqual(drafts("pose"), [("pose", "fix", ["The wrist is bent"])])
+        self.approval("pose", slug, "female")
+        pretend.room_film(self.root, self.root, slug, ["female"])
+        self.assertEqual(drafts("film"), [("pose", "fix", ["The wrist is bent"]), ("film", "write", [])])
 
     def test_check_only_job_runs_the_real_stage_script_before_saving(self):
         slug = self.slugs[0]
@@ -991,11 +1001,11 @@ class ExerciseTests(ProjectTest):
 
         script_check = self.manager._script_check
 
-        def check(job, folder):
+        def check(job, folder, answered=False):
             self.assertEqual(folder, self.root)
             with contextlib.closing(sqlite3.connect(self.manager.db, timeout=0)) as db:
                 db.execute("BEGIN IMMEDIATE")
-            return script_check(job, folder)
+            return script_check(job, folder, answered=answered)
 
         with patch.object(self.manager, "_script_check", side_effect=check):
             self.wait_for(lambda: self.state(job) != "checking")
@@ -1065,21 +1075,55 @@ class ExerciseTests(ProjectTest):
         self.assertIn("approved_by: AI check", self.records.read(self.records.BRIEFS / f"{slug}.md"))
         state, check = self.records.review(slug, "brief")
         self.assertEqual(state, "pass")
-        self.assertEqual(check["writer"], {"ai": "codex", "model": "pretend"})
-        self.assertEqual(check["reviewer"], {"ai": "claude", "model": "pretend"})
+        self.assertEqual(check["writer"], {"ai": "claude", "model": "pretend"})
+        self.assertEqual(check["reviewer"], {"ai": "codex", "model": "pretend"})
         run(self.root / "exercise-cards", sys.executable, "-B", "tools/make_tracker.py")
         status = run(self.root / "exercise-cards", sys.executable, "-B", "tools/status.py")
         self.assertIn("dashboard match local inputs", status)
 
-    def test_only_one_blender_writer_runs_at_a_time(self):
-        slugs = self.slugs[:2]
-        self.behave(**{f"{slug}.pose.write": ["slow"] for slug in slugs})
-        first, second = self.manager.plan(slugs, "pose")["added"]
-        self.assertEqual(self.manager.tick()["started"], [first])
-        self.expect(second, "queued")
+    def test_two_can_write_at_once_but_only_one_is_in_the_film_room(self):
+        slugs, filming = self.slugs[:2], []
+        self.behave(**{f"{slug}.pose.film": ["slow"] for slug in slugs})
+        jobs = self.manager.plan(slugs, "pose")["added"]
+        self.assertEqual(self.manager.tick()["started"], jobs)
+
+        def ready():
+            states = [self.state(job) for job in jobs]
+            filming.append(states.count("filming"))
+            return states == ["ben", "ben"]
+        self.wait_for(ready)
+        self.assertEqual(max(filming), 1)
+
+    def test_a_pose_waits_until_its_body_move_is_ready_and_closes_again_when_it_fails(self):
+        path = self.root / pretend.MOVES
+        ready = path.read_text(encoding="utf-8")
+        slug = next(s for s in self.slugs if not self.records.brief_problem(s))
+        broken = json.loads(ready)
+        key = broken["exercises"][slug]["moves"][0]
+        broken["moves"][key]["david"] = "fix"
+        problem = f"the body move “{broken['moves'][key]['name']}” is not ready for David"
+        dump(path, broken)
+        job = self.exercise(slug, "pose")
+        self.assertNotIn(slug, self.manager.next_exercises("pose", 99))
         self.manager.run()
-        self.expect(first, "ben")
-        self.expect(second, "ben")
+        self.expect(job, "queued")
+        self.assertEqual(self.manager.why_not(job), problem)
+        write(path, ready)
+        self.manager.run()
+        self.expect(job, "ben")
+        dump(path, broken)
+        self.assertIn(problem, self.manager.records.can_render(slug, ["david"]))
+
+    def test_poses_follow_the_groups_of_the_body_moves(self):
+        path = self.root / pretend.MOVES
+        data = load(path)
+        last, first = self.slugs[0], self.slugs[-1]
+        data["exercises"][last]["group"], data["exercises"][first]["group"] = 7, -1
+        dump(path, data)
+        order = self.manager.next_exercises("pose", 99)
+        self.assertEqual((order[0], order[-1]), (first, last))
+        texts = in_order(self.records, self.root, "brief")
+        self.assertEqual((texts[0], texts[-1]), (first, last), "Texts come in the same order as the poses that need them")
 
     def test_a_pose_waits_for_ben_and_only_the_approved_character_is_filmed(self):
         slug = self.slugs[0]
@@ -1108,6 +1152,251 @@ class ExerciseTests(ProjectTest):
         self.expect(david, "queued")
         self.assertFalse(self.attempts(david, "write"))
 
+
+
+class RoomTests(ProjectTest):
+    """The film room is Blender. It is no AI, so a second try of it costs no second start of an AI."""
+
+    def setUp(self):
+        super().setUp()
+        self.slug = self.slugs[0]
+        self.pose = self.records.POSES / self.slug
+
+    def film_words(self, *words, check=("ok",), write=("ok",), step="pose"):
+        self.behave(**{f"{self.slug}.{step}.film": list(words), f"{self.slug}.{step}.check": list(check),
+                       f"{self.slug}.pose.write": list(write)})
+
+    def plan(self, until="pose", **options):
+        return self.manager.plan([self.slug], until, **options)["added"]
+
+    def happened(self, job):
+        return [(row["role"], row["result"]) for row in self.manager.history(self.slug) if row["job"] == job]
+
+    def test_a_crash_or_half_a_report_repeats_only_the_filming(self):
+        self.film_words("crash", "broken", "ok")
+        job, = self.plan()
+        self.manager.run()
+        row = self.expect(job, "ben")
+        self.assertEqual(self.happened(job), [("write", "to_film"), ("film", "failed"), ("film", "failed"), ("film", "to_check"), ("check", "ben")])
+        self.assertEqual((len(self.attempts(job, "write")), row["failures"]), (1, 0))
+
+    def test_three_broken_visits_stop_the_job_and_retry_goes_on_with_the_same_text(self):
+        self.film_words("stopped", "stopped", "stopped", "ok")
+        job, = self.plan()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["reason"], "Blender stopped. Error in the script")
+        self.assertFalse(self.pose.exists())
+        self.manager.retry(job)
+        self.expect(job, "to_film")
+        self.manager.run()
+        self.expect(job, "ben")
+        self.assertEqual(len(self.attempts(job, "write")), 1)
+
+    def test_without_blender_the_job_stops_with_the_reason_and_nothing_is_lost(self):
+        self.film_words("missing", "ok")
+        job, = self.plan()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["reason"], "Blender 5.3 is missing")
+        self.manager.retry(job)
+        self.manager.run()
+        self.expect(job, "ben")
+        self.assertEqual(len(self.attempts(job, "write")), 1)
+
+    def test_a_number_over_its_limit_goes_back_and_the_writer_goes_on_with_its_last_text(self):
+        self.film_words("wrong", "ok")
+        self.manager.settings["max_rounds"] = 1
+        job, = self.plan()
+        self.manager.run()
+        self.assertFalse(self.pose.exists(), "nothing half-done reaches the project")
+        self.assertEqual(self.expect(job, "stuck")["findings"], ["Luna: A foot slides on the floor: 9.0, left at 2.0 s. Limit 1 mm"])
+        self.manager.retry(job)
+        self.expect(job, "to_fix")
+        self.manager.run()
+        self.expect(job, "ben")
+        first, second = (load(p.parent / "project" / self.pose.relative_to(self.root) / "motion.json")["poses"]["end"]["LeftForeArm"][0]
+                         for p in sorted(self.attempts(job, "write")))
+        self.assertEqual(second, first - 1, "the second try started from the first one")
+
+    def test_a_text_with_a_mistake_never_gets_to_the_film_room(self):
+        self.film_words("ok", write=("wrong", "ok"))
+        job, = self.plan()
+        self.manager.run()
+        self.expect(job, "ben")
+        self.assertEqual([step for step, _ in self.happened(job)], ["write", "write", "film", "check"])
+        self.assertIn("LeftElbow", self.manager.history(self.slug)[0]["findings"][0])
+
+    def test_a_file_that_the_film_room_may_not_make_copies_nothing(self):
+        self.film_words("outside")
+        job, = self.plan()
+        self.manager.run()
+        self.assertIn("app/public/clips/new.mp4", self.expect(job, "stuck")["reason"])
+        self.assertFalse(self.pose.exists())
+        self.assertFalse((self.root / "app/public/clips").exists())
+
+    def test_a_visit_that_takes_too_long_is_stopped_and_repeated(self):
+        self.film_words("hang", "ok")
+        self.manager.settings["max_minutes"]["film"] = 0.03
+        job, = self.plan()
+        self.wait_for(lambda: self.manager.show(job)["failures"] == 1)
+        self.assertEqual(self.manager.history(self.slug)[-1]["summary"], "The film room ran out of time")
+        self.manager.settings["max_minutes"]["film"] = 1
+        self.manager.run()
+        self.expect(job, "ben")
+
+    def test_a_pose_that_waits_for_ben_is_in_the_list_and_his_answer_moves_it(self):
+        self.film_words("ok")
+        self.plan()
+        self.manager.run()
+        for path in (self.root / "_manager/.local").glob("manager.db*"):
+            path.unlink()  # the list knows nothing about this pose, like the ones that were made before the manager
+        self.manager = self.open_manager()
+        pose, film = self.plan("film")
+        self.assertEqual(self.expect(pose, "ben")["reason"], "Look at the pose in Approvals")
+        self.assertEqual(self.manager.why_not(film), f"Job {pose} waits for Ben")
+        self.manager.run()
+        self.assertEqual(self.happened(film), [])
+        for body in self.records.bodies():
+            self.approval("pose", self.slug, body)
+        self.manager.run()
+        self.expect(pose, "done")
+        self.expect(film, "ben")
+
+    def test_his_no_to_a_pose_from_before_the_manager_starts_its_correction(self):
+        self.film_words("ok")
+        self.plan()
+        self.manager.run()
+        for path in (self.root / "_manager/.local").glob("manager.db*"):
+            path.unlink()
+        self.manager = self.open_manager()
+        pose, film = self.plan("film", characters=["david"])
+        run(self.root, sys.executable, "-B", "_tools/approve.py", "pose", self.slug, "--no",
+            f"david={self.records.pose_version(self.slug, 'david')}: The wrist is bent", "--ben-said", "The wrist is bent")
+        self.manager.tick()
+        row = self.manager.show(pose)
+        self.assertEqual((row["rounds"], row["findings"]), (1, ["The wrist is bent"]))
+        self.manager.run()
+        self.assertEqual(self.happened(pose)[-3:], [("write", "to_film"), ("film", "to_check"), ("check", "ben")])
+        self.assertIn(pose, self.manager.why_not(film))
+
+    def test_a_new_manager_finishes_the_visit_of_a_killed_manager(self):
+        self.film_words("slow")
+        job, = self.plan()
+        process = self.child_manager()
+        self.wait_for(lambda: self.state(job) == "filming" or process.poll() is not None, tick=False)
+        process.kill()
+        self.manager = self.open_manager()
+        self.manager.run()
+        self.expect(job, "ben")
+        self.assertEqual(len(self.attempts(job, "write")), 1)
+
+    def test_a_lost_private_copy_is_written_again(self):
+        job, = self.plan()
+        self.wait_for(lambda: self.state(job) == "to_film" or self.state(job) == "filming")
+        self.manager.pause()
+        self.wait_for(lambda: self.state(job) != "filming")
+        if self.state(job) == "to_film":
+            shutil.rmtree(self.manager.show(job)["folder"])
+        self.manager.resume()
+        self.manager.run()
+        self.expect(job, "ben")
+
+    def test_a_brief_that_changed_meanwhile_sends_the_job_back_to_the_writer(self):
+        self.film_words("slow", "ok")
+        job, = self.plan()
+        self.wait_for(lambda: self.state(job) == "filming")
+        page = self.root / "animations/stages/03_animate/CONTEXT.md"
+        write(page, page.read_text(encoding="utf-8") + "\nOne more rule.\n")
+        self.manager.run()
+        self.expect(job, "ben")
+        self.assertEqual(self.happened(job)[:3], [("write", "to_film"), ("film", "queued"), ("write", "to_film")])
+
+    def test_new_pictures_replace_the_old_ones(self):
+        write(self.pose / "motion.json", '{"about": "old", "poses": {"start": {}, "end": {"LeftForeArm": [-90, 0, 0]}}}')
+        for body in self.records.bodies():
+            write(self.records.preview(self.slug, body), pretend.PNG)
+        self.assertEqual(len(list(self.pose.glob("*.png"))), 4)
+        run(self.root, "git", "add", "-A", "animations")
+        run(self.root, "git", "-c", "user.name=Pretend Test", "-c", "user.email=pretend@example.invalid", "commit", "-q", "--no-gpg-sign", "-m", "old")
+        job = self.exercise(self.slug, "pose", start="fix", findings=["The arm looks twisted"])
+        self.manager.run()
+        self.expect(job, "ben")
+        self.assertEqual((len(list(self.pose.glob("*.png"))), len(list(self.pose.glob("*.webp"))), len(list(self.pose.glob("*.mp4")))), (0, 4, 4))
+        kept = [p.name for p in (self.root / "_manager/.local/work").glob("*/before/**/*.png")]
+        self.assertEqual(len(kept), 4, "the old pictures stay in the private folder")
+
+    def test_the_checker_answers_every_question_or_the_check_does_not_count(self):
+        self.film_words("ok", check=("silent", "no but pass", "no", "ok"))
+        job, = self.plan()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "ben")["rounds"], 1)
+        self.assertEqual(self.happened(job), [("write", "to_film"), ("film", "to_check"), ("check", "failed"), ("check", "failed"),
+                                              ("check", "to_fix"), ("write", "to_film"), ("film", "to_check"), ("check", "ben")])
+        page = self.records.read(self.pose / "form-check.md")
+        self.assertTrue(page.startswith("pass"))
+        self.assertNotIn("| ? ", page)
+
+    def test_a_no_of_the_checker_is_written_down_for_the_right_character(self):
+        self.film_words("ok", check=("no",))
+        self.manager.settings["max_rounds"] = 1
+        job, = self.plan()
+        self.manager.run()
+        self.expect(job, "stuck")
+        page = self.records.read(self.pose / "form-check.md")
+        self.assertTrue(page.startswith("fail: 1 to do"), page)
+        first = next(line for line in page.splitlines() if line.startswith("| Shows"))
+        self.assertTrue(first.endswith("| no | yes | yes | yes |"), first)
+
+    def test_the_checker_gets_sheets_of_exactly_these_videos(self):
+        job, = self.plan()
+        self.manager.run()
+        details = load(self.attempts(job, "check")[0])
+        sheets = [name for name in details["pictures"] if "/sheets/" in name]
+        self.assertEqual(sorted(Path(name).name for name in sheets),
+                         sorted(f"{b}-{self.records.version(self.records.moving(self.slug, b))}-1.png" for b in self.records.bodies()))
+        self.assertEqual(len(details["questions"]), 2)
+        prompt = (self.attempts(job, "check")[0].parent / "prompt.md").read_text(encoding="utf-8")
+        self.assertIn("1. Shows: The prop is steady.", prompt)
+        self.assertFalse(list(self.root.glob("animations/stages/*/sheets")), "sheets stay in the private copy")
+
+    def test_the_writer_gets_no_body_and_no_script_of_the_film_room(self):
+        job, = self.plan()
+        self.manager.run()
+        copy = self.attempts(job, "write")[0].parent / "project"
+        names = {p.name for p in copy.rglob("*") if p.is_file()}
+        self.assertFalse({name for name in names if name.endswith(".glb")} | names & {"film.py", "stance.json", "room.py"})
+        self.assertIn("moves.json", names)
+
+    def test_a_finished_video_keeps_its_clear_copy_outside_git(self):
+        pose, film = self.plan("film", characters=["female"])
+        self.manager.run()
+        self.approval("pose", self.slug, "female")
+        self.manager.run()
+        self.expect(film, "ben")
+        self.assertEqual([row["ai"] for row in self.manager.history(self.slug) if row["job"] == film], ["room", "claude"])
+        self.assertTrue((self.root / f"animations/stages/04_render/clear/{self.slug}/female.mkv").is_file())
+        self.assertFalse(list(self.records.FILMS.rglob("*.mkv")))
+
+    def test_it_waits_for_ben_and_goes_on_until_nothing_is_left(self):
+        pose, film = self.plan("film", characters=["female"])
+        self.manager.settings["look_again_seconds"] = 0.05
+        kinds, hope = iter(["pose", "film"]), self.manager._hope
+
+        def answer_while_it_waits():
+            if kind := next(kinds, None):
+                self.approval(kind, self.slug, "female")
+            return hope()
+        with patch.object(self.manager, "_hope", answer_while_it_waits):
+            self.manager.run(keep=True)
+        self.expect(pose, "done")
+        self.expect(film, "done")
+
+    def test_it_ends_when_only_stopped_jobs_are_left(self):
+        self.film_words("missing")
+        self.manager.settings["look_again_seconds"] = 0.05
+        pose, film = self.plan("film", characters=["female"])
+        self.manager.run(keep=True)
+        self.expect(pose, "stuck")
+        self.expect(film, "queued")
 
 
 class BoundaryTests(ProjectTest):
@@ -1152,7 +1441,7 @@ class BoundaryTests(ProjectTest):
         self.assertTrue(problems[0].startswith("the block between the --- lines is missing"), problems)
         write(project / ANIM / "settings.json", (self.root / ANIM / "settings.json").read_bytes())
         problems = self.manager._script_check(dict(step="pose", subject=slug), folder)
-        self.assertTrue(any("is missing" in problem for problem in problems))
+        self.assertIn("pictures are missing", problems[0])
         self.assertFalse(marker.exists())
 
     def rejected_edit(self, word):
@@ -1371,7 +1660,7 @@ def main():
         run(FIXTURE, "git", "add", "fixture")
         run(FIXTURE, "git", "-c", "user.name=Pretend Test", "-c", "user.email=pretend@example.invalid",
             "commit", "-q", "--no-gpg-sign", "-m", "Add manager test inputs")
-        cases = (DemoTests, ExerciseTests, CommandLineTests, FileTests, RecoveryTests, ReviewTests,
+        cases = (DemoTests, ExerciseTests, RoomTests, CommandLineTests, FileTests, RecoveryTests, ReviewTests,
                  SchedulingTests, BoundaryTests)
         with ThreadPoolExecutor(max_workers=len(cases)) as pool:
             results = list(pool.map(run_suite, cases))

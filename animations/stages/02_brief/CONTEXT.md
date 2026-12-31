@@ -15,8 +15,9 @@ Do NOT load: all of `exercises.json` or `form-tips.json`. The script takes out t
    - If it says "Not checked against the books yet", do [exercise-cards stage 5](../../../exercise-cards/stages/05-animations/CONTEXT.md) first. Go on without it only if Ben says so.
    - If the brief already exists, run it with `--refresh`. A changed form sets the status back to draft.
 2. Open the app pictures named in the brief, including a single still for a timed hold. The new clip must show the same movement.
-3. Fill in **Start**, **End**, **Angle**, **Equipment in the scene** and **Motion from**. Use plain words, such as "upper arms stay by his sides". The book form wins over the app's pictures. Say how the hands turn, and when.
-4. Check it against the steps and the common mistake. The clip must never show the mistake. Tell Ben if the book form and the app's steps disagree.
+3. Fill in **Start**, **End**, **Angle**, **Equipment in the scene** and **Motion from**. Use plain words, such as "upper arms stay by his sides". The book form wins over the app's pictures. Say how the hands turn, and when. Say which times and stops come from the books, and which are our choice.
+4. Check it against the steps and the common mistake. The clip must never show the mistake. Tell Ben if the book form and the app's steps disagree. When a direction is missing in the form sheet, or two of them do not fit, send it back to the form sheet. Never guess.
+   Compare the moves in [moves.json](../01_character/moves/moves.json) with this brief too. That list was a first count. Correct it there, and never in an approved brief.
 5. Set `status: ready`. From `../../../exercise-cards/`, run `python -B tools/check_briefs.py` and fix what it finds.
 6. Have the [other company's AI](../../../AGENTS.md#checks-and-approvals) check it with [ai-check.md](ai-check.md). Fix each mistake, then have it checked again. Stop when every brief passes or has a question for Ben.
 7. Tell Ben in a short list: the start, the end, the camera angle, and each difference from the app's pictures.

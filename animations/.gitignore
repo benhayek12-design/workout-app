@@ -5,4 +5,7 @@
 *.blend1
 # See-through copies of the clips, about 23 MB each. They stay on this computer.
 stages/04_render/clear/
+# Sheets with pictures from a video. sheets.py makes them again in seconds.
+stages/03_animate/sheets/
+stages/04_render/sheets/
 __pycache__/

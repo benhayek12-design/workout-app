@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List every relative link and input path that does not resolve. Exit 1 if there are any.
+"""List every relative link, section name and input path that does not resolve. Exit 1 if there are any.
 
 Copy to _tools/ in a workspace and run from anywhere:
     python -I _tools/links.py [ROOT] [--skip FOLDER ...] [--graph FILE]
@@ -9,7 +9,9 @@ Checks every .md file outside dot-folders, node_modules/, _archive/, _templates/
 folder named with --skip:
   - markdown links [text](path), .md paths in consumes: / produces: frontmatter, and import
     lines such as @AGENTS.md (the one-line pointers CLAUDE.md and GEMINI.md hold).
-    Web links, #anchors, {placeholders} and [[wikilinks]] are not checked.
+    Web links, {placeholders} and [[wikilinks]] are not checked.
+  - the section name in a link, such as START-HERE.md#open-work. The heading has to exist in that page, with the
+    name that GitHub gives it.
   - backticked paths in list items under an Inputs heading, relative to the file or to ROOT.
     A reference (every-run) input must exist; any other input passes if its folder exists,
     since this run's output may not be made yet.
@@ -80,6 +82,25 @@ def looks_like_path(s):
     return "/" in s or bool(re.search(r"\.\w{1,5}$", s))
 
 
+def section_names(path, cache={}):
+    """The names that GitHub gives the headings of a page: small letters, no signs, a hyphen for each space.
+    The second heading with the same words gets -1, the third -2."""
+    if path not in cache:
+        names, used = set(), {}
+        body = front_matter(path.read_text(encoding="utf-8-sig", errors="replace"))[1]
+        for line in lines_outside_fences(body):
+            names.update(re.findall(r"<a (?:id|name)=[\"']([^\"']+)", line))
+            h = HEADING.match(line)
+            if not h:
+                continue
+            words = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", h.group(2)).strip().lower()
+            name = re.sub(r"[^\w\- ]", "", words).replace(" ", "-")
+            names.add(name if name not in used else f"{name}-{used[name]}")
+            used[name] = used.get(name, 0) + 1
+        cache[path] = names
+    return cache[path]
+
+
 def main():
     args, skip, graph_out = sys.argv[1:], set(SKIP), None
     while "--skip" in args:
@@ -98,12 +119,15 @@ def main():
 
     def link(f, rel, target):
         nonlocal checked
-        if re.match(r"^[a-z]+:", target) or target.startswith("#") or "{" in target:
-            return  # web link, anchor, or a template's {placeholder}
+        if re.match(r"^[a-z]+:", target) or "{" in target:
+            return  # web link, or a template's {placeholder}
         checked += 1
-        path = (f.parent / urllib.parse.unquote(target.split("#")[0])).resolve()
+        name, _, section = target.partition("#")
+        path = (f.parent / urllib.parse.unquote(name)).resolve() if name else f.resolve()
         if not path.exists():
             broken.append(f"{rel}: {target}")
+        elif section and path.suffix == ".md" and urllib.parse.unquote(section) not in section_names(path):
+            broken.append(f"{rel}: {target} (no such section)")
         elif path.suffix == ".md" and path != f.resolve():
             try:
                 edges.append((rel, Path(os.path.relpath(path, root)).as_posix()))

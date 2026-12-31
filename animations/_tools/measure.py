@@ -1,0 +1,494 @@
+"""Numbers about a movement.
+
+The first part answers small questions while a character is put in place: does something go into the body, and does the
+body lie on its bench? Sheet measures every picture of the finished video and writes numbers.md. What each number means,
+and where its limit comes from: _shared/methods/numbers.md
+
+Never call this file numbers.py. Python has a part with that name, and numpy would load ours by mistake.
+"""
+import re
+
+import numpy as np
+from common import *  # noqa: F403
+from mathutils.bvhtree import BVHTree
+
+
+def points_now(meshes, solids):
+    graph = bpy.context.evaluated_depsgraph_get()
+    found = []
+    for o, step in [(m, 40) for m in meshes] + [(x, 4) for x in solids]:
+        e = o.evaluated_get(graph)
+        me = e.to_mesh()
+        found += [e.matrix_world @ v.co for v in list(me.vertices)[::step]]
+        e.to_mesh_clear()
+    return found
+
+
+def inside(tree, p):
+    """Is this point inside the body? From inside, the first surface that a line meets is seen from behind."""
+    back = 0
+    for way in ((0.3, 0.1, 0.95), (-0.9, 0.3, 0.3), (0.5, -0.8, 0.3)):
+        way = Vector(way).normalized()
+        hit, normal, _, _ = tree.ray_cast(p, way)
+        back += hit is not None and normal.dot(way) > 0
+    return back > 1
+
+
+def overlap(meshes, solids):
+    """How deep the equipment goes into the body and where, leaving out the hands. Below zero is a gap, in meters."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    worst, where = -1.0, None
+    for m in meshes:
+        hand = {g.index for g in m.vertex_groups if any(p in g.name for p in ("Hand", "Finger", "Thumb", "ForeArm"))}
+        skip = {v.index for v in m.data.vertices if sum(g.weight for g in v.groups if g.group in hand) > 0.2}
+        e = m.evaluated_get(graph)
+        me = e.to_mesh()
+        spots = [e.matrix_world @ v.co for v in me.vertices]
+        faces = [tuple(p.vertices) for p in me.polygons if not skip.intersection(p.vertices)]
+        tree = BVHTree.FromPolygons(spots, faces)
+        e.to_mesh_clear()
+        for o in solids:
+            s = o.evaluated_get(graph)
+            sm = s.to_mesh()
+            points = [v.co for v in sm.vertices]
+            if o.get("long"):  # a long bar has points only at its ends, so add some along it
+                z = [p.z for p in points]
+                points = [Vector((0, 0, min(z) + (max(z) - min(z)) * i / 80)) for i in range(81)]
+            for p in points:
+                p = s.matrix_world @ p
+                hit, normal, face, far = tree.find_nearest(p)
+                if hit is None:
+                    continue
+                deep = far if (p - hit).dot(normal) < 0 and far < 0.08 and inside(tree, p) else -far
+                if deep > worst:
+                    worst = deep
+                    g = max(m.data.vertices[faces[face][0]].groups, key=lambda g: g.weight)
+                    where = short(m.vertex_groups[g.group].name)
+            s.to_mesh_clear()
+    return worst, where
+
+
+def gap_above(meshes, box):
+    """How far the back or hips are above a bench or seat. Hair, arms and legs do not count."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    half, into, low = box.dimensions / 2, box.matrix_world.inverted(), 9.0
+    for m in meshes:
+        body = {g.index for g in m.vertex_groups if short(g.name) in ("Hips", "Spine", "Spine1", "Spine2")}
+        mine = [v.index for v in m.data.vertices if sum(g.weight for g in v.groups if g.group in body) > 0.6]
+        e = m.evaluated_get(graph)
+        me = e.to_mesh()
+        for i in mine:
+            p = into @ (e.matrix_world @ me.vertices[i].co)
+            if abs(p.x) < half.x * .9 and abs(p.y) < half.y * .98:
+                low = min(low, p.z - half.z)
+        e.to_mesh_clear()
+    return low
+
+
+# ---------- every picture of the video ----------
+
+ARM, HAND, LEG = ("Arm", "ForeArm"), ("Hand", "Fingers", "Fingers2", "Fingers3", "Thumb", "Thumb2"), ("UpLeg", "Leg")
+TRUNK, HEAD, FOOT = ("Hips", "Spine", "Spine1", "Spine2", "Shoulder"), ("Head", "Neck"), ("Foot", "ToeBase")
+# How heavy each part of a body is, and where its middle lies. Winter, Biomechanics and Motor Control of Human Movement
+WEIGHTS = [("Hips", "Neck", .497, .5), ("Neck", "Head", .081, 1.4)] + [
+    (s + a, s + b, m, c) for s in ("Left", "Right") for a, b, m, c in (
+        ("Arm", "ForeArm", .028, .436), ("ForeArm", "Hand", .016, .43), ("Hand", "Hand", .006, 0),
+        ("UpLeg", "Leg", .10, .433), ("Leg", "Foot", .0465, .433), ("Foot", "ToeBase", .0145, .5))]
+JOINTS = {"elbow": ("ForeArm", .10), "armpit": ("Arm", .13), "knee": ("Leg", .13), "hip": ("UpLeg", .16)}
+
+# (key, what must not happen, unit, limit, more is worse). numbers.md in _shared/methods says where each limit comes from.
+# A change here needs the other company's check, like any other script.
+LIMITS = [
+    ("feet", "A foot slides on the floor", "mm", 1, True),
+    ("lift", "A sole leaves the floor or sinks in", "mm", 3, True),
+    ("slip", "The hands slide on the bar", "mm", 3, True),
+    ("tilt", "The bar is not level", "°", 1.5, True),
+    ("equipment", "Equipment goes into the body", "mm", 4, True),
+    ("hair", "An arm goes into the head or the hair", "mm", 4, True),
+    ("arm", "A hand or a forearm goes into the body", "mm", 5, True),
+    ("bench", "The body goes into the bench", "mm", 25, True),
+    ("pad", "The body floats over its pad", "mm", 10, True),
+    ("fold", "Skin goes through itself at an elbow, an armpit or a hip", "%", 2, True),
+    ("knee", "Skin goes through itself at a knee", "%", 5, True),  # 2 after the repair of the knees
+    ("stretch", "Skin gets pulled longer", "times", 2.5, True),
+    ("jump", "A sudden jump from one picture to the next", "mm", 3, True),
+    ("kick", "The skin jumps over its bone", "mm", 1, True),
+    ("back", "An elbow or a knee bends to the wrong side", "°", 3, True),
+    ("loop", "The end does not fit the start", "mm", 0.5, True),
+    ("edge", "Space to the edge of the picture", "%", 2, False),
+    ("balance", "The weight leaves the feet", "mm", 0, True),
+]
+
+
+def main_part(name):
+    """LeftArmStep2 -> LeftArm. The small helper bones belong to the bone that they help."""
+    return re.sub(r"(Step|Roll)\d$", "", name)
+
+
+class Sheet:
+    """Goes through the whole video once. Then found holds each number with its place, and facts what a form check needs."""
+
+    def __init__(self, take, view, wide):
+        """view and wide: where the camera is, and how wide it sees."""
+        self.take, self.rig, self.view, self.wide = take, take.rig, np.array(view), wide
+        self.shots = sorted(set(take.order))
+        self.when = {i: n for n, i in enumerate(self.shots)}
+        self.video = [self.when[i] for i in take.order]
+        self.found, self.facts = {}, {}
+        self.read_bodies()
+        self.run()
+        self.finish()
+
+    # ---------- getting ready ----------
+
+    def read_bodies(self):
+        """Which bone each point of the skin belongs to. All meshes of a character count as one."""
+        own, faces, edges, first = [], [], [], 0
+        for m in self.take.meshes:
+            bones = {g.index: main_part(short(g.name)) for g in m.vertex_groups if short(g.name) in self.rig.bones}
+            for v in m.data.vertices:
+                best = max(((g.weight, bones[g.group]) for g in v.groups if g.group in bones), default=(0, "none"))
+                own.append(best[1])
+            faces += [tuple(first + i for i in p.vertices) for p in m.data.polygons]
+            pairs = np.empty((len(m.data.edges), 2), np.int32)
+            m.data.edges.foreach_get("vertices", pairs.ravel())
+            edges.append(pairs + first)
+            first += len(m.data.vertices)
+        self.own, self.faces, self.edges = np.array(own), faces, np.concatenate(edges)
+        self.corner = np.array([f[:3] for f in faces])
+        self.face_own = self.own[self.corner[:, 0]]
+
+    def part(self, *names, side=""):
+        sides = (side,) if side else ("Left", "Right", "")
+        return np.isin(self.own, [s + n for s in sides for n in names])
+
+    def skin(self):
+        """Where every point of the skin is right now, in the world."""
+        graph, all_ = bpy.context.evaluated_depsgraph_get(), []
+        for m in self.take.meshes:
+            e = m.evaluated_get(graph)
+            me = e.to_mesh()
+            co = np.empty((len(me.vertices), 3), np.float32)
+            me.vertices.foreach_get("co", co.ravel())
+            e.to_mesh_clear()
+            w = np.array(m.matrix_world)
+            all_.append(co @ w[:3, :3].T + w[:3, 3])
+        return np.concatenate(all_).astype(np.float32)
+
+    def note(self, key, value, picture=None, where=""):
+        """Keep the worst value and the picture where it is."""
+        worse = next(more for k, _, _, _, more in LIMITS if k == key)
+        old = self.found.get(key)
+        if old is None or (value > old[0] if worse else value < old[0]):
+            self.found[key] = (float(value), picture, where)
+
+    # ---------- one picture after the other ----------
+
+    def run(self):
+        take, rig = self.take, self.rig
+        self.at_start()
+        self.path = np.empty((len(self.shots), len(self.own), 3), np.float32)
+        self.on_bone = np.empty_like(self.path)  # the same points, seen from the bone that carries them
+        parts = {name: np.flatnonzero(self.own == name) for name in set(self.own) & set(rig.bones)}
+        self.bones = []
+        slow = {0, len(self.shots) - 1} | set(range(0, len(self.shots), 4))  # the slow numbers: every fourth picture
+        for n, i in enumerate(self.shots):
+            take.show(i)
+            now = self.path[n] = self.skin()
+            self.bones.append({k: rig.head(k).copy() for k in rig.bones})
+            for name, ids in parts.items():
+                self.on_bone[n][ids] = (now[ids] - np.array(self.bones[n][name])) @ np.array(rig.turned(name))
+            self.angles(n)
+            self.handles(n)
+            self.pads(n, now)
+            self.frame(n, now)
+            if n in slow:
+                self.equipment(n, now)
+                self.arms(n, now)
+                self.folds(n, BVHTree.FromPolygons(now.tolist(), self.faces))
+
+    def at_start(self):
+        """What has to stay the same: the soles on the floor, and the length and the folds of the skin when he just stands."""
+        rig = self.rig
+        if not self.take.source:
+            rig.pose({}, "none", Vector())
+            self.take.skin.follow()
+            if self.take.hips:
+                self.take.hips.follow()
+        now = self.skin()
+        middle = now[self.corner].mean(1)
+        self.near = {(joint, side): np.linalg.norm(middle - np.array(rig.head(side + bone)), axis=1) < reach
+                     for joint, (bone, reach) in JOINTS.items() for side in ("Left", "Right")}
+        self.before = self.crossed(BVHTree.FromPolygons(now.tolist(), self.faces))
+        long = np.linalg.norm(now[self.edges[:, 0]] - now[self.edges[:, 1]], axis=1)
+        self.edges, self.long = self.edges[long > .002], long[long > .002]
+        self.take.show(self.shots[0])
+        now = self.skin()
+        self.soles = {}
+        for side in ("Left", "Right"):
+            foot = np.flatnonzero(self.part(*FOOT, side=side))
+            low = now[foot, 2].min()
+            if low < .02:  # a foot in the air is not planted
+                self.soles[side] = (foot, foot[now[foot, 2] < low + .006])
+        free = ~self.part("ForeArm", *HAND)[self.corner].any(1)
+        self.free, self.free_own = [f for f, k in zip(self.faces, free) if k], self.face_own[free]
+        self.other = {key: np.isin(self.face_own, [s + n for s in ("Left", "Right", "") for n in names])
+                      for key, names in (("hair", HEAD), ("arm", TRUNK + LEG))}
+        self.hands_apart, self.values = None, []
+
+    def angles(self, n):
+        """How far each joint is bent, in degrees. 0 is straight."""
+        at = lambda k: self.bones[n][k]
+        turn = lambda k, v: self.rig.turned(k) @ Vector(v)
+        out = {}
+        for side in ("Left", "Right"):
+            upper, lower = at(side + "ForeArm") - at(side + "Arm"), at(side + "Hand") - at(side + "ForeArm")
+            thigh, shin = at(side + "Leg") - at(side + "UpLeg"), at(side + "Foot") - at(side + "Leg")
+            spine = at("Neck") - at("Hips")
+            out["elbow", side] = math.degrees(upper.angle(lower))
+            out["knee", side] = math.degrees(thigh.angle(shin))
+            out["arm", side] = math.degrees(upper.angle(-spine))
+            out["hip", side] = math.degrees(thigh.angle(-spine))
+            # The forearm may only go to the front of the upper arm, and the shin only behind the thigh.
+            for joint, bone, way, low in (("elbow", "Arm", (0, -1, 0), lower), ("knee", "UpLeg", (0, 1, 0), shin)):
+                wrong = -math.degrees(math.asin(max(-1, min(1, low.normalized().dot(turn(side + bone, way))))))
+                self.note("back", max(wrong, 0), n, f"{side.lower()} {joint}")
+        spine = at("Neck") - at("Hips")
+        out["lean", ""] = math.degrees(math.atan2(-spine.y, spine.z))
+        self.values.append(out)
+
+    def handles(self, n):
+        """Two hands on one bar: they keep their distance, and the bar stays level."""
+        take, rig = self.take, self.rig
+        both = [x for x in take.items if x["type"] in ("barbell", "bar") and (not x.get("on") or x.get("grip"))]
+        if not both or not {"Left", "Right"} <= set(rig.hands):
+            return
+        left, right = rig.grip("Left")[0], rig.grip("Right")[0]
+        way = left - right
+        self.hands_apart = self.hands_apart or way.length
+        self.note("slip", abs(way.length - self.hands_apart) * 1000, n)
+        self.note("tilt", math.degrees(abs(math.asin(max(-1, min(1, way.normalized().z))))), n)
+
+    def pads(self, n, now):
+        """How deep the body goes into a bench, and how far it floats over the pad that carries it."""
+        body = ~self.part(*HAND, "ForeArm")
+        for o in self.take.solids:
+            if "rest" not in o.keys():  # only boxes have it
+                continue
+            half = np.array(o.dimensions) / 2
+            into = np.array(o.matrix_world.inverted())
+            p = now[body] @ into[:3, :3].T + into[:3, 3]
+            inside_ = (half - np.abs(p)).min(1)
+            self.note("bench", max(inside_.max(), 0) * 1000, n)
+            if o.get("rest"):
+                self.note("pad", max(gap_above(self.take.meshes, o), 0) * 1000, n)
+
+    def frame(self, n, now):
+        """The space between the body and the edge of the picture, in the camera of the video."""
+        p = np.concatenate([now[::7], self.gear()]) @ self.view[:3, :3].T + self.view[:3, 3]
+        x = p[:, :2] / -p[:, 2:3] * self.wide
+        self.note("edge", (.5 - np.abs(x).max()) * 100, n)
+
+    def gear(self, solids=None):
+        """The points of the equipment, with some along each long bar."""
+        out = []
+        for o in solids if solids is not None else self.take.solids:
+            v = np.empty((len(o.data.vertices), 3), np.float32)
+            o.data.vertices.foreach_get("co", v.ravel())
+            if o.get("long"):
+                v = np.concatenate([v, np.stack([np.zeros(81), np.zeros(81), np.linspace(v[:, 2].min(), v[:, 2].max(), 81)], 1)])
+            w = np.array(o.matrix_world)
+            out.append(v @ w[:3, :3].T + w[:3, 3])
+        return np.concatenate(out).astype(np.float32) if out else np.empty((0, 3), np.float32)
+
+    def deepest(self, points, tree, far=.08):
+        """(how deep the deepest of these points is inside this closed skin, which face it is under)"""
+        worst, face = 0.0, None
+        for p in points:
+            hit, normal, index, near = tree.find_nearest(Vector(p.tolist()), far)
+            if hit is not None and near > worst and (Vector(p.tolist()) - hit).dot(normal) < 0 and inside(tree, Vector(p.tolist())):
+                worst, face = near, index
+        return worst, face
+
+    def equipment(self, n, now):
+        """Everything that moves with the hands, against the whole body without the hands that hold it."""
+        if not self.take.watch:
+            return
+        tree = BVHTree.FromPolygons(now.tolist(), self.free)
+        deep, face = self.deepest(self.gear(self.take.watch), tree)
+        limit = 26 if any(x.get("on") for x in self.take.items) else 0  # a bar on the back presses in up to 3 cm
+        self.note("equipment", max(deep * 1000 - limit, 0), n, plain(self.free_own[face]) if deep else "")
+
+    def arms(self, n, now):
+        """Hands and arms against the head and its hair, and against the trunk and the legs."""
+        for key, mine in (("hair", ARM + HAND), ("arm", ("ForeArm",) + HAND)):
+            keep, tree = self.other[key], None
+            skin = now[self.corner[keep][:, 0]]
+            low, high = skin.min(0) - .005, skin.max(0) + .005
+            self.note(key, 0, n)
+            for side in ("Left", "Right"):
+                mask = self.part(*mine, side=side)
+                if key == "hair":  # the top of the upper arm grows out of the shoulder, close to the neck
+                    joint = np.array(self.bones[n][side + "Arm"])
+                    mask &= np.linalg.norm(now - joint, axis=1) > .12
+                p = now[mask]
+                p = p[((p > low) & (p < high)).all(1)]
+                if len(p):
+                    tree = tree or BVHTree.FromPolygons(now.tolist(), [f for f, k in zip(self.faces, keep) if k])
+                    deep, face = self.deepest(p[::2], tree)
+                    if deep:
+                        part = self.face_own[np.flatnonzero(keep)[face]]
+                        self.note(key, deep * 1000, n, f"{side.lower()} {'arm' if key == 'hair' else 'hand or forearm'} in the {plain(part)}")
+
+    def crossed(self, tree):
+        """The part of the skin near each joint that goes through other skin of the same joint. Neighbours do not count."""
+        pairs = np.array(tree.overlap(tree))
+        pairs = pairs[pairs[:, 0] < pairs[:, 1]] if len(pairs) else np.empty((0, 2), int)
+        if len(pairs):
+            touch = (self.corner[pairs[:, 0]][:, :, None] == self.corner[pairs[:, 1]][:, None, :]).any((1, 2))
+            pairs = pairs[~touch]
+        return {k: len(np.unique(pairs[near[pairs].all(1)])) / max(near.sum(), 1) for k, near in self.near.items()}
+
+    def folds(self, n, tree):
+        """How much more skin goes through itself at a joint than when he just stands."""
+        for (joint, side), part in self.crossed(tree).items():
+            self.note("knee" if joint == "knee" else "fold", max(part - self.before[joint, side], 0) * 100, n, f"{side.lower()} {joint}")
+
+    # ---------- the whole video ----------
+
+    def finish(self):
+        path, video = self.path, self.video
+        for side, (foot, sole) in self.soles.items():
+            slide = np.linalg.norm((path[:, sole, :2] - path[0][sole, :2]).mean(1), axis=1) * 1000
+            self.note("feet", slide.max(), int(slide.argmax()), side.lower())
+            low = np.abs(path[:, foot, 2].min(1)) * 1000
+            self.note("lift", low.max(), int(low.argmax()), side.lower())
+        for n in range(0, len(self.shots), max(1, len(self.shots) // 16)):
+            pull = np.linalg.norm(path[n][self.edges[:, 0]] - path[n][self.edges[:, 1]], axis=1) / self.long
+            k = int(np.argsort(pull)[-max(len(pull) // 5000, 2)])  # not the single worst line, but the worst 30
+            self.note("stretch", pull[k], n, plain(self.own[self.edges[k, 0]]))
+        for t in range(len(video)):
+            a, b, c = video[t - 1], video[t], video[(t + 1) % len(video)]
+            if a == b == c:
+                continue
+            for key, p in (("jump", path), ("kick", self.on_bone)):  # how much the speed changes at this picture
+                change = np.linalg.norm(p[c] - 2 * p[b] + p[a], axis=1) * 1000
+                k = int(np.argsort(change)[-30])
+                self.note(key, change[k], b, plain(self.own[k]))
+        self.note("loop", np.linalg.norm(path[video[-1]] - path[video[0]], axis=1).max() * 1000)
+        self.weight()
+        self.tell()
+
+    def weight(self):
+        """Is the middle of the body weight over the feet? Only for somebody who stands."""
+        if len(self.soles) < 2 or self.take.motion.get("plant", "feet") != "feet":
+            return
+        feet = np.concatenate([self.path[0][foot, 1] for foot, _ in self.soles.values()])
+        front, back = feet.min(), feet.max()  # -y is the front
+        off = []
+        for n, at in enumerate(self.bones):
+            y = sum(m * (at[a].y + (at[b].y - at[a].y) * c) for a, b, m, c in WEIGHTS) / sum(w[2] for w in WEIGHTS)
+            self.note("balance", max(front - y, y - back, 0) * 1000, n)
+            off.append((front + back) / 2 - y)
+        self.facts["Body weight in front of the middle of the feet, cm"] = [off[0] * 100, off[self.half()] * 100, off[self.last()] * 100]
+
+    def last(self):
+        return self.when[self.take.count - 1]
+
+    def half(self):
+        return self.when[self.take.count // 2]
+
+    def tell(self):
+        """What a person or an AI compares with the form sheet."""
+        three = [0, self.half(), self.last()]
+        for (joint, side), _ in self.values[0].items():
+            row = [self.values[n][joint, side] for n in three]
+            name = {"elbow": "Elbow bend", "knee": "Knee bend", "arm": "Upper arm away from the trunk", "hip": "Hip bend",
+                    "lean": "Trunk leans forward"}[joint]
+            self.facts[f"{name}{', ' + side.lower() if side else ''}, degrees"] = row
+        for o in self.take.watch[:1]:
+            spots = []
+            for i in (0, self.take.count // 2, self.take.count - 1):
+                self.take.show(i)
+                spots.append(o.matrix_world.translation.copy())
+            self.facts["Weight above the floor, cm"] = [p.z * 100 for p in spots]
+            self.facts["Weight in front of the ankles, cm"] = [
+                ((self.bones[0]["LeftFoot"].y + self.bones[0]["RightFoot"].y) / 2 - p.y) * 100 for p in spots]
+        if not self.take.source:
+            t, fps = self.take.time, self.take.settings["fps"]
+            self.facts["Seconds: start to end, stop, back, stop"] = [t[k] / fps for k in ("move", "hold_end", "back", "hold_start")]
+
+
+    # ---------- the page ----------
+
+    def cells(self):
+        """{row: text} for this character, and what is over its limit."""
+        out, bad = {}, []
+        for key, what, unit, limit, worse in LIMITS:
+            if key not in self.found:
+                out[row(what, unit, limit, worse)] = "-"
+                continue
+            value, n, where = self.found[key]
+            text = f"{value:.1f}"
+            if value > limit if worse else value < limit:
+                when = f" at {self.video.index(n) / self.take.settings['fps']:.1f} s" if n is not None else ""
+                text = f"**{text}**{', ' + where if where else ''}{when}"
+                bad.append(f"{what}: {value:.1f} {unit}{', ' + where if where else ''}{when}")
+            out[row(what, unit, limit, worse)] = text
+        return out, bad
+
+    def story(self):
+        """{row: "start, middle, end"}. Left and right share a row when they do the same."""
+        out = {}
+        for name, values in self.facts.items():
+            text, other = ", ".join(f"{v:.0f}" if "Seconds" not in name else f"{v:.2g}" for v in values), name.replace(", left,", ", right,")
+            if other != name and all(abs(a - b) < .5 for a, b in zip(values, self.facts[other])):
+                out[name.replace(", left,", ",")] = text
+            elif name.replace(", right,", ",") not in out:
+                out[name] = text
+        return out
+
+
+def row(what, unit, limit, worse):
+    return f"{what} | {'' if worse else 'at least '}{limit} {unit}"
+
+
+def write_page(exercise, sheets, place, names, bodies):
+    """numbers.md for this exercise. sheets: {character: Sheet}. A character that was not measured now keeps its column."""
+    old = {}
+    if place.is_file():
+        for line in place.read_text(encoding="utf-8").splitlines():
+            cell = [c.strip() for c in line.strip().strip("|").split(" | ")]
+            if line.startswith("| ") and len(cell) in (len(bodies) + 1, len(bodies) + 2):
+                old[" | ".join(cell[:-len(bodies)])] = dict(zip(bodies, cell[-len(bodies):]))
+    first, second = {row(*x[1:]): {} for x in LIMITS}, {}
+    for body in bodies:
+        if body in sheets:
+            limits, story = sheets[body].cells()[0], sheets[body].story()
+        else:
+            limits, story = ({k: v.get(body, "?") for k, v in old.items() if (k in first) == want} for want in (True, False))
+        for table, values in ((first, limits), (second, story)):
+            for name, text in values.items():
+                table.setdefault(name, {})[body] = text
+    second = {k: v for k, v in second.items() if k and set(v.values()) != {"?"}}
+    wrong = sum("**" in t for v in first.values() for t in v.values())
+    lost = [names[b] for b in bodies if all(v.get(b, "?") == "?" for v in first.values())]
+    verdict = f"fail: {wrong} over the limit" if wrong else f"fail: not measured yet: {', '.join(lost)}" if lost else "pass"
+    table = lambda rows, head, width: head + "|" + "---|" * width + "\n" + "".join(
+        f"| {k} | {' | '.join(v.get(b, '?') for b in bodies)} |\n" for k, v in rows.items())
+    head = " | ".join(names[b] for b in bodies)
+    place.write_text(
+        f"{verdict}\n\n# {exercise}: numbers\n\nA script measured every picture of the video. Numbers do not see everything, so look at the pictures too. "
+        f"[What each number means](../../../../_shared/methods/numbers.md).\n\n## What must not happen\n\n"
+        + table(first, f"| | Limit | {head} |\n", len(bodies) + 2)
+        + "\n## What the movement does\n\nAt the start, in the middle and at the end. Compare it with the form sheet.\n\n"
+        + table(second, f"| | {head} |\n", len(bodies) + 1), encoding="utf-8", newline="\n")
+    return verdict
+
+
+def plain(name):
+    """LeftForeArm -> left forearm"""
+    words = {"UpLeg": "thigh", "Leg": "lower leg", "ForeArm": "forearm", "Arm": "upper arm", "ToeBase": "toes", "Hips": "hips",
+             "Spine": "belly", "Spine1": "belly", "Spine2": "chest"}
+    side, part = re.match(r"(Left|Right|)(.*)", main_part(name or "")).groups()
+    return f"{side.lower()} {words.get(part, part.lower())}".strip()

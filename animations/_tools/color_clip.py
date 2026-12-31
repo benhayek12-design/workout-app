@@ -34,9 +34,9 @@ def repeats(frames):
     return [a == b for a, b in zip(codes, codes[1:])]
 
 
-def color(exercise, body, settings, out=None):
-    """The MP4, and the still picture that shows while it loads."""
-    clear = CLEAR / exercise / f"{body}.mkv"
+def color(exercise, body, settings, out=None, clear=None):
+    """The MP4, and the still picture that shows while it loads. out and clear: other places, for a test."""
+    clear = clear or CLEAR / exercise / f"{body}.mkv"
     out = Path(out or OUTPUT / exercise)
     out.mkdir(parents=True, exist_ok=True)
     size, back = settings["size"], settings["background"].replace("#", "0x")

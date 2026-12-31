@@ -2,7 +2,7 @@
 """Stage 5. Check every form sheet, and show how far its animation is.
 
 Run from the workspace folder:  python tools/check_forms.py
-Writes stages/05-animations/output/check.md.
+It writes stages/05-animations/output/check.md and refreshes the tracker. With --look it only prints and changes no file.
 """
 import re
 import sys
@@ -90,17 +90,19 @@ def main():
             if bad:
                 fails.append(f"## {e['id']}. {e['name']}\n\n" + "\n".join(f"- {x}" for x in bad) + "\n")
         rows.append(f"| {e['id']} | {e['name']} | {state} | {animation(e['slug'])} |")
-    MOTION.mkdir(parents=True, exist_ok=True)
     first = "pass" if not fails else f"fail: {len(fails)} to fix"
     summary = f"Form sheets ready: {ready} of {len(rows)}. Validation covers existing sheets only."
-    (MOTION / "check.md").write_text(
-        f"{first}\n\n# Form check\n\n{summary}\n\n" + ("\n".join(fails) or "No problems found.\n")
-        + "\n## All exercises\n\n| No. | Exercise | Form sheet | Animation |\n|---|---|---|---|\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    if "--look" not in sys.argv:
+        MOTION.mkdir(parents=True, exist_ok=True)
+        (MOTION / "check.md").write_text(
+            f"{first}\n\n# Form check\n\n{summary}\n\n" + ("\n".join(fails) or "No problems found.\n")
+            + "\n## All exercises\n\n| No. | Exercise | Form sheet | Animation |\n|---|---|---|---|\n" + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"{summary}\nCheck: {first}.")
     for f in fails:
         print("\n" + f.strip())
-    import make_tracker
-    make_tracker.main()
+    if "--look" not in sys.argv:
+        import make_tracker
+        make_tracker.main()
     sys.exit(1 if fails else 0)
 
 

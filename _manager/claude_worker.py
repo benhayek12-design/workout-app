@@ -1,4 +1,5 @@
-"""Read-only Claude checks on Windows. The manager supplies the task after commit."""
+"""Claude on Windows, with tools that only read. As a writer it returns the text of its files, and this program writes
+them into the private copy. The manager supplies the task after commit."""
 import base64
 import json
 import os
@@ -23,10 +24,11 @@ USAGE_ENV = {"DISABLE_AUTOUPDATER": "1"}
 MAX_READING_AGE = 600
 OPTIONS = ["--restricted", "--safe-mode", "--setting-sources", "", "--strict-mcp-config"]
 TOOLS = ("Read", "Glob", "Grep")
-MAX_BUDGET_USD = 5  # On a plan this caps the estimated size of a check. There is no charge.
+MAX_BUDGET_USD = 5  # On a plan this caps the estimated size of a job. There is no charge.
+MOST_TEXT = 400_000  # letters in one file. A form sheet has about 2,500
 PROBLEMS = {"sandbox": "Claude could not confirm the required read-only settings",
             "timeout": common.PROBLEMS["timeout"],
-            "failed": "Claude failed or did not complete the check",
+            "failed": "Claude failed or did not complete the job",
             "invalid": "Claude did not return a valid result",
             "program": "The verified Claude program changed or could not start",
             "picture": common.PROBLEMS["picture"]}
@@ -132,8 +134,8 @@ def plan(limit):
 
 
 def command(prefix, folder, role, config):
-    if role != "check":
-        raise ValueError("Claude only checks. Codex writes")
+    if role not in ("check", "write"):
+        raise ValueError("Claude checks or writes. Nothing else")
     model, effort = config["model"], config["effort"]
     if (not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", model)
             or effort not in ("low", "medium", "high", "max")):
@@ -214,8 +216,26 @@ def events(stream, model, project):
     return result, files
 
 
+def save_files(project, files, allowed):
+    """Write what Claude returned. Only text, and only to the places that the job may change."""
+    if not isinstance(files, list) or len({f["path"].lower() for f in files}) != len(files):
+        raise ValueError
+    for file in files:
+        name, text = file["path"], file["text"]
+        if (not isinstance(text, str) or len(text) > MOST_TEXT or "\0" in text
+                or not any(name == rule or rule.endswith("/") and name.startswith(rule) for rule in allowed)
+                or not re.fullmatch(r"(?:[A-Za-z0-9_][A-Za-z0-9_-]*/)*[A-Za-z0-9_][A-Za-z0-9_-]*\.(?:md|txt|csv|json|ts|tsx|css)", name)):
+            raise ValueError
+    for file in files:
+        path = project / file["path"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if path.parent.resolve() != path.parent or path.is_symlink() or path.is_junction():
+            raise ValueError
+        path.write_text(file["text"], encoding="utf-8", newline="\n")
+
+
 def run():
-    args, version, model, pictures = common.request()
+    args, version, model, pictures, allowed = common.request()
     folder = Path.cwd()
     content = []
     try:
@@ -245,11 +265,14 @@ def run():
         result = event["structured_output"]
         if not isinstance(result, dict) or result.get("usage") != {} or not isinstance(result.get("model"), str):
             raise ValueError
-        for key, evidence in (("files_read", files), ("pictures_seen", pictures)):
-            claimed = result[key]
-            if not isinstance(claimed, list) or not all(isinstance(name, str) for name in claimed):
-                raise ValueError
-            result[key] = sorted(set(claimed).intersection(evidence))
+        if allowed:  # a writer
+            save_files(project, result.pop("files"), allowed)
+        else:
+            for key, evidence in (("files_read", files), ("pictures_seen", pictures)):
+                claimed = result[key]
+                if not isinstance(claimed, list) or not all(isinstance(name, str) for name in claimed):
+                    raise ValueError
+                result[key] = sorted(set(claimed).intersection(evidence))
         result.update(model=model, usage=usage)
         Path("usage.json").write_text(json.dumps(usage), encoding="utf-8")
         Path("result.tmp").write_text(json.dumps(result, allow_nan=False), encoding="utf-8")

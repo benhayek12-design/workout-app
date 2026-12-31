@@ -1,0 +1,61 @@
+# The two AIs and the film room: who does what, and their limits
+
+One job: what the manager has to know before it gives a job to Claude or Codex, or switches one on.
+
+**Both are switched off as workers in the background.** Ben decides when real work starts. A chat that he opens can always [take a job](job-card.md#take-and-hand-in).
+
+## Who does what
+
+Ben chose on December 31, 2026 that both make things, because he has Claude Max now. The other company always checks. After ten jobs of each kind, look at the rounds and at the faults that Ben finds later, and correct this table.
+
+| Job | Who makes it | Why |
+|---|---|---|
+| Form sheets and briefs | Claude | The worst mistake is an invented fact, and Claude invents fewer |
+| Movement texts | First try: Dumbbell shrug by Claude, Barbell shrug by Codex | Codex is stronger in 3D. With goals, the job is more like writing a brief |
+| Repairs of skin and joints | Codex | People liked its 3D work more in blind votes. It also built the repairs of the elbows and hips |
+| The first knee | Both, in separate copies | Then Ben chooses without seeing the names |
+| Film scripts, the manager and the pages | Claude | About equal in tests, and Ben likes Claude |
+| The manager chat | Claude | A manager must stay inside the rules |
+| App stages | Codex, unless Ben says something else | It has App 03 in the list already |
+| Every check | The company that did not make it | [The rules](../AGENTS.md#checks-and-approvals) |
+
+The sources are in [the plan](../animations/quality-plan/plan-for-ben.md#18-who-does-what-claude-or-codex). [settings.json](settings.json) holds who writes and who checks each step.
+
+## The film room
+
+Blender makes the pictures and the videos. It is no AI, so it costs nothing of a plan, and a second visit is no new start.
+
+1. An AI writes only the movement text. A script checks it before Blender starts.
+2. [The film room](film_room.py) measures all four characters. When a number is over its limit, the job goes back to the writer with that number, and nobody waits for pictures.
+3. Then it makes the pictures and the moving previews in the private folder. The manager copies the text and the pictures into the project together.
+4. The checker gets the pictures, and sheets that show the movement step by step. It answers each question of the form check for each character. Without all the answers a check does not count.
+5. For a video no AI writes anything. The film room films the pose that Ben approved, and a script measures the finished file.
+
+A worker never gets the 3D bodies. The film room does not start while a film script has a change that is not saved in Git.
+
+## Switch one on
+
+Only after Ben's yes: set `"connected": true` for that AI in [settings.json](settings.json). Do it in one copy of the project only, because each copy counts its limits for itself. Switch it off again when the jobs are done, if he did not say something else.
+
+| Limit | How it works |
+|---|---|
+| Plan | Before each job the manager checks that AI's plan. Codex waits at 70% and Claude at 85%. A missing percentage, or one from Claude that is older than 10 minutes, stops new jobs for that AI. The other AI can keep working |
+| Day | Each AI gets 20 starts a day, including retries and failed jobs |
+| One job | A running job can go over the plan limit. Claude stops at an estimated $5 of work. On the subscription this is only a size limit. Codex has no such limit |
+| Time | 45 minutes for writing, 15 for checking, 40 for the film room. Then the worker and every program that it started are stopped. `cancel ID` does the same at once |
+| Files | A worker gets a copy with only the files of its job. If a checker changes a file, the job stops. No change comes back |
+| Program | Windows must verify OpenAI's signature on Codex or Anthropic's on Claude Code. Nothing is downloaded |
+| Private things | A worker starts without the settings and keys of this chat, and never gets the 3D bodies. How much of the plan is used stays on this computer, and only `status` shows it. The token count of each job is in its public report |
+
+- A plan limit does not count as a mistake. The job waits for the reset. `run` then ends. `run --keep-going` stays, looks again, and goes on by itself, also after Ben's answer. It ends when only a person can help. If Claude gives no clear reset time, the manager can check again after 30 minutes.
+- Codex must pass its Windows sandbox check. Claude must use Ben's claude.ai subscription. If Claude reports extra usage outside the plan, the check stops.
+- Claude Code has no Windows sandbox. It starts with tools to read and search the job copy. It has no tool to write, run commands or browse the web. When it writes, it returns the text of each file, and the manager's own program saves only text files that the job allows. In a check only files count that Claude opened with Read, and pictures sent as PNG.
+
+## After an update
+
+- **ffmpeg:** pictures in WebP need exactly the ffmpeg 9.1 on this computer. Check the new one and put its hash in [codex_worker.py](codex_worker.py).
+- **Claude Code** came from winget (`Anthropic.ClaudeCode`) and does not update itself. After an update, do one small real check before the next batch, because the names of its settings can change.
+- **A new model:** change its name in [settings.json](settings.json), and do one small real check first.
+- Run `python -B _manager/test_claude.py` and `python -B _manager/test_codex.py`. Neither calls a model. The last Codex test starts the real sandbox, so it needs Ben's normal Windows session.
+
+How the first real jobs went is in [the history](../HISTORY.md#the-manager-and-the-checks).

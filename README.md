@@ -4,13 +4,13 @@
 
 On **Body**, tap the [person icon at the bottom left](stages/01_body-tab/references/character-picker.png) and choose **David**, **Hercules**, **Luna** or **Athena**. A checkmark shows the current character. Drag to rotate the statue or tap one of 28 muscle groups to see its name and red highlight. The app uses a full-body view without zoom.
 
-All four characters share the same marble finish, lighting and muscle names. Only the selected model loads. The phone remembers your choice. **Stage 01, the Body tab, passed its iPhone test on December 28, 2026.** Exercise cards, workout logging and plans are still to come.
+All four characters share the same marble finish, lighting and muscle names. Only the selected model loads. The phone remembers your choice. **The Body tab passed its iPhone test on December 28, 2026, and the exercise screens on December 31, 2026.** Workout logging and plans are still to come.
 
 - [Characters and muscle groups used across all six stages](_shared/characters.md)
 - [Review notes and comparisons](stages/01_body-tab/output/check.md)
 - [Getting started](START-HERE.md) and [iPhone Home Screen instructions](app/README.md#add-it-to-the-iphone-home-screen)
 - [Instructions for AI tools](AGENTS.md)
-- [Original blueprint](blueprint.pdf) from December 23, 2026. [Changes since the blueprint](START-HERE.md#changed-since-the-blueprint) are tracked separately.
+- [Original blueprint](blueprint.pdf) from December 23, 2026. [Changes since the blueprint](HISTORY.md#changed-since-the-blueprint) are tracked separately.
 
 ## Project guide
 

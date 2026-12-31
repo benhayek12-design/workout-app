@@ -13,7 +13,8 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "_tools"))
 import records  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-STEPS = ["not started", "brief waiting for the AI check", "brief approved", "poses waiting for Ben", "poses approved"]
+STEPS = ["not started", "brief waiting for the AI check", "brief approved", "waits for the film room", "poses waiting for Ben",
+         "Ben said no to a pose, so it needs a correction", "poses approved"]
 
 
 def read(p):
@@ -24,7 +25,11 @@ def step(ex, bodies):
     s = ROOT / "stages"
     work = s / "03_animate/output" / ex
     if (work / "motion.json").exists():
-        return 4 if set(bodies) <= records.approved("pose", ex) else 3
+        if set(bodies) <= records.approved("pose", ex):
+            return 6
+        if set(bodies) & records.declined("pose", ex).keys():
+            return 5
+        return 4 if all(records.pose_version(ex, body) for body in bodies) else 3
     brief = s / "02_brief/output" / f"{ex}.md"
     if brief.exists():
         return 1 if records.brief_problem(ex) else 2

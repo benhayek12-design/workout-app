@@ -170,7 +170,7 @@ body{overflow-anchor:none}
 .countBox{padding:9px;background:var(--tint);border-radius:9px}
 .countBox b{display:block;font-size:20px}
 .jobState{display:inline-flex;align-items:baseline;gap:5px;border-radius:8px;padding:3px 7px;font-size:13px;font-weight:600;background:#eef0f3;color:#424a56}
-.jobState.working{background:#e8f1ff;color:#194b8f}
+.jobState.working,.jobState.to_film,.jobState.filming{background:#e8f1ff;color:#194b8f}
 .jobState.to_check,.jobState.checking{background:#fff5ce;color:#725000}
 .jobState.to_fix{background:#fff0e3;color:#8c410b}
 .jobState.ben{background:#f3eafa;color:#623493}
@@ -394,7 +394,7 @@ body{overflow-anchor:none}
     <div id="jobStatus" aria-live="polite"></div>
     <form id="jobForm" hidden>
       <label for="jobAnswer">Your answer</label><textarea id="jobAnswer" required></textarea>
-      <div class="row jobActions"><button type="submit" class="btn requires-live" id="jobSend">Answer</button><button type="button" class="btn" id="jobCopy" hidden>Copy for chat</button></div>
+      <div class="row jobActions"><button type="button" class="btn dark requires-live" id="jobYes" hidden>It is good</button><button type="submit" class="btn requires-live" id="jobSend">Answer</button><button type="button" class="btn" id="jobCopy" hidden>Copy for chat</button></div>
     </form>
     <p id="jobDraftNote" role="status" hidden>The question changed. Your draft is still here. Clear the field before answering a new question.</p>
     <p id="jobMessage" role="status"></p>
@@ -829,23 +829,25 @@ function mountExercisePage(ctx){
     reviewing={e,kind,entries};open=null;
     box.classList.add('wide');
     const video=kind==='film', title=video?'Video':'Pose';
+    // A pose has a small moving preview from the film room, and one large still picture below it.
+    const clip=s=>video?s?.src:s?.moving, still=s=>video?s.still:s.src, plays=entries.some(clip);
     const hint=ctx.live?'Choose, then tap “Save my answers”.':'Choose, tap “Copy my answers”, then paste into chat.';
     fillDialog(detailHeader(e.name+' · '+title+' review')+'<div class="review">'+
       '<p id="reviewChanged" class="wrong" role="status" hidden>This review changed. Reopen it to see the latest version.</p>'+
       (entries.some(s=>s&&!s.draft&&s.print)?'<p>'+hint+'</p>':'')+
       '<div class="acts">'+(entries.every(s=>s&&!s.draft&&s.print&&(s.ok||s.ready))&&entries.some(s=>!s.ok)?'<button type="button" class="btn dark" data-all="approve">Approve all four</button>':'')+
-      (video&&entries.every(Boolean)?'<button type="button" class="btn" data-all="play">Play all four together</button>':'')+
-      (video?'<p class="muted" id="videoMessage" role="status"></p>':'')+'</div>'+
+      (entries.every(clip)?'<button type="button" class="btn" data-all="play">Play all four together</button>':'')+
+      (plays?'<p class="muted" id="videoMessage" role="status"></p>':'')+'</div>'+
       '<div class="reviewGrid">'+entries.map((s,i)=>{
         const b=bodies[i], a=s&&!s.draft?get(e,itemKey(kind,b)):null, label=esc(s?.who||names[b]);
         if(!s)return '<section class="panel box"><h3>'+label+'</h3><p class="muted">Nothing to review yet.</p></section>';
         const old=esc(ctx.github+'/commits/'+ctx.branch+'/'+path(s.src));
         return '<section class="panel box"><h3>'+label+'</h3>'+
-          (video?'<video id="video-'+b+'" data-src="'+media(s.src,s.print)+'"'+(s.still?' poster="'+media(s.still,s.print)+'"':'')+' playsinline muted preload="none" aria-label="'+label+' video"></video><span class="mediaError" role="status" hidden></span>'+
+          (clip(s)?'<video id="video-'+b+'" data-src="'+media(clip(s),s.print)+'"'+(still(s)?' poster="'+media(still(s),s.print)+'"':'')+(video?'':' loop')+' playsinline muted preload="none" aria-label="'+label+(video?' video':' moving preview')+'"></video><span class="mediaError" role="status" hidden></span>'+
             '<div class="acts"><button type="button" class="btn" data-video="play" data-body="'+b+'">Play</button><button type="button" class="btn" data-video="pause" data-body="'+b+'">Pause</button>'+
             '<button type="button" class="btn" data-video="again" data-body="'+b+'">Start again</button>'+
-            '<label>Speed <select data-speed="'+b+'"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label><label><input type="checkbox" data-loop="'+b+'"> Loop</label></div>':
-            '<button type="button" class="zoom" data-zoom="'+b+'" aria-label="Enlarge pose for '+label+'"><img src="'+media(s.src,s.print)+'" alt="'+label+' pose preview"></button>')+
+            '<label>Speed <select data-speed="'+b+'"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></label><label><input type="checkbox" data-loop="'+b+'"'+(video?'':' checked')+'> Loop</label></div>':'')+
+          (video?'':'<button type="button" class="zoom" data-zoom="'+b+'" aria-label="Enlarge pose for '+label+'"><img src="'+media(s.src,s.print)+'" alt="'+label+' pose preview"></button>')+
           '<p class="muted">Version <code>'+esc(s.print||'unknown')+'</code> · <a href="'+old+'"'+ext+'>Older versions</a></p>'+
           (s.draft?'<p class="muted"><b>Early example</b></p>':'<div id="decision-'+b+'"></div>')+
           (!s.draft&&!s.ok&&!s.ready?'<p class="found fix">'+tag(e.steps[kind].s,s.why)+'</p>':'')+
@@ -863,6 +865,7 @@ function mountExercisePage(ctx){
       poster.onerror=()=>{if(!v.currentSrc&&!v.error)videoError(v,'The preview could not load. Tap Play to try the video.')};
       poster.src=v.poster;
     }
+    if(!video&&plays&&!matchMedia('(prefers-reduced-motion: reduce)').matches)void play(Array.from(box.querySelectorAll('video')));
   }
   function reviewChoices(){
     if(!reviewing)return;
@@ -1641,17 +1644,17 @@ const tokenMeta=document.querySelector('meta[name="dashboard-token"]');
 const live=tokenMeta!==null;
 const pretend=live&&document.querySelector('meta[name="dashboard-pretend"]')?.content==='yes';
 const bodyNames={david:'David',muscle:'Hercules',female:'Luna',gym_girl:'Athena'};
-const stepNames={pages:'Find pages',notes:'Notes',card:'Card',approve:'Approve',form:'Form sheet',brief:'Brief',pose:'Pose',film:'Video',app:'In the app',install:'In the app'};
-const areas={cards:'Cards',animations:'Animations',app:'App'};
+const stepNames={pages:'Find pages',notes:'Notes',card:'Card',approve:'Approve',form:'Form sheet',brief:'Brief',pose:'Pose',film:'Video',app:'In the app',install:'In the app',move:'Body move',script:'Film script',manager:'Manager',page:'Page'};
+const areas={cards:'Cards',animations:'Animations',app:'App',manager:'Manager',project:'Pages'};
 const results={pass:'Passed',fix:'Needs a correction',ask:'Has a question',approved:'Approved','not approved':'Not approved',done:'Done',blocked:'Stuck',failed:'Failed',old:'Old check',same:'Needs another AI company'};
 const workStates={
- queued:['○','Waiting'],working:['▶','Working'],to_check:['?','AI check'],checking:['?','AI check'],
+ queued:['○','Waiting'],working:['▶','Working'],to_film:['▶','Film room'],filming:['▶','Film room'],to_check:['?','AI check'],checking:['?','AI check'],
  to_fix:['×','Needs a correction'],ben:['!','Waits for you'],done:['✓','Done'],stuck:['!','Stuck'],cancelled:['×','Cancelled']
 };
 const list=x=>Array.isArray(x)?x:[];
 const stepName=s=>Object.hasOwn(stepNames,s)?stepNames[s]:s||'unknown';
 const resultName=s=>Object.hasOwn(results,s)?results[s]:Object.hasOwn(workStates,s)?workStates[s][1]:s||'unknown';
-const aiName=s=>({claude:'Claude',codex:'Codex',gemini:'Gemini',local:'Local AI'})[s]||s||'unknown';
+const aiName=s=>({claude:'Claude',codex:'Codex',gemini:'Gemini',local:'Local AI',room:'Film room'})[s]||s||'unknown';
 function shortDate(s){
  if(!Number.isFinite(Date.parse(s)))return 'unknown';
  const dayOnly=/^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -1673,6 +1676,10 @@ function stages(data){
 function exerciseName(slug){
  return window.exercisePage.data.list.find(e=>e.slug===slug)?.name||slug||'unknown';
 }
+// A job for a chat has its own title. Every other job is one step of an exercise.
+const jobTitle=j=>j.title||exerciseName(j.subject);
+// Ben looks at finished work and says yes or no. Every other question needs words.
+const looks=j=>!!j?.look&&j.question===j.look;
 const stateCounts=(m,s)=>Number(m?.counts?.[s])||0;
 function stateBadge(s){
  const mapped=({write:'queued',check:'to_check',ask:'ben',fix:'to_fix'})[s]||s;
@@ -1709,11 +1716,12 @@ function rightNow(data){
  badge.title=count+(count===1?' item needs you':' items need you');
  $('nowApprovals').textContent=count;
  $('needLabel').textContent=count===1?'Needs you':'Need you';
- $('nowWorking').textContent=m?stateCounts(m,'working')+stateCounts(m,'checking'):'unknown';
+ $('nowWorking').textContent=m?stateCounts(m,'working')+stateCounts(m,'filming')+stateCounts(m,'checking'):'unknown';
  $('nowCorrections').textContent=m?stateCounts(m,'stuck')+stateCounts(m,'to_fix'):'unknown';
 }
 function jobWho(j){
  if(j.state==='ben')return 'You';
+ if(['to_film','filming'].includes(j.state)||j.step==='film'&&['queued','working'].includes(j.state))return 'Film room';
  if(['queued','to_fix','to_check'].includes(j.state)){
   const next=j.state==='to_check'?j.reviewer:j.writer;
   return next?aiName(next)+' is next':'unknown';
@@ -1729,11 +1737,12 @@ function renderManager(data){
  $('managerPause').textContent=m?.paused?'Go on':'Pause everything';
  but($('managerPause'),!live,!canWrite()||!m);
  const groups=[['queued',stateCounts(m,'queued')],['working',stateCounts(m,'working')],
+  ['filming',stateCounts(m,'filming')+stateCounts(m,'to_film')],
   ['checking',stateCounts(m,'checking')+stateCounts(m,'to_check')],
   ...['to_fix','ben','done','stuck','cancelled'].map(s=>[s,stateCounts(m,s)])];
  markup('managerCounts',m?groups.map(([s,n])=>'<div class="countBox">'+stateBadge(s)+'<b>'+n+'</b></div>').join(''):'');
  if(!document.activeElement?.closest('#managerJobs')){
-  markup('managerJobs',rows.length?rows.map(j=>'<button type="button" class="jobRow" data-job="'+esc(j.id)+'"><strong>'+esc(exerciseName(j.subject))+
+  markup('managerJobs',rows.length?rows.map(j=>'<button type="button" class="jobRow" data-job="'+esc(j.id)+'"><strong>'+esc(jobTitle(j))+
     '</strong><span>'+esc(stepName(j.step))+'</span><span>'+esc(jobWho(j))+'</span><span>'+stateBadge(j.state)+(j.paused?' · Paused':'')+'</span><span class="minor">'+
     esc(shortDate(j.started||j.updated))+'</span></button>').join(''):'<p class="pad">No jobs yet.</p>');
  }
@@ -1744,7 +1753,7 @@ function renderManager(data){
 const jobById=id=>list(window.exercisePage.data.manager?.jobs).find(j=>String(j.id)===String(id));
 function dependency(ref){
  const job=typeof ref==='string'?jobById(ref):ref;
- return job?exerciseName(job.subject)+' · '+stepName(job.step)+' · '+resultName(job.state):'Job details unavailable';
+ return job?jobTitle(job)+' · '+stepName(job.step)+' · '+resultName(job.state):'Job details unavailable';
 }
 let openedJob=null, jobReturn=null;
 const jobDrafts=new Map();
@@ -1771,6 +1780,9 @@ function syncJobButtons(){
  button('jobStop',!live||!job||['done','cancelled'].includes(job.state),disabled);
  button('jobRetry',!live||job?.state!=='stuck',disabled);
  button('jobSend',!live,disabled||!question||changed);
+ button('jobYes',!live||!looks(job)||!question,disabled||changed);
+ const send=looks(job)?'Not good yet':'Answer';
+ if($('jobSend').textContent!==send)$('jobSend').textContent=send;
  button('jobCopy',live,!question||changed);
 }
 function updateJob(){
@@ -1782,15 +1794,16 @@ function updateJob(){
   return;
  }
  openedJob=job;
- const title=exerciseName(job.subject)+' · '+stepName(job.step);
+ const title=jobTitle(job)+' · '+stepName(job.step);
  if($('jobTitle').textContent!==title)$('jobTitle').textContent=title;
  const review=job.state==='ben'&&!job.question&&['pose','film'].includes(job.step);
- const next=job.state==='ben'&&job.question?(live?'Answer the question':'Copy your answer and paste it into chat'):
+ const next=looks(job)?(live?'Look at the files to make below, then choose a button. For a no, write what is wrong':'Copy your answer and paste it into chat'):
+  job.state==='ben'&&job.question?(live?'Answer the question':'Copy your answer and paste it into chat'):
   job.state==='stuck'?'Try again when the problem is fixed':job.state==='done'||job.state==='cancelled'?'':job.paused?'Resume when you are ready':
-  ['checking','to_check'].includes(job.state)?'Wait for the AI check':job.state==='to_fix'?'Wait for a correction':job.state==='working'?'Wait for the work to finish':'Wait for the manager';
+  ['checking','to_check'].includes(job.state)?'Wait for the AI check':job.state==='to_fix'?'Wait for a correction':job.state==='working'?'Wait for the work to finish':['filming','to_film'].includes(job.state)?'Wait for the pictures':'Wait for the manager';
  const log=list(job.log).slice().sort((a,b)=>String(a.time).localeCompare(String(b.time)));
  const why=review?'Look at the '+(job.step==='pose'?'pose':'video')+' in Approvals':
-  job.why===job.question||/^Job \S+ is \w+$/.test(job.why)?'':job.why;
+  job.why===job.question||/^Job \S+ (is|needs|waits) [\w ]+$/.test(job.why)?'':job.why;
  markup('jobStatus',stateBadge(job.state)+(job.paused?' · Paused':'')+fields([
   ['Why it waits',why],['Needs',list(job.needs).map(dependency)],['After',list(job.after).map(dependency)],['Question',job.question]
  ]));
@@ -1860,21 +1873,22 @@ $('managerJobs').addEventListener('focusout',()=>queueMicrotask(()=>renderManage
 $('managerPause').onclick=()=>void action({do:window.exercisePage.data.manager?.paused?'resume':'pause'},'managerMessage');
 $('jobStop').onclick=()=>{if(openedJob&&confirm('Stop this job now?'))void action({do:'cancel',id:openedJob.id},'jobMessage')};
 $('jobRetry').onclick=()=>{if(openedJob)void action({do:'retry',id:openedJob.id},'jobMessage')};
-$('jobForm').onsubmit=async e=>{
- e.preventDefault();
- const job=openedJob, draft=jobDrafts.get(job.id), text=draft?.text.trim();
- if(!text){$('jobMessage').textContent='Write your answer first.';return}
- if(!live||$('jobSend').getAttribute('aria-disabled')==='true')return;
- const result=await action({do:'answer',id:job.id,text},'jobMessage',job.question);
+async function answerJob(good){
+ const job=openedJob, draft=jobDrafts.get(job.id), text=draft?.text.trim()||'';
+ if(!text&&!good){$('jobMessage').textContent=looks(job)?'Write what is wrong first.':'Write your answer first.';return}
+ if(!live||$(good?'jobYes':'jobSend').getAttribute('aria-disabled')==='true')return;
+ const result=await action({do:'answer',id:job.id,text,...(looks(job)?{yes:good}:{})},'jobMessage',job.question);
  if(result?.ok&&jobDrafts.get(job.id)===draft){
   jobDrafts.delete(job.id);
   if(openedJob?.id===job.id){$('jobAnswer').value='';syncJobButtons()}
  }
-};
+}
+$('jobForm').onsubmit=e=>{e.preventDefault();void answerJob(false)};
+$('jobYes').onclick=()=>void answerJob(true);
 $('jobCopy').onclick=async()=>{
  const job=openedJob,text=$('jobAnswer').value.trim();
  if(job&&text){
-  const ok=await copyText('Exercise '+exerciseName(job.subject)+' · '+stepName(job.step)+'. Question: '+job.question+'\nMy answer: '+text,$('jobDialog'));
+  const ok=await copyText((job.title?'Job '+job.id+' ('+job.title+')':'Exercise '+exerciseName(job.subject))+' · '+stepName(job.step)+'. Question: '+job.question+'\nMy answer: '+text,$('jobDialog'));
   if(openedJob?.id===job.id)$('jobMessage').textContent=ok?'Copied. Paste into chat.':'Could not copy.';
  }else $('jobMessage').textContent='Write your answer first.';
 };

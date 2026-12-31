@@ -25,17 +25,20 @@ from urllib.parse import parse_qs, unquote
 
 if __package__:
     from . import pretend, steps
-    from .core import CLOSED, Manager, Refused, check_path, now, safe
+    from .chats import Board
+    from .core import CLOSED, Refused, check_path, now, safe
     from .manager import remove_readonly
 else:
     import pretend
     import steps
-    from core import CLOSED, Manager, Refused, check_path, now, safe
+    from chats import Board
+    from core import CLOSED, Refused, check_path, now, safe
     from manager import remove_readonly
 
 ROOT = Path(__file__).resolve().parent.parent
 JOB_FIELDS = ("id subject step workspace stage state paused ai writer writer_model reviewer rounds failures "
-              "started updated needs after characters request goal done_when outputs delivered findings question answers usage").split()
+              "started updated needs after characters request goal done_when outputs delivered findings question answers usage "
+              "title look").split()
 LOG_FIELDS = "time role ai model result round summary checks findings question remaining next usage".split()
 TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml",
          ".mp4": "video/mp4", ".pdf": "application/pdf"}
@@ -51,7 +54,7 @@ CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 
        "base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
 SKIP_WATCH = {"progress.html", "exercise-cards/tracker.json", "exercise-cards/sources", "_shared/body"}
 RESTART = "The rules on this computer changed. Close the dashboard and start it again."
-MANAGER_FILES = "core dashboard manager pretend steps workers".split()
+MANAGER_FILES = "chats core dashboard film_room manager pretend steps workers".split()
 TRACKER_FILES = "check_briefs check_cards check_forms common make_tracker record_review".split()
 
 
@@ -78,7 +81,7 @@ def public_fields(row, fields):
 def manager_snapshot(root, manager=None):
     """The same public manager data for the saved report and the live dashboard."""
     try:
-        manager = manager or Manager(root)
+        manager = manager or Board(root)
         if manager.db.is_file():
             with manager.reader() as db:
                 if db is None:
@@ -279,16 +282,21 @@ class Project:
                         "retry": "The job can try again.", "answer": "Your answer was saved."}
             if action not in messages:
                 raise Refused("That action is not available.")
-            allowed = {"do", "id", "text"} if action == "answer" else {"do", "id"}
+            allowed = {"do", "id", "text", "yes"} if action == "answer" else {"do", "id"}
             job = request.get("id")
             if request.keys() - allowed or (("id" in request or action not in {"pause", "resume"}) and
-                                            (not isinstance(job, str) or not re.fullmatch(r"(?:CARDS|ANIM|APP)-[0-9]+", job))):
+                                            (not isinstance(job, str) or not re.fullmatch(r"[A-Z]+-[0-9]+", job))):
                 raise Refused("Choose a job first.")
             args = [job]
             if action == "answer":
-                args.append(answer_text(request.get("text"), self.root))
+                yes, text = request.get("yes"), request.get("text")
+                if "yes" in request and type(yes) is not bool:
+                    raise Refused("Choose yes or no first.")
+                if yes and isinstance(text, str) and not text.strip():
+                    text = "Pressed “It is good” in the dashboard."
+                args += [answer_text(text, self.root), yes]
             try:
-                manager = self.manager or Manager(self.root)
+                manager = self.manager or Board(self.root)
                 if action in {"pause", "resume"} and job is None and not manager.db.is_file():
                     return "There are no jobs yet."
                 getattr(manager, action)(*args)
@@ -318,7 +326,7 @@ class Project:
         folder = (records.POSES if kind == "pose" else records.FILMS) / slug
         paths = [folder / "approved.md", records.POSES.parents[1] / "approval-history.jsonl"]
         if kind == "pose":
-            paths += [folder / "motion.json", *(records.preview(slug, b) for b in bodies)]
+            paths += [folder / "motion.json", *(records.preview(slug, b) for b in bodies), *(records.moving(slug, b) for b in bodies)]
         else:
             paths += [folder / f"{b}.{ext}" for b in bodies for ext in ("mp4", "webp")]
         for path in paths:
@@ -419,9 +427,10 @@ class Server(ThreadingHTTPServer):
     def shutdown_request(self, request):
         # On Windows, closing with unread request bytes can reset the connection
         # before the browser receives the response, especially after a size refusal.
+        # Web servers call this a lingering close, and wait up to 5 seconds: nginx.org, lingering_timeout.
         try:
             request.shutdown(socket.SHUT_WR)
-            end = time.monotonic() + 1
+            end = time.monotonic() + 5
             remaining = 2 * LIMIT
             while remaining and (seconds := end - time.monotonic()) > 0:
                 request.settimeout(seconds)
@@ -668,7 +677,7 @@ def demo(port, open_browser):
     root = Path(tempfile.mkdtemp(prefix="workout-dashboard-"))
     try:
         pretend.build(root, dashboard=True)
-        manager = Manager(root, pretend=True)
+        manager = Board(root, pretend=True)
         first, *slugs = steps.batches(root)[:4]
         # The ready example needs a job too, so a no goes back to its writer.
         manager.add({**steps.make(manager.records, root, first, "pose"), **manager.settings["roles"]["pose"],

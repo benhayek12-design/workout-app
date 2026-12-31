@@ -11,6 +11,7 @@ The flow in one line: put bones in each character once, then for each exercise t
 | Stage | Job | Runs | Who checks |
 |---|---|---|---|
 | [01_character](stages/01_character/CONTEXT.md) | take off the stone base and add bones | once per character | script, then Ben |
+| 01_character, [body moves](stages/01_character/moves/CONTEXT.md) | make a move such as a deep hip bend look right on all four | once per move | another AI, then Ben |
 | [02_brief](stages/02_brief/CONTEXT.md) | write the start, the end, the angle and the equipment, from the book form | per exercise | script, then [another AI](stages/02_brief/ai-check.md) |
 | [03_animate](stages/03_animate/CONTEXT.md) | pose it, preview it and compare it with the book form | per exercise | script, then Ben |
 | [04_render](stages/04_render/CONTEXT.md) | make the final looping MP4s | per exercise, all characters | script, then Ben |
@@ -20,7 +21,7 @@ A mistake costs a minute to fix in a brief, and a whole render to fix in stage 0
 
 Factory (stable): `_shared/`. Product (new each run): each stage's `output/`, one folder or file per exercise ID. In stage 04 each folder holds one MP4 per character.
 
-**Order of work.** Follow [batches.json](_shared/batches.json), easiest first. Take up to five exercises at a time through stages 02 and 03, so Ben can check them together.
+**Order of work.** Form sheets and briefs follow [batches.json](_shared/batches.json), easiest first. Posing follows the groups in [moves.json](stages/01_character/moves/moves.json): an exercise is posed when all its body moves have passed. Take up to five exercises at a time through stages 02 and 03, so Ben can check them together.
 
 **Status** is what exists on disk. `python -I _tools/status.py` reads it. Nobody keeps a list by hand.
 

@@ -40,6 +40,10 @@ class RecordTests(unittest.TestCase):
         self.patch("ROOT", root)
         self.patch("EARLIER", root / "earlier.json")
         self.patch("SETTINGS", root / "settings.json")
+        self.patch("MOVES", root / "moves.json")
+        self.patch("TOOLS", root / "tools")
+        self.patch("BY_STILLS", ("x",))
+        self.move("pass")
         self.write("settings.json", json.dumps({"body": "muscle", "bodies": ALL}))
         for place in ("notes", "cards", "forms"):
             self.write(f"{place}/x.md", f"---\nstatus: ready\n---\n{place}\n")
@@ -58,6 +62,12 @@ class RecordTests(unittest.TestCase):
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text.encode())
+
+    def move(self, state, david=None, needs=("bend",), skill="missing", also=()):
+        """x needs one move that every body can do like this, and maybe a skill of the film script."""
+        self.write("moves.json", json.dumps({
+            "moves": {"bend": {"name": "Deep bend", **dict.fromkeys(ALL, state), "david": david or state}},
+            "film_script": {"special grip": skill}, "exercises": {"x": {"group": 1, "moves": list(needs), "also": list(also)}}}))
 
     def check(self, step, writer=CLAUDE, reviewer=CODEX, fix=(), ask=()):
         record_review.save("x", step, {"writer": writer, "reviewer": reviewer, "checked": "all", "fix": list(fix), "ask": list(ask)})
@@ -82,6 +92,26 @@ class RecordTests(unittest.TestCase):
             self.write(f"stages/a/films/x/{b}.mp4", "video " + b)
             self.write(f"stages/a/films/x/{b}.webp", "still " + b)
             self.write(f"stages/a/films/x/check-{b}.md", f"pass\n\nversion: {records.film_version('x', b)}\n")
+
+    def room(self, *who, over=""):
+        """The film room made the previews of x: WebP pictures, moving previews and the numbers."""
+        self.patch("BY_STILLS", ())
+        for name in (*records.SCRIPTS, "raised", "hips"):
+            self.write(f"tools/{name}.py", name)
+        self.write("animations/_shared/stance.json", "{}")
+        self.numbers(over)
+        for b in who or ALL:
+            self.write(f"animations/_shared/joints/{b}.json", "{}")
+            (records.POSES / "x" / f"{'preview' if b == 'muscle' else 'preview-' + b}.png").unlink(missing_ok=True)
+            records.preview("x", b, new=True).write_bytes(f"picture {b}".encode())
+            records.moving("x", b).write_bytes(f"moving {b}".encode())
+            records.save_made("x", b, filmed=True, measured=True)
+
+    def numbers(self, over=""):
+        values = ["**3.1**, left at 2.1 s" if b == over else "0.4" for b in ALL]
+        self.write("stages/a/poses/x/numbers.md", f"{'fail: 1 over the limit' if over else 'pass'}\n\n# x: numbers\n\n"
+                   f"| Number | Limit | {' | '.join(ALL)} |\n|---|---|---|---|---|---|\n"
+                   f"| The feet slide | 1 mm | {' | '.join(values)} |\n")
 
     # ---------- who may check ----------
 
@@ -161,6 +191,29 @@ class RecordTests(unittest.TestCase):
 
     # ---------- filming ----------
 
+    def test_a_body_move_with_a_known_fault_stops_the_exercise(self):
+        self.assertEqual(records.moves_problem("x"), "")
+        self.move("pass", david="fix")
+        self.assertEqual(records.moves_problem("x"), "the body move “Deep bend” is not ready for David")
+        self.assertIn(records.moves_problem("x"), records.pose_problems("x"))
+        self.move("untested")
+        self.assertEqual(records.moves_problem("x"), "the body move “Deep bend” is not ready")
+        self.move("untested", needs=())
+        self.assertEqual(records.moves_problem("x"), "")
+
+    def test_a_move_that_waits_for_ben_stops_only_a_new_pose(self):
+        self.move("ben")
+        self.assertEqual(records.moves_problem("x"), "", "Ben says yes to the move with this pose")
+        (self.root / "stages/a/poses/x/motion.json").unlink()
+        self.assertIn("not ready", records.moves_problem("x"))
+
+    def test_a_missing_skill_or_an_exercise_that_is_not_in_the_list_waits(self):
+        self.move("pass", also=["special grip"])
+        self.assertIn("cannot do “special grip” yet", records.moves_problem("x"))
+        self.move("pass", also=["special grip"], skill="ready")
+        self.assertEqual(records.moves_problem("x"), "")
+        self.assertIn("is not in moves.json", records.moves_problem("exercise-70"))
+
     def test_nothing_is_filmed_without_ben(self):
         self.ready_to_film()
         self.assertEqual(len(records.can_render("x", ALL)), 4)
@@ -211,6 +264,102 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(len(records.can_render("x", ALL)), 4)
 
     # ---------- the app ----------
+
+    # ---------- the film room ----------
+
+    def test_a_pose_from_the_film_room_can_pass_every_rule(self):
+        self.room()
+        self.ready_to_film()
+        for body in ALL:
+            self.assertEqual(records.approval_problems("pose", "x", body), [])
+        self.yes("pose", "david")
+        self.assertEqual(records.can_render("x", ["david"]), [])
+        self.assertEqual({Path(name).name for name in records.inputs("x", "pose")},
+                         {"motion.json", "x.md", "numbers.md", "preview.webp", *(f"preview-{b}.webp" for b in ALL[1:]),
+                          *(f"moving-{b}.mp4" for b in ALL)})
+
+    def test_every_part_of_the_film_room_is_needed(self):
+        self.room()
+        self.ready_to_film()
+        self.assertEqual(records.pose_problems("x"), [])
+        for name, words in (("numbers.md", "numbers.md is missing"), ("moving-female.mp4", "moving preview of Luna is missing"),
+                            ("made.json", "was not made by the film room"), ("preview-female.webp", "pose of Luna is missing")):
+            path = records.POSES / "x" / name
+            kept = path.read_bytes()
+            path.unlink()
+            self.assertIn(words, " ".join(records.approval_problems("pose", "x", "female")), name)
+            path.write_bytes(kept)
+            self.assertEqual(records.approval_problems("pose", "x", "female"), [])
+
+    def test_a_number_over_its_limit_stops_the_pose_and_says_whose_it_is(self):
+        self.room(over="female")
+        self.ready_to_film()
+        self.assertEqual(records.pose_problems("x"), ["numbers.md does not say pass"])
+        self.assertEqual(records.over_the_limit(records.POSES / "x/numbers.md"),
+                         ["Luna: The feet slide: 3.1, left at 2.1 s. Limit 1 mm"])
+
+    def test_a_changed_script_or_body_makes_the_numbers_and_the_preview_old(self):
+        self.room()
+        self.ready_to_film()
+        for name, whose in (("tools/film.py", "Hercules, David, Luna, Athena"), ("animations/_shared/stance.json", "Hercules, David, Luna, Athena"),
+                            ("animations/_shared/joints/david.json", "David"), ("rigs/female/rigged.glb", "Luna")):
+            kept = (self.root / name).read_bytes()
+            self.write(name, "changed")
+            self.assertEqual(records.numbers_problem("x"), f"the numbers are old: {whose}. Run room.py", name)
+            for body in ALL:
+                self.assertEqual("changed after the preview" in records.look_problem("x", body), records.NAMES[body] in whose, (name, body))
+            (self.root / name).write_bytes(kept)
+        self.assertEqual(records.pose_problems("x"), [])
+        for name in ("tools/raised.py", "tools/hips.py"):  # this movement uses neither of them
+            self.write(name, "changed")
+        self.assertEqual(records.numbers_problem("x"), "")
+
+    def test_the_special_scripts_count_only_for_the_movements_that_use_them(self):
+        self.room()
+        for text, script, whose in (('{"raised": true}', "raised", ALL),
+                                    ('{"poses": {"end": {"LeftUpLeg": [1, 0, 0]}}}', "hips", ["muscle", "david"]),
+                                    ('{"only": {"david": {"poses": {"end": {"LeftLeg": [1, 0, 0]}}}}}', "hips", ["david"])):
+            self.write("stages/a/poses/x/motion.json", text)
+            before = {b: records.recipe("x", b) for b in ALL}
+            self.write(f"tools/{script}.py", "changed for " + text)
+            self.assertEqual([b for b in ALL if records.recipe("x", b) != before[b]], whose, text)
+
+    def test_a_picture_that_somebody_replaced_by_hand_is_noticed(self):
+        self.room()
+        self.write("stages/a/poses/x/preview-david.webp", "painted by hand")
+        self.assertEqual(records.look_problem("x", "david"), "the preview of David was changed without the film room")
+        self.assertEqual(records.look_problem("x", "female"), "")
+
+    def test_the_moving_preview_belongs_to_the_check_and_to_bens_yes(self):
+        self.room()
+        self.ready_to_film()
+        self.yes("pose", *ALL)
+        self.write("stages/a/poses/x/moving-david.mp4", "another movement")
+        self.assertEqual(self.result("pose"), "old")
+        self.assertEqual(records.approved("pose", "x"), set(ALL) - {"david"})
+        self.assertIn("David", records.form_check_problem("x"))
+
+    def test_an_older_pose_needs_no_film_room_until_it_is_made_again(self):
+        self.ready_to_film()
+        self.assertEqual(records.approval_problems("pose", "x", "david"), [])
+        self.numbers()  # somebody measured the old pose. That does not make its check old
+        self.assertEqual(self.result("pose"), "pass")
+        records.moving("x", "david").write_bytes(b"new")
+        self.assertTrue(records.by_room("x"))
+        self.assertEqual(self.result("pose"), "old")
+        self.assertEqual(records.look_problem("x", "female"), "the preview of Luna was not made by the film room")
+
+    def test_four_programs_that_write_at_once_lose_nothing(self):
+        self.room()
+        (records.POSES / "x/made.json").unlink()
+        group = [threading.Thread(target=records.save_made, args=("x", b, True, True)) for b in ALL]
+        for one in group:
+            one.start()
+        for one in group:
+            one.join()
+        self.assertEqual({b: sorted(entry) for b, entry in records.made("x").items()}, dict.fromkeys(ALL, ["filmed", "measured", "picture"]))
+
+    # ---------- videos ----------
 
     def test_a_video_needs_the_script_the_other_ai_and_ben(self):
         self.film("david")

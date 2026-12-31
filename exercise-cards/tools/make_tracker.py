@@ -125,19 +125,27 @@ def readiness(kind, slug, body):
     return {"ready": not problems, "why": records.public_text(why, ROOT.parent, 4000)}
 
 
+def previews(folder):
+    """The still pictures in this folder, Hercules first. The film room makes WebP, and that one counts when both are there."""
+    found = {p.stem: p for kind in ("png", "webp") for p in folder.glob(f"preview*.{kind}")}
+    return sorted(found.values(), key=lambda p: (len(p.stem) > 7, p.stem))
+
+
 def shot(path):
     """One preview picture: which character it shows, whether Ben approved it, and a print that changes with the picture."""
     body = path.stem.removeprefix("preview-") if path.stem != "preview" else records.settings()["body"]
     slug = path.parent.name
     draft = not path.is_relative_to(records.POSES)
     current = not draft and body in BODIES and path == records.preview(slug, body)
+    moving = records.moving(slug, body)
     if current:
         ready = readiness("pose", slug, body)
     else:
         ready = {"ready": False, "why": "This is an early example" if draft else "This is an extra picture"}
     return {"src": path.relative_to(ROOT.parent).as_posix(), "draft": draft, "body": body,
             "who": NAMES.get(body, body.replace("_", " ")), "ok": current and body in records.approved("pose", slug),
-            "print": records.pose_version(slug, body) if current else "", **ready}
+            "print": records.pose_version(slug, body) if current else "", **ready,
+            **({"moving": moving.relative_to(ROOT.parent).as_posix()} if current and moving.is_file() else {})}
 
 
 def films_for(slug):
@@ -225,7 +233,7 @@ def collect():
                         info[key] = ai_name(r[source])
                 reviews[step] = records.public_text(info, ROOT.parent, 4000)
         body = split_card(card)[1]
-        shots = [p for folder in ("output", "examples") for p in sorted((ANIMATIONS / "stages/03_animate" / folder / slug).glob("preview*.png"), key=lambda p: (len(p.stem) > 7, p.stem))]
+        shots = [p for folder in ("output", "examples") for p in previews(ANIMATIONS / "stages/03_animate" / folder / slug)]
         if any(p.is_relative_to(records.POSES) for p in shots):
             shots = [p for p in shots if p.is_relative_to(records.POSES)]
         if any(p.startswith("this wording is copied from a book:") for p in problems):

@@ -111,7 +111,7 @@ def start(ai, model, folder, pretend, seconds=None):
         if root is None or root == HERE.parent:
             raise ValueError("Pretend workers need a throwaway project")
         with (folder / "log.txt").open("wb") as log:
-            child = subprocess.Popen([sys.executable, "-B", str(HERE / "pretend.py"), str(folder)],
+            child = subprocess.Popen([sys.executable, "-B", str(HERE / "pretend.py"), str(folder), *["film"] * (ai == "room")],
                                      cwd=folder, stdin=subprocess.DEVNULL, stdout=log,
                                      stderr=subprocess.STDOUT, **process_options())
     else:
@@ -123,6 +123,25 @@ def start(ai, model, folder, pretend, seconds=None):
     started = process_started(child.pid)
     CHILDREN[child.pid] = child
     return child.pid, started
+
+
+def start_room(folder, root, seconds, pretend):
+    """The film room is no AI. It is Blender with the scripts of the project, so it gets the normal surroundings of this program."""
+    folder = Path(folder).resolve()
+    if pretend:
+        return start("room", "pretend", folder, True)
+    if throwaway(folder):
+        raise ValueError("Pretend projects cannot start Blender")
+    child = subprocess.Popen([sys.executable, "-B", str(HERE / "film_room.py"), str(root), str(seconds)], cwd=folder,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             env=git_env(False), **process_options())
+    CHILDREN[child.pid] = child
+    return child.pid, process_started(child.pid)
+
+
+def pretend_picture():
+    name = "pretend"
+    return importlib.import_module("." + name if __package__ else name, __package__).PNG
 
 
 def release(pid, request):

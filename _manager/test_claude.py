@@ -65,14 +65,19 @@ assert args[:-1] == ["-p", "--model", "test-model", "--effort", "high", *options
     "--no-session-persistence", "--no-chrome", "--disable-slash-commands", "--settings",
     '{"permissions":{"blockReadsOutsideWorkingDirectories":true}}', "--max-budget-usd", "5",
     "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--json-schema"]
-assert "checked" in json.loads(args[-1])["required"]
+fields = json.loads(args[-1])["required"]
+check = "checked" in fields
+assert check != ("files" in fields)
 assert Path.cwd().name == "project"
 task = json.loads(input())
 assert not sys.stdin.read() and task["type"] == "user" and task["message"]["role"] == "user"
-image, text = task["message"]["content"]
+*images, text = task["message"]["content"]
 assert text["type"] == "text" and "Return only this JSON" in text["text"]
-assert image["type"] == "image" and image["source"]["media_type"] == "image/png"
-assert image["source"]["type"] == "base64" and base64.b64decode(image["source"]["data"]) == Path("sample.png").read_bytes()
+assert ("You have no tool to write" in text["text"]) != check
+assert len(images) == check
+for image in images:
+    assert image["type"] == "image" and image["source"]["media_type"] == "image/png"
+    assert image["source"]["type"] == "base64" and base64.b64decode(image["source"]["data"]) == Path("sample.png").read_bytes()
 init = dict(tools=["Read","Glob","Grep","StructuredOutput"], mcp_servers=[], apiKeySource="none",
             permissionMode="dontAsk", model="test-model")
 init.update({"tool":dict(tools=init["tools"]+["Bash"]), "mcp":dict(mcp_servers=[private]),
@@ -88,6 +93,26 @@ if mode == "hang":
     child = subprocess.Popen([sys.executable, "-I", "-c", "import time; time.sleep(60)"])
     Path("pid").write_text(str(child.pid))
     time.sleep(60)
+def answer(result):
+    usage = dict(input_tokens=4, cache_creation_input_tokens=6214, cache_read_input_tokens=5574,
+                 output_tokens=673, output_tokens_details={"thinking_tokens":0}, private=private)
+    send(type="result", subtype="success", is_error=mode in ("error", "late-limit"), usage=usage,
+         result="You've hit your limit" if mode=="late-limit" else private,
+         structured_output=None if mode=="invalid" else result)
+if not check:
+    good = dict(path="out.md", text="new")
+    result = json.loads(Path(__file__).with_suffix(".json").read_text())["write"]
+    result["files"] = {"ask": [], "two": [good, dict(path="notes/more-1.md", text="more")], "twice": [good, dict(good, path="OUT.md")],
+                       "up": [good, dict(path="../out.md", text="new")], "elsewhere": [good, dict(path="other.md", text="new")],
+                       "script": [dict(path="notes/run.py", text="new")], "drive": [dict(path="C:/out.md", text="new")],
+                       "hidden": [dict(path="notes/.env.md", text="new")], "zero": [dict(path="out.md", text="a\0b")],
+                       "number": [dict(path="out.md", text=7)], "none": None}.get(mode, [good])
+    if mode == "lost":
+        del result["files"]
+    if mode == "ask":
+        result.update(result="ask", question="Which one?")
+    answer(result)
+    sys.exit()
 file = next(Path.cwd().glob("*.md"))
 path = Path.cwd().as_posix() + "\\" + file.name.upper()
 def read(id, name, tool="Read", error=False):
@@ -107,11 +132,7 @@ if mode == "unseen":
     result["pictures_seen"] = []
 if mode == "bad-list":
     result["pictures_seen"] = "sample.png"
-usage = dict(input_tokens=4, cache_creation_input_tokens=6214, cache_read_input_tokens=5574,
-             output_tokens=673, output_tokens_details={"thinking_tokens":0}, private=private)
-send(type="result", subtype="success", is_error=mode in ("error", "late-limit"), usage=usage,
-     result="You've hit your limit" if mode=="late-limit" else private,
-     structured_output=None if mode=="invalid" else result)
+answer(result)
 '''
 
 
@@ -281,13 +302,71 @@ class ClaudeTests(test_codex.WorkerTests):
         self.assertIn("plan limit", self.m.why_not(job))
         self.assertNotIn("private@", str(row))
 
-    def test_claude_writer_waits_without_a_charge(self):
-        job = self.add(writer="claude", reviewer="codex")
+    def write(self, **changes):
+        return self.add(writer="claude", reviewer="codex", **changes)
+
+    def test_claude_returns_its_files_and_the_wrapper_writes_them(self):
+        job = self.write()
         self.m.run()
-        self.assertEqual(self.m.why_not(job), "Claude only checks. Codex writes")
-        self.assertEqual(self.m.show(job)["attempt"], 0)
-        self.assertEqual(self.m.status(private=True)["claude"]["started_today"], 0)
-        self.program.assert_not_called()
+        row = self.m.show(job)
+        self.assertEqual(row["state"], "to_check", row)
+        self.assertEqual(self.m.why_not(job), "Codex is not connected yet")
+        self.assertEqual((self.root / "out.md").read_bytes(), b"new")
+        self.assertEqual(row["writer_model"], "test-model")
+        self.assertNotIn("files", json.loads((Path(row["folder"]) / "result.json").read_bytes()))
+        self.assertEqual(self.m.status(private=True)["claude"]["started_today"], 1)
+
+    def test_a_job_with_a_folder_can_get_several_files(self):
+        self.mode = "two"
+        job = self.write(outputs=["out.md", "notes/"])
+        self.m.run()
+        self.assertEqual(self.m.show(job)["state"], "to_check", self.m.show(job))
+        self.assertEqual((self.root / "notes/more-1.md").read_bytes(), b"more")
+
+    def test_a_question_of_claude_needs_no_file(self):
+        self.mode = "ask"
+        job = self.write()
+        self.m.run()
+        row = self.m.show(job)
+        self.assertEqual((row["state"], row["question"]), ("ben", "Which one?"))
+        self.assertFalse((self.root / "out.md").exists())
+
+    def test_the_wrapper_never_writes_a_file_outside_the_job(self):
+        job = self.write(outputs=["out.md", "notes/"])
+        for self.mode in ("twice", "up", "elsewhere", "script", "drive", "hidden", "zero", "number", "none", "lost"):
+            with self.subTest(mode=self.mode):
+                self.m.run()
+                row = self.m.show(job)
+                self.assertEqual((row["state"], row["reason"]), ("stuck", adapter.PROBLEMS["invalid"]))
+                self.assertFalse((self.root / "out.md").exists())
+                self.assertEqual([p.name for p in Path(row["folder"]).rglob("*") if p.is_file() and p.suffix in (".md", ".py")], ["prompt.md"])
+                self.m.retry(job)
+
+    def test_claude_writes_then_codex_checks_the_same_job(self):
+        self.connect_codex()
+        (self.root / "sample.png").write_bytes(pretend.PNG)
+        self.mode = "ok"
+        job = self.write(inputs=["sample.png"])
+        self.m.run()
+        self.assertEqual(self.m.show(job)["state"], "done", self.m.show(job))
+        self.assertEqual([(row["ai"], row["role"]) for row in self.m.history("test")], [("claude", "write"), ("codex", "check")])
+
+    def test_it_waits_for_the_plan_to_reset_and_goes_on_alone(self):
+        self.m.settings["look_again_seconds"] = 0.05
+        self.mode = "full"
+        job = self.write()
+        hope, seen = self.m._hope, []
+
+        def reset():  # in real life the clock does this
+            seen.append(self.m.why_not(job))
+            self.mode = "ok"
+            with self.m.transaction() as db:
+                self.m._set_meta(db, "claude_plan", dict(self.m._meta(db, "claude_plan"), until=0))
+            return hope()
+        with patch.object(self.m, "_hope", reset):
+            self.m.run(keep=True)
+        self.assertIn("Claude reached the plan limit", seen[0])
+        self.assertEqual(self.m.show(job)["state"], "to_check", self.m.show(job))
 
     def connect_codex(self):
         script = self.script.with_name("codex.py")

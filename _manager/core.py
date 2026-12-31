@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from contextlib import closing, contextmanager, suppress
+from contextlib import closing, contextmanager, redirect_stdout, suppress
 from datetime import date, datetime
 from pathlib import Path, PureWindowsPath
 
@@ -20,17 +20,26 @@ else:
     import workers
 
 HERE = Path(__file__).resolve().parent
-STATES = ("queued", "working", "to_check", "checking", "to_fix", "ben", "stuck", "cancelled", "done")
-ACTIVE = {"working", "checking"}
-READY = {"queued", "to_check", "to_fix"}
+STATES = ("queued", "working", "to_film", "filming", "to_check", "checking", "to_fix", "ben", "stuck", "cancelled", "done")
+ACTIVE = {"working", "filming", "checking"}
+READY = {"queued", "to_film", "to_check", "to_fix"}
+# What a job that waits for another one says about it.
+NOT_YET = {"queued": "is not done yet", "working": "is not done yet", "to_film": "is in the film room", "filming": "is in the film room",
+           "to_check": "is not checked yet", "checking": "is not checked yet", "to_fix": "needs a correction", "ben": "waits for Ben",
+           "stuck": "is stopped", "cancelled": "is cancelled"}
 CLOSED = {"done", "cancelled"}
 AFTER = CLOSED | {"ben", "stuck"}
 AIS = {"claude": "Claude", "codex": "Codex"}
+ASK_AGAIN = 1800
 COPY_SECONDS = 4  # to wait for busy files. Copying and putting back together stay below the 10 seconds of the database
 PREFIX = {"cards": "CARDS", "animations": "ANIM", "app": "APP"}
 REQUIRED = {"subject", "step", "goal", "inputs", "outputs", "writer", "reviewer", "done_when", "stop_when"}
 DEFAULTS = {"support": [], "start": "write", "findings": [], "needs": [], "after": [],
-            "characters": [], "request": ""}
+            "characters": [], "request": "", "title": "", "tests": [], "next": "", "look": "", "question": "", "rank": 0}
+# Nobody hands these in as work. Tools write them, or Ben does.
+ANSWERS = ("exercise-cards/tracker.json", "progress.html", "exercise-cards/stages/04-check/reviews/",
+           "exercise-cards/stages/04-check/review-history/", "animations/stages/approval-history.jsonl",
+           "_manager/.local/", "_manager/jobs/", "_manager/handovers/", "_manager/decisions.jsonl")
 PROTECTED = ("progress.html", "exercise-cards/tracker.json",
              "exercise-cards/stages/04-check/", "animations/stages/approval-history.jsonl", "app/public/clips/")
 OUTPUT_TYPES = {".md", ".txt", ".csv", ".json", ".png", ".jpg", ".jpeg", ".webp", ".mp4",
@@ -42,6 +51,10 @@ RESULTS = {
               "files_read": [], "pictures_seen": [], "usage": {}},
 }
 OUTCOMES = {"write": {"done", "ask", "blocked"}, "check": {"pass", "fix", "ask", "blocked"}}
+ROOM = "The film room"
+CODES = "made.json"   # what the film room used. Only scripts read it
+ANSWERED = "form-check.md"   # the manager writes the answers of the checker into it
+GONE = "gone"   # instead of a version: this job took the file away
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS jobs (number INTEGER PRIMARY KEY, id TEXT UNIQUE, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -95,11 +108,17 @@ def protected(path):
             or any(overlap(path, name.rstrip("/") + "/") for name in PROTECTED))
 
 
+def protected_for_chats(path):
+    """A chat may change scripts, but never an answer from Ben, a saved check or the list of jobs."""
+    return (bool(set(path.lower().rstrip("/").split("/")) & {"approved.md", ".git"})
+            or any(overlap(path, name) for name in ANSWERS))
+
+
 def linked(path):
     return path.is_symlink() or path.is_junction()
 
 
-def check_path(root, name, output=False):
+def check_path(root, name, output=False, chat=False):
     parts = name.rstrip("/").split("/")
     if set(name.lower().split("/")) & {"auth.json", ".codex", ".agents", ".claude", ".claude.json"}:
         raise Refused("Private or configuration files cannot be job files")
@@ -117,7 +136,7 @@ def check_path(root, name, output=False):
             raise Refused(f"Linked path: {name}")
     if "~" in name and path.resolve() != path:
         raise Refused(f"Use the full path: {name}")
-    if output and protected(name):
+    if output and (protected_for_chats if chat else protected)(name):
         raise Refused(f"Protected output: {name}")
 
 
@@ -177,24 +196,55 @@ def says_approved(path):
 
 
 def role(job):
-    return "check" if job["state"] in {"to_check", "checking"} else "write"
+    """write: an AI makes it. film: the film room does, which is Blender and no AI. check: the other company looks."""
+    if job["state"] in {"to_check", "checking"}:
+        return "check"
+    return "film" if job["step"] == "film" or job["state"] in {"to_film", "filming"} else "write"
+
+
+def own(job):
+    """What the AI itself may write. For a pose that is only the movement text. The film room makes the rest."""
+    return [steps.output(job["subject"], "pose") + "motion.json"] if job["step"] == "pose" else job["outputs"]
+
+
+def blank(current, step):
+    """An empty report. The checker of a pose also answers each question of the form check."""
+    return {**RESULTS["check" if current == "check" else "write"],
+            **({"answers": []} if (current, step) == ("check", "pose") else {})}
+
+
+def whole(result, empty):
+    """Does this report have exactly the fields that belong to it, each of the right kind?"""
+    return (isinstance(result, dict) and set(result) == set(empty)
+            and all(type(result[key]) is type(value) for key, value in empty.items())
+            and all(isinstance(item, str) for key, value in empty.items() if isinstance(value, list) and key != "answers"
+                    for item in result[key]))
 
 
 def worker_ai(job):
     return job["reviewer"] if role(job) == "check" else job["writer"]
 
 
-def result_schema(current):
+def result_schema(current, step, bodies, returns_files=False):
+    """What the last message of an AI must look like. returns_files: this AI cannot write files, so it returns their text."""
+    def record(**fields):
+        return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+
     fields = {}
-    for key, value in RESULTS[current].items():
-        if isinstance(value, list):
+    for key, value in blank(current, step).items():
+        if key == "answers":
+            word = {"type": "string", "enum": ["yes", "no"]}
+            fields[key] = {"type": "array", "items": record(question={"type": "integer"}, **dict.fromkeys(bodies, word))}
+        elif isinstance(value, list):
             fields[key] = {"type": "array", "items": {"type": "string"}}
         elif isinstance(value, dict):
             fields[key] = {"type": "object", "properties": {}, "required": [], "additionalProperties": False}
         else:
             fields[key] = {"type": "string"}
     fields["result"]["enum"] = sorted(OUTCOMES[current])
-    return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+    if returns_files:
+        fields["files"] = {"type": "array", "items": record(path={"type": "string"}, text={"type": "string"})}
+    return record(**fields)
 
 
 class Manager:
@@ -237,7 +287,7 @@ class Manager:
 
     @staticmethod
     def _jobs(db):
-        return [json.loads(row[0]) for row in db.execute("SELECT data FROM jobs ORDER BY number")] if db else []
+        return [{**DEFAULTS, **json.loads(row[0])} for row in db.execute("SELECT data FROM jobs ORDER BY number")] if db else []
 
     @staticmethod
     def _meta(db, key, default=None):
@@ -260,7 +310,7 @@ class Manager:
         row = db.execute("SELECT data FROM jobs WHERE id = ?", (id,)).fetchone() if db else None
         if not row:
             raise Refused(f"There is no job {id}")
-        return json.loads(row[0])
+        return {**DEFAULTS, **json.loads(row[0])}  # a job from an older version may miss a newer field
 
     @staticmethod
     def _written(db, path, version):
@@ -272,28 +322,33 @@ class Manager:
                        [(name, version, job["writer"], job["writer_model"], job["id"])
                         for name, version in versions.items() if version])
 
-    def _files(self, rules, root=None, outputs=False):
+    def _files(self, rules, root=None, outputs=False, chat=False):
         root = self.root if root is None else root
+        closed = protected_for_chats if chat else protected
         paths = set()
         for rule in rules:
-            check_path(root, rule, outputs)
+            check_path(root, rule, outputs, chat)
             if rule.endswith("/"):
                 paths.update(name for name in tree(root, root / rule)
-                             if not python_cache(name) and (not outputs or not protected(name)))
+                             if not python_cache(name) and (not outputs or not closed(name)))
             else:
                 paths.add(rule)
         for name in paths:
-            check_path(root, name, outputs)
+            check_path(root, name, outputs, chat)
         return sorted(paths)
 
-    def _versions(self, rules, outputs=False):
-        return {name: self.records.version(self.root / name) for name in self._files(rules, outputs=outputs)}
+    def _versions(self, rules, outputs=False, chat=False):
+        return {name: self.records.version(self.root / name) for name in self._files(rules, outputs=outputs, chat=chat)}
 
-    def _missing(self, rule, root=None, output=False):
+    def _delivery(self, job):
+        """The outputs of this job as they are now."""
+        return self._versions(job["outputs"], outputs=True, chat=job["step"] in steps.KINDS)
+
+    def _missing(self, rule, root=None, output=False, chat=False):
         root = self.root if root is None else root
         path = root / rule
         if rule.endswith("/"):
-            return not path.is_dir() or (output and not self._files([rule], root, outputs=True))
+            return not path.is_dir() or (output and not self._files([rule], root, outputs=True, chat=chat))
         return not path.is_file()
 
     def _validate(self, data):
@@ -313,29 +368,44 @@ class Manager:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", job["subject"]):
             raise Refused("Use letters, numbers, dashes or underscores for the subject")
         check_path(self.root / "_manager/handovers", job["subject"] + ".jsonl")
-        if job["step"] not in {*steps.NEEDS, "app"}:
+        if job["step"] not in {*steps.NEEDS, *steps.KINDS, "app"}:
             raise Refused(f"Unknown step: {job['step']}")
-        if job["step"] != "app" and job["subject"] not in steps.catalog(self.root):
+        if job["step"] in steps.NEEDS and job["subject"] not in steps.catalog(self.root):
             raise Refused(f"Unknown exercise: {job['subject']}")
+        chat = job["step"] in steps.KINDS
+        for field in ("title", "next", "look", "question"):
+            if not isinstance(job[field], str) or "\n" in job[field] or "\r" in job[field]:
+                raise Refused(f"Use one line for {field}")
+        if type(job["rank"]) is not int:
+            raise Refused("Use a whole number for rank")
         if (job["writer"] not in AIS or job["reviewer"] not in AIS
                 or not self.records.different(job["writer"], job["reviewer"])):
             raise Refused("The writer and checker must be from different AI companies")
-        if job["start"] not in {"write", "check", "fix"}:
+        if job["start"] not in {"write", "check", "fix", "ask", "look"} or (job["start"] == "look" and job["step"] not in {"pose", "film"}):
             raise Refused(f"Unknown start: {job['start']}")
-        for field in ("inputs", "support", "outputs", "needs", "after", "characters", "findings"):
+        if job["start"] == "ask" and not job["question"]:
+            raise Refused("Write the question for Ben")
+        for field in ("inputs", "support", "outputs", "needs", "after", "characters", "findings", "tests"):
             value = job[field]
             if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
                 raise Refused(f"Use a list of text for {field}")
             if field in {"inputs", "support", "outputs"}:
-                self._files(value, outputs=field == "outputs")
+                self._files(value, outputs=field == "outputs", chat=chat)
+        for test in job["tests"]:
+            name = test.split(" ")[0]
+            check_path(self.root, name)
+            if not re.fullmatch(r"[\w./-]+\.py(?: [\w./=-]+)*", test) or not (self.root / name).is_file():
+                raise Refused(f"A test is a Python file of this project: {test}")
+        if chat and steps.KINDS[job["step"]]["guide"] not in job["inputs"]:
+            job["inputs"] = [steps.KINDS[job["step"]]["guide"], *job["inputs"]]
         if job["step"] in {"pose", "film"}:
             bodies = self.records.bodies()
             job["characters"] = list(dict.fromkeys(job["characters"] or bodies))
             if any(body not in bodies for body in job["characters"]):
                 raise Refused("Unknown character")
-        if job["start"] in {"check", "fix"}:
+        if job["start"] in {"check", "fix", "look"}:
             for name in job["outputs"]:
-                if self._missing(name, output=True):
+                if self._missing(name, output=True, chat=chat):
                     raise Refused(f"Missing output: {name}")
         return job
 
@@ -362,13 +432,14 @@ class Manager:
         if any(row["state"] not in CLOSED and row["subject"] == job["subject"] and row["step"] == job["step"]
                for row in rows.values()):
             raise Refused(f"{job['subject']} already has an open {job['step']} job")
-        info = steps.NEEDS.get(job["step"], {"workspace": "app", "stage": "app"})
-        number = db.execute("SELECT COALESCE(MAX(number), 0) + 1 FROM jobs").fetchone()[0]
-        id = f"{PREFIX[info['workspace']]}-{number:04d}"
+        info = {**steps.NEEDS, **steps.KINDS}.get(job["step"], {"workspace": "app", "stage": "app"})
+        number = max(db.execute("SELECT COALESCE(MAX(number), 0) + 1 FROM jobs").fetchone()[0],
+                     self._meta(db, "next_number", 1))
+        id = f"{info.get('prefix') or PREFIX[info['workspace']]}-{number:04d}"
         start = job["start"]
         model = ""
-        versions = self._versions(job["outputs"], outputs=True)
-        if any(versions.values()):
+        versions = self._delivery(job)
+        if any(versions.values()) and job["step"] not in steps.KINDS:  # a page or a script may have had both writers
             saved = self.records.review(job["subject"], job["step"])[1] if job["step"] != "app" else {}
             for path, version in versions.items():
                 author = self._file_author(db, path, version, saved)
@@ -377,10 +448,10 @@ class Manager:
                     if writer != job["writer"]:
                         raise Refused(f"{path} was written by {AIS[writer]}, not by {AIS[job['writer']]}")
                     model = model or saved_model
-        delivered = versions if start != "write" else {}
+        delivered = versions if start in {"check", "fix", "look"} else {}
         job = dict(job, id=id, workspace=info["workspace"], stage=info["stage"],
-                   state={"write": "queued", "check": "to_check", "fix": "to_fix"}[start],
-                   reason="", rounds=0, failures=0, attempt=0, pid=None, pid_started=None, folder="",
+                   state={"write": "queued", "check": "to_check", "fix": "to_fix", "ask": "ben", "look": "ben"}[start],
+                   reason=self._look_at(job) if start == "look" else "", rounds=0, failures=0, attempt=0, pid=None, pid_started=None, folder="",
                    started="", updated=now(), base={}, delivered=delivered, answers=[], writer_model=model if delivered else "",
                    usage={}, paused=False)
         db.execute("INSERT INTO jobs VALUES (?, ?, ?)", (number, id, dump(job)))
@@ -389,10 +460,12 @@ class Manager:
 
     def add(self, job):
         job = self._validate(job)
-        if not self.db.exists() and (job["needs"] or job["after"]):
-            raise Refused(f"There is no job {(job['needs'] + job['after'])[0]}")
         with self.transaction(create=True) as db:
             return self._insert(db, job)
+
+    @staticmethod
+    def _other(ai):
+        return next(name for name in AIS if name != ai)
 
     def _drafts(self, db, slugs, until, writer, characters, request, again):
         drafts, notes = [], []
@@ -411,16 +484,30 @@ class Manager:
                         continue
                     action = "check"
                 if action == "ask":
-                    notes.append(f"{slug} {step} waits for Ben's answer")
-                    break
+                    if step not in {"pose", "film"} or self.records.review(slug, step)[0] != "pass":
+                        notes.append(f"{slug} {step} waits for Ben's answer")
+                        break
+                    action = "look"  # made and checked. His answer in Approvals moves this job, and the next one waits for it
                 job = steps.make(self.records, self.root, slug, step)
+                findings = steps.findings(self.records, slug, step, characters) if action == "fix" else []
+                if step == "film" and action == "fix":
+                    # The same movement gives the same video, so the pose gets corrected first. Then it is filmed again.
+                    if not any(isinstance(entry, str) or entry["step"] == "pose" for entry in draft[-1:]):
+                        ai, _ = self._author(db, slug, "pose", writer)
+                        if ai is None:
+                            notes.append(f"I do not know which AI wrote the pose of {slug}. Say it with --writer.")
+                            break
+                        draft.append(self._validate(dict(
+                            steps.make(self.records, self.root, slug, "pose"), subject=slug, step="pose", start="fix", writer=ai,
+                            reviewer=self._other(ai), findings=findings, characters=characters or [], request=request)))
+                    action, findings = "write", []
                 if step == "film":
                     bodies = self.records.bodies()
                     chosen = characters or bodies
                     job["outputs"] = steps.film_files(slug, chosen)
                     job["inputs"] += [name for name in steps.film_files(slug, [b for b in bodies if b not in chosen])
                                       if (self.root / name).is_file()]
-                if action in {"check", "fix"}:
+                if action in {"check", "fix", "look"}:
                     ai, _ = self._author(db, slug, step, writer)
                     if ai is None:
                         files = self.records.files(slug, step)
@@ -428,10 +515,14 @@ class Manager:
                         notes.append(f"I do not know which AI wrote {name}. Say it with --writer.")
                         draft = []
                         break
-                    jobs_roles = {"writer": ai, "reviewer": next(other for other in AIS if other != ai)}
+                    jobs_roles = {"writer": ai, "reviewer": self._other(ai)}
                 else:
-                    jobs_roles = self.settings["roles"][step]
-                findings = steps.findings(self.records, slug, step, characters) if action == "fix" else []
+                    jobs_roles = {"writer": writer, "reviewer": self._other(writer)} if writer else dict(self.settings["roles"][step])
+                    if step == "film":  # the film room makes it from this pose, so the company of the pose is the writer
+                        pose = next((job for job in reversed(draft) if isinstance(job, dict) and job["step"] == "pose"), None)
+                        ai = pose["writer"] if pose else (self._author(db, slug, "pose") or ("", ""))[0]
+                        if ai in AIS:
+                            jobs_roles = {"writer": ai, "reviewer": self._other(ai)}
                 draft.append(self._validate(dict(job, **jobs_roles, subject=slug, step=step, start=action,
                                                  findings=findings, characters=characters or [], request=request)))
             drafts.append(draft)
@@ -482,7 +573,7 @@ class Manager:
         with self.reader() as db:
             open_slugs = {job["subject"] for job in self._jobs(db) if job["state"] not in CLOSED}
         names = list(steps.NEEDS)[:list(steps.NEEDS).index(until) + 1]
-        return [slug for slug in steps.batches(self.root) if slug not in open_slugs and
+        return [slug for slug in steps.order(self.records, self.root, until) if slug not in open_slugs and
                 (again or any(steps.state(self.records, self.root, slug, step) != "done" for step in names))][:limit]
 
 
@@ -528,7 +619,8 @@ class Manager:
 
     @staticmethod
     def _ownership(job, other):
-        if (other["id"] == job["id"] or not other["attempt"] or other["state"] in CLOSED):
+        if (other["id"] == job["id"] or not other["attempt"] or other["state"] in CLOSED
+                or job["id"] in other["needs"]):  # a video waits for the correction of its pose, so it does not hold the pose
             return ""
         for name in job["outputs"]:
             if any(overlap(name, path) for path in other["inputs"] + other["outputs"]):
@@ -549,7 +641,7 @@ class Manager:
             return plan.get("reason", "")
         return ""
 
-    def _why(self, db, job, jobs, changes, dispatch=False):
+    def _why(self, db, job, jobs, changes, dispatch=False, chat=False):
         if self._meta(db, "paused", False):
             return "Everything is paused"
         if job["paused"]:
@@ -557,7 +649,7 @@ class Manager:
         for key, allowed in (("needs", {"done"}), ("after", AFTER)):
             for id in job[key]:
                 if jobs[id]["state"] not in allowed or jobs[id].get("cancel_pending"):
-                    return f"Job {id} is {jobs[id]['state']}"
+                    return f"Job {id} {NOT_YET[jobs[id]['state']]}"
         problem = steps.gate(self.records, self.root, job["subject"], job["step"], job["characters"])
         if problem:
             return problem
@@ -570,9 +662,13 @@ class Manager:
             return str(exc)
         current = role(job)
         ai = worker_ai(job)
-        if not self.pretend:
-            if ai == "claude" and current == "write":
-                return "Claude only checks. Codex writes"
+        if not chat and job["step"] in steps.KINDS:
+            return f"A {AIS[ai]} chat takes this job"
+        if not chat and current == "film" and not self.pretend and workers.throwaway(self.root):
+            return "Pretend projects cannot start Blender"
+        if chat and job["state"] == "to_film":
+            return "The film room makes the pictures now. It works while the manager runs"
+        if not self.pretend and not chat and current != "film":
             if self.settings["workers"].get(ai, {}).get("connected") is not True:
                 return f"{AIS[ai]} is not connected yet"
             if workers.throwaway(self.root):
@@ -585,7 +681,7 @@ class Manager:
             path = self._ownership(job, other)
             if path:
                 return f"Job {other['id']} owns {path}"
-        blender = current == "write" and job["step"] in {"pose", "film"}
+        blender = current == "film"
         output_rules = job["outputs"] + (["animations/_tools/", "animations/_shared/"] if blender else [])
         if changes is None:
             return "Git could not say which files have unsaved work"
@@ -594,13 +690,15 @@ class Manager:
             if job["step"] in {"pose", "film"} and name == steps.output(job["subject"], job["step"]) + "approved.md":
                 continue
             if any(includes(path, name) for path in output_rules):
-                if not self._written(db, name, self.records.version(self.root / name)):
+                if not self._written(db, name, self.records.version(self.root / name) or GONE):
                     return f"Another chat has unsaved work in {name}"
-        active = [row for row in jobs.values() if row["state"] in ACTIVE or row.get("cancel_pending")]
+        if chat:
+            return ""
+        active = [row for row in jobs.values()
+                  if (row["state"] in ACTIVE and not row.get("chat")) or row.get("cancel_pending")]
         if len(active) >= self.settings["max_workers"]:
             return "All worker places are taken"
-        if blender and sum(row["worker_role"] == "write" and row["step"] in {"pose", "film"}
-                           for row in active) >= self.settings["max_blender"]:
+        if blender and sum(row["worker_role"] == "film" for row in active) >= self.settings["max_blender"]:
             return "All Blender places are taken"
         return ""
 
@@ -622,14 +720,79 @@ class Manager:
         delivery = ("Write result.json beside job.json." if self.pretend else
                     "You are inside project. Return only this JSON in your last message. Leave usage empty. "
                     "Attached PNGs follow the picture list in order. Report their original paths.")
-        fields = dict(job, delivery=delivery, result=json.dumps(RESULTS[job["role"]], ensure_ascii=False, indent=2))
+        if job.get("returns_files"):
+            delivery += (" You have no tool to write. Put the whole text of each file into `files`, with its path and its text. "
+                         "The manager writes it for you.")
+        questions = [f"{n}. {text}" for n, text in enumerate(job.get("questions", []), 1)]
+        about = ("" if not questions else "\nAnswer each of these questions for each character, from the pictures only. "
+                 "They are the rows of form-check.md. In `answers`, give one object for each question, with its number and yes or no "
+                 "for each character. A no belongs into `fix` too, with the reason:\n" + "\n".join(questions) + "\n")
+        if any(name.endswith(".mp4") for name in job["inputs"] + job["outputs"] + job["pictures"]) or job["step"] in {"pose", "film"}:
+            about += ("\nYou do not have to open an MP4. Its pictures are on the sheets in the list above, each with its number and "
+                      "its time. A script measured the speed.\n" if job["role"] == "check" else "")
+        fields = dict(job, delivery=delivery, questions=about,
+                      result=json.dumps(blank(job["role"], job["step"]), ensure_ascii=False, indent=2))
         for key, value in fields.items():
             if isinstance(value, list):
                 fields[key] = "\n".join("- " + " ".join(str(entry).splitlines()) for entry in value) or "- none"
         return part.format_map(fields) + "\n"
 
+    def _new_folder(self, job):
+        """A private folder for this try. A left folder of an older list never gets used again."""
+        attempt = job["attempt"] + 1
+        while True:
+            folder = self.local / "work" / f"{job['id']}-{attempt}"
+            try:
+                folder.mkdir()
+                (folder / "project").mkdir()
+                return attempt, folder
+            except FileExistsError:
+                attempt += 1
+
+    def _start_room(self, job, changes):
+        """Start Blender for this job. A pose stays in the folder of its writer. A finished video gets a new folder."""
+        fields = {}
+        if job["step"] == "pose":
+            folder = Path(job["folder"])
+            if not (folder / "project" / own(job)[0]).is_file():
+                self._settle(job, self._save, state=job.get("wrote_from", "queued"), reason="The private copy is gone, so it is written again")
+                return False
+        else:
+            attempt, folder = self._new_folder(job)
+            outputs = self._versions(job["outputs"], outputs=True)
+            inputs = self._versions(job["inputs"])
+            fields = dict(attempt=attempt, folder=str(folder), base_inputs=inputs, base_outputs=outputs, base=inputs | outputs,
+                          raw_outputs={name: content_hash(self.root / name) for name in outputs}, manifest={})
+        (folder / "room.json").unlink(missing_ok=True)
+        details = {key: job[key] for key in ("id", "subject", "step", "characters")}
+        (folder / "room-job.json").write_text(dump(details) + "\n", encoding="utf-8")
+        fields.update(return_state=job["state"], worker_role="film", worker_model=ROOM, pid=None, pid_started=None)
+        with self._current(job) as (db, fresh):
+            if fresh is None or self._why(db, fresh, {row["id"]: row for row in self._jobs(db)}, changes, True):
+                return False
+            self._save(db, fresh, **fields)
+            try:
+                pid, pid_started = workers.start_room(folder, self.root, self._minutes("film") * 60, self.pretend)
+                if pid_started is None:
+                    raise OSError("Could not identify the film room")
+            except (OSError, ValueError) as exc:
+                self._failure(db, fresh, f"The film room could not start. {exc}")
+                return False
+            self._save(db, fresh, state="filming", reason="", started=now(), started_at=time.time(), pid=pid, pid_started=pid_started)
+        return True
+
+    def _minutes(self, current):
+        return self.settings["max_minutes"][current]
+
+    def _seen(self, job):
+        """The files that a check is about, as they are now. The checker answers form-check.md, so that one may change."""
+        files = self._versions(job["inputs"]) | self._versions(job["outputs"], outputs=True)
+        return {name: code for name, code in files.items() if job["step"] != "pose" or Path(name).name not in {ANSWERED, CODES}}
+
     def _start(self, job, changes):
         current = role(job)
+        if current == "film":
+            return self._start_room(job, changes)
         ai = worker_ai(job)
         try:
             inputs = self._files(job["inputs"])
@@ -653,18 +816,10 @@ class Manager:
                 self._set_meta(db, ai + "_plan", plan)
             if plan["reason"]:
                 self._plan_blocked.add(ai)
-                return None
-        attempt = job["attempt"] + 1
-        folder = self.local / "work" / f"{job['id']}-{attempt}"
-        while True:
-            try:
-                folder.mkdir()
-                break
-            except FileExistsError:
-                attempt += 1
-                folder = self.local / "work" / f"{job['id']}-{attempt}"
+                return None  # the job waits. The next look at the plan is after the reset, or after half an hour
+        attempt, folder = self._new_folder(job)
         project = folder / "project"
-        project.mkdir()
+        draft = Path(job["draft"]) if current == "write" and job.get("draft") else None  # the last try, which the film room sent back
         model = "pretend" if self.pretend else self.settings["workers"][ai]["model"]
         attempt_fields = dict(attempt=attempt, folder=str(folder), return_state=job["state"], worker_role=current,
                               worker_model=model, pid=None, pid_started=None, review_before=None, review_process=None)
@@ -672,25 +827,38 @@ class Manager:
             inputs = self._versions(inputs)
             outputs = self._versions(outputs, outputs=True)
             raw = {name: content_hash(self.root / name) for name in outputs}
+            if draft and draft.is_dir():
+                files = sorted({*files, *self._files(job["outputs"], draft, outputs=True)})
             for name in files:
                 source = self.root / name
+                if draft and any(includes(rule, name) for rule in job["outputs"]) and (draft / name).is_file():
+                    source = draft / name
                 if source.is_file():
                     target = project / name
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(source, target)
                     if name in outputs:
                         without_approval(target, job["step"])
-            pictures = [name for name in sorted(inputs.keys() | outputs.keys())
-                        if Path(name).suffix.lower() in {".png", ".webp"}] if current == "check" else []
+            pictures = []
+            if current == "check":
+                pictures = [name for name in sorted(inputs.keys() | outputs.keys()) if Path(name).suffix.lower() in {".png", ".webp"}]
+                if job["step"] in {"pose", "film"}:
+                    pictures += self._sheets(job, project)
             fields = ("id", "attempt", "subject", "step", "goal", "inputs", "outputs", "characters",
                       "findings", "answers", "done_when", "stop_when")
             details = {key: job[key] for key in fields}
-            details.update(attempt=attempt, role=current, pictures=pictures, ai=ai, model=model)
+            details.update(attempt=attempt, role=current, pictures=pictures, ai=ai, model=model, outputs=job["outputs"] if current == "check" else own(job))
+            returns_files = ai == "claude" and current == "write" and not self.pretend
+            if returns_files:
+                details["returns_files"] = True
             if current == "check":
                 details["findings"] = []
+                if job["step"] == "pose":
+                    details["questions"] = steps.questions(self.root, job["subject"])
             if not self.pretend:
                 details = safe(details, self.root, 4000)
-                (folder / "schema.json").write_text(dump(result_schema(current)), encoding="utf-8")
+                schema = result_schema(current, job["step"], self.records.bodies() if job["step"] == "pose" else (), returns_files)
+                (folder / "schema.json").write_text(dump(schema), encoding="utf-8")
                 args = adapter.command(binary[0], folder, current, self.settings["workers"][ai])
             (folder / "job.json").write_text(dump(details) + "\n", encoding="utf-8")
             prompt = self.root / "_manager/worker.md"
@@ -708,7 +876,7 @@ class Manager:
             if fresh is not None and not self._why(db, fresh, {row["id"]: row for row in self._jobs(db)}, changes, True):
                 self._save(db, fresh, **attempt_fields)
                 try:
-                    seconds = self.settings["max_minutes"][current] * 60
+                    seconds = self._minutes(current) * 60
                     pid, pid_started = workers.start(ai, model, folder, self.pretend, seconds)
                     if not self.pretend:
                         if pid_started is None:
@@ -720,21 +888,30 @@ class Manager:
                     return False
                 self._save(db, fresh, state="checking" if current == "check" else "working", reason="",
                            started=now(), started_at=time.time(), pid=pid, pid_started=pid_started,
-                           base=inputs | outputs, base_inputs=inputs, base_outputs=outputs, raw_outputs=raw,
+                           base=self._seen(job) if current == "check" else inputs | outputs,
+                           base_inputs=inputs, base_outputs=outputs, raw_outputs=raw,
                            manifest=manifest, pictures=pictures, real=not self.pretend,
                            resets=[reset for _, reset in plan["windows"]] if not self.pretend else [])
             else:
                 shutil.rmtree(folder)
                 return False
         if not self.pretend:
-            workers.release(pid, [args, binary[1], model, pictures])
+            workers.release(pid, [args, binary[1], model, pictures, own(job) if returns_files else []])
         return True
+
+    def _sheets(self, job, project):
+        """An AI cannot play an MP4. It gets sheets with pictures from exactly these videos."""
+        stand_in = None
+        if self.pretend:
+            stand_in = workers.pretend_picture()
+        return steps.sheets(project, self.root, job["step"], job["subject"], job["characters"] or self.records.bodies(), stand_in)
 
     def _handover(self, job, result, state):
         current = job["worker_role"]
         fields = ("request", "workspace", "stage", "step", "subject")
         data = {key: job[key] for key in fields}
-        data.update(time=now(), job=job["id"], role=current, ai=job["reviewer" if current == "check" else "writer"],
+        data.update(time=now(), job=job["id"], role=current,
+                    ai="room" if current == "film" else job["reviewer" if current == "check" else "writer"],
                     model=result.get("model") or job["worker_model"] or "unknown", result=state, round=job["rounds"],
                     summary=result.get("done", result.get("checked", "")),
                     files=job.get("base", {}) if current == "check" else job["delivered"],
@@ -764,16 +941,35 @@ class Manager:
         changes = dict(state="stuck" if stuck else "to_fix", rounds=rounds, findings=findings,
                        reason=f"still wrong after {rounds} checks" if stuck else findings[0],
                        return_state="to_fix")
+        if job["step"] == "film" and not stuck:
+            # Filming again gives the same video. The movement has to change, so the pose gets a job, and the film waits for it.
+            try:
+                id = self._correct_pose(db, job, findings)
+                changes.update(state="queued", return_state="queued", needs=list(dict.fromkeys([*job["needs"], id])),
+                               reason=f"{id} corrects the pose first. {findings[0]}")
+            except Refused as exc:
+                changes.update(state="stuck", reason=f"The pose has to be corrected first, and that job could not be added. {exc}")
         if result is None:
             # Ben's decision already has a history entry. It isn't an AI handover.
             changes["reason"] = self._reason(changes["reason"])
             self._save(db, job, **changes)
             return
-        if job["worker_role"] == "write":
-            result = dict(result, findings=findings)
-        else:
+        if job["worker_role"] == "check":
             result = dict(result, fix=findings)
+        else:
+            result = dict(result, findings=findings)
         self._finish(db, job, result, **changes)
+
+    def _correct_pose(self, db, film, findings):
+        """The job that corrects the pose of this video. It starts with what is wrong in the video."""
+        slug = film["subject"]
+        for row in self._jobs(db):
+            if (row["subject"], row["step"]) == (slug, "pose") and row["state"] not in CLOSED:
+                return row["id"]
+        ai = self._author(db, slug, "pose", film["writer"])[0]
+        return self._insert(db, self._validate(dict(
+            steps.make(self.records, self.root, slug, "pose"), subject=slug, step="pose", start="fix", writer=ai,
+            reviewer=self._other(ai), findings=findings, characters=film["characters"], request=film["request"])))
 
     @contextmanager
     def _current(self, job):
@@ -789,9 +985,93 @@ class Manager:
             if current is not None:
                 method(db, current, *args, **changes)
 
+    def _collect_room(self, job):
+        """What the film room left. Nothing goes into the project before every number is good and every picture is there."""
+        folder = Path(job["folder"])
+        project = folder / "project"
+        pose = job["step"] == "pose"
+        try:
+            found = read_json(folder / "room.json")
+            kind, lines = found["result"], [safe(str(x), self.root) for x in found["lines"]]
+        except FileNotFoundError:
+            self._settle(job, self._failure, "The film room stopped before it finished")
+            return
+        except (OSError, ValueError, KeyError, TypeError):
+            self._settle(job, self._failure, "The film room did not leave a complete room.json")
+            return
+        result = dict(RESULTS["write"], model=ROOM, checks=lines)
+        if kind == "missing":  # nothing is wrong with the work. After the repair of this computer: retry
+            self._settle(job, self._finish, result, "stuck", lines[0])
+        elif kind == "broken":
+            self._settle(job, self._failure, f"Blender stopped. {lines[-1] if lines else ''}")
+        elif kind == "wrong" and pose:
+            self._settle(job, self._send_back, result, lines, project)
+        elif kind == "wrong":
+            self._settle(job, self._finish, result, "stuck", f"The finished video is not right. {lines[0]}")
+        elif kind != "done":
+            self._settle(job, self._failure, "The film room did not leave a complete room.json")
+        else:
+            self._deliver_room(job, dict(result, done=[f"{ROOM} made the {'previews' if pose else 'videos'}."]), project)
+
+    def _send_back(self, db, job, result, lines, project):
+        """The writer corrects its own last version, although that one never reached the project."""
+        self._save(db, job, draft=str(project))
+        self._fix(db, job, result, lines)
+
+    def _deliver_room(self, job, result, project):
+        manifest, old, raw = self._manifest(project), job["manifest"], job["raw_outputs"]
+        belongs = {name for name in manifest if not protected(name) and any(includes(rule, name) for rule in job["outputs"])}
+        if stray := [name for name in sorted(old.keys() | manifest.keys()) if old.get(name) != manifest.get(name)
+                     and name not in belongs and name not in raw]:
+            self._settle(job, self._finish, result, "stuck", f"The film room made a file that does not belong to it: {stray[0]}")
+            return
+        changes = sorted(name for name in belongs | raw.keys() if manifest.get(name, "") != raw.get(name, ""))
+        if changed := first_change(job["base_inputs"], self._versions(job["inputs"])):
+            again = job.get("wrote_from", "queued")
+            self._settle(job, self._finish, result, again, f"{changed} changed while the film room worked", return_state=again)
+            return
+        if job["step"] == "pose":
+            history = self.records.json_lines(self.root / "animations/stages/approval-history.jsonl")
+            declined = steps.load_records(project, self.root).declined("pose", job["subject"], history)
+            if reasons := [declined[b]["why"] for b in job["characters"] if b in declined]:
+                self._settle(job, self._send_back, result, reasons, project)
+                return
+        if problems := steps.script_check(job["step"], job["subject"], project.parent, self.root, job["characters"]):
+            self._settle(job, self._failure, problems[0])
+            return
+        if changed := self._write_conflict(job, manifest, changes):
+            self._settle(job, self._finish, result, "stuck", f"Somebody else changed {changed} while the film room worked. "
+                         f"Its version is in {job['folder']}", output_conflict=True)
+            return
+        try:
+            self._deliver(job, project, changes)
+        except Refused as exc:
+            self._settle(job, self._finish, result, "stuck", str(exc), output_conflict=True)
+            return
+        except OSError as exc:
+            self._settle(job, self._finish, result, "stuck", f"Could not copy the outputs. {exc}")
+            return
+        gone = {name for name in changes if not manifest.get(name)}
+        delivered = {name: code for name, code in (job["base_outputs"] | {
+            name: self.records.version(project / name) for name in changes}).items() if name not in gone}
+        with self._current(job) as (db, current):
+            if current is not None:
+                self._finish(db, current, result, "to_check", delivered=delivered, return_state="to_check", question="",
+                             failures=0, draft="")
+                self._remember(db, current, delivered | dict.fromkeys(gone, GONE))
+        clear = project.parent / "clear"  # the see-through copies, 23 MB each. Only for a later change of the background
+        for path in sorted(clear.rglob("*.mkv")) if job["step"] == "film" else ():
+            target = self.root / "animations/stages/04_render/clear" / job["subject"] / path.name
+            with suppress(OSError):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(path, target)
+
     def _collect(self, job, timed_out=False):
         if timed_out:
-            self._settle(job, self._failure, "The worker ran out of time")
+            self._settle(job, self._failure, f"{ROOM if job['worker_role'] == 'film' else 'The worker'} ran out of time")
+            return
+        if job["worker_role"] == "film":
+            self._collect_room(job)
             return
         folder = Path(job["folder"])
         file = folder / "result.json"
@@ -819,13 +1099,7 @@ class Manager:
                     self._settle(job, self._failure, reason)
                 return
             result = read_json(file)
-            blank = RESULTS[current]
-            if (not isinstance(result, dict)
-                    or any(type(result.get(key)) is not type(value) for key, value in blank.items())
-                    or result["result"] not in OUTCOMES[current]
-                    or set(result) != set(blank)
-                    or any(not isinstance(item, str) for key in blank if isinstance(blank[key], list)
-                           for item in result[key])):
+            if not whole(result, blank(current, job["step"])) or result["result"] not in OUTCOMES[current]:
                 raise ValueError
             if job.get("real"):
                 result = safe(result, self.root, 4000)
@@ -846,18 +1120,18 @@ class Manager:
             self._settle(job, self._finish, result, "stuck", str(exc))
 
     def _delivery_problem(self, job):
-        return first_change(job["delivered"], self._versions(job["outputs"], outputs=True))
+        return first_change(job["delivered"], self._delivery(job))
 
     def _write_conflict(self, job, manifest, changes):
         names = self._files(job["outputs"], outputs=True)
         raw = job["raw_outputs"]
         return next((name for name in sorted(raw.keys() | set(names))
                      if (present := content_hash(self.root / name)) != raw.get(name, "")
-                     and (name not in changes or present != manifest[name])), "")
+                     and (name not in changes or present != manifest.get(name, ""))), "")
 
     def _collect_write(self, job, result, project, manifest):
         old = job["manifest"]
-        rules = job["outputs"]
+        rules = own(job)
         changes = [name for name in sorted(old.keys() | manifest.keys()) if old.get(name) != manifest.get(name)]
         self._check_ignored(changes)
         for name in changes:
@@ -890,18 +1164,16 @@ class Manager:
             if self._missing(name, project, output=True):
                 self._settle(job, self._failure, f"The writer did not make {name}")
                 return
-        if job["return_state"] == "to_fix" and job["step"] in {"pose", "film"}:
-            # Compare the proposed media with Ben's history before copying it back.
-            # Changing only a check file must not turn an old no into a new review.
-            history = self.records.json_lines(self.root / "animations/stages/approval-history.jsonl")
-            declined = steps.load_records(project, self.root).declined(job["step"], job["subject"], history)
-            reasons = [declined[b]["why"] for b in job["characters"] if b in declined]
-            if reasons:
-                self._settle(job, self._fix, result, reasons)
-                return
         if job["return_state"] == "to_fix" and not any(
                 self.records.version(project / name) != job["base_outputs"].get(name, "") for name in changes):
             self._settle(job, self._failure, "The writer did not change anything in the fix")
+            return
+        if job["step"] == "pose":  # the pictures are the work of the film room. A wrong text never gets there
+            if problems := steps.motion_problems(self.root, project / rules[0]):
+                self._settle(job, self._send_back, result, problems, project)
+                return
+            self._settle(job, self._finish, result, "to_film", writer_model=result["model"] or "unknown", return_state="to_film",
+                         wrote_from=job["return_state"], question="", failures=0)
             return
         problems = self._script_check(job, project.parent)
         if problems:
@@ -944,6 +1216,7 @@ class Manager:
                 present = content_hash(target)
                 if present == content_hash(project / name):
                     continue
+                gone = not (project / name).is_file()
                 if present != job["raw_outputs"].get(name, ""):
                     raise Refused(f"Somebody else changed {name} while the AI worked")
                 if target.is_file():
@@ -953,8 +1226,9 @@ class Manager:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as file:
                     staged[name] = Path(file.name)
-                    with (project / name).open("rb") as source:
-                        shutil.copyfileobj(source, file)
+                    if not gone:
+                        with (project / name).open("rb") as source:
+                            shutil.copyfileobj(source, file)
                 shutil.copymode(target if target.is_file() else project / name, staged[name])
             with self._current(job) as (_, current):
                 if current is None:
@@ -965,7 +1239,7 @@ class Manager:
                     return self.records.when_free(action, max(0, end - time.monotonic()))
                 try:
                     for name, file in staged.items():
-                        if when_free(lambda: self._swap(job, name, file)):
+                        if when_free(lambda: self._swap(job, name, file, project / name)):
                             replaced.append(name)
                     copied = {name: content_hash(project / name) for name in changes}
                     if name := self._write_conflict(job, copied, changes) or first_change(
@@ -986,16 +1260,19 @@ class Manager:
                 with suppress(OSError):  # a left copy must not hide the real problem
                     self.records.when_free(lambda: file.unlink(missing_ok=True), 1)
 
-    def _swap(self, job, name, file):
+    def _swap(self, job, name, file, wanted):
         """Replace one output. Look again at each try, because somebody may change the file while we wait."""
         target = self.root / name
         check_path(self.root, name, output=True)
         present = content_hash(target)
-        if present == content_hash(file):
+        if present == content_hash(wanted):
             return False
         if present != job["raw_outputs"].get(name, ""):
             raise Refused(f"Somebody else changed {name} while the AI worked")
-        os.replace(file, target)
+        if wanted.is_file():
+            os.replace(file, target)
+        else:
+            target.unlink()
         return True
 
     def _put_back(self, name, delivered, old, spare):
@@ -1010,13 +1287,13 @@ class Manager:
         else:
             target.unlink()
 
-    def _script_check(self, job, folder):
+    def _script_check(self, job, folder, answered=False):
         try:
             if job["step"] == "film":
                 details = read_json(folder / "job.json")
                 if not isinstance(details, dict) or details.get("characters") != job["characters"]:
                     return ["The film check lost its character list"]
-            return steps.script_check(job["step"], job["subject"], folder, self.root)
+            return steps.script_check(job["step"], job["subject"], folder, self.root, answered=answered)
         except (OSError, ValueError, KeyError):
             return [f"The {job['step']} script could not finish."]
 
@@ -1095,7 +1372,7 @@ class Manager:
         if changed:
             self._settle(job, self._finish, result, "stuck", f"The checker changed {changed}")
             return
-        changed = first_change(job["base"], self._versions(job["inputs"]) | self._versions(job["outputs"], outputs=True))
+        changed = first_change(job["base"], self._seen(job))
         if changed:
             self._settle(job, self._finish, result, "to_check", f"{changed} changed during the check, so check again")
             return
@@ -1103,6 +1380,7 @@ class Manager:
         needed = set(job["base"])
         if job["step"] != "app":
             needed.update(self.records.inputs(job["subject"], job["step"]))
+        needed = {name for name in needed if not name.endswith(".mp4")}  # the sheets of exactly this video are in pictures
         pictures |= {name for name in needed if Path(name).suffix.lower() in {".png", ".webp"}}
         missing = (needed - pictures - set(result["files_read"])) | (pictures - set(result["pictures_seen"]))
         missing |= needed - set(manifest)
@@ -1115,10 +1393,14 @@ class Manager:
                 outcome == "fix" and not result["fix"] or outcome == "ask" and not result["ask"]):
             self._settle(job, self._failure, "The check result does not match its findings")
             return
+        if job["step"] == "pose" and outcome != "ask":
+            if wrong := self._answer_form(job, result):
+                self._settle(job, self._failure, wrong)
+                return
         # Film checks use job.json to select characters from the verified copy.
         folder = Path(job["folder"]) if job["step"] == "film" else self.root
-        problems = self._script_check(job, folder)
-        changed = first_change(job["base"], self._versions(job["inputs"]) | self._versions(job["outputs"], outputs=True))
+        problems = self._script_check(job, folder, answered=outcome == "pass")
+        changed = first_change(job["base"], self._seen(job))
         if changed:
             self._settle(job, self._finish, result, "to_check", f"{changed} changed during the check, so check again")
             return
@@ -1126,13 +1408,40 @@ class Manager:
             self._settle(job, self._fix, result, problems)
             return
         saved = job["step"] == "app" or self._record_review(job, result)
-        if not saved and (changed := first_change(
-                job["base"], self._versions(job["inputs"]) | self._versions(job["outputs"], outputs=True))):
+        if not saved and (changed := first_change(job["base"], self._seen(job))):
             self._settle(job, self._finish, result, "to_check", f"{changed} changed during the check, so check again")
             return
         with self._current(job) as (db, current):
             if current is not None:
                 self._finish_check(db, current, result, saved)
+
+    def _answer_form(self, job, result):
+        """Write the answers of the checker into form-check.md. Returns what is wrong with them, or an empty text."""
+        slug, bodies = job["subject"], self.records.bodies()
+        asked, given = steps.questions(self.root, slug), {}
+        for entry in result["answers"]:
+            if (not isinstance(entry, dict) or set(entry) != {"question", *bodies} or type(entry["question"]) is not int
+                    or any(entry[b] not in {"yes", "no"} for b in bodies) or entry["question"] in given):
+                return "The checker did not answer the form check in the right way"
+            given[entry["question"]] = entry
+        if set(given) != set(range(1, len(asked) + 1)):
+            return f"The checker answered {len(given)} of the {len(asked)} questions of the form check"
+        if result["result"] == "pass" and any(entry[b] == "no" for entry in given.values() for b in bodies):
+            return "The check says pass, but one answer in the form check is no"
+        tool = steps.load_tool(self.root, "check_form")
+        with open(os.devnull, "w", encoding="utf-8") as quiet, redirect_stdout(quiet):
+            tool.fill(slug, [given[n] for n in sorted(given)])
+        page = steps.output(slug, "pose") + ANSWERED
+        written = {page: self.records.version(self.root / page)}
+        with self._current(job) as (db, current):  # it still belongs to this job, so nobody takes it for the work of a stranger
+            if current is not None:
+                self._save(db, current, delivered=current["delivered"] | written)
+                self._remember(db, current, written)
+        return ""
+
+    @staticmethod
+    def _look_at(job):
+        return f"Look at the {'pose' if job['step'] == 'pose' else 'video'} in Approvals"
 
     def _finish_check(self, db, job, result, saved):
         outcome = result["result"]
@@ -1148,8 +1457,7 @@ class Manager:
             question = "\n".join(result["ask"])
             self._finish(db, job, result, "ben", question, question=question)
         elif job["step"] in {"pose", "film"}:
-            item = "pose" if job["step"] == "pose" else "video"
-            self._finish(db, job, result, "ben", f"Look at the {item} in Approvals", question="")
+            self._finish(db, job, result, "ben", self._look_at(job), question="")
         elif job["step"] == "brief" and (problem := self.records.brief_problem(job["subject"])):
             self._finish(db, job, result, "stuck", problem)
         else:
@@ -1167,27 +1475,56 @@ class Manager:
         with self.reader() as db:
             jobs = self._jobs(db)
         for job in jobs:
-            if job["state"] not in ACTIVE:
+            if job["state"] not in ACTIVE or job.get("chat"):
                 continue
             live = workers.alive(job["pid"], job["pid_started"])
-            timed_out = live and time.time() - job["started_at"] >= self.settings["max_minutes"][role(job)] * 60
+            timed_out = live and time.time() - job["started_at"] >= self._minutes(role(job)) * 60
             if live and not timed_out:
                 continue
             if timed_out:
                 workers.stop(job["pid"], job["pid_started"])
             self._collect(job, timed_out)
             finished.append(job["id"])
+        self._look_again(finished)
+        with self.reader() as db:
+            jobs = self._jobs(db)
+        changes = self._git_changes() if any(job["state"] in READY for job in jobs) else []
+        for job in jobs:
+            if job["state"] not in READY:
+                continue
+            with self.reader() as db:
+                rows = {row["id"]: row for row in self._jobs(db)}
+                job = rows[job["id"]]
+                ready = job["state"] in READY and not self._why(db, job, rows, changes, True)
+            if ready:
+                launched = self._start(job, changes)
+                if launched is None:
+                    continue
+                if launched:
+                    started.append(job["id"])
+                elif job["id"] not in finished:
+                    finished.append(job["id"])
+        with self.reader() as db:
+            active = sum(job["state"] in ACTIVE and not job.get("chat") for job in self._jobs(db))
+        return {"started": started, "finished": finished, "active": active}
+
+    def _look_again(self, finished):
+        """Notice what changed outside the jobs: a delivered file that somebody edited, and Ben's answers."""
         with self.reader() as db:
             jobs = self._jobs(db)
         for job in jobs:
             state = job["state"]
-            if state not in {"to_check", "ben"} or (state == "ben" and job.get("question")):
+            looks = state == "ben" and bool(job["look"]) and job.get("question") == job["look"]
+            if state not in {"to_check", "ben"} or (state == "ben" and not looks and (job.get("question") or not job["delivered"])):
                 continue
             try:
                 changed = self._delivery_problem(job)
             except Refused as exc:
                 changed = str(exc)
-            if changed:
+            if changed and looks:  # Ben's yes belongs to the exact files that he saw
+                self._settle(job, self._save, state="to_check", question="", delivered=self._delivery(job),
+                             reason=f"{changed} changed after the check")
+            elif changed:
                 self._settle(job, self._save, state="stuck", output_conflict=True,
                              reason=f"Somebody changed {changed} after the AI delivered it")
             elif state == "ben" and job["step"] in {"pose", "film"}:
@@ -1208,29 +1545,27 @@ class Manager:
                         self._settle(job, self._save, state="done", reason="")
                     if job["id"] not in finished:
                         finished.append(job["id"])
-        with self.reader() as db:
-            jobs = self._jobs(db)
-        changes = self._git_changes() if any(job["state"] in READY for job in jobs) else []
-        for job in jobs:
-            if job["state"] not in READY:
-                continue
-            with self.reader() as db:
-                rows = {row["id"]: row for row in self._jobs(db)}
-                job = rows[job["id"]]
-                ready = job["state"] in READY and not self._why(db, job, rows, changes, True)
-            if ready:
-                launched = self._start(job, changes)
-                if launched is None:
-                    continue
-                if launched:
-                    started.append(job["id"])
-                elif job["id"] not in finished:
-                    finished.append(job["id"])
-        with self.reader() as db:
-            active = sum(job["state"] in ACTIVE for job in self._jobs(db))
-        return {"started": started, "finished": finished, "active": active}
 
-    def run(self, limit=None):
+    def _hope(self):
+        """Can something still happen without a new command? A plan resets, Ben answers in the dashboard, or a chat hands in."""
+        with self.reader() as db:
+            jobs = {job["id"]: job for job in self._jobs(db)}
+            changes = self._git_changes()
+            for job in jobs.values():
+                if job["step"] in steps.KINDS or job["paused"]:
+                    continue
+                if job["state"] == "ben" or (job["state"] in ACTIVE and job.get("chat")):
+                    return True
+                if (job["state"] not in READY or any(jobs[id]["state"] in {"stuck", "cancelled"} for id in job["needs"])
+                        or steps.gate(self.records, self.root, job["subject"], job["step"], job["characters"])):
+                    continue  # only a person can change that
+                why = self._why(db, job, jobs, changes, True)
+                if not (why.endswith("is not connected yet") or why.startswith("Missing input")):
+                    return True
+        return False
+
+    def run(self, limit=None, keep=False, say=None):
+        """Work until nothing is free any more. keep: then wait, look again, and go on, until only stopped jobs are left."""
         last = {"started": [], "finished": [], "active": 0}
         if not self.db.is_file():
             return last
@@ -1245,11 +1580,20 @@ class Manager:
             self._set_meta(db, "run", [pid, stamp])
         self._plan_blocked = set()
         self._sandbox_binary = None
+        asked = time.time()
         try:
             while limit is None or limit > 0:
                 last = self._tick()
+                if say and (last["started"] or last["finished"]):
+                    say(last)
                 if not (last["active"] or last["finished"]):
-                    break
+                    if not keep or not self._hope():
+                        break
+                    if time.time() - asked > ASK_AGAIN:  # a plan without a known reset time
+                        self._plan_blocked.clear()
+                        asked = time.time()
+                    time.sleep(self.settings["look_again_seconds"])
+                    continue
                 if limit is not None:
                     limit -= 1
                     if not limit:
@@ -1321,19 +1665,33 @@ class Manager:
             previous = job.get("return_state", "queued")
             self._save(db, job, state=previous, reason="", failures=0, rounds=0)
 
-    def answer(self, id, ben_said):
+    def answer(self, id, ben_said, yes=None):
+        """Save what Ben said. yes: True or False when he looked at finished work, None for an answer to a question."""
         if not isinstance(ben_said, str) or not ben_said.strip():
             raise Refused("Write Ben's answer")
         if not self.db.is_file():
             raise Refused(f"There is no job {id}")
+        self._look_again([])
         with self.transaction() as db:
             job = self._job(db, id)
             if job["state"] != "ben" or not job.get("question"):
                 raise Refused("This job is not waiting for an answer")
+            looks = bool(job["look"]) and job["question"] == job["look"]
+            if looks and yes is None:
+                raise Refused("Ben looked at finished work. Say if it is a yes or a no")
             decision = dict(date=date.today().isoformat(), job=id, subject=job["subject"], step=job["step"],
                             question=job["question"], ben_said=ben_said)
+            if looks:
+                decision["yes"] = yes
             append_line(self.root / "_manager/decisions.jsonl", safe(decision, self.root, 4000))
-            has_output = any(self._versions(job["outputs"], outputs=True).values())
+            if looks and yes:
+                self._save(db, job, state="done", reason="", answers=job["answers"] + [ben_said], question="")
+                return
+            if looks:
+                self._save(db, job, state="to_fix", reason=self._reason(ben_said), findings=[ben_said], rounds=0,
+                           return_state="to_fix", question="")
+                return
+            has_output = any(self._delivery(job).values()) and job["step"] not in steps.KINDS
             state = "to_fix" if job.get("worker_role") == "check" or has_output else "queued"
             self._save(db, job, state=state, reason="", answers=job["answers"] + [ben_said], question="")
 
@@ -1365,7 +1723,8 @@ class Manager:
             for step in steps.NEEDS:
                 state = steps.state(self.records, self.root, slug, step)
                 if state != "done":
-                    next_steps.append({"slug": slug, "step": step, "state": state})
+                    if step != "pose" or not self.records.moves_problem(slug):
+                        next_steps.append({"slug": slug, "step": step, "state": state})
                     break
             if len(next_steps) == 10:
                 break

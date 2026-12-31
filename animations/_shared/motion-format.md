@@ -2,6 +2,8 @@
 
 You give two poses. The script moves smoothly from **start** to **end**, holds, comes back and repeats.
 
+`python -I _tools/motion.py <exercise-id>` says if every name, number and part is written correctly.
+
 ## Directions
 
 Seen from the character: **x** points to his left, **y** points up, **z** points forward. Lengths are in meters. The floor is y = 0. Every character is made 1.71 m tall.
@@ -74,5 +76,5 @@ Every character uses the same poses. If one needs a fix, add only the fix:
 ## The rest
 
 - `camera`: `azimuth` (0 front, 90 his left, 180 back) and `height` (0.1 is eye level, 0.4 looks down).
-- `timing`: `move` (start to end), `hold_end`, `back` (end to start), `hold_start`, in frames. 24 frames are one second. Without `timing`, `move` is 26 and `back` is the same. Always set it: 48 for the effort and 96 for the lowering. That is `"move": 48, "back": 96` when the weight goes up first, as in a curl, and `"move": 96, "back": 48` when it goes down first, as in a squat.
+- `timing`: `move` (start to end), `hold_end`, `back` (end to start), `hold_start`, in frames. 24 frames are one second. Without `timing`, `move` is 26 and `back` is the same. Always set it: 48 for the effort and 96 for the lowering. That is `"move": 48, "back": 96` when the weight goes up first, as in a curl, and `"move": 96, "back": 48` when it goes down first, as in a squat. The video may be 7 seconds long. Only Ben allows more, for one exercise: `"longer": {"barbell-shrug": 7.5}` in `settings.json`.
 - `file`: use a Meshy, Mixamo or Blender motion in place of `poses`. Add `"frames": [10, 58]` to keep one clean repetition, and `"loops": false` if the last picture is not the same as the first.

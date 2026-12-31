@@ -1,12 +1,14 @@
 # One animation system that any AI can use: the plan for Ben
 
-Written by Claude (Opus 5.6) on December 31, 2026, after checking ChatGPT's plan. **Ben approved it on the same day:** "I approve the plan, start the tidy-up". Only step A is open. Every later step needs its own yes.
+Written by Claude (Opus 5.6) on December 31, 2026, after checking ChatGPT's plan. **Ben approved it on the same day:** "I approve the plan, start the tidy-up". Later that day he opened the rest: "Can you finish the new plan implementation". Switching the AIs on, every push, every installation and everything on `main` still get their own question.
+
+**This page is the plan, not a job.** The jobs are in [Open work](../../START-HERE.md#open-work), and the rules are in the pages of the stages and the manager. When this page says something else, those pages count.
 
 Part 1 is for Ben. Part 2 has the details for the AIs that will build it.
 
 ## What changed after Codex checked it
 
-Codex checked it three times and found [25 points](check.md#result), then smaller gaps. The direction stayed the same. Claude corrected all of them, and [one last short check](check.md#third-check) is still open. For you, these are the ones that matter:
+Codex checked it three times and found [25 points](check.md#result), then smaller gaps. The direction stayed the same. Claude corrected all of them, and the [last short check](check.md#last-short-check) passed. For you, these are the ones that matter:
 
 1. **Films before hips.** The waiting poses with your yes get filmed first. Only then does the hip repair start. So each video fits the pose that you saw.
 2. **Your yes belongs to the exact moving preview.** If the preview changes later, it gets checked again and you get asked again.
@@ -85,7 +87,7 @@ You can stop after any step. What works then keeps working.
 | **F. The other exercises** | In the groups below | D, and the moves of that group | each exercise, twice |
 | **G. Exercise 70** | One new exercise goes from the idea to the app. If a folder has to change for it, we fix the system first | D | the idea and the videos |
 
-**The groups follow the body moves, not the old batches.** This is my first count, and each brief must confirm it. [This list](moves-first-count.csv) shows the group and the moves of every exercise.
+**The groups follow the body moves, not the old batches.** This is my first count, and each brief must confirm it. [This list](../stages/01_character/moves/moves.json) shows the group and the moves of every exercise.
 
 | Group | New ability | Exercises that it opens | Together |
 |---|---|---|---|
@@ -270,7 +272,7 @@ time       down 4 seconds · up 2 seconds
 | Heels or toes up | not tested | 10 |
 | Shoulders up, arms across the chest, back curls, leg out, bent wrists | not tested | 2, 6, 5, 4 and 2 |
 
-These counts come from [the list](moves-first-count.csv). They are estimates until each brief confirms them.
+These counts come from [the list](../stages/01_character/moves/moves.json). They are estimates until each brief confirms them.
 
 Each move gets one short test movement, with its known faults, its own limits and the methods already tried. For the hips, one limit is known already: the repair may not move the skin by more than 1.6 mm from one picture to the next. All four bodies do it from the camera side and one check side, and both the left and the right leg where they differ. It passes with good numbers, a check by the other company and your look at one page. After any change to a body script, the computer makes all stored pictures again and compares them. The tests of the earlier moves run again too.
 

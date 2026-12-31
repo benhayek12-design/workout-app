@@ -13,10 +13,12 @@ Use the [69-exercise catalog](../exercise-cards/shared/exercises.csv) and [hando
 | [CONTEXT.md](CONTEXT.md) | the five stages in one screen |
 | `stages/` | the pipeline, in order |
 | `_shared/` | rules, settings, exercise batches and joint lists. These stay the same every run |
+| [_shared/methods/](_shared/methods/CONTEXT.md) | how professionals solve a problem, one page per method, with its source |
+| [stages/01_character/moves/](stages/01_character/moves/CONTEXT.md) | the 14 body moves: which body passed which move, and which moves each exercise needs |
 | `_templates/` | the blank brief |
-| `_tools/` | the scripts the stages call |
+| `_tools/` | the scripts the stages call. Read [how to change them safely](_tools/CONTEXT.md) before you change one |
 | [setup/tools.md](setup/tools.md) | what to install once |
-| [quality-plan/](quality-plan/plan-for-ben.md) | the plan that Ben approved on December 31, 2026. Only step A is open. Jobs start from [Open work](../START-HERE.md#open-work), never from the plan |
+| [quality-plan/](quality-plan/plan-for-ben.md) | the plan that Ben approved on December 31, 2026. Jobs start from [Open work](../START-HERE.md#open-work), never from the plan |
 
 ## Route by what just happened
 
@@ -25,6 +27,7 @@ Use the [69-exercise catalog](../exercise-cards/shared/exercises.csv) and [hando
 | first time on this computer | [setup/tools.md](setup/tools.md) | the test at the end |
 | a character is new, changed or has no `rigged.glb` | [01_character](stages/01_character/CONTEXT.md) | Ben's look at the test pose |
 | asked to start or continue | the animation jobs in [Open work](../START-HERE.md#open-work). `python -I _tools/status.py` shows the state of each exercise | that stage's Check |
+| a joint, the skin or a body part looks wrong | [body moves](stages/01_character/moves/CONTEXT.md) | the check of the test page |
 | starting an exercise | [exercise-cards stage 5](../exercise-cards/stages/05-animations/CONTEXT.md), then [02_brief](stages/02_brief/CONTEXT.md) | the [AI check of the brief](stages/02_brief/ai-check.md) |
 | a brief says `status: approved` | [03_animate](stages/03_animate/CONTEXT.md) | Ben's look at `preview.png` |
 | Ben approved a preview and the form check passed | [04_render](stages/04_render/CONTEXT.md) | Ben's look at the MP4 |
@@ -39,3 +42,5 @@ Use the [69-exercise catalog](../exercise-cards/shared/exercises.csv) and [hando
 4. Git branches and publishing follow [the app's rules](../AGENTS.md).
 5. The form comes from the books, through `../exercise-cards/`. Never write a book fact or page that is not in that sheet.
 6. Never commit a GLB, FBX or BLEND file. The repo is public.
+7. From TalktoFit we take ideas only, in our own scripts. No wrong-form videos, exercises, characters, screens or features. The checked form sheet decides how a movement looks.
+8. Only one open job at a time writes to a shared script or list. After a change to a script, the affected pictures are made again and compared before anybody goes on.

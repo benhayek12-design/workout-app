@@ -14,10 +14,12 @@ from pathlib import Path
 
 if __package__:
     from . import steps
-    from .core import AIS, Manager, Refused
+    from .chats import Board
+    from .core import AIS, OUTCOMES, Manager, Refused, role, worker_ai
 else:
     import steps
-    from core import AIS, Manager, Refused
+    from chats import Board
+    from core import AIS, OUTCOMES, Manager, Refused, role, worker_ai
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -50,8 +52,8 @@ def print_status(status):
     if status["paused"]:
         print("Everything is paused.")
     sections = {
-        "Working now": {"working", "checking"},
-        "Waiting": {"queued", "to_fix", "to_check"},
+        "Working now": {"working", "filming", "checking"},
+        "Waiting": {"queued", "to_film", "to_fix", "to_check"},
         "Waiting for Ben": {"ben"},
         "Stuck": {"stuck"},
     }
@@ -116,6 +118,39 @@ def demo(keep):
     print("Exit state: 0.")
 
 
+STATE_WORDS = {"to_check": "handed in. Now the other company checks it.", "to_fix": "the faults go back to the writer.",
+               "queued": "free again.", "ben": "now Ben looks, or answers.", "stuck": "stopped. Tell Ben.",
+               "done": "done.", "cancelled": "cancelled."}
+
+
+def after_that(manager, ai):
+    """Every report ends with the next free job, so a chat can keep going."""
+    free = manager.free(ai)
+    if free:
+        return f"Next free job for {AIS[ai]}: {free}. Take it with: python -B _manager/manager.py take --ai {ai}"
+    return f"There is no other free job for {AIS[ai]} right now."
+
+
+def form_answers(lines, bodies):
+    """["1: yes yes no yes"] -> [{"question": 1, "muscle": "yes", ...}]"""
+    found = []
+    for line in lines:
+        words = line.replace(":", " ").replace(",", " ").lower().split()
+        if len(words) != len(bodies) + 1 or not words[0].isdigit() or set(words[1:]) - {"yes", "no"}:
+            raise Refused(f'Write each answer like "1: {" ".join(["yes"] * len(bodies))}", in the order {", ".join(bodies)}')
+        found.append({"question": int(words[0]), **dict(zip(bodies, words[1:]))})
+    return found
+
+
+def tell(manager, last):
+    """One line for each job that started or ended, for the person who watches."""
+    for id in dict.fromkeys(last["finished"] + last["started"]):
+        job = manager.show(id)
+        about = job["reason"] or {"working": f"{AIS[job['writer']]} writes", "checking": f"{AIS[job['reviewer']]} checks",
+                                  "filming": "the film room works"}.get(job["state"], job["state"].replace("_", " "))
+        print(f"{datetime.now():%H:%M} {id} {job['subject']} {job['step']}: {about}", flush=True)
+
+
 def parser():
     cli = argparse.ArgumentParser(description="Manage workout app jobs.")
     commands = cli.add_subparsers(dest="command", required=True)
@@ -129,7 +164,9 @@ def parser():
     plan.add_argument("--characters", nargs="+")
     plan.add_argument("--again", action="store_true")
     commands.add_parser("add").add_argument("file", type=Path)
-    commands.add_parser("run")
+    go = commands.add_parser("run", help="start every free job that a worker or the film room can do")
+    go.add_argument("--keep-going", action="store_true",
+                    help="stay, wait for plan resets and for Ben, and start the next free job. Stop it with Ctrl+C or pause")
     for name in ("show", "cancel", "retry"):
         commands.add_parser(name).add_argument("id")
     commands.add_parser("history").add_argument("subject")
@@ -138,18 +175,64 @@ def parser():
     answer = commands.add_parser("answer")
     answer.add_argument("id")
     answer.add_argument("--ben-said", required=True)
+    word = answer.add_mutually_exclusive_group()
+    word.add_argument("--yes", action="store_true")
+    word.add_argument("--no", action="store_true")
+    take = commands.add_parser("take", help="for a chat: take the next free job, or this one")
+    take.add_argument("id", nargs="?")
+    take.add_argument("--ai", required=True, choices=list(AIS))
+    commands.add_parser("card", help="show the card of one job").add_argument("id")
+    hand = commands.add_parser("hand-in", help="for a chat: hand in the job that it took")
+    hand.add_argument("id")
+    hand.add_argument("--model", required=True)
+    hand.add_argument("--result", required=True, choices=sorted(OUTCOMES["write"] | OUTCOMES["check"]))
+    for name, about in (("did", "what changed"), ("tested", "what you tested"), ("unsure", "what you are not sure about"),
+                        ("source", "a page or a book that you used"), ("fix", "one fault that you found"),
+                        ("ask", "one question for Ben"), ("also", "FILE=why, for a change outside the job")):
+        hand.add_argument(f"--{name}", action="append", default=[], help=about)
+    hand.add_argument("--checked", default="", help="what you compared")
+    hand.add_argument("--question", default="", help="the question that only Ben can answer")
+    hand.add_argument("--answer", action="append", default=[], help='for the check of a pose: "1: yes yes no yes", once for each question')
+    back = commands.add_parser("give-back", help="for a chat: give a job back that it cannot finish")
+    back.add_argument("id")
+    back.add_argument("--why", required=True)
+    commands.add_parser("publish", help="write the table and the cards again")
     commands.add_parser("demo").add_argument("--keep", action="store_true")
     return cli
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     args = parser().parse_args()
     try:
         if args.command == "demo":
             demo(args.keep)
             return 0
-        manager = Manager(ROOT)
-        if args.command == "status":
+        manager = Board(ROOT)
+        if args.command == "take":
+            print(manager.card(manager.take(args.ai, args.id)))
+        elif args.command == "card":
+            print(manager.card(args.id))
+        elif args.command == "hand-in":
+            also = dict(item.split("=", 1) if "=" in item else (item, "") for item in args.also)
+            if any(not why.strip() for why in also.values()):
+                raise Refused("Write --also as FILE=why")
+            job = manager.show(args.id)
+            report = ({"checked": args.checked, "fix": args.fix, "ask": args.ask, "answers": form_answers(args.answer, manager.records.bodies())}
+                      if role(job) == "check" else
+                      {"done": args.did, "checks": args.tested, "findings": args.unsure, "sources": args.source,
+                       "question": args.question})
+            state = manager.hand_in(args.id, args.result, args.model, also, **report)
+            print(f"{args.id}: {STATE_WORDS[state]}")
+            print(after_that(manager, worker_ai(job)))
+        elif args.command == "give-back":
+            manager.give_back(args.id, args.why)
+            print(f"{args.id} is free again.")
+        elif args.command == "publish":
+            manager.publish()
+        elif args.command == "status":
             (show_json if args.json else print_status)(manager.status(private=True))
         elif args.command == "plan":
             if args.next is not None and args.next < 1:
@@ -169,9 +252,9 @@ def main():
         elif args.command == "history":
             show_json(manager.history(args.subject))
         elif args.command == "run":
-            manager.run()
+            manager.run(keep=args.keep_going, say=lambda last: tell(manager, last))
         elif args.command == "answer":
-            manager.answer(args.id, args.ben_said)
+            manager.answer(args.id, args.ben_said, True if args.yes else False if args.no else None)
         else:
             getattr(manager, args.command)(args.id)
     except sqlite3.Error as exc:

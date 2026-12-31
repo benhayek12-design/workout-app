@@ -2,6 +2,8 @@
 
 One job: make `rigged.glb`, a copy of one character with no stone base and with bones that move it. Do this once per character, and again when its model changes.
 
+A joint or skin that looks wrong in a movement is another job. It has its own page in [body moves](moves/CONTEXT.md).
+
 ## Inputs
 - Working (this run): the character's name, one of `bodies` in `../../_shared/settings.json`
 - Working (this run): the new model, if Ben made one

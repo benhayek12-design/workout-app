@@ -215,8 +215,8 @@ def plan(limit):
             reason = "Ordinary Codex usage is not allowed"
         elif any(None in window for window in windows):
             reason = "Could not read the Codex plan limit or reset time"
-        elif any(used >= limit for used, _ in windows):
-            reason = "Codex reached the plan limit"
+        elif resets := [reset for used, reset in windows if used >= limit]:
+            return binary, {"reason": "Codex reached the plan limit", "windows": windows, "until": max(resets)}
         return binary, {"reason": reason, "windows": windows}
     except (AttributeError, KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
         return None, {"reason": "Could not read the Codex plan limit or reset time"}
@@ -311,7 +311,7 @@ def request():
 
 
 def run():
-    args, version, model, pictures = request()
+    args, version, model, pictures, _ = request()  # Codex writes its files itself
     folder = Path.cwd()
     try:
         for index, name in enumerate(pictures):

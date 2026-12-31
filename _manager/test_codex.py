@@ -207,7 +207,16 @@ class CodexTests(WorkerTests):
             self.m.run()
             self.assertIn(reason, self.m.why_not(job))
             self.assertEqual(self.m.show(job)["attempt"], 0)
-            self.assertEqual(self.m.status(private=True)["codex"]["started_today"], 0)
+            plan = self.m.status(private=True)["codex"]
+            self.assertEqual(plan["started_today"], 0)
+            self.assertEqual("until" in plan, self.mode == "full")
+            if self.mode == "full":  # it waits for the reset, and does not ask before
+                self.assertAlmostEqual(plan["until"] - time.time(), 3600, delta=5)
+                asked = self.program.call_count
+                self.m.run()
+                self.assertEqual(self.program.call_count, asked)
+                with self.m.transaction() as db:
+                    self.m._set_meta(db, "codex_plan", dict(self.m._meta(db, "codex_plan"), until=0))
         used, reset = self.m.status(private=True)["codex"]["windows"][0]
         self.assertIsNone(used)
         self.assertGreater(reset, time.time())
@@ -398,7 +407,7 @@ class SandboxTest(unittest.TestCase):
                        "1..600 | ForEach-Object { Add-Content -LiteralPath beat -Value x; Start-Sleep -Milliseconds 100 } #"]
             pid, stamp = workers.start("codex", "", folder, False, 30)
             try:
-                workers.release(pid, [command, version, "", []])
+                workers.release(pid, [command, version, "", [], []])
                 try:
                     wait_for(lambda: (beat.is_file() and beat.stat().st_size > 8) or not workers.alive(pid, stamp))
                 except AssertionError:

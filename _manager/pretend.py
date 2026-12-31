@@ -7,15 +7,19 @@ import base64
 import csv
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
 import time
+from contextlib import redirect_stdout
 from pathlib import Path
 
 if __package__:
+    from . import steps as rules
     from .workers import git_env
 else:
+    import steps as rules
     from workers import git_env
 
 HERE = Path(__file__).resolve().parent
@@ -24,6 +28,7 @@ SHARED = "exercise-cards/shared"
 DATA = "_shared/data"
 ANIM = "animations/_shared"
 CHECKS = "exercise-cards/stages/04-check"
+MOVES = "animations/stages/01_character/moves/moves.json"
 PAGE_MAP = "exercise-cards/stages/01-index/output/page-map.csv"
 PLACES = {
     "notes": "exercise-cards/stages/02-notes/output",
@@ -105,7 +110,7 @@ def document(project, slug, step, wrong=False):
         return f"# {slug}: pretend notes\n\n## Form\n- Example from {EXAMPLE}\n\n## Different from our list\n- none\n"
     if step == "brief":
         sheet = (project / PLACES["form"] / f"{slug}.md").read_text(encoding="utf-8")
-        form = sheet[sheet.index("## Positions"):]
+        form = sheet.split("## Positions\n", 1)[1]
         form = form.replace("## Must see\n", "**Must see**\n").replace("## Must not see\n", "**Must not see**\n")
         angle = "From the front." if wrong else "50 degrees. The hands are visible."
         return (
@@ -163,6 +168,9 @@ def seed_pose(root, slug):
     """A pretend pose that passes both form and AI checks and waits for Ben."""
     records = records_at(root)
     produce(root, {"step": "pose", "subject": slug, "attempt": 1, "outputs": []}, False)
+    room_pose(root, root, slug)
+    tool = rules.load_tool(root, "check_form")
+    quiet(tool.fill, slug, [dict.fromkeys(records.bodies(), "yes") for _ in rules.questions(root, slug)])
     dump(records.REVIEWS / f"{slug}.pose.json", {
         "exercise": slug, "step": "pose", "date": "2026-12-29", "checked": "Checked the pretend pictures.",
         "fix": [], "ask": [], "writer": {"ai": "codex", "model": "pretend"},
@@ -186,15 +194,16 @@ def build(folder, slugs=None, dashboard=False):
             if path.is_file() and path.suffix in {".py", ".js", ".mjs", ".html"}:
                 copy(root, path.relative_to(SOURCE))
     for directory in ("exercise-cards/stages", "animations/stages", "stages"):
-        for pattern in ("*/CONTEXT.md", "*/ai-check.md", "*/notes-for-posing.md"):
+        for pattern in ("*/CONTEXT.md", "*/ai-check.md", "*/notes/*.md", "*/moves/*"):
             for path in (SOURCE / directory).glob(pattern):
                 copy(root, path.relative_to(SOURCE))
     for name in (
         "AGENTS.md", "_manager/settings.json", "_manager/worker.md",
         "exercise-cards/AGENTS.md", "animations/AGENTS.md",
         "_shared/characters.md", "_shared/contract.ts", f"{DATA}/muscles.json",
-        f"{ANIM}/settings.json", f"{ANIM}/motion-format.md", f"{ANIM}/look.md",
-        f"{ANIM}/motion-sources.md", "animations/_templates/brief.md",
+        f"{ANIM}/settings.json", f"{ANIM}/motion-format.md", f"{ANIM}/look.md", f"{ANIM}/stance.json",
+        *(f"{ANIM}/joints/{path.name}" for path in (SOURCE / ANIM / "joints").glob("*.json")),
+        f"{ANIM}/motion-sources.md", f"{ANIM}/methods/hands-and-grip.md", "animations/_templates/brief.md",
         *(f"{SHARED}/{name}" for name in ("books.csv", "writing-rules.md", "muscle-names.md",
                                          "card-template.md", "form-sheet-template.md")),
     ):
@@ -226,10 +235,15 @@ def build(folder, slugs=None, dashboard=False):
     dump(root / DATA / "form-tips.json", {k: v for k, v in load(SOURCE / DATA / "form-tips.json").items() if k in selected})
     for body in load(root / ANIM / "settings.json")["bodies"]:
         write(root / f"animations/stages/01_character/output/{body}/rigged.glb", f"Pretend rig for {body}\n")
+    listed = load(root / MOVES)  # whatever really waits, a pretend project starts with everything ready
+    for move in listed["moves"].values():
+        move.update(dict.fromkeys(load(root / ANIM / "settings.json")["bodies"], "pass"))
+    listed["film_script"] = dict.fromkeys(listed["film_script"], "ready")
+    dump(root / MOVES, listed)
     write(root / "THROWAWAY", "For manager tests.\n")
     if dashboard:
         copy(root, "progress.html")
-        for name in ("dashboard.py", "core.py", "manager.py", "pretend.py", "steps.py", "workers.py"):
+        for name in ("chats.py", "dashboard.py", "core.py", "film_room.py", "manager.py", "pretend.py", "steps.py", "workers.py"):
             copy(root, f"_manager/{name}")
         dump(root / "pretend.json", {"_default": ["dashboard"]})
     else:
@@ -284,25 +298,80 @@ def produce(project, job, wrong):
     paths = job["outputs"]
     marker = f"Pretend work, attempt {attempt}.\n"
     if step == "pose":
-        records = records_at(project)
-        dump(records.POSES / slug / "motion.json", {"exercise": slug, "attempt": attempt})
-        for body in records.bodies():
-            picture = records.preview(slug, body)
-            write(picture, RAISED if picture.is_file() and picture.read_bytes() == PNG else PNG)
-        versions = ", ".join(f"{b} {records.pose_version(slug, b)}" for b in records.bodies())
-        write(records.POSES / slug / "form-check.md", f"{'fail' if wrong else 'pass'}\n\nVersions: {versions}\n")
-    elif step == "film":
-        records = records_at(project)
-        for body in job["characters"] or records.bodies():
-            folder = records.FILMS / slug
-            write(folder / f"{body}.mp4", f"Pretend film of {body}. {marker}")
-            write(folder / f"{body}.webp", f"Pretend still of {body}.\n")
-            code = records.film_version(slug, body)
-            write(folder / f"check-{body}.md", f"{'fail' if wrong else 'pass'}\n\nversion: {code}\n")
+        motion = project / PLACES["pose"] / slug / "motion.json"
+        before = load(motion)["poses"]["end"]["LeftForeArm"][0] if motion.is_file() else -90
+        dump(motion, {"about": f"Pretend attempt {attempt}", "poses": {
+            "start": {}, "end": {"LeftForeArm": [before - 1, 0, 0], **({"LeftElbow": [1, 1, 1]} if wrong else {})}}})
     else:
         text = marker if step == "app" else document(project, slug, step, wrong) + "\n" + marker
         for name in paths:
             write(project / (name + "pretend.txt" if name.endswith("/") else name), text)
+
+
+def quiet(action, *words):
+    with open(os.devnull, "w", encoding="utf-8") as nothing, redirect_stdout(nothing):
+        return action(*words)
+
+
+def room_pose(root, project, slug):
+    """What the film room makes from the movement text: pictures, moving previews, numbers and the empty form check."""
+    records = records_at(root)
+    records.POSES = project / PLACES["pose"]
+    folder = records.POSES / slug
+    write(folder / "numbers.md", "pass\n\n# Pretend numbers\n")
+    for body in records.bodies():
+        picture = records.preview(slug, body, new=True)
+        write(picture, RAISED if picture.is_file() and picture.read_bytes() == PNG else PNG)
+        picture.with_suffix(".png").unlink(missing_ok=True)
+        write(records.moving(slug, body), f"Pretend moving preview of {body}. {(folder / 'motion.json').read_text(encoding='utf-8')}")
+        records.save_made(slug, body, filmed=True, measured=True)
+    tool = rules.load_tool(root, "check_form")
+    tool.records = records
+    quiet(tool.fill, slug)
+
+
+def room_film(root, project, slug, bodies, note="visit 1"):
+    """Pretend finished videos, each with its still picture and the page of check_clip.py."""
+    records = records_at(root)
+    records.FILMS = project / PLACES["film"]
+    for body in bodies:
+        place = records.FILMS / slug
+        write(place / f"{body}.mp4", f"Pretend film of {body}, {note}.")
+        write(place / f"{body}.webp", PNG)
+        write(place / f"check-{body}.md", f"pass\n\nversion: {records.film_version(slug, body)}\n")
+
+
+def film_room(root, folder):
+    """The pretend film room. It leaves room.json like the real one."""
+    job, project = load(folder / "room-job.json"), folder / "project"
+    counter = folder.parent / f"{job['id']}-visits.txt"
+    visits = len(counter.read_text()) if counter.is_file() else 0
+    counter.write_text("x" * (visits + 1))
+    table = load(root / "pretend.json") if (root / "pretend.json").is_file() else {}
+    words = table.get(f"{job['subject']}.{job['step']}.film", ["ok"])
+    word = words[min(visits, len(words) - 1)]
+    slug = job["subject"]
+    if word in {"hang", "slow"}:
+        time.sleep(60 if word == "hang" else 0.6)
+    if word == "broken":
+        write(folder / "room.json", "This is not JSON.\n")
+        return 0
+    if job["step"] == "pose":
+        room_pose(root, project, slug)
+    else:
+        chosen = job["characters"] or records_at(root).bodies()
+        room_film(root, project, slug, chosen, f"visit {visits + 1}")
+        for body in chosen:
+            write(folder / f"clear/{slug}/{body}.mkv", "Pretend clear copy")
+    if word == "crash":
+        return 1
+    if word == "outside":
+        write(project / "app/public/clips/new.mp4", "Not mine.")
+    lines = {"wrong": ["Luna: A foot slides on the floor: 9.0, left at 2.0 s. Limit 1 mm"], "missing": ["Blender 5.3 is missing"],
+             "stopped": ["Error in the script"]}.get(word, [])
+    kind = {"wrong": "wrong", "missing": "missing", "stopped": "broken"}.get(word, "done")
+    dump(folder / "room.json", {"result": kind, "lines": lines})
+    return 0
 
 
 def first_output(project, job):
@@ -338,12 +407,20 @@ def writer(project, job, word):
 
 
 def checker(project, job, word):
-    checked = list(files(project, job["outputs"] + job["inputs"]))
+    checked = list(files(project, job["outputs"] + job["inputs"] + job["pictures"]))
     paths = sorted({p.relative_to(project).as_posix() for p in checked})
     pictures = {p for p in paths if Path(p).suffix.lower() in {".png", ".webp"}}
     result = {"result": "pass", "model": "pretend", "checked": "Read the pretend work.",
               "fix": [], "ask": [], "files_read": [p for p in paths if p not in pictures],
               "pictures_seen": sorted(pictures), "usage": {}}
+    if job["step"] == "pose":
+        bodies = [name for name in load(project / ANIM / "settings.json")["bodies"]]
+        result["answers"] = [{"question": n, **dict.fromkeys(bodies, "yes")} for n in range(1, len(job["questions"]) + 1)]
+        if word in {"no", "no but pass"}:
+            result["answers"][0][bodies[0]] = "no"
+            word = "fix" if word == "no" else "ok"
+        elif word == "silent":
+            result["answers"].pop()
     if word in {"fix", "mixed"}:
         result.update(result="fix" if word == "fix" else "pass", fix=[FINDING])
     elif word == "ask":
@@ -372,11 +449,13 @@ def behaviour(root, folder, job):
     return words[min(max(count - 1, 0), len(words) - 1)] if words else "ok"
 
 
-def main(folder):
+def main(folder, kind=""):
     folder = Path(folder).resolve()
     root = next((p for p in folder.parents if (p / "THROWAWAY").is_file()), None)
     if root is None or root == SOURCE:
         return 2
+    if kind == "film":
+        return film_room(root, folder)
     job = load(folder / "job.json")
     project = folder / "project"
     word = behaviour(root, folder, job)
@@ -398,4 +477,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]) if len(sys.argv) == 2 else 2)
+    sys.exit(main(*sys.argv[1:]) if len(sys.argv) in (2, 3) else 2)

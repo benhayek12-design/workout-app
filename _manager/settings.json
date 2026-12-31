@@ -5,7 +5,8 @@
   "max_failures": 3,
   "pose_group": 5,
   "poll_seconds": 0.5,
-  "max_minutes": {"write": 45, "check": 15},
+  "look_again_seconds": 30,
+  "max_minutes": {"write": 45, "check": 15, "film": 40},
   "limits": {
     "codex": {"stop_at_percent": 70, "jobs_per_day": 20},
     "claude": {"stop_at_percent": 85, "jobs_per_day": 20}
@@ -13,8 +14,8 @@
   "roles": {
     "notes": {"writer": "codex", "reviewer": "claude"},
     "card": {"writer": "codex", "reviewer": "claude"},
-    "form": {"writer": "codex", "reviewer": "claude"},
-    "brief": {"writer": "codex", "reviewer": "claude"},
+    "form": {"writer": "claude", "reviewer": "codex"},
+    "brief": {"writer": "claude", "reviewer": "codex"},
     "pose": {"writer": "codex", "reviewer": "claude"},
     "film": {"writer": "codex", "reviewer": "claude"}
   },
