@@ -221,7 +221,7 @@ def recipe(slug, body):
     stance, the joints and the body itself. A new code means that the pictures can look different now."""
     motion = json.loads(read(POSES / slug / "motion.json") or "{}")
     bones = {bone for part in (motion, motion.get("only", {}).get(body, {})) for pose in part.get("poses", {}).values() for bone in pose}
-    names = [*SCRIPTS, *["raised"] * bool(motion.get("raised")),
+    names = [*SCRIPTS, *["raised"] * bool(motion.get("raised")), *["hair"] * ("Hair" in bones),
              *["hips"] * (body in ("david", "muscle") and any("Leg" in bone for bone in bones))]
     shared = ROOT / "animations/_shared"
     parts = [POSES / slug / "motion.json", *(TOOLS / f"{name}.py" for name in names), shared / "stance.json",

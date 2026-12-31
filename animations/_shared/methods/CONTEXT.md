@@ -7,6 +7,7 @@ One job: one page per professional method, with its source, so nobody has to loo
 | [correct-the-skin.md](correct-the-skin.md) | skin that folds, pinches or loses its shape when a joint bends |
 | [forearm-turn.md](forearm-turn.md) | a forearm that turns, waves like a wet towel |
 | [loose-arms.md](loose-arms.md) | shoulders, armpits and arms above the head |
+| [hanging-hair.md](hanging-hair.md) | a ponytail that is in the way of an arm |
 | [hands-and-grip.md](hands-and-grip.md) | hands on dumbbells and bars, straight wrists, arms that touch the body |
 | [goals.md](goals.md) | feet that stay, hands that stay on the bar, one movement for four bodies |
 | [numbers.md](numbers.md) | what the script measures in every picture, and where each limit comes from |

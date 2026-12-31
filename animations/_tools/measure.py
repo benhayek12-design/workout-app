@@ -24,6 +24,20 @@ def points_now(meshes, solids):
     return found
 
 
+def skin_now(meshes):
+    """Where every point of the skin is right now, in the world."""
+    graph, all_ = bpy.context.evaluated_depsgraph_get(), []
+    for m in meshes:
+        e = m.evaluated_get(graph)
+        me = e.to_mesh()
+        co = np.empty((len(me.vertices), 3), np.float32)
+        me.vertices.foreach_get("co", co.ravel())
+        e.to_mesh_clear()
+        w = np.array(m.matrix_world)
+        all_.append(co @ w[:3, :3].T + w[:3, 3])
+    return np.concatenate(all_).astype(np.float32)
+
+
 def inside(tree, p):
     """Is this point inside the body? From inside, the first surface that a line meets is seen from behind."""
     back = 0
@@ -88,7 +102,7 @@ def gap_above(meshes, box):
 # ---------- every picture of the video ----------
 
 ARM, HAND, LEG = ("Arm", "ForeArm"), ("Hand", "Fingers", "Fingers2", "Fingers3", "Thumb", "Thumb2"), ("UpLeg", "Leg")
-TRUNK, HEAD, FOOT = ("Hips", "Spine", "Spine1", "Spine2", "Shoulder"), ("Head", "Neck"), ("Foot", "ToeBase")
+TRUNK, HEAD, FOOT = ("Hips", "Spine", "Spine1", "Spine2", "Shoulder"), ("Head", "Neck", "Hair"), ("Foot", "ToeBase")
 # How heavy each part of a body is, and where its middle lies. Winter, Biomechanics and Motor Control of Human Movement
 WEIGHTS = [("Hips", "Neck", .497, .5), ("Neck", "Head", .081, 1.4)] + [
     (s + a, s + b, m, c) for s in ("Left", "Right") for a, b, m, c in (
@@ -120,11 +134,6 @@ LIMITS = [
 ]
 
 
-def main_part(name):
-    """LeftArmStep2 -> LeftArm. The small helper bones belong to the bone that they help."""
-    return re.sub(r"(Step|Roll)\d$", "", name)
-
-
 class Sheet:
     """Goes through the whole video once. Then found holds each number with its place, and facts what a form check needs."""
 
@@ -145,7 +154,7 @@ class Sheet:
         """Which bone each point of the skin belongs to. All meshes of a character count as one."""
         own, faces, edges, first = [], [], [], 0
         for m in self.take.meshes:
-            bones = {g.index: main_part(short(g.name)) for g in m.vertex_groups if short(g.name) in self.rig.bones}
+            bones = {g.index: short(g.name) for g in m.vertex_groups if short(g.name) in self.rig.bones}
             for v in m.data.vertices:
                 best = max(((g.weight, bones[g.group]) for g in v.groups if g.group in bones), default=(0, "none"))
                 own.append(best[1])
@@ -161,19 +170,6 @@ class Sheet:
     def part(self, *names, side=""):
         sides = (side,) if side else ("Left", "Right", "")
         return np.isin(self.own, [s + n for s in sides for n in names])
-
-    def skin(self):
-        """Where every point of the skin is right now, in the world."""
-        graph, all_ = bpy.context.evaluated_depsgraph_get(), []
-        for m in self.take.meshes:
-            e = m.evaluated_get(graph)
-            me = e.to_mesh()
-            co = np.empty((len(me.vertices), 3), np.float32)
-            me.vertices.foreach_get("co", co.ravel())
-            e.to_mesh_clear()
-            w = np.array(m.matrix_world)
-            all_.append(co @ w[:3, :3].T + w[:3, 3])
-        return np.concatenate(all_).astype(np.float32)
 
     def note(self, key, value, picture=None, where=""):
         """Keep the worst value and the picture where it is."""
@@ -194,7 +190,7 @@ class Sheet:
         slow = {0, len(self.shots) - 1} | set(range(0, len(self.shots), 4))  # the slow numbers: every fourth picture
         for n, i in enumerate(self.shots):
             take.show(i)
-            now = self.path[n] = self.skin()
+            now = self.path[n] = skin_now(take.meshes)
             self.bones.append({k: rig.head(k).copy() for k in rig.bones})
             for name, ids in parts.items():
                 self.on_bone[n][ids] = (now[ids] - np.array(self.bones[n][name])) @ np.array(rig.turned(name))
@@ -215,7 +211,9 @@ class Sheet:
             self.take.skin.follow()
             if self.take.hips:
                 self.take.hips.follow()
-        now = self.skin()
+            if self.take.raised:
+                self.take.raised.follow()
+        now = skin_now(self.take.meshes)
         middle = now[self.corner].mean(1)
         self.near = {(joint, side): np.linalg.norm(middle - np.array(rig.head(side + bone)), axis=1) < reach
                      for joint, (bone, reach) in JOINTS.items() for side in ("Left", "Right")}
@@ -223,7 +221,7 @@ class Sheet:
         long = np.linalg.norm(now[self.edges[:, 0]] - now[self.edges[:, 1]], axis=1)
         self.edges, self.long = self.edges[long > .002], long[long > .002]
         self.take.show(self.shots[0])
-        now = self.skin()
+        now = skin_now(self.take.meshes)
         self.soles = {}
         for side in ("Left", "Right"):
             foot = np.flatnonzero(self.part(*FOOT, side=side))
@@ -490,5 +488,5 @@ def plain(name):
     """LeftForeArm -> left forearm"""
     words = {"UpLeg": "thigh", "Leg": "lower leg", "ForeArm": "forearm", "Arm": "upper arm", "ToeBase": "toes", "Hips": "hips",
              "Spine": "belly", "Spine1": "belly", "Spine2": "chest"}
-    side, part = re.match(r"(Left|Right|)(.*)", main_part(name or "")).groups()
+    side, part = re.match(r"(Left|Right|)(.*)", name or "").groups()
     return f"{side.lower()} {words.get(part, part.lower())}".strip()

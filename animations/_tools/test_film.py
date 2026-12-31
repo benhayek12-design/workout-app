@@ -28,12 +28,12 @@ FAULTS = {
     "a picture that cuts the body off": ("hammer-curl", "muscle", {"zoom": 1.2}, "edge"),
     "a bar that hangs down on one side": ("barbell-curl", "muscle", {"end": {"RightForeArm": [-105, 0, 0]}}, "tilt"),
     "hands that slide on the bar": ("barbell-curl", "david", {"end": {"LeftArm": [-8, 0, 9]}}, "slip"),
-    "an arm in the hair": ("overhead-extension", "female", {"end": {"LeftForeArm": [-83, 0, -30]}}, "hair"),
-    "a body deep in the bench": ("overhead-extension", "gym_girl", {"more": {"lower": 0.04}}, "bench"),
-    "a body that floats over its pad": ("overhead-extension", "muscle", {"rest": True, "float": 0.03}, "pad"),
+    "a ponytail that stays in its swing": ("overhead-extension", "female", {"start": {"Hair": [0, 0, 0]}, "end": {"Hair": [0, 0, 0]}}, "hair"),
+    "a body deep in the bench": ("overhead-extension", "gym_girl", {"more": {"raised": False, "lower": 0.04}}, "bench"),
+    "a body that floats over its pad": ("overhead-extension", "muscle", {"more": {"raised": False}, "rest": True, "float": 0.03}, "pad"),
     "an elbow that folds in, without its correction": ("hammer-curl", "female", {"late": 99, "end": {"LeftForeArm": [-150, 0, 0]}}, "fold"),
     "a correction that switches on at once": ("hammer-curl", "david", {"late": 6}, "kick"),
-    "a raised arm without its helper bones": ("overhead-extension", "gym_girl", {"more": {"raised": False}}, "stretch"),
+    "raised arms without the soft shoulders": ("overhead-extension", "gym_girl", {"more": {"raised": False}}, "stretch"),
     "a knee that is bent too far": ("hammer-curl", "gym_girl", {"more": {"plant": "none"}, "end": {"LeftLeg": [150, 0, 0]}}, "knee"),
 }
 
@@ -123,6 +123,12 @@ class NumberSheet(unittest.TestCase):
             with self.subTest(name):
                 value, over, where = self.found[name][key]
                 self.assertTrue(over, f"{key} is only {value:.2f} {where}")
+
+    def test_the_soft_shoulders_hold(self):
+        for key in ("stretch", "fold"):  # this test moves too fast on purpose, so its jumps say nothing
+            with self.subTest(key):
+                value, over, where = self.found["a ponytail that stays in its swing"][key]
+                self.assertFalse(over, f"{key} is {value:.2f} {where}")
 
     def test_no_false_alarm_on_the_approved_curl(self):
         for name in ("hammer-curl, female", "hammer-curl, muscle"):

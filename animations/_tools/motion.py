@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = json.loads((ROOT / "_shared/settings.json").read_text(encoding="utf-8"))
 BODIES = SETTINGS["bodies"]
-MIDDLE = ("Hips", "Spine", "Spine1", "Spine2", "Neck", "Head")
+MIDDLE = ("Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "Hair")
 SIDE = ("Shoulder", "Arm", "ForeArm", "Hand", "UpLeg", "Leg", "Foot", "ToeBase")
 BONES = (*MIDDLE, *(s + n for s in ("Left", "Right") for n in SIDE))
 

@@ -248,8 +248,6 @@ class Rig(Goals):
         plant='feet' keeps both feet flat and still. plant='hands' keeps the hands at hands_at."""
         added = {}
         turns = dict(turns)
-        if getattr(self, "raised", None):
-            turns.update(self.raised.turns(self, turns))
         for hand in self.hands.values():
             turns.update(hand["turns"])
         for side, degrees in (twist or {}).items():

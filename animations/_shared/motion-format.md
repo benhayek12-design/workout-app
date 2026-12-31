@@ -27,7 +27,7 @@ Each bone takes `[x, y, z]` in degrees. `[0, 0, 0]` is the standard stance: arms
 
 **A bone left out goes back to rest.** Repeat a bone in both poses if it must stay bent.
 
-Bones: `Hips Spine Spine1 Spine2 Neck Head`, then for each side `Shoulder Arm ForeArm Hand UpLeg Leg Foot ToeBase`.
+Bones: `Hips Spine Spine1 Spine2 Neck Head`, `Hair` for Luna only, then for each side `Shoulder Arm ForeArm Hand UpLeg Leg Foot ToeBase`.
 
 ## Keep something still
 
@@ -52,7 +52,10 @@ The script closes the fingers and thumb round anything the character holds. Do n
 
 ## Arms above the head
 
-Add `"raised": true` at the top when the upper arms go up past the ears. One arm bone would turn the shoulder into a tube. This adds small helper bones (`_tools/raised.py`), so the shoulder and the armpit bend in a natural way. Leave it out when the arms stay below that.
+Add `"raised": true` at the top when the upper arms go above the shoulders. It makes the shoulders soft, so they look like real ones ([how](methods/loose-arms.md)). Leave it out when the arms stay below that.
+
+- When both hands hold one weight, the forearms point inward. An elbow is a hinge and cannot bend to the side, so the whole upper arm has to turn about itself. That is the middle number of `LeftArm`, about 20 to 35 with the arms straight up. Without it the skin twists.
+- An arm that goes into Luna's ponytail: let the ponytail hang with `"Hair": [0, 54, 0]` in both of her poses ([how](methods/hanging-hair.md)).
 
 ## Equipment
 

@@ -58,6 +58,8 @@ class Take:
         if not self.source:
             self.lie_on_the_pad()
             self.clear_the_legs()
+            if self.raised:
+                self.raised.learn(self)
 
     def build(self):
         """The body with its marble, its bones and hands that close on what they hold."""
@@ -65,26 +67,26 @@ class Take:
             stand(self.arm, self.meshes)
         joints = ROOT / "_shared/joints" / f"{self.body}.json"
         joints = read_json(joints) if joints.exists() else {}
-        if self.motion.get("raised"):
+        soft = self.motion.get("raised") and not self.source  # arms that go above the shoulders
+        if soft:
             import raised
-            raised.add_bones(self.arm, self.meshes, short)
+        for m in self.meshes:
+            if soft:
+                raised.join(m)
+        if any("Hair" in pose for pose in self.motion.get("poses", {}).values()):
+            import hair
+            hair.add_bone(self.arm, self.meshes, joints)
         for m in self.meshes:
             look = marble(m)
             m.data.materials.clear()
             m.data.materials.append(look)
             m.data.shade_smooth()
         self.rig = rig = Rig(self.arm, joints)
-        if self.motion.get("raised"):
-            rig.raised = raised
-            for side in ("Left", "Right"):
-                for n in raised.names(side):
-                    rig.stance[n] = rig.stance[side + "Arm"]
-                for n in raised.low_names(side):
-                    rig.stance[n] = rig.stance[side + "ForeArm"]
         if not self.source:
             rig.stand_on_floor(self.meshes)
             from elbows import Elbows
             self.skin = Elbows(rig, self.meshes)
+        self.raised = raised.Raised(rig, self.meshes, self.skin) if soft else None
         holding, self.under_plate = set(), False
         for x in self.items:
             if x["type"] == "dumbbell" and x["hand"] == "Both":
@@ -142,7 +144,16 @@ class Take:
         self.put()
 
     def pose(self, k):
-        """k: 0 is the start and 1 is the end. It begins and stops softly."""
+        """k: 0 is the start and 1 is the end. First the bones, then the skin."""
+        self.bones(k)
+        self.skin.follow()
+        if self.hips:
+            self.hips.follow()
+        if self.raised:
+            self.raised.follow(k)
+
+    def bones(self, k):
+        """The movement begins and stops softly."""
         rig, a, b = self.rig, self.a, self.b
         k = k * k * (3 - 2 * k)
         turns = {n: a.get(n, Quaternion()).slerp(b.get(n, Quaternion()), k) for n in self.names}
@@ -169,9 +180,6 @@ class Take:
                 for side, spot in spots.items():
                     rig.line_up(side, way)
                     rig.reach(side, spot)
-        self.skin.follow()
-        if self.hips:
-            self.hips.follow()
 
     def lie_on_the_pad(self):
         """Every body has a different thickness, so lower or raise it until it lies on the pad."""

@@ -15,7 +15,7 @@
 **What we learned.**
 
 - Work on the finished skin in the space of one bone, not with more smoothing. Smoothing alone never removed a fold.
-- Helper bones must exist before `Rig(arm, joints)` is made in the film script, as `raised.py` does it. Bones that are added later break the pose.
+- Helper bones must exist before `Rig(arm, joints)` is made in the film script, as `hair.py` does it. Bones that are added later break the pose.
 - The marble pattern has to follow the rest position of the skin (`MarbleRest`). Otherwise the veins crawl over the arm.
 - Long, narrow triangles beside a correction make thin slits. Let the correction end over a wider area.
 - Look at the whole body part from every side, and next to a photo of a real person. The numbers missed the elbow point, and later the step in the belly.

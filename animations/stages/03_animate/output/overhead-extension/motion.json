@@ -13,42 +13,44 @@
   "poses": {
     "start": {
       "move": [0, -0.336, 0], "LeftUpLeg": [-83.4, 10, 0], "LeftLeg": [83.4, 0, 0],
-        "LeftShoulder": [0, 0, 18], "LeftArm": [-174, 0, 7], "LeftForeArm": [0, 0, 0]
+        "LeftShoulder": [0, 0, 18], "LeftArm": [-166.5, 21.6, 10.3], "LeftForeArm": [0, 0, 0]
     },
     "end": {
       "move": [0, -0.336, 0], "LeftUpLeg": [-83.4, 10, 0], "LeftLeg": [83.4, 0, 0],
-        "LeftShoulder": [0, 0, 18], "LeftArm": [-174, 0, 7], "LeftForeArm": [-87, 0, 0]
+        "LeftShoulder": [0, 0, 18], "LeftArm": [-166.5, 21.6, 10.3], "LeftForeArm": [-87, 0, 0]
     }
   },
   "only": {
     "david": { "poses": {
       "start": {
         "move": [0, -0.353, 0], "LeftUpLeg": [-85.2, 10, 0], "LeftLeg": [85.2, 0, 0],
-        "LeftShoulder": [0, 0, 18], "LeftArm": [-174, 0, 7], "LeftForeArm": [0, 0, 0]
+        "LeftShoulder": [0, 0, 18], "LeftArm": [-166, 22.9, 6.7], "LeftForeArm": [0, 0, 0]
       },
       "end": {
         "move": [0, -0.353, 0], "LeftUpLeg": [-85.2, 10, 0], "LeftLeg": [85.2, 0, 0],
-        "LeftShoulder": [0, 0, 18], "LeftArm": [-174, 0, 7], "LeftForeArm": [-87, 0, 0]
+        "LeftShoulder": [0, 0, 18], "LeftArm": [-166, 22.9, 6.7], "LeftForeArm": [-87, 0, 0]
       }
     } },
     "female": { "poses": {
       "start": {
         "move": [0, -0.347, 0], "LeftUpLeg": [-87.1, 10, 0], "LeftLeg": [87.1, 0, 0],
-        "LeftShoulder": [0, 0, 36], "LeftArm": [-188, 0, -11], "LeftForeArm": [8, 0, 0]
+        "LeftShoulder": [0, 0, 36], "LeftArm": [-175.9, 28.9, -11.8], "LeftForeArm": [5, 0, 0],
+        "Hair": [0, 54, 0]
       },
       "end": {
         "move": [0, -0.347, 0], "LeftUpLeg": [-87.1, 10, 0], "LeftLeg": [87.1, 0, 0],
-        "LeftShoulder": [0, 0, 36], "LeftArm": [-188, 0, -11], "LeftForeArm": [-83, 0, 0]
+        "LeftShoulder": [0, 0, 36], "LeftArm": [-175.9, 28.9, -11.8], "LeftForeArm": [-86, 0, 0],
+        "Hair": [0, 54, 0]
       }
     } },
     "gym_girl": { "poses": {
       "start": {
         "move": [0, -0.38, 0], "LeftUpLeg": [-91.9, 10, 0], "LeftLeg": [91.9, 0, 0],
-        "LeftShoulder": [0, 0, 36], "LeftArm": [-191, 0, -11], "LeftForeArm": [8, 0, 0]
+        "LeftShoulder": [0, 0, 36], "LeftArm": [-174.3, 32.9, -11.8], "LeftForeArm": [2, 0, 0]
       },
       "end": {
         "move": [0, -0.38, 0], "LeftUpLeg": [-91.9, 10, 0], "LeftLeg": [91.9, 0, 0],
-        "LeftShoulder": [0, 0, 36], "LeftArm": [-191, 0, -11], "LeftForeArm": [-82, 0, 0]
+        "LeftShoulder": [0, 0, 36], "LeftArm": [-174.3, 32.9, -11.8], "LeftForeArm": [-88, 0, 0]
       }
     } }
   }

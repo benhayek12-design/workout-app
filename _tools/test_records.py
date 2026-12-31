@@ -96,7 +96,7 @@ class RecordTests(unittest.TestCase):
     def room(self, *who, over=""):
         """The film room made the previews of x: WebP pictures, moving previews and the numbers."""
         self.patch("BY_STILLS", ())
-        for name in (*records.SCRIPTS, "raised", "hips"):
+        for name in (*records.SCRIPTS, "raised", "hips", "hair"):
             self.write(f"tools/{name}.py", name)
         self.write("animations/_shared/stance.json", "{}")
         self.numbers(over)
@@ -310,7 +310,7 @@ class RecordTests(unittest.TestCase):
                 self.assertEqual("changed after the preview" in records.look_problem("x", body), records.NAMES[body] in whose, (name, body))
             (self.root / name).write_bytes(kept)
         self.assertEqual(records.pose_problems("x"), [])
-        for name in ("tools/raised.py", "tools/hips.py"):  # this movement uses neither of them
+        for name in ("tools/raised.py", "tools/hips.py", "tools/hair.py"):  # this movement uses none of them
             self.write(name, "changed")
         self.assertEqual(records.numbers_problem("x"), "")
 
@@ -318,6 +318,7 @@ class RecordTests(unittest.TestCase):
         self.room()
         for text, script, whose in (('{"raised": true}', "raised", ALL),
                                     ('{"poses": {"end": {"LeftUpLeg": [1, 0, 0]}}}', "hips", ["muscle", "david"]),
+                                    ('{"only": {"female": {"poses": {"end": {"Hair": [0, 9, 0]}}}}}', "hair", ["female"]),
                                     ('{"only": {"david": {"poses": {"end": {"LeftLeg": [1, 0, 0]}}}}}', "hips", ["david"])):
             self.write("stages/a/poses/x/motion.json", text)
             before = {b: records.recipe("x", b) for b in ALL}

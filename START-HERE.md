@@ -11,7 +11,7 @@ Last updated December 31, 2026.
 | App | The Body tab and the exercise screens **passed** on your iPhone. Next is App 03, scoring and saving |
 | Exercise cards | All 69 are written, checked and approved |
 | Animations | Hammer curl is live with all four characters. Four poses wait for you. 11 more exercises have an approved brief, and most of them wait for a repair of a body move |
-| Bodies | The elbows are good. The raised arms are in repair since your no. Deep hips and deep knees come after the films |
+| Bodies | The elbows are good. The raised arms are repaired since your no, and the checks come next. Deep hips and deep knees come after the films |
 | The new animation plan | You approved it, and you opened all its steps on December 31, 2026. [The plan](animations/quality-plan/plan-for-ben.md) |
 | The manager | It keeps the one list of jobs below, for both AIs. The AIs in the background are switched off until you say yes |
 
@@ -23,7 +23,7 @@ What happened before is in [the history](HISTORY.md).
 - **One question:** may the video of the Barbell shrug be 7.3 seconds long? The limit is 7. Answer it in the dashboard, or in a chat.
 - Every push to GitHub, every installation, and switching the AIs on get their own question.
 
-For the chats: leave the changed files of these poses, `exercise-cards/tracker.json` and `progress.html` out of every commit and push until he answered. Never push the local branch `poses-waiting-for-ben`.
+For the chats: leave the changed files of these poses, the new pictures of the raised arms (`arm-overhead.jpg` and the Overhead extension), `exercise-cards/tracker.json` and `progress.html` out of every commit and push until he answered. Never push the local branch `poses-waiting-for-ben`.
 
 ## Start a new chat
 
@@ -41,8 +41,7 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Cross-body hammer curl: pose**, then [videos](_manager/jobs/ANIM-0013.md), then [videos for the app](_manager/jobs/INST-0014.md) | Ben | Look at the pose in Approvals | [ANIM-0012](_manager/jobs/ANIM-0012.md) |
 | **Reverse curl: pose**, then [videos](_manager/jobs/ANIM-0016.md), then [videos for the app](_manager/jobs/INST-0017.md) | Ben | Look at the pose in Approvals | [ANIM-0015](_manager/jobs/ANIM-0015.md) |
 | **Lateral raise: pose**, then [videos](_manager/jobs/ANIM-0019.md), then [videos for the app](_manager/jobs/INST-0020.md) | Ben | Look at the pose in Approvals | [ANIM-0018](_manager/jobs/ANIM-0018.md) |
-| **Raised arms, all four characters** | Claude | open | [MOVE-0022](_manager/jobs/MOVE-0022.md) |
-| **Goals in place of angles** | Claude | open | [SCRIPT-0023](_manager/jobs/SCRIPT-0023.md) |
+| **Raised arms, all four characters** | Codex | ready to check | [MOVE-0022](_manager/jobs/MOVE-0022.md) |
 | **Barbell shrug: pose**, then [videos](_manager/jobs/ANIM-0029.md), then [videos for the app](_manager/jobs/INST-0030.md) | Ben | The Barbell shrug holds the top for one second. With your slow pace the video is 7.3 seconds long, and our limit is 7. May this one video be 7.3 seconds long? If not, the pause at the top gets shorter. | [ANIM-0028](_manager/jobs/ANIM-0028.md) |
 | **Incline dumbbell curl: form sheet**, then [brief](_manager/jobs/ANIM-0037.md) | Claude | open | [CARDS-0036](_manager/jobs/CARDS-0036.md) |
 | **Romanian deadlift: brief with the new steps of the app**, then [pose](_manager/jobs/ANIM-0050.md), then [videos](_manager/jobs/ANIM-0051.md), then [videos for the app](_manager/jobs/INST-0052.md) | Claude | needs a fix | [ANIM-0038](_manager/jobs/ANIM-0038.md) |
@@ -55,6 +54,7 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | Job | Next | State | Card |
 |---|---|---|---|
 | **Save the four poses in Git** | Claude | waits: “Barbell curl: pose” waits for Ben | [PAGE-0021](_manager/jobs/PAGE-0021.md) |
+| **Goals in place of angles** | Claude | waits: “Raised arms, all four characters” owns animations/_tools/film.py | [SCRIPT-0023](_manager/jobs/SCRIPT-0023.md) |
 | **Shoulders up, test page for all four characters** | Codex | waits: “Goals in place of angles” is not done yet | [MOVE-0024](_manager/jobs/MOVE-0024.md) |
 | **Dumbbell shrug: pose**, then [videos](_manager/jobs/ANIM-0026.md), then [videos for the app](_manager/jobs/INST-0027.md) | Claude | waits: the body move “Shoulders up” is not ready | [ANIM-0025](_manager/jobs/ANIM-0025.md) |
 | **Deep hips in the squat, David and Hercules** | Codex | waits: “Barbell curl: videos” is not done yet | [MOVE-0031](_manager/jobs/MOVE-0031.md) |

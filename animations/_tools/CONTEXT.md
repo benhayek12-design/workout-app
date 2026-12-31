@@ -15,6 +15,7 @@ One job: change a script without spoiling a picture that is good already.
 | `look.py` | marble, light, floor and camera |
 | `measure.py` | numbers about a picture |
 | `elbows.py`, `hips.py`, `raised.py`, `armpits.py` | the skin of one [body move](../stages/01_character/moves/CONTEXT.md) |
+| `hair.py` | a bone for [hair that hangs free](../_shared/methods/hanging-hair.md) |
 | `rig_body.py`, `export_body.py`, `import_model.py`, `check_rig.py` | make and check a rig, in stage 01 |
 | `sheets.py` | pictures from a video on one sheet, for an AI that cannot play it |
 | `check_form.py`, `check_clip.py`, `color_clip.py`, `add_to_app.py` | the form questions, the finished video, a new background, the app. They need no Blender |

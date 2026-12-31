@@ -114,5 +114,3 @@ class Goals:
             self.turn_hand(side, want @ self.added[hand].inverted())
             spots.append(self.grip(side)[0] + to_handle)
         self.plate = (spots[0] + spots[1]) / 2
-        if getattr(self, "raised", None):
-            self.raised.follow(self)

@@ -1,37 +1,65 @@
-"""Raised arms. One arm bone turns the whole shoulder like a tube, so an arm that goes straight up looks broken.
-This adds small helper bones between the shoulder and the arm. The skin then turns in steps, and the twist of the
-arm is spread from the shoulder to the elbow."""
+"""Raised arms: soft flesh around moving bones. Switched on with "raised": true in motion.json.
+
+One arm bone turns the whole shoulder like a tube. In a real body the collar bone, the shoulder blade and the arm share
+the way up, and the flesh between them gives. This script copies that in three steps:
+
+1. The skin with the arms half open is the resting shape, because a statue has its arms against the chest.
+2. A grid of small soft cubes fills each shoulder. The bones hold the cubes that they touch. All other cubes look for
+   the shape in which they are stretched the least and keep their size. The skin rides on the cubes.
+3. One smooth piece of skin closes the crease between the arm and the body.
+
+Where this comes from, and what we tried before: _shared/methods/loose-arms.md
+"""
 import math
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
-STEPS, ROLLS = 4, 3
-START = 0.3          # how much of the twist the shoulder takes itself. The upper arm takes the rest
-CAP = (0.05, 0.08)   # the helper bones begin this far above the joint, and are full this much lower (parts of the arm)
-WEB = (0.02, 0.15)   # the same, for the skin of the armpit
-SMOOTH, FADE = 25, 0.35  # how much the shoulder is smoothed, and how far down the arm
-CREASE, REACH = 20, 5    # how much the armpit is leveled, and how many points past it
+from measure import inside, skin_now
+
+CELL = 0.014             # one cube, in meters. Every body is 1.71 m tall
+OPEN, AHEAD = 50, 33     # the resting shape, in degrees: this far away from hanging down, and in front of straight sideways
+BLADE, TILT = 0.36, 20   # the shoulder blade does this part of the way up after the first 30 degrees, and leans back
+FULL = 0.76              # the upper arm turns about itself: nothing at the shoulder, everything at this part of its length
+END = (0.74, 0.88)       # between these parts of the upper arm the soft skin hands over to elbows.py
+SIZE = 1.0               # how much a cube wants to keep its size. Then it gets thin when it is pulled long
+SHORT = 0.25             # flesh gets shorter this easily, because a working muscle does that by itself. At 1 it folds suddenly
+STIFF, EASY = 4.0, 1.25  # what is pulled longer than this gets stiffer, so the flesh beside it has to help
+ARMPIT, TOP = 1.9, 0.62  # how far the smooth skin goes from the crease, in parts of the thickness of the arm
+SOLID = 0.5              # this part of it is all new. Then it slowly becomes the skin around it
+LONGEST, SLIDES, SPREAD = 2.0, 200, 2  # skin that is pulled longer than this slides, and takes the skin beside it along
+STEP = 9                 # degrees that the arm moves between two looks at the cubes
+ROUNDS, LAST = 10, 40    # how often the cubes look for their shape on the way, and at the end of it
+MOMENTS = 8              # degrees between two moments of the movement. The pictures between them are mixed
 
 
 def ease(x):
-    x = min(max(x, 0), 1)
+    x = np.clip(x, 0, 1)
     return x * x * (3 - 2 * x)
 
 
-def names(side):
-    return [f"{side}ArmStep{i}" for i in range(1, STEPS + 1)] + [f"{side}ArmRoll{i}" for i in range(1, ROLLS)]
+def ramp(x, soft=.15):
+    """Evenly from 0 to 1, with soft ends."""
+    x = np.clip(x, 0, 1)
+    ends = np.maximum(soft - x, 0) ** 2 - np.maximum(x - 1 + soft, 0) ** 2
+    return (x - soft / 2 + ends / (2 * soft)) / (1 - soft)
 
 
-def low_names(side):
-    return [f"{side}ForeArmRoll{i}" for i in range(2)]
+def rotate(p, axis, angle):
+    """Turn each row of p about this axis, each by its own angle."""
+    c, s = np.cos(angle)[:, None], np.sin(angle)[:, None]
+    return c * p + s * np.cross(axis, p) + (1 - c) * (p @ axis)[:, None] * axis
 
 
 def join(m):
-    """A GLB cuts the skin along the edges of its texture. Join it again, or the smoothing pulls it apart.
-    The cut in the armpit stays open: there, the two sides follow different bones."""
+    """A GLB cuts the skin along the edges of its texture. Join it again, or it tears open when the arm goes up.
+    The cut in the armpit stays open: there, the two sides follow different bones. So never use remove_doubles here."""
+    old = m.data.attributes.get("custom_normal")  # the file's own light directions. They do not fit raised arms
+    if old:
+        m.data.attributes.remove(old)
     bm = bmesh.new()
     bm.from_mesh(m.data)
     layer = bm.verts.layers.deform.verify()
@@ -49,144 +77,401 @@ def join(m):
     bm.free()
 
 
-def add_bones(arm, meshes, short):
-    real = {short(b.name): b.name for b in arm.data.bones}
-    spots = {}
-    for side in ("Left", "Right"):
-        a, b = (arm.matrix_world @ arm.data.bones[real[side + n]].head_local for n in ("Arm", "ForeArm"))
-        c = arm.matrix_world @ arm.data.bones[real[side + "Hand"]].head_local
-        spots[side] = (a, b - a, b, c - b)
-    bpy.context.view_layer.objects.active = arm
-    bpy.ops.object.mode_set(mode="EDIT")
-    for side in spots:
-        old = arm.data.edit_bones[real[side + "Arm"]]
-        for n in names(side):
-            new = arm.data.edit_bones.new(n)
-            new.head, new.tail, new.roll, new.parent = old.head, old.tail, old.roll, old.parent
-        old = arm.data.edit_bones[real[side + "ForeArm"]]
-        for n in low_names(side):
-            new = arm.data.edit_bones.new(n)
-            new.head, new.tail, new.roll, new.parent = old.head, old.tail, old.roll, old.parent
-    bpy.ops.object.mode_set(mode="OBJECT")
-    for m in meshes:
-        old = m.data.attributes.get("custom_normal")  # the file's own light directions. They do not fit raised arms
-        if old:
-            m.data.attributes.remove(old)
-        join(m)
-        crease = m.vertex_groups.new(name="Crease")
-        web, level = np.zeros(len(m.data.vertices)), np.zeros(len(m.data.vertices))
-        soft = m.vertex_groups.new(name="SoftShoulder")
-        for side, (joint, way, elbow, low) in spots.items():
-            group = m.vertex_groups.get(real[side + "Arm"])
-            if not group:
-                continue
-            fore = m.vertex_groups[real[side + "ForeArm"]]
-            rolls = [m.vertex_groups.new(name=n) for n in low_names(side)]
+# ---------- the soft cubes ----------
+
+def wish(f):
+    """f: how each cube is bent now. Returns the nearest shape it would like: only turned, and as big as before.
+    And how much longer it is pulled."""
+    u, s, v = np.linalg.svd(f)
+    flip = np.sign(np.linalg.det(u) * np.linalg.det(v))
+    u[:, :, 2] *= flip[:, None]
+    s[:, 2] *= flip
+    d = np.zeros_like(s)
+    for _ in range(8):  # the nearest three lengths that keep the size of the cube
+        q = np.maximum(s + d, .05)
+        slope = np.stack([q[:, 1] * q[:, 2], q[:, 0] * q[:, 2], q[:, 0] * q[:, 1]], 1)
+        d = ((slope * d).sum(1) - q.prod(1) + 1)[:, None] / (slope ** 2).sum(1)[:, None] * slope
+    same_size = (u * np.maximum(s + d, .05)[:, None, :]) @ v
+    as_long = (u * np.where(s < 1, s + (1 - s) * SHORT, 1)[:, None, :]) @ v
+    return (as_long + SIZE * same_size) / (1 + SIZE), s[:, 0]
+
+
+class Grid:
+    """Soft cubes. rest: where their corners are at rest. cells: the eight corners of each cube. weight: how stiff it is."""
+
+    def __init__(self, rest, cells, weight):
+        self.rest, self.cells, self.weight, self.flat = rest, cells, weight, cells.ravel()
+        c = rest[cells]
+        self.arms = c - c.mean(1, keepdims=True)  # from the middle of a cube to its corners
+        self.many = np.bincount(self.flat, minlength=len(rest))
+
+    def gather(self, values):
+        v = values.reshape(-1, 3)
+        return np.stack([np.bincount(self.flat, v[:, k], len(self.rest)) for k in range(3)], 1)
+
+    def shape(self, x):
+        c = x[self.cells]
+        return np.einsum("nki,nkj->nij", c - c.mean(1, keepdims=True), self.arms) / (self.arms[0, :, 0] ** 2).sum()
+
+    def settle(self, x, free, rounds, tries=14):
+        """Every cube says what it would like, and the free corners go to the middle of these wishes. Again and again."""
+        free = free[:, None]
+        for _ in range(rounds):
+            want, long = wish(self.shape(x))
+            w = (self.weight * (1 + STIFF * np.maximum(long - EASY, 0) ** 2))[:, None, None]
+            diag = np.bincount(self.flat, np.repeat(w * 7 / 8, 8), len(self.rest))[:, None]
+
+            def pull(p):
+                c = p[self.cells]
+                return self.gather((c - c.mean(1, keepdims=True)) * w)
+
+            left = np.where(free, self.gather(np.einsum("nij,nkj->nki", want, self.arms) * w) - pull(x), 0)
+            x = follow_down(x, left, diag, lambda p: np.where(free, pull(p), 0), tries)
+        return x
+
+
+def follow_down(x, left, diag, push, tries, enough=0):
+    """Solve a large, even set of equations step by step (conjugate gradients)."""
+    z = left / diag
+    p, old = z.copy(), (left * z).sum()
+    first = old
+    for _ in range(tries):
+        if old <= max(first * enough, 1e-14):
+            break
+        q = push(p)
+        step = old / (p * q).sum()
+        x, left = x + step * p, left - step * q
+        z = left / diag
+        new = (left * z).sum()
+        p, old = z + new / old * p, new
+    return x
+
+
+# ---------- the smooth skin over the crease ----------
+
+class Patch:
+    """rest: the standing statue. line: the points of the crease. reach: how far the smooth skin goes, for each point."""
+
+    def __init__(self, rest, edges, line, reach):
+        a, b = np.concatenate([edges, edges[:, ::-1]]).T
+        long = np.linalg.norm(rest[a] - rest[b], axis=1)
+        far = np.full(len(rest), np.inf)
+        far[line] = 0
+        for _ in range(400):  # the shortest way over the skin to the crease. 1 is the edge of the smooth skin
+            new = far.copy()
+            np.minimum.at(new, b, far[a] + long * 2 / (reach[a] + reach[b]))
+            if np.array_equal(new, far):
+                break
+            far = new
+        inner = far < 1
+        self.free, self.part = np.flatnonzero(inner), 1 - ease((far[inner] - SOLID) / (1 - SOLID))
+        next_ = inner.copy()
+        next_[b[inner[a]]] = True     # their neighbors
+        after = next_.copy()
+        after[b[next_[a]]] = True     # and the neighbors of those
+        self.use = np.flatnonzero(after)
+        self.inner, n = inner[self.use][:, None], len(self.use)
+        spot = np.full(len(rest), -1)
+        spot[self.use] = np.arange(n)
+        keep = next_[a]
+        self.a, self.b, long = spot[a[keep]], spot[b[keep]], np.maximum(long[keep], .0015)
+        total, many = np.bincount(self.a, long, n), np.bincount(self.a, minlength=n)
+        self.w = 2 / total[self.a] / long * (total / np.maximum(many, 1))[self.a]
+        self.sum = np.bincount(self.a, self.w, n)[:, None]
+        self.diag = np.maximum(np.bincount(self.b, self.w ** 2, n)[:, None] + self.sum ** 2, 1e-9)
+
+    def bend(self, x):
+        """How much the skin bends at each point, and what that does to the points around it."""
+        add = lambda to, of, y: np.stack([np.bincount(to, self.w * y[of, k], len(y)) for k in range(3)], 1) - self.sum * y
+        return add(self.b, self.a, add(self.a, self.b, x))
+
+    def smooth(self, x, part=1):
+        """The skin that bends the least between the points around it."""
+        y = x[self.use]
+        y = follow_down(y, np.where(self.inner, -self.bend(y), 0), self.diag, lambda p: np.where(self.inner, self.bend(p), 0), 900, 1e-9)
+        x = x.copy()
+        x[self.free] += (part * self.part)[:, None] * (y[self.inner[:, 0]] - x[self.free])
+        return x
+
+
+# ---------- one shoulder ----------
+
+class Shoulder:
+    def __init__(self, body, side, skin):
+        self.body, self.side, self.sign = body, side, 1 if side == "Left" else -1
+        self.joint, elbow = (body.spots[side + n] for n in ("Arm", "ForeArm"))
+        self.long = np.linalg.norm(elbow - self.joint)
+        self.along = (elbow - self.joint) / self.long
+        self.fill(skin)
+        self.hold_corners(skin)
+        self.carry_skin(skin)
+
+    def around(self, p):
+        """For each point: how far along the upper arm it is, how far from the bone, and how far from the joint."""
+        t = (p - self.joint) @ self.along
+        return t, np.linalg.norm(p - self.joint - np.outer(t, self.along), axis=1), np.linalg.norm(p - self.joint, axis=1)
+
+    def fill(self, skin):
+        """Cubes for everything inside the skin, from the middle of the chest to the elbow."""
+        j, sign, tree = self.joint, self.sign, self.body.tree
+        low = np.array([min(-.02 * sign, j[0] + sign * .30), j[1] - .22, j[2] - .32])
+        high = np.array([max(-.02 * sign, j[0] + sign * .30), j[1] + .24, j[2] + .20])
+        self.low, self.size = low, np.ceil((high - low) / CELL).astype(int)
+        index = np.stack(np.meshgrid(*[np.arange(n) for n in self.size], indexing="ij"), -1).reshape(-1, 3)
+        middle = low + (index + .5) * CELL
+        t, off, _ = self.around(middle)
+        solid = [k for k in np.flatnonzero((t < .95 * self.long) | (off > .12)) if inside(tree, Vector(middle[k].tolist()))]
+        cube = np.zeros(self.size, bool)
+        cube[tuple(index[solid].T)] = True
+        inner = cube.copy()
+        spot = np.floor((skin - low) / CELL).astype(int)
+        self.fits = ((spot >= 0) & (spot < self.size)).all(1)
+        cube[tuple(spot[self.fits].T)] = True  # the skin itself is always inside a cube. These are only half full
+        cubes = np.argwhere(cube)
+        corners = (cubes[:, None] + np.array([[i, j, k] for i in (0, 1) for j in (0, 1) for k in (0, 1)])).reshape(-1, 3)
+        used = np.unique(corners, axis=0)
+        self.ids = np.full(self.size + 1, -1)
+        self.ids[tuple(used.T)] = np.arange(len(used))
+        self.grid = Grid(low + used * CELL, self.ids[tuple(corners.T)].reshape(-1, 8), np.where(inner[tuple(cubes.T)], 1.0, .5))
+
+    def hold_corners(self, skin):
+        """Which corners the bones hold: the arm bone, the shoulder blade, and the ribs with everything far away."""
+        body, rest, j, sign = self.body, self.grid.rest, self.joint, self.sign
+        found = [body.tree.find_nearest(Vector(p.tolist())) for p in rest]
+        deep = np.array([far * (1 if (Vector(p.tolist()) - hit).dot(normal) < 0 else -1) for p, (hit, normal, _, far) in zip(rest, found)])
+        owner = np.array([body.corner[face] for _, _, face, _ in found])
+        t, off, far = self.around(rest)
+        x, z = rest[:, 0] * sign, rest[:, 2]
+        middle = j[0] * sign
+        self.turned = ramp(t / self.long / FULL)  # how much of the arm's turn about itself each corner makes
+        self.arm = (off < .016) & (t > -.004) | (far < .022) | (body.share(self.side)[owner] > .5) & (t > .60 * self.long)
+        blade = (np.abs(x - middle + .0625) < .0525) & (np.abs(z - j[2] + .0275) < .0725) & (rest[:, 1] > j[1])
+        blade &= (deep > .006) & (deep < .024) & (x > middle - .115 + .45 * np.maximum(j[2] - .02 - z, 0))
+        blade |= np.linalg.norm(rest - j - np.array([-sign * .012, .012, .028]), axis=1) < .017  # the roof of the shoulder
+        ribs = (deep > .034) & (x < middle - .062) & (far > .085) & (z < j[2] + .03)
+        ribs |= (x < .012) | (z < j[2] - .26) | (far > .27) | (body.share("Neck", "Head", "Hair")[owner] > .5)
+        self.blade = blade & ~self.arm
+        self.free = ~(self.arm | self.blade | ribs)
+
+    def carry_skin(self, skin):
+        """The skin that rides on the cubes, how much of it is new, and which corners carry each point."""
+        t, _, far = self.around(skin)
+        arm, x = self.body.share(self.side), skin[:, 0] * self.sign
+        part = np.where(arm > .5, 1 - ease((t / self.long - END[0]) / (END[1] - END[0])), 1.0)
+        part *= (x > 0) * ease((.31 - far) / .05) * (1 - ease((self.body.share("Neck", "Head", "Hair") - .3) / .5))
+        part[~self.fits] = 0
+        self.skin = np.flatnonzero(part > 0)
+        self.part, self.points = part[self.skin], skin[self.skin]
+        q = (self.points - self.low) / CELL
+        base = np.rint(q).astype(int)
+        d = q - base
+        w = np.stack([.5 * (.5 - d) ** 2, .75 - d ** 2, .5 * (.5 + d) ** 2])  # a soft share for the 3 corners on each axis
+        self.near, self.near_w = [], []
+        for i, j, k in np.ndindex(3, 3, 3):
+            at = base + np.array([i, j, k]) - 1
+            good = ((at >= 0) & (at <= self.size)).all(1)
+            id = np.full(len(q), -1)
+            id[good] = self.ids[tuple(at[good].T)]
+            self.near.append(id)
+            self.near_w.append(w[i, :, 0] * w[j, :, 1] * w[k, :, 2] * (id >= 0))
+        self.near_w /= np.sum(self.near_w, 0)
+        spot = np.full(len(skin), -1)
+        spot[self.skin] = np.arange(len(self.skin))
+        ends = spot[self.body.edges]
+        keep = (ends >= 0).all(1)
+        self.a, self.b = ends[keep].T
+        self.most = LONGEST * np.maximum(self.body.long[keep], .002)
+
+    def carry(self, x):
+        """Where the skin is when the corners are at x."""
+        g = self.grid
+        f = g.shape(x)
+        bent = np.stack([np.bincount(g.flat, np.repeat(f[:, i, j], 8), len(x)) / g.many for i, j in np.ndindex(3, 3)], 1).reshape(-1, 3, 3)
+        return sum(w[:, None] * (x[i] + np.einsum("nij,nj->ni", bent[i], self.points - g.rest[i])) for i, w in zip(self.near, self.near_w))
+
+    def slide(self, p):
+        """Skin that is pulled too long slides together, and takes the skin around it along. So no spot has to give alone."""
+        n, moved, part = len(p), np.zeros_like(p), self.part[:, None]
+        add = lambda to, v: np.stack([np.bincount(to, v[:, k], n) for k in range(3)], 1)
+        beside = np.maximum(np.bincount(self.a, minlength=n) + np.bincount(self.b, minlength=n), 1)[:, None]
+        for _ in range(SLIDES):
+            now = p + moved * part
+            way = now[self.b] - now[self.a]
+            long = np.linalg.norm(way, axis=1)
+            tight = np.flatnonzero(long > self.most)
+            a, b, pull = self.a[tight], self.b[tight], way[tight] * (.5 - .5 * self.most[tight] / long[tight])[:, None]
+            many = np.bincount(a, minlength=n) + np.bincount(b, minlength=n)
+            step = (add(a, pull) - add(b, pull)) / np.maximum(many, 1)[:, None]
+            for _ in range(SPREAD):
+                step = .5 * step + .5 * (add(self.a, step[self.b]) + add(self.b, step[self.a])) / beside
+            moved += step
+        return p + moved * part
+
+    # ---------- the movement ----------
+
+    def now(self, chest, base):
+        """The arm as the chest sees it: its swing from the resting shape, its turn about itself, and where its joint is."""
+        rig, first = self.body.rig, Vector(self.along.tolist())
+        turn = chest.inverted() @ rig.turned(self.side + "Arm").to_quaternion() @ self.body.turns[self.side + "Arm"].inverted()
+        swing = first.rotation_difference(turn @ first)
+        t = swing.inverted() @ turn
+        about = 2 * math.atan2(Vector((t.x, t.y, t.z)).dot(first), t.w)
+        joint = chest.inverted() @ (rig.head(self.side + "Arm") - base) + Vector(self.body.spots["Spine2"].tolist())
+        return swing, (about + math.pi) % (2 * math.pi) - math.pi, np.array(joint)
+
+    def hold(self, swing, about, joint):
+        """Put the corners that a bone holds where the bones are now."""
+        rest, new = self.grid.rest - self.joint, self.grid.rest.copy()
+        new[self.arm] = rotate(rest[self.arm], self.along, about * self.turned[self.arm]) @ np.array(swing.to_matrix()).T + joint
+        up = lambda v: math.degrees(math.acos(max(-1, min(1, -v[2]))))  # 0 hangs down, 180 is straight up
+        high, before = up(swing @ Vector(self.along.tolist())), up(self.along)
+        rise = BLADE * (max(high - 30, 0) - max(before - 30, 0))
+        blade = (Quaternion((0, 1, 0), -self.sign * math.radians(rise)) @ Quaternion((1, 0, 0), math.radians(TILT * (high - before) / 180)))
+        new[self.blade] = rest[self.blade] @ np.array(blade.to_matrix()).T + joint
+        return new
+
+    def shapes(self, moments):
+        """The skin at each moment. Every moment starts from the one before it, in small steps."""
+        x, old, out = self.grid.rest, (Quaternion(), 0.0, self.joint), []
+        for new in moments:
+            far = math.degrees(max(old[0].rotation_difference(new[0]).angle, abs(new[1] - old[1])))
+            steps = max(1, math.ceil(far / STEP))
+            for n in range(1, steps + 1):
+                k = n / steps
+                held = self.hold(old[0].slerp(new[0], k), old[1] + (new[1] - old[1]) * k, old[2] + (new[2] - old[2]) * k)
+                x = self.grid.settle(np.where(self.free[:, None], x, held), self.free, ROUNDS if n < steps else LAST)
+            old = new
+            whole = self.body.rest.copy()
+            whole[self.skin] = self.carry(x)
+            out.append(self.slide(self.body.patches[self.side].smooth(whole)[self.skin]))
+        return np.array(out)
+
+
+# ---------- the whole body ----------
+
+class Raised:
+    """Both shoulders. learn(take) works out the movement once, and follow(k) puts the skin where it is at k."""
+
+    def __init__(self, rig, meshes, skin):
+        self.rig, self.names, self.parts = rig, list(rig.bones), []
+        stands, edges, faces, weights, first = [], [], [], [], 0
+        for m in meshes:
+            stands += [m.matrix_world @ v.co for v in m.data.vertices]
+            edges += [[first + i for i in e.vertices] for e in m.data.edges]
+            faces += [tuple(first + i for i in f.vertices) for f in m.data.polygons]
+            groups = {g.index: self.names.index(n) for g in m.vertex_groups if (n := g.name.split(":")[-1].replace("mixamorig", "")) in self.names}
+            table = np.zeros((len(m.data.vertices), len(self.names)))
             for v in m.data.vertices:
-                w = next((g.weight for g in v.groups if g.group == fore.index), 0)
-                if w > 0:
-                    x = ease(((m.matrix_world @ v.co - elbow).dot(low) / low.length_squared - 0.05) / 0.85) * 2
-                    parts = [max(1 - abs(x - k), 0) * w for k in range(3)]
-                    for group_, part in zip((*rolls, fore), parts):
-                        group_.add([v.index], part, "REPLACE")
-            new = [m.vertex_groups.new(name=n) for n in names(side)]
-            long = way.length
-            below = {g.index for g in m.vertex_groups if any(x in g.name for x in ("ForeArm", "Hand", "Finger", "Thumb"))}
-            for v in m.data.vertices:
-                held = {g.group: g.weight for g in v.groups if g.weight > 0 and g.group not in below}
-                w = held.get(group.index, 0)
-                if w <= 0:
-                    continue
-                total = sum(held.values())
-                d = (m.matrix_world @ v.co - joint).dot(way) / long
-                s = w / total * ease((d + CAP[0]) / CAP[1])
-                x = s * STEPS
-                level[v.index] = min(20 * w / total * (1 - w / total), 1)
-                web[v.index] = min(6 * s * (1 - s), 1) * (1 - ease((d / long - 0.4) / 0.15))
-                rest = max(1 - x, 0)
-                share = {}
-                for k in range(1, STEPS + 1):
-                    share[k] = max(1 - abs(x - k), 0)
-                full = share.pop(STEPS)
-                # In the armpit the skin does not swing round in steps. It stretches straight from the chest to the arm.
-                off = m.matrix_world @ v.co - joint - way * d / long
-                inner = -off.x * (1 if side == "Left" else -1)
-                chord = ease((d / long - WEB[0]) / WEB[1]) * ease((inner + 0.01) / 0.03)
-                rest += (1 - s - rest) * chord
-                full += (s - full) * chord
-                share = {k: part * (1 - chord) for k, part in share.items()}
-                soft.add([v.index], ease(s * 3) * (1 - ease((d / long - FADE) / 0.3)) * (1 - chord), "REPLACE")
-                roll = ease((d / long - 0.1) / 0.8) * ROLLS
-                other = total - w
-                if other <= 1e-6:  # this point belongs to the arm only, so the rest goes to the first step
-                    share[1] += rest
-                    rest = 0
-                for g in held:
-                    if g != group.index:
-                        m.vertex_groups[g].add([v.index], held[g] / other * rest * total if other > 1e-6 else 0, "REPLACE")
-                for k in range(1, STEPS):
-                    if share[k] > 0:
-                        new[k - 1].add([v.index], share[k] * total, "REPLACE")
-                rolls = [max(1 - abs(roll - k), 0) * full * total for k in range(ROLLS + 1)]
-                for k in range(ROLLS):
-                    if rolls[k] > 0:
-                        new[STEPS - 1 + k].add([v.index], rolls[k], "REPLACE")
-                group.add([v.index], rolls[ROLLS], "REPLACE")
-        mod = m.modifiers.new("soft", "CORRECTIVE_SMOOTH")
-        mod.iterations, mod.vertex_group, mod.smooth_type, mod.factor = SMOOTH, soft.name, "LENGTH_WEIGHTED", 0.5
-        mod.rest_source = "ORCO"
-        a, b = np.array([e.vertices for e in m.data.edges]).T
-        for _ in range(REACH):
-            wide = web.copy()
-            np.maximum.at(wide, a, web[b] * 0.93)
-            np.maximum.at(wide, b, web[a] * 0.93)
-            web = wide
-            wide = level.copy()
-            np.maximum.at(wide, a, level[b] * 0.93)
-            np.maximum.at(wide, b, level[a] * 0.93)
-            level = wide
-        # The skin is level here now, so the picture with fine detail does not fit it any more. marble() fades it out.
-        m.data.attributes.new("Level", "FLOAT", "POINT").data.foreach_set("value", np.maximum(level, web).astype(np.float32))
-        for i in np.flatnonzero(web > 0.02):
-            crease.add([int(i)], float(web[i]), "REPLACE")
-        mod = m.modifiers.new("flat", "SMOOTH")
-        mod.iterations, mod.vertex_group, mod.factor = CREASE, crease.name, 0.5
+                for g in v.groups:
+                    if g.group in groups:
+                        table[v.index, groups[g.group]] = g.weight
+            weights.append(table)
+            self.parts.append((m, first, first + len(table), np.linalg.inv(np.array(m.matrix_world))))
+            first += len(table)
+        stands, self.edges, self.weights, self.corner = np.array(stands), np.array(edges), np.concatenate(weights), [f[0] for f in faces]
+        self.long = np.linalg.norm(stands[self.edges[:, 0]] - stands[self.edges[:, 1]], axis=1)
+        # the arms half open
+        out = {side: Quaternion((0, 0, 1), -sign * math.radians(AHEAD)) @ Vector((0, -sign, 0)) for side, sign in (("Left", 1), ("Right", -1))}
+        rig.pose({side + "Arm": Quaternion(axis, math.radians(OPEN)) for side, axis in out.items()}, "none", Vector())
+        skin.follow()
+        self.rest = skin_now(meshes).astype(float)
+        self.spots = {n: np.array(rig.head(n)) for n in self.names}
+        self.turns = {n: rig.turned(n).to_quaternion() for n in self.names}
+        level, self.patches = np.zeros(first), {}
+        for side in out:
+            self.patches[side] = self.patch(side, stands)
+            level[self.patches[side].free] = self.patches[side].part
+        self.tree = BVHTree.FromPolygons(self.rest.tolist(), faces)
+        self.sides = [Shoulder(self, side, self.rest) for side in out]
+        self.learned = None
+        for m, a, b, _ in self.parts:
+            # The skin is smooth here now, so the picture with fine detail does not fit it any more. marble() fades it out.
+            m.data.attributes.new("Level", "FLOAT", "POINT").data.foreach_set("value", level[a:b].astype(np.float32))
+            modifier(m)
+
+    def share(self, *names):
+        """How much each point of the skin belongs to these bones. A side means its whole arm."""
+        mine = [i for i, n in enumerate(self.names) if n in names or n.startswith(names) and n.endswith(("Arm", "Hand", "Thumb", "Thumb2"))
+                or n.startswith(names) and "Fingers" in n]
+        return self.weights[:, mine].sum(1)
+
+    def patch(self, side, stands):
+        """The smooth skin of one shoulder: wide in the armpit, narrow on top, so the round shoulder muscle stays."""
+        arm, joint, elbow = self.share(side), *(np.array(self.rig.rest_head[side + n]) for n in ("Arm", "ForeArm"))
+        way, off = elbow - joint, stands - joint
+        t = off @ way / (way @ way)
+        thick = np.median(np.linalg.norm(off - t[:, None] * way, axis=1)[(arm > .9) & (np.abs(t - .5) < .12)])
+        line = np.unique(self.edges[(arm[self.edges] - .5).prod(1) < 0])  # here the arm ends and the body begins
+        line = line[np.linalg.norm(off[line], axis=1) < .3]
+        patch = Patch(stands, self.edges, line, thick * (ARMPIT + (TOP - ARMPIT) * ease((off[:, 2] - .005) / .05)))
+        self.rest = patch.smooth(self.rest, 1 - ease((off[patch.free, 2] + .02) / .05))  # the armpit of the resting shape too
+        print(f"{side} arm: {thick * 100:.1f} cm from the bone to the skin, {len(patch.free)} points of smooth skin")
+        return patch
+
+    def chest(self):
+        return self.rig.turned("Spine2").to_quaternion() @ self.turns["Spine2"].inverted(), self.rig.head("Spine2")
+
+    def learn(self, take):
+        """The shape of both shoulders at a few moments of the movement."""
+        def look(count):
+            found = []
+            for n in range(count):
+                take.bones(n / max(count - 1, 1))
+                found.append([side.now(*self.chest()) for side in self.sides])
+            return list(zip(*found))
+
+        ways = look(17)
+        far = max(math.degrees(max(a[0].rotation_difference(b[0]).angle, abs(a[1] - b[1]), np.linalg.norm(a[2] - b[2]) * 10))
+                  for way in ways for a, b in zip(way, way[1:]))
+        count = 1 if far < .05 else max(4, math.ceil(far * 16 / MOMENTS) + 1)
+        self.learned = [side.shapes(way) for side, way in zip(self.sides, look(count))]
+        print(f"Raised arms: {count} moments")
+
+    def follow(self, k=None):
+        """Put the soft shoulders into the skin. k: how far the movement is, from 0 to 1. None: nothing is raised."""
+        skin, blend = np.zeros((len(self.rest), 3)), np.zeros(len(self.rest))
+        if k is not None and self.learned:
+            chest, base = self.chest()
+            for side, shapes in zip(self.sides, self.learned):
+                p = between(shapes, k) - self.spots["Spine2"]
+                skin[side.skin], blend[side.skin] = p @ np.array(chest.to_matrix()).T + np.array(base), side.part
+        for m, a, b, inv in self.parts:
+            m.data.attributes["RaisedPosition"].data.foreach_set("vector", (skin[a:b] @ inv[:3, :3].T + inv[:3, 3]).astype(np.float32).ravel())
+            m.data.attributes["RaisedBlend"].data.foreach_set("value", blend[a:b].astype(np.float32))
+            m.data.update()
+        bpy.context.view_layer.update()
 
 
-def turns(rig, given):
-    """The turns of the helper bones, from the turn of the whole arm."""
-    out = {}
-    for side, sign in (("Left", 1), ("Right", -1)):
-        q = given.get(side + "Arm", Quaternion()).normalized()
-        u = (rig.stance[side + "Arm"] @ (rig.rest_head[side + "ForeArm"] - rig.rest_head[side + "Arm"])).normalized()
-        swing = u.rotation_difference(q @ u)
-        t = swing.inverted() @ q
-        twist = math.degrees(2 * math.atan2(Vector((t.x, t.y, t.z)).dot(u), t.w)) * sign
-        while twist > 90:
-            twist -= 360
-        while twist <= -270:
-            twist += 360
-        twist = math.radians(twist * sign)
-        root = swing @ Quaternion(u, twist * START)
-        axis, angle = root.to_axis_angle()
-        if axis.dot(Vector((-1, -sign, 0)).normalized()) < 0 and angle > 1.5:  # forward and out, never behind the back
-            axis, angle = -axis, 2 * math.pi - angle
-        for k in range(1, STEPS + 1):
-            out[f"{side}ArmStep{k}"] = Quaternion(axis, angle * k / STEPS)
-        for k in range(1, ROLLS):
-            out[f"{side}ArmRoll{k}"] = swing @ Quaternion(u, twist * (START + (1 - START) * k / ROLLS))
-    return out
+def between(shapes, k):
+    """A smooth way through the learned moments (Catmull-Rom)."""
+    if len(shapes) == 1:
+        return shapes[0]
+    at = min(max(k, 0), 1) * (len(shapes) - 1)
+    n = min(int(at), len(shapes) - 2)
+    t = at - n
+    b, c = shapes[n], shapes[n + 1]
+    a = shapes[n - 1] if n else 2 * b - c
+    d = shapes[n + 2] if n + 2 < len(shapes) else 2 * c - b
+    return .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3)
 
 
-def follow(rig):
-    """After the hands are placed: the forearm's twist starts at the elbow with nothing and is full at the wrist."""
-    for side in ("Left", "Right"):
-        q = rig.added[side + "Arm"].inverted() @ rig.added[side + "ForeArm"]
-        u = rig.forearm(side)
-        swing = u.rotation_difference(q @ u)
-        t = swing.inverted() @ q
-        twist = 2 * math.atan2(Vector((t.x, t.y, t.z)).dot(u), t.w)
-        twist = (twist + math.pi) % (2 * math.pi) - math.pi
-        for k, n in enumerate(low_names(side)):
-            rig.turn_bone(n, swing @ Quaternion(u, twist * k / 2))
-    bpy.context.view_layer.update()
+def modifier(m):
+    """Mix the soft shoulders into the finished skin."""
+    m.data.attributes.new("RaisedPosition", "FLOAT_VECTOR", "POINT")
+    m.data.attributes.new("RaisedBlend", "FLOAT", "POINT")
+    tree = bpy.data.node_groups.new("Raised arms", "GeometryNodeTree")
+    for direction in ("INPUT", "OUTPUT"):
+        tree.interface.new_socket(name="Geometry", in_out=direction, socket_type="NodeSocketGeometry")
+    node, link = tree.nodes.new, tree.links.new
+    put, mix = node("GeometryNodeSetPosition"), node("ShaderNodeMix")
+    mix.data_type = "VECTOR"
+    link(node("NodeGroupInput").outputs[0], put.inputs["Geometry"])
+    link(put.outputs[0], node("NodeGroupOutput").inputs[0])
+    for name, kind, socket in (("RaisedPosition", "FLOAT_VECTOR", 5), ("RaisedBlend", "FLOAT", 0)):
+        get = node("GeometryNodeInputNamedAttribute")
+        get.data_type = kind
+        get.inputs["Name"].default_value = name
+        link(get.outputs[0], mix.inputs[socket])
+    link(node("GeometryNodeInputPosition").outputs[0], mix.inputs[4])
+    link(mix.outputs[1], put.inputs["Position"])
+    m.modifiers.new("Raised arms", "NODES").node_group = tree

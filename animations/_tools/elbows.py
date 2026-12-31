@@ -52,11 +52,7 @@ class Bend:
         shoulder, elbow, wrist = (rig.rest_head[side + n] for n in ("Arm", "ForeArm", "Hand"))
         u, v = (elbow - shoulder).normalized(), (wrist - elbow).normalized()
         mid = (u + v).normalized()
-        # The overhead rig shares the arm weights between roll bones.
         arm = {rig.bones[side + n].name for n in ("Arm", "ForeArm")}
-        if hasattr(rig, "raised"):
-            arm.update(rig.raised.names(side))
-            arm.update(rig.raised.low_names(side))
         groups = {g.index for g in m.vertex_groups if g.name in arm}
         delta = points - np.array(elbow)
         length = (wrist - elbow).length
@@ -72,34 +68,25 @@ class Bend:
         self.mid = mid
         # Distances in metres after stand() sets the common height of 1.71 m.
         # Fade to the original shoulder and wrist modifiers on either end.
-        # Raised arms already have shoulder helpers. Keep their twist further
-        # down the upper arm and match the forearm roll in raised.add_bones().
-        if hasattr(rig, "raised"):
-            blend = ease((t + .085) / .060)
-            reach = .85 * length
-        else:
-            blend = ease((t + .113) / .047)
-            reach = .115  # original straight-arm surface, only used near extension
+        blend = ease((t + .113) / .047)
+        reach = .115  # original straight-arm surface, only used near extension
         self.relaxed = blend * (1 - ease((t - .10) / .065))
         self.rest_roll = ease((t - .01) / reach)
-        self.full = self.relaxed
-        self.roll = self.rest_roll
-        if not hasattr(rig, "raised"):
-            # Continuous twist weights along the straightened forearm.
-            # The wrist takes over in the last 7%. Integrate a trapezoid
-            # to keep the middle linear and roll gently onto both ends.
-            x = np.clip((self.rest @ np.array(mid)) / (.93 * length), 0, 1)
-            ramp = .16
-            ends = np.maximum(ramp - x, 0)**2 - np.maximum(x - (1 - ramp), 0)**2
-            self.roll = (x - ramp / 2 + ends / (2 * ramp)) / (1 - ramp)
-            self.full = blend * (1 - ease((x - .81) / .18))
+        # Continuous twist weights along the straightened forearm.
+        # The wrist takes over in the last 7%. Integrate a trapezoid
+        # to keep the middle linear and roll gently onto both ends.
+        x = np.clip((self.rest @ np.array(mid)) / (.93 * length), 0, 1)
+        ramp = .16
+        ends = np.maximum(ramp - x, 0)**2 - np.maximum(x - (1 - ramp), 0)**2
+        self.roll = (x - ramp / 2 + ends / (2 * ramp)) / (1 - ramp)
+        self.full = blend * (1 - ease((x - .81) / .18))
         # Filter strong twists only between the elbow crease and wrist.
         self.shaft = ease((t - .035) / .036) * (1 - ease((t / length - .80) / .13))
         self.weights = weights
         weights[self.ids] = self.full
-        self.neighbours(m, p, t, len(points), not hasattr(rig, "raised"))
+        self.neighbours(m, p, t, len(points))
 
-    def neighbours(self, m, p, t, count, spread):
+    def neighbours(self, m, p, t, count):
         # Texture seams may have two vertex indices at one spot. Share their
         # neighbours without welding the mesh or moving the UVs.
         _, pick, self.seams = np.unique(p, axis=0, return_index=True, return_inverse=True)
@@ -129,17 +116,16 @@ class Bend:
         # high as its base can flip even on a small turn. Relax just
         # its middle vertex as the twist moves down the forearm.
         self.wrist = None
-        if spread:
-            fade = (t[pick] > .10) & (self.full[pick] > 0) & (self.full[pick] < 1)
-            tri = tri[fade[tri].all(axis=1)]
-            a, b, c = p[pick[tri]].transpose(1, 0, 2)
-            area2 = np.linalg.norm(np.cross(b - a, c - a), axis=1)
-            lengths2 = np.column_stack([np.sum(v * v, axis=1) for v in (b - a, c - b, a - c)])
-            thin = area2 * 80 < lengths2.max(axis=1)
-            if thin.any():
-                middle = (lengths2[thin].argmax(axis=1) + 2) % 3
-                self.wrist = np.zeros_like(self.smooth)
-                self.wrist[tri[thin, middle]] = .85
+        fade = (t[pick] > .10) & (self.full[pick] > 0) & (self.full[pick] < 1)
+        tri = tri[fade[tri].all(axis=1)]
+        a, b, c = p[pick[tri]].transpose(1, 0, 2)
+        area2 = np.linalg.norm(np.cross(b - a, c - a), axis=1)
+        lengths2 = np.column_stack([np.sum(v * v, axis=1) for v in (b - a, c - b, a - c)])
+        thin = area2 * 80 < lengths2.max(axis=1)
+        if thin.any():
+            middle = (lengths2[thin].argmax(axis=1) + 2) % 3
+            self.wrist = np.zeros_like(self.smooth)
+            self.wrist[tri[thin, middle]] = .85
 
     def creases(self, triangles, p):
         # Pair triangles on opposite sides of each edge, including UV seams.
