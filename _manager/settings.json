@@ -6,6 +6,7 @@
   "pose_group": 5,
   "poll_seconds": 0.5,
   "max_minutes": {"write": 45, "check": 15},
+  "limits": {"codex": {"stop_at_percent": 70, "jobs_per_day": 20}},
   "roles": {
     "notes": {"writer": "codex", "reviewer": "claude"},
     "card": {"writer": "codex", "reviewer": "claude"},

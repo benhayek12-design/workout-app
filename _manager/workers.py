@@ -1,4 +1,5 @@
-"""Start and identify pretend worker processes."""
+"""Start and identify worker processes."""
+import json
 import os
 import signal
 import subprocess
@@ -92,49 +93,65 @@ def git_env(throwaway=True):
     return dict(env, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull) if throwaway else env
 
 
-def start(ai, model, folder, pretend):
-    if not pretend:
-        raise NotConnected(f"{'Codex' if ai == 'codex' else 'Claude'} is not connected yet")
+def codex():
+    # The standalone demo does not even need the real worker module.
+    if __package__:
+        from . import codex_worker
+    else:
+        import codex_worker
+    return codex_worker
+
+
+def throwaway(folder):
+    return next((p for p in (folder, *folder.parents) if (p / "THROWAWAY").is_file()), None)
+
+
+def start(ai, model, folder, pretend, seconds=None):
     folder = Path(folder).resolve()
-    root = next((parent for parent in folder.parents if (parent / "THROWAWAY").is_file()), None)
-    if root is None or root == HERE.parent:
-        raise ValueError("Pretend workers need a throwaway project")
-    with (folder / "log.txt").open("wb") as log:
-        child = subprocess.Popen([sys.executable, "-B", str(HERE / "pretend.py"), str(folder)],
-                                 cwd=folder, stdin=subprocess.DEVNULL, stdout=log,
-                                 stderr=subprocess.STDOUT, **process_options())
+    root = throwaway(folder)
+    if pretend:
+        if root is None or root == HERE.parent:
+            raise ValueError("Pretend workers need a throwaway project")
+        with (folder / "log.txt").open("wb") as log:
+            child = subprocess.Popen([sys.executable, "-B", str(HERE / "pretend.py"), str(folder)],
+                                     cwd=folder, stdin=subprocess.DEVNULL, stdout=log,
+                                     stderr=subprocess.STDOUT, **process_options())
+    else:
+        if root or ai != "codex" or not WINDOWS or not seconds:
+            raise NotConnected("Real Codex jobs need Windows and a non-pretend project")
+        child = subprocess.Popen([sys.executable, "-I", "-S", "-B", str(HERE / "codex_worker.py"), str(seconds)],
+                                 cwd=folder, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, env=codex().environment(), **process_options())
     started = process_started(child.pid)
     CHILDREN[child.pid] = child
     return child.pid, started
+
+
+def release(pid, request):
+    """Send only after the manager has committed both the PID and the daily charge."""
+    child = CHILDREN.get(pid)
+    if child:
+        try:
+            with child.stdin:
+                child.stdin.write(json.dumps(request).encode())
+        except OSError:
+            pass  # Already stopped. Collect the wrapper's failure as usual.
 
 
 def stop(pid, started):
     if not alive(pid, started):
         return
     if WINDOWS:
-        handle = kernel.OpenProcess(0x101000, False, pid)
+        handle = kernel.OpenProcess(0x101001, False, pid)
         if not handle:
             if alive(pid, started):
                 raise OSError("The worker could not be stopped")
             return
         try:
             if windows_started(handle) == started:
-                try:
-                    result = subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], timeout=5,
-                                            capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
-                    killed = result.returncode == 0
-                except subprocess.TimeoutExpired:
-                    killed = False
-                if not killed and windows_started(handle) == started:
-                    # Some Windows sandboxes deny taskkill. The pretend worker runs alone.
-                    worker = kernel.OpenProcess(0x1001, False, pid)
-                    if not worker:
-                        raise OSError("The worker could not be stopped")
-                    try:
-                        if windows_started(worker) == started and not kernel.TerminateProcess(worker, 1):
-                            raise OSError("The worker could not be stopped")
-                    finally:
-                        kernel.CloseHandle(worker)
+                # The wrapper owns the kill-on-close job. Pretend workers run alone.
+                if not kernel.TerminateProcess(handle, 1) and windows_started(handle) == started:
+                    raise OSError("The worker could not be stopped")
                 if kernel.WaitForSingleObject(handle, 5000) != 0:
                     raise OSError("The worker did not stop")
         finally:

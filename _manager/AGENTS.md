@@ -2,7 +2,7 @@
 
 One chat gives small jobs to AI workers, lets the other company's AI check each result, and tells Ben what needs him. The three workspaces keep their own stages and rules. This folder only decides who does what, and when.
 
-**This is still a trial.** No real AI is connected yet. A real job can be planned here, but it waits with the reason "not connected yet". Only pretend workers run, in a throwaway project. Connecting Claude and Codex is Phase 4 and needs Ben's yes.
+**No real AI works here yet.** Codex is built in but switched off, and Claude still needs a sign-in. See [real AIs](#real-ais-phase-4). A real job can be planned, but it waits and says why. The demo always uses pretend workers.
 
 ## If you are the manager
 
@@ -61,14 +61,30 @@ The rules are in [checks and approvals](../AGENTS.md#checks-and-approvals). [rec
 | [worker.md](worker.md) | what a worker is told |
 | [dashboard.py](dashboard.py), [test_dashboard.py](test_dashboard.py) | the live dashboard and its tests |
 | [pretend.py](pretend.py), [test_manager.py](test_manager.py) | pretend workers and the tests |
+| [codex_worker.py](codex_worker.py), [test_codex.py](test_codex.py) | Windows worker, limits and tests without a model |
 | `handovers/`, `decisions.jsonl` | short reports and Ben's answers. They are public, so no private text |
 | `.local/` | running jobs, copies and logs. Only on this computer, not in Git |
 
 After a change here, run `python -B _manager/test_manager.py` and `python -B _manager/test_dashboard.py`. Each takes about a minute, and longer on a busy computer.
 
-## Before real AIs are connected (Phase 4)
+## Real AIs (Phase 4)
 
-- `workers.py` must stop a real AI together with every program that it started. Pretend workers start none. Codex named a Windows Job Object as the way to do it.
-- A pose worker needs Blender and the private rigs in its copy. Try that with one exercise first.
-- A video check needs pictures from the whole movement, because a checker cannot watch an MP4.
-- Ben has to sign in once for Claude, and he decides the limits for each week.
+Codex is built in, and both AIs are switched off. Ben decides when the first real work starts. Then set `"connected": true` for Codex in [settings.json](settings.json). Claude needs its own program and one sign-in from Ben. Until then every check by Claude waits.
+
+Tested on December 30, 2026 in a copy of the project, with Codex 0.167 and `gpt-6.3-astra` on High. One real check of a brief took 56 seconds and about 66,000 tokens. A second one was stopped in the middle, and nothing kept running. A real job that writes files is not tested yet.
+
+| Limit | How it works |
+|---|---|
+| Plan | Before each job the manager asks Codex how much of the plan is used. From 70% on, or when it cannot read the number, it starts nothing. Jobs that already run can go over it, because Codex has no limit for one job |
+| Day | 20 starts, also failed and repeated ones. Each copy of the project counts for itself, so switch Codex on in one copy only |
+| Time | 45 minutes for writing, 15 for checking. Then the worker and every program that it started are stopped. `cancel ID` does the same at once |
+| Files | A worker gets a copy with only the files of its job. It has no internet, and a check cannot write. The manager looks at the result before it copies anything back |
+| Program | Only the Codex on this computer with a valid OpenAI signature. Nothing is downloaded |
+| Private things | A worker starts without the settings and keys of this chat. How much of the plan is used stays on this computer, and only `status` shows it. The token count of each job is in its public report |
+
+- When Codex says that the plan is used up, the job waits for the reset. It does not count as a mistake.
+- If the Windows sandbox does not work, the job stops. There is no weaker way around it.
+- Pictures in WebP need exactly the ffmpeg 9.1 on this computer. After an update of ffmpeg, check it and put its new hash in [codex_worker.py](codex_worker.py).
+- After a change here, also run `python -B _manager/test_codex.py`. It uses no AI. Run it from Ben's normal Windows session, because its last test starts the real sandbox.
+
+Still open for the pilot: a pose worker needs Blender and the private rigs in its copy, and a video check needs pictures from the whole movement.

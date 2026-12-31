@@ -8,7 +8,7 @@ Start with the [project map](CONTEXT.md). The three ICMs share exercise IDs and 
 | App UI, scoring, plans or offline use | [App stages](CONTEXT.md#app-stages), then the matching guide below | That app stage’s check |
 | Research, exercise numbers, notes, card text, AI checks or form sheets | [Cards instructions](exercise-cards/AGENTS.md) and [stages](exercise-cards/CONTEXT.md) | Follow that workspace’s review rules |
 | Character rigs, exercise briefs, poses or clips | [Animation instructions](animations/AGENTS.md) and [stages](animations/CONTEXT.md) | Ben’s approval at the relevant step |
-| Several jobs at once, or who works on what | [The manager](_manager/AGENTS.md). Run `python -B _manager/manager.py status` | It is a trial with pretend workers. Real workers need Ben’s yes for Phase 4 |
+| Several jobs at once, or who works on what | [The manager](_manager/AGENTS.md). Run `python -B _manager/manager.py status` | Codex is built in but switched off. Ben decides when the first real work starts |
 | Open the dashboard | [The dashboard](_manager/AGENTS.md#the-dashboard). Run `python -B _manager/dashboard.py`, or double-click `dashboard.cmd` | It works only on this computer |
 | A stale report, or a change to the dashboard | [Tracker workflow](CONTEXT.md#progress-and-reports) | Verify the source files and working copy before any refresh |
 

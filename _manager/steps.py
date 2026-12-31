@@ -2,7 +2,6 @@
 import csv
 import importlib.util
 import json
-import os
 import re
 import subprocess
 import sys
@@ -34,12 +33,13 @@ NEEDS = {
 }
 
 
-def load_records(root):
-    path = root / "_tools/records.py"
+def load_records(root, source=None):
+    path = (source or root) / "_tools/records.py"
     spec = importlib.util.spec_from_file_location(f"_manager_records_{id(root)}", path)
     records = importlib.util.module_from_spec(spec)
-    source = spec.loader.get_source(spec.name)
-    exec(compile(source, str(path), "exec"), records.__dict__)
+    # records.py locates the data relative to __file__. Only the manager supplies code.
+    records.__file__ = str(root / "_tools/records.py")
+    exec(compile(spec.loader.get_source(spec.name), str(path), "exec"), records.__dict__)
     return records
 
 
@@ -182,16 +182,19 @@ SCRIPT = {
 }
 
 
-def script_check(step, slug, folder):
-    """Use the stage checks in the copied project."""
+def script_check(step, slug, folder, source):
+    """Import only the project's checks. Point them at the proposed output as data."""
     folder = Path(folder)
-    root = folder / "project" if (folder / "project").is_dir() else folder
+    root = source if folder == source else folder / "project"
     if step in SCRIPT:
-        code = ("import json, sys; sys.path.insert(0, 'tools'); slug = sys.argv[1]; "
+        target = {"card": "CARDS", "form": "MOTION", "brief": "BRIEFS"}[step]
+        code = ("import json, sys; from pathlib import Path; sys.path.insert(0, 'tools'); "
+                "import common; slug = sys.argv[1]; setattr(common, sys.argv[2], Path(sys.argv[3])); "
                 f"{SCRIPT[step]}; print(json.dumps(problems))")
         try:
-            env = dict(os.environ, PYTHONPYCACHEPREFIX=str(root.parent / "script-cache"))
-            result = subprocess.run([sys.executable, "-B", "-c", code, slug], cwd=root / CARDS, env=env,
+            data = (root / output(slug, step)).parent
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", code, slug, target, str(data)],
+                                    cwd=source / CARDS,
                                     capture_output=True, encoding="utf-8", errors="replace", check=True)
             return json.loads(result.stdout)
         except subprocess.CalledProcessError as exc:
@@ -200,13 +203,13 @@ def script_check(step, slug, folder):
         except (OSError, ValueError):
             return [f"The {step} script could not finish."]
     if step == "pose":
-        records = load_records(root)
+        records = load_records(root, source)
         missing = [f"{path.name} is missing" for body in records.bodies()
                    if not (path := records.preview(slug, body)).is_file()]
         problem = records.form_check_problem(slug)
         return missing + ([problem] if problem else [])
     if step == "film":
-        records = load_records(root)
+        records = load_records(root, source)
         job = root.parent / "job.json"
         chosen = json.loads(job.read_text(encoding="utf-8"))["characters"] if job.is_file() else []
         problems = []

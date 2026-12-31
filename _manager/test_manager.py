@@ -893,6 +893,10 @@ class BoundaryTests(ProjectTest):
     def test_add_refuses_bad_paths_and_every_protected_output(self):
         paths = ("/absolute", "C:/drive", r"file\backslash", "../escape", "fixture/../escape",
                  ".git/config", "_manager/no.txt", "_tools/no.py", "progress.html",
+                 ".GitHub/workflows/job.md", "animations/_tools/no.md", "exercise-cards/TOOLS/no.md",
+                 "exercise-cards/tools/check_cards.py", "src/TOOLS/", "src/_manager/no.md",
+                 *(f"fixture/start.{ext}" for ext in ("PY", "cmd", "bat", "ps1", "exe", "dll",
+                                                      "pyw", "pyd", "js", "vbs", "lnk", "msi", "sh")),
                  "exercise-cards/tracker.json", f"{CHECKS}/no.md",
                  "animations/stages/approval-history.jsonl", "fixture/approved.md", "app/public/clips/no.mp4")
         for path in paths:
@@ -901,6 +905,22 @@ class BoundaryTests(ProjectTest):
         with self.assertRaises(Refused):
             self.app(inputs=["../escape"])
         self.assertEqual(self.manager.status()["jobs"], [])
+        self.app(outputs=[f"app/src/example.{ext}" for ext in ("ts", "tsx", "css", "md")])
+
+    def test_checks_read_proposed_data_without_running_worker_code(self):
+        slug = self.slugs[0]
+        folder = self.root / "attempt"
+        project = folder / "project"
+        marker = folder / "ran"
+        for path in ("exercise-cards/tools/check_cards.py", "_tools/records.py"):
+            write(project / path, f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+        write(project / output(slug, "card"), "Invalid draft.\n")
+        problems = self.manager._script_check(dict(step="card", subject=slug), folder)
+        self.assertIn("the block between the --- lines is missing", problems)
+        write(project / ANIM / "settings.json", (self.root / ANIM / "settings.json").read_bytes())
+        problems = self.manager._script_check(dict(step="pose", subject=slug), folder)
+        self.assertTrue(any("is missing" in problem for problem in problems))
+        self.assertFalse(marker.exists())
 
     def rejected_edit(self, word):
         self.app_behaves(write_words=[word])

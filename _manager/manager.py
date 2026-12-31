@@ -9,6 +9,7 @@ import shutil
 import sqlite3
 import stat
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 if __package__:
@@ -26,6 +27,17 @@ def show_json(data):
 
 
 def print_status(status):
+    if "codex" in status:
+        plan = status["codex"]
+        print(f"Codex started {plan['started_today']} jobs today.")
+        for used, reset in plan.get("windows", []):
+            reading = "usage unknown" if used is None else f"{used}% used"
+            when = "unknown" if reset is None else f"{datetime.fromtimestamp(reset):%Y-%m-%d %H:%M}"
+            print(f"Last Codex reading {reading}. Resets {when}.")
+        if plan.get("until"):
+            print(f"Codex waits until {datetime.fromtimestamp(plan['until']):%Y-%m-%d %H:%M}.")
+        if plan.get("reason"):
+            print(plan["reason"])
     jobs = status["jobs"]
     if not jobs:
         print("There are no jobs yet.")
@@ -136,7 +148,7 @@ def main():
             return 0
         manager = Manager(ROOT)
         if args.command == "status":
-            (show_json if args.json else print_status)(manager.status())
+            (show_json if args.json else print_status)(manager.status(private=True))
         elif args.command == "plan":
             if args.next is not None and args.next < 1:
                 raise Refused("Use a positive number for --next")

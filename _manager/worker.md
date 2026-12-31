@@ -32,7 +32,7 @@ Rules:
 - If only Ben can decide something, use the result "ask" with one clear question. Do not ask what the files already answer.
 - Write no private path, e-mail address, key or long quote from a book in your report. The report is public.
 
-At the end write `result.json` next to `job.json`:
+{delivery}
 {result}
 
 ## Check
@@ -59,5 +59,9 @@ Rules:
 - List in `files_read` only the files that you really opened, and in `pictures_seen` only the PNG and WebP pictures that you really saw. Write each file on its own, as its path inside `project`, with forward slashes. For a folder, list every file in it.
 - Write no private path, e-mail address, key or long quote from a book in your report. The report is public.
 
-At the end write `result.json` next to `job.json`:
+{delivery}
 {result}
+
+## Delivery
+
+Pretend workers write `result.json` beside `job.json`. Real workers start inside `project` and return only the JSON in their last message. The wrapper supplies the actual model and token counts and saves the result outside the sandbox.

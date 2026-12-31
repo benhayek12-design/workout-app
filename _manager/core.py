@@ -30,8 +30,10 @@ PREFIX = {"cards": "CARDS", "animations": "ANIM", "app": "APP"}
 REQUIRED = {"subject", "step", "goal", "inputs", "outputs", "writer", "reviewer", "done_when", "stop_when"}
 DEFAULTS = {"support": [], "start": "write", "findings": [], "needs": [], "after": [],
             "characters": [], "request": ""}
-PROTECTED = (".git/", "_manager/", "_tools/", "progress.html", "exercise-cards/tracker.json",
+PROTECTED = ("progress.html", "exercise-cards/tracker.json",
              "exercise-cards/stages/04-check/", "animations/stages/approval-history.jsonl", "app/public/clips/")
+OUTPUT_TYPES = {".md", ".txt", ".csv", ".json", ".png", ".jpg", ".jpeg", ".webp", ".mp4",
+                ".ts", ".tsx", ".css"}
 RESULTS = {
     "write": {"result": "done", "model": "", "done": [], "sources": [], "checks": [], "findings": [],
               "question": "", "remaining": [], "next": "", "usage": {}},
@@ -87,7 +89,9 @@ def overlap(first, second):
 
 def protected(path):
     parts = path.lower().rstrip("/").split("/")
-    return "approved.md" in parts or any(overlap(path, name.rstrip("/") + "/") for name in PROTECTED)
+    return (bool(set(parts) & {"approved.md", ".git", ".github", "_manager", "_tools", "tools"})
+            or (not path.endswith("/") and Path(parts[-1]).suffix not in OUTPUT_TYPES)
+            or any(overlap(path, name.rstrip("/") + "/") for name in PROTECTED))
 
 
 def linked(path):
@@ -96,6 +100,8 @@ def linked(path):
 
 def check_path(root, name, output=False):
     parts = name.rstrip("/").split("/")
+    if set(name.lower().split("/")) & {"auth.json", ".codex", ".agents"}:
+        raise Refused("Private or configuration files cannot be job files")
     if (not name or PureWindowsPath(name).drive or name.startswith("/") or name.endswith("//") or "\\" in name
             or any(not part or part in {".", ".."} or part.endswith((" ", ".")) or
                    re.search(r'[:*?"<>|\x00-\x1f]', part) or
@@ -108,6 +114,8 @@ def check_path(root, name, output=False):
         path /= part
         if linked(path):
             raise Refused(f"Linked path: {name}")
+    if "~" in name and path.resolve() != path:
+        raise Refused(f"Use the full path: {name}")
     if output and protected(name):
         raise Refused(f"Protected output: {name}")
 
@@ -169,6 +177,19 @@ def says_approved(path):
 
 def role(job):
     return "check" if job["state"] in {"to_check", "checking"} else "write"
+
+
+def result_schema(current):
+    fields = {}
+    for key, value in RESULTS[current].items():
+        if isinstance(value, list):
+            fields[key] = {"type": "array", "items": {"type": "string"}}
+        elif isinstance(value, dict):
+            fields[key] = {"type": "object", "properties": {}, "required": [], "additionalProperties": False}
+        else:
+            fields[key] = {"type": "string"}
+    fields["result"]["enum"] = sorted(OUTCOMES[current])
+    return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
 
 
 class Manager:
@@ -464,7 +485,7 @@ class Manager:
         try:
             (self.root / ".git").lstat()
         except FileNotFoundError:
-            return []
+            return [] if self.pretend else None
         except OSError:
             return None
         try:
@@ -483,6 +504,23 @@ class Manager:
                 paths.add(next(entries, ""))
         return sorted(paths - {""})
 
+    def _check_ignored(self, names):
+        if self.pretend or not names:
+            return
+        if any(".git" in name.lower().split("/") or includes("_manager/.local/", name) for name in names):
+            raise Refused("Git metadata and private manager files cannot be worker files")
+        # Include new files and paths that were once added to Git by force.
+        try:
+            result = subprocess.run(["git", "--git-dir=.git", "--work-tree=.", "check-ignore",
+                                     "--no-index", "-z", "--stdin"], cwd=self.root, env=workers.git_env(False),
+                                    input=("\0".join(names) + "\0").encode(), capture_output=True, timeout=15)
+        except (OSError, subprocess.SubprocessError, UnicodeError):
+            raise Refused("Git could not check which files are ignored") from None
+        if result.returncode == 0:
+            raise Refused("Git ignores a job file. Private files cannot go to a worker")
+        if result.returncode != 1 or result.stderr or result.stdout:
+            raise Refused("Git could not check which files are ignored")
+
     @staticmethod
     def _ownership(job, other):
         if (other["id"] == job["id"] or not other["attempt"] or other["state"] in CLOSED):
@@ -492,7 +530,21 @@ class Manager:
                 return name
         return next((name for name in job["inputs"] if any(overlap(name, path) for path in other["outputs"])), "")
 
-    def _why(self, db, job, jobs, changes):
+    def _budget(self, db, current, dispatch):
+        limits = self.settings.get("limits", {}).get("codex", {})
+        daily, percent = limits.get("jobs_per_day"), limits.get("stop_at_percent")
+        minutes = self.settings["max_minutes"].get(current)
+        if (type(daily) is not int or daily < 1 or type(percent) not in (int, float) or not 0 < percent <= 100
+                or type(minutes) not in (int, float) or not 0 < minutes * 60 < 2**31):
+            return "Invalid or missing Codex limits"
+        if self._meta(db, "codex_day_" + str(date.today()), 0) >= daily:
+            return "Codex reached the daily job limit. Resets at local midnight"
+        plan = self._meta(db, "codex_plan", {})
+        if plan.get("until", 0) > time.time() or (not dispatch and "until" not in plan):
+            return plan.get("reason", "")
+        return ""
+
+    def _why(self, db, job, jobs, changes, dispatch=False):
         if self._meta(db, "paused", False):
             return "Everything is paused"
         if job["paused"]:
@@ -514,7 +566,16 @@ class Manager:
         current = role(job)
         ai = job["reviewer"] if current == "check" else job["writer"]
         if not self.pretend:
-            return f"{AIS[ai]} is not connected yet"
+            if ai == "claude":
+                return "Claude needs its own program and a sign-in from Ben"
+            if self.settings["workers"]["codex"].get("connected") is not True:
+                return "Codex is not connected yet"
+            if workers.throwaway(self.root):
+                return "Pretend projects cannot start a real AI"
+            if not workers.WINDOWS:
+                return "Real Codex jobs require Windows"
+            if reason := self._budget(db, current, dispatch):
+                return reason
         for other in jobs.values():
             path = self._ownership(job, other)
             if path:
@@ -545,23 +606,48 @@ class Manager:
                 return job["reason"] or f"This job is {job['state']}"
             return self._why(db, job, {row["id"]: row for row in self._jobs(db)}, self._git_changes())
 
-    @staticmethod
-    def _manifest(project):
+    def _manifest(self, project):
         return {name: content_hash(project / name) for name in tree(project, project)
-                if not python_cache(name)}
+                if not self.pretend or not python_cache(name)}
 
-    @staticmethod
-    def _prompt(file, job):
+    def _prompt(self, file, job):
         text = file.read_text(encoding="utf-8-sig")
         start = "## Write\n" if job["role"] == "write" else "## Check\n"
-        part = text.split(start, 1)[1].split("\n## Check\n", 1)[0].strip()
-        fields = dict(job, result=json.dumps(RESULTS[job["role"]], ensure_ascii=False, indent=2))
+        part = text.split(start, 1)[1].split("\n## ", 1)[0].strip()
+        delivery = ("Write result.json beside job.json." if self.pretend else
+                    "You are inside project. Return only this JSON in your last message. Leave usage empty. "
+                    "Attached PNGs follow the picture list in order. Report their original paths.")
+        fields = dict(job, delivery=delivery, result=json.dumps(RESULTS[job["role"]], ensure_ascii=False, indent=2))
         for key, value in fields.items():
             if isinstance(value, list):
                 fields[key] = "\n".join("- " + " ".join(str(entry).splitlines()) for entry in value) or "- none"
         return part.format_map(fields) + "\n"
 
     def _start(self, job, changes):
+        current = role(job)
+        try:
+            inputs = self._files(job["inputs"])
+            outputs = self._files(job["outputs"], outputs=True)
+            files = sorted(set(inputs + outputs + self._files(job["support"])))
+            self._check_ignored(files + job["inputs"] + job["outputs"] + job["support"])
+        except (OSError, Refused) as exc:
+            self._settle(job, self._save, state="stuck", return_state=job["state"], reason=self._reason(str(exc)))
+            return False
+        if not self.pretend:
+            adapter = workers.codex()
+            binary, plan = adapter.plan(self.settings["limits"]["codex"]["stop_at_percent"])
+            if not plan["reason"] and binary != self._sandbox_binary:
+                if adapter.sandbox_ok(binary):
+                    self._sandbox_binary = binary
+                else:
+                    plan["reason"] = "Codex could not prove the Windows sandbox uses another user and blocks writes"
+            with self.transaction() as db:
+                if self._meta(db, "codex_plan", {}).get("until", 0) > time.time():
+                    return None
+                self._set_meta(db, "codex_plan", plan)
+            if plan["reason"]:
+                self._plan_blocked = True
+                return None
         attempt = job["attempt"] + 1
         folder = self.local / "work" / f"{job['id']}-{attempt}"
         while True:
@@ -573,17 +659,15 @@ class Manager:
                 folder = self.local / "work" / f"{job['id']}-{attempt}"
         project = folder / "project"
         project.mkdir()
-        current = role(job)
         ai = job["reviewer"] if current == "check" else job["writer"]
         model = "pretend" if self.pretend else self.settings["workers"][ai]["model"]
         attempt_fields = dict(attempt=attempt, folder=str(folder), return_state=job["state"], worker_role=current,
                               worker_model=model, pid=None, pid_started=None, review_before=None, review_process=None)
         try:
-            inputs = self._versions(job["inputs"])
-            outputs = self._versions(job["outputs"], outputs=True)
-            support = self._files(job["support"])
+            inputs = self._versions(inputs)
+            outputs = self._versions(outputs, outputs=True)
             raw = {name: content_hash(self.root / name) for name in outputs}
-            for name in sorted(set(inputs) | set(outputs) | set(support)):
+            for name in files:
                 source = self.root / name
                 if source.is_file():
                     target = project / name
@@ -599,6 +683,10 @@ class Manager:
             details.update(attempt=attempt, role=current, pictures=pictures, ai=ai, model=model)
             if current == "check":
                 details["findings"] = []
+            if not self.pretend:
+                details = safe(details, self.root, 4000)
+                args = adapter.command(binary[0], folder, current, self.settings["workers"][ai])
+                (folder / "schema.json").write_text(dump(result_schema(current)), encoding="utf-8")
             (folder / "job.json").write_text(dump(details) + "\n", encoding="utf-8")
             prompt = self.root / "_manager/worker.md"
             fields = dict(details, writer=job["writer"])
@@ -612,20 +700,30 @@ class Manager:
                     self._failure(db, fresh, f"The worker could not start. {exc}")
             return False
         with self._current(job) as (db, fresh):
-            if fresh is not None and not self._why(db, fresh, {row["id"]: row for row in self._jobs(db)}, changes):
+            if fresh is not None and not self._why(db, fresh, {row["id"]: row for row in self._jobs(db)}, changes, True):
                 self._save(db, fresh, **attempt_fields)
                 try:
-                    pid, pid_started = workers.start(ai, model, folder, self.pretend)
+                    seconds = self.settings["max_minutes"][current] * 60
+                    pid, pid_started = workers.start(ai, model, folder, self.pretend, seconds)
+                    if not self.pretend:
+                        if pid_started is None:
+                            raise OSError("Could not identify the Codex wrapper")
+                        key = "codex_day_" + str(date.today())
+                        self._set_meta(db, key, self._meta(db, key, 0) + 1)
                 except (OSError, ValueError, workers.NotConnected) as exc:
                     self._failure(db, fresh, f"The worker could not start. {exc}")
                     return False
                 self._save(db, fresh, state="checking" if current == "check" else "working", reason="",
                            started=now(), started_at=time.time(), pid=pid, pid_started=pid_started,
                            base=inputs | outputs, base_inputs=inputs, base_outputs=outputs, raw_outputs=raw,
-                           manifest=manifest, pictures=pictures)
-                return True
-        shutil.rmtree(folder)
-        return False
+                           manifest=manifest, pictures=pictures, real=not self.pretend,
+                           resets=[reset for _, reset in plan["windows"]] if not self.pretend else [])
+            else:
+                shutil.rmtree(folder)
+                return False
+        if not self.pretend:
+            workers.release(pid, [args, binary[1], model, pictures])
+        return True
 
     def _handover(self, job, result, state):
         current = job["worker_role"]
@@ -694,14 +792,34 @@ class Manager:
         file = folder / "result.json"
         current = job["worker_role"]
         try:
+            if job.get("real") and (folder / "problem").is_file():
+                code = (folder / "problem").read_text(encoding="ascii")
+                if code == "limit":
+                    with self._current(job) as (db, fresh):
+                        if fresh is not None:
+                            reason = "Codex reported the plan is used up"
+                            plan = self._meta(db, "codex_plan", {})
+                            until = max(job["resets"] + [plan.get("until", 0), time.time() + 60])
+                            self._set_meta(db, "codex_plan", dict(plan, reason=reason, until=until))
+                            self._save(db, fresh, state=job["return_state"], reason=reason, pid=None, pid_started=None)
+                    return
+                reason = workers.codex().PROBLEMS.get(code, "Codex stopped")
+                if code in {"sandbox", "program", "picture"}:
+                    self._settle(job, self._save, state="stuck", reason=reason, pid=None, pid_started=None)
+                else:
+                    self._settle(job, self._failure, reason)
+                return
             result = read_json(file)
             blank = RESULTS[current]
             if (not isinstance(result, dict)
                     or any(type(result.get(key)) is not type(value) for key, value in blank.items())
                     or result["result"] not in OUTCOMES[current]
-                    or (current == "check" and any(not isinstance(item, str)
-                        for key in ("files_read", "pictures_seen", "fix", "ask") for item in result[key]))):
+                    or set(result) != set(blank)
+                    or any(not isinstance(item, str) for key in blank if isinstance(blank[key], list)
+                           for item in result[key])):
                 raise ValueError
+            if job.get("real"):
+                result = safe(result, self.root, 4000)
         except FileNotFoundError:
             self._settle(job, self._failure, "The worker stopped before it finished")
             return
@@ -732,6 +850,7 @@ class Manager:
         old = job["manifest"]
         rules = job["outputs"]
         changes = [name for name in sorted(old.keys() | manifest.keys()) if old.get(name) != manifest.get(name)]
+        self._check_ignored(changes)
         for name in changes:
             if (not manifest.get(name) or protected(name) or not any(includes(path, name) for path in rules)
                     or says_approved(project / name)):
@@ -766,7 +885,7 @@ class Manager:
             # Compare the proposed media with Ben's history before copying it back.
             # Changing only a check file must not turn an old no into a new review.
             history = self.records.json_lines(self.root / "animations/stages/approval-history.jsonl")
-            declined = steps.load_records(project).declined(job["step"], job["subject"], history)
+            declined = steps.load_records(project, self.root).declined(job["step"], job["subject"], history)
             reasons = [declined[b]["why"] for b in job["characters"] if b in declined]
             if reasons:
                 self._settle(job, self._fix, result, reasons)
@@ -856,14 +975,13 @@ class Manager:
             for file in staged.values():
                 file.unlink(missing_ok=True)
 
-    @staticmethod
-    def _script_check(job, folder):
+    def _script_check(self, job, folder):
         try:
             if job["step"] == "film":
                 details = read_json(folder / "job.json")
                 if not isinstance(details, dict) or details.get("characters") != job["characters"]:
                     return ["The film check lost its character list"]
-            return steps.script_check(job["step"], job["subject"], folder)
+            return steps.script_check(job["step"], job["subject"], folder, self.root)
         except (OSError, ValueError, KeyError):
             return [f"The {job['step']} script could not finish."]
 
@@ -976,6 +1094,10 @@ class Manager:
 
 
     def tick(self):
+        # A single real tick needs the same cross-process lease as a full run.
+        return self._tick() if self.pretend else self.run(limit=1)
+
+    def _tick(self):
         started, finished = [], []
         if not self.db.is_file():
             return {"started": started, "finished": finished, "active": 0}
@@ -1025,6 +1147,8 @@ class Manager:
                         finished.append(job["id"])
         with self.reader() as db:
             jobs = self._jobs(db)
+        if not self.pretend and self._plan_blocked:
+            return {"started": started, "finished": finished, "active": sum(j["state"] in ACTIVE for j in jobs)}
         changes = self._git_changes() if any(job["state"] in READY for job in jobs) else []
         for job in jobs:
             if job["state"] not in READY:
@@ -1032,9 +1156,12 @@ class Manager:
             with self.reader() as db:
                 rows = {row["id"]: row for row in self._jobs(db)}
                 job = rows[job["id"]]
-                ready = job["state"] in READY and not self._why(db, job, rows, changes)
+                ready = job["state"] in READY and not self._why(db, job, rows, changes, True)
             if ready:
-                if self._start(job, changes):
+                launched = self._start(job, changes)
+                if launched is None:
+                    break
+                if launched:
                     started.append(job["id"])
                 elif job["id"] not in finished:
                     finished.append(job["id"])
@@ -1055,9 +1182,11 @@ class Manager:
             if owner and workers.alive(*owner):
                 raise Refused("The manager is already running")
             self._set_meta(db, "run", [pid, stamp])
+        self._plan_blocked = False
+        self._sandbox_binary = None
         try:
             while limit is None or limit > 0:
-                last = self.tick()
+                last = self._tick()
                 if not (last["active"] or last["finished"]):
                     break
                 if limit is not None:
@@ -1147,13 +1276,17 @@ class Manager:
             state = "to_fix" if job.get("worker_role") == "check" or has_output else "queued"
             self._save(db, job, state=state, reason="", answers=job["answers"] + [ben_said], question="")
 
-    def status(self, extra_fields=()):
+    def status(self, extra_fields=(), private=False):
         fields = ("id", "subject", "step", "workspace", "stage", "state", "reason", "writer",
                   "reviewer", "rounds", "failures", "started", "updated", "paused")
         with self.reader() as db:
             jobs = {job["id"]: job for job in self._jobs(db)}
             owner = self._meta(db, "run")
             paused = self._meta(db, "paused", False)
+            usage = {}
+            if private and not self.pretend and self.settings["workers"]["codex"].get("connected") is True:
+                plan = self._meta(db, "codex_plan", {})
+                usage["codex"] = dict(plan, started_today=self._meta(db, "codex_day_" + str(date.today()), 0))
             changes = self._git_changes() if any(job["state"] in READY for job in jobs.values()) else []
             counts, rows = dict.fromkeys(STATES, 0), []
             for job in jobs.values():
@@ -1174,7 +1307,7 @@ class Manager:
             if len(next_steps) == 10:
                 break
         today = date.today().isoformat()
-        return {"made": now(), "paused": paused, "running": bool(owner and workers.alive(*owner)), "jobs": rows,
+        return {**usage, "made": now(), "paused": paused, "running": bool(owner and workers.alive(*owner)), "jobs": rows,
                 "counts": counts, "done_today": sum(job["state"] == "done" and
                                                   job.get("done_at", job["updated"]).startswith(today)
                                                   for job in jobs.values()),
