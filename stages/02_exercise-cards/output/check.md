@@ -1,6 +1,8 @@
-fail: the four new Hammer curl videos are in the live app since December 30, 2026. They still have to pass Ben's iPhone test
+pass
 
 # App 02 handoff
+
+App 02 passed on December 31, 2026. Claude asked Ben if he had tested the live app on his iPhone and if App 02 could be marked as passed. He said: "Yes, it passed". The live app was at commit `656253c` on `main`.
 
 The exercise screens are built. They work in a browser on Ben's computer. December 28, 2026.
 
@@ -15,7 +17,7 @@ The exercise screens are built. They work in a browser on Ben's computer. Decemb
 - The background choices for the videos: [nine blacks, grays and whites](../references/video-backgrounds-black-gray-white.jpg), with the original dark equipment. Number 8 won. Ben asked for them after [ten neutral colors](../references/video-backgrounds-neutral-ten.jpg) and [five earlier neutral ones](../references/video-backgrounds-neutral.jpg). Ben wants it neutral, nice and elegant, not multi colored, with the person and the equipment easy to see. He does not want a lighter spot in the middle. He asked for neutral colors after [six rich ones](../references/video-backgrounds-rich.jpg). He turned down gold equipment with [very dark colors](../references/video-backgrounds-luxury.jpg), so the dark equipment stays. He also turned down [these four](../references/video-backgrounds-modern.jpg), which look like an old rug to him. The [first five](../references/video-backgrounds.jpg) came before that.
 - [A small phone](../references/small-phone.jpg), and the still pictures with Reduce Motion on.
 
-## Still open
+## What Ben asked for and tested
 
 | Check | State |
 |---|---|
@@ -23,7 +25,7 @@ The exercise screens are built. They work in a browser on Ben's computer. Decemb
 | **How to do it** always open | in the live app since December 28, 2026. Ben tested it on December 29, 2026, and it is always open |
 | A pause button beside the character. A tap on the video does nothing | in the live app since December 28, 2026. Ben tested it on December 29, 2026: "Pause button works" |
 | Elbows that do not fold in | Ben saw it on December 29, 2026: "the elbows kind of fold in on each other". It is in the Snow videos and in the live videos. He chose to fix the elbows first. Codex made the fix, and the elbows do not fold in any more. Ben looked at [the front](../references/hammer-curl-new-elbows.jpg) and [the back](../references/hammer-curl-new-elbows-back.jpg) on the same day and did not approve them: "there elbows look like they dont have a point like this image and all humans do". He was right. Codex added the point, and Claude checked it: [the elbows look real now](../../../animations/stages/01_character/elbow-real-compare.jpg). Codex then removed a small slit beside Luna's left elbow, and Claude checked it: [before and now](../../../animations/stages/01_character/elbow-fixes-done.jpg). Ben approved the four Hammer curl poses on December 29, 2026: "Approve all four". They are filmed again, and Codex found no fault in the videos. See the [joint check](../../../animations/stages/01_character/joint-check.md#fixes-1-and-2-checked-again-by-claude-on-december-29-2026) |
-| A video background that is not so close to the gray of the character | Ben picked Snow, `#F9F9FA`, and approved it as the background on December 29, 2026: "Approve the snow". The four Hammer curl videos have it. Codex found a stutter in the first version: every third frame showed twice. The coloring tool is fixed, checks this itself now, and the four videos are new. Ben's approval of the first version does not count for them. After the elbow fix all four were filmed again on December 29, 2026. They pass `check_clip.py` and Codex's video check: 157 pictures each, none repeated, a clean loop. Ben approved all four on December 30, 2026: "Approve all four". `add_to_app.py` put them in the app, and `.motion.clip` in `ExerciseCard.css` is now `#f9f9f9`, which is how the videos come out. [The five screens](../references/hammer-curl-snow-in-app.jpg). In the live app since December 30, 2026. Ben's iPhone test is open. See [the check](#the-new-videos-in-the-app-december-30-2026) |
+| A video background that is not so close to the gray of the character | Ben picked Snow, `#F9F9FA`, and approved it as the background on December 29, 2026: "Approve the snow". The four Hammer curl videos have it. Codex found a stutter in the first version: every third frame showed twice. The coloring tool is fixed, checks this itself now, and the four videos are new. Ben's approval of the first version does not count for them. After the elbow fix all four were filmed again on December 29, 2026. They pass `check_clip.py` and Codex's video check: 157 pictures each, none repeated, a clean loop. Ben approved all four on December 30, 2026: "Approve all four". `add_to_app.py` put them in the app, and `.motion.clip` in `ExerciseCard.css` is now `#f9f9f9`, which is how the videos come out. [The five screens](../references/hammer-curl-snow-in-app.jpg). In the live app since December 30, 2026. Ben's iPhone test passed on December 31, 2026. See [the check](#the-new-videos-in-the-app-december-30-2026) |
 
 ## What was tested
 
@@ -72,7 +74,7 @@ Commit `4551969` on the working branch.
 - **Words of four deadlift cards, December 30, 2026:** Ben said "Send them now". `send_to_app.py` put the approved words of Romanian deadlift, Barbell Romanian deadlift, Dumbbell deadlift and Barbell deadlift in `form-tips.json`. Only the feet position, the push and the way down changed. The words passed the checks of their cards before. They have no video yet. They are in the live app since December 30, 2026, in commit `656253c` on `main`. The App 02 chat had asked Ben for one yes for the videos and these words together, and he answered "yes to 2, but not 1 yet". Number 1 was the five poses. The tests on GitHub passed. Claude found the new words in the live app, and the old ones are gone.
 - **In the live app, December 30, 2026:** Ben said "Yes, publish". Commit [`b329cd0`](https://github.com/benhayek12-design/workout-app/commit/b329cd0002dac617dc4a50094354901a296f864a) put only the four videos, their still pictures and the background color on `main`. The tests and the release [passed on GitHub](https://github.com/benhayek12-design/workout-app/actions/runs/52904427891). The live files are the same as the approved ones.
 - **The live app in a browser at 390 px:** each character plays their own video in Exercises, a tap on the video does nothing, and the button pauses and plays it. All 69 cards show their text, steps, muscles and pictures. On Body, a tap on David's biceps opens Hammer curl with his video. At 375 and 430 px the button stays inside the video box and nothing is cut off. The Quiz tab opens. No errors.
-- **Not tested on the live app:** a real iPhone, and Reduce Motion. Its code did not change.
+- **Not tested again on the live app:** Reduce Motion. Its code did not change.
 
 ![David, Hercules, Luna and Athena on Body, and Athena in Exercises](../references/hammer-curl-snow-in-app.jpg)
 
