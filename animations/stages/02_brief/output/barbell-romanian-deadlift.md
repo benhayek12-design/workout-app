@@ -10,7 +10,7 @@ approved_by: AI check
 **The app's pictures:** `../app/public/pictures/barbell-romanian-deadlift-start.webp`, `../app/public/pictures/barbell-romanian-deadlift-end.webp`
 
 **Steps the app teaches**
-1. Stand tall with the bar in front of your thighs, palms facing your legs, arms straight. Put your feet shoulder width apart and bend your knees slightly.
+1. Stand tall with the bar in front of your thighs, palms facing your legs, arms straight. Put your feet hip width apart and bend your knees slightly.
 2. Push your hips back and slide the bar down close to your legs. Keep your back flat. Stop just below your knees, or sooner if your back rounds.
 3. Push your hips forward to stand up slowly. Keep the bar close and your arms straight. Stand tall without leaning back.
 
@@ -52,10 +52,10 @@ He stands tall with his feet hip width apart, his knees bent a little and his ba
 His hips are pushed back and his upper body leans forward from the hips. His knees have the same small bend as at the start. The bar is just below his knees, very close to his legs. His shoulders are over the bar or a little in front of it. His back is flat. His arms and wrists are straight, and his palms still face his legs.
 
 ## Angle
-120 degrees, the same as Romanian deadlift. You can see the back of his thighs, his hips going back and the bar close to his legs. The plates do not hide his legs.
+120 degrees. You can see the back of his thighs, his hips going back and the bar close to his legs. The plates do not hide his legs.
 
 ## Equipment in the scene
 One straight barbell with a plate on each end, in both hands. The plates do not touch the floor. No rack.
 
 ## Motion from
-Pose file. He goes down first: four seconds down, two seconds up. The bar follows the front of his legs, so check the middle of the movement too. It must not go into his thighs or knees. Keep his arms straight, even if the bar then hangs a little above the middle of his thighs. In the app's first picture the bar is at the top of his thighs and his knees are almost straight. In the second picture the bar is level with his knees, not below them, and his knees bend more. Do not copy that. The app's first step still says feet shoulder width apart. Most sources say hip width, so use hip width.
+Pose file. He goes down first: four seconds down, two seconds up. The angle is the same as in Romanian deadlift, so the two clips are easy to compare. The bar follows the front of his legs, so check the middle of the movement too. It must not go into his thighs or knees. Keep his arms straight, even if the bar then hangs a little above the middle of his thighs. In the app's first picture the bar is at the top of his thighs and his knees are almost straight. In the second picture the bar is level with his knees, not below them, and his knees bend more. Do not copy that.

@@ -12,7 +12,7 @@ approved_by: AI check
 **Steps the app teaches**
 1. Stand with the bar over your feet. Bend your hips and knees with your back flat. Hold the bar just outside your legs, palms facing you, arms straight.
 2. Push the floor away and stand up. Keep the bar close to your legs, and let your hips and shoulders rise together. Stand tall without leaning back.
-3. Bend your hips and knees together to lower the bar slowly to the floor. Keep the bar close, your arms straight and your back flat.
+3. Push your hips back first, then bend your knees to lower the bar slowly to the floor. Keep the bar close, your arms straight and your back flat.
 
 **Common mistake. Never show this:** Rounding your back. This can hurt your spine. Use less weight, and keep your back flat from start to end.
 
@@ -59,7 +59,7 @@ He stands tall with his hips and knees straight. He does not lean back. His arms
 120 degrees, the same as the other deadlifts. It is from the side and a little behind, so you can see his buttocks, the muscle that works. It also shows his flat back, his bent hips and knees, and the bar close to his shins. The plates do not hide his legs.
 
 ## Equipment in the scene
-One straight barbell with a plate on each end. The plates rest on the floor at the start and touch it again at the end of the way down. They are as big as normal gym plates (`"plate": 0.225`), so the bar is at the middle of his shins. No straps.
+One straight barbell with a plate on each end. The plates rest on the floor at the start and touch it again at the end of the way down. They are as big as normal gym plates (`"plate": 0.225`), so the bar is a little below the middle of his shins. No straps.
 
 ## Motion from
-Pose file. He goes up first: two seconds up, four seconds down. On the way up, his knees straighten first and then his hips. The way down is the reverse: his hips go back first and then his knees bend more. The pose file has only a start and an end, so check the middle of the movement too. The bar must stay close to his legs and must not go through his knees. If it does, the tool needs a middle pose first. The tool does not always warn about this, so look at more than one picture between the start and the end. In the app's first picture the plates are smaller, so the bar is just above his ankles. In the clip the plates are bigger and the bar is at the middle of his shins. In the second picture there is no important difference. The app still says to bend the hips and knees together on the way down. The form above wins.
+Pose file. He goes up first: two seconds up, four seconds down. On the way up, his knees straighten first and then his hips. The way down is the reverse: his hips go back first and then his knees bend more. The pose file has only a start and an end, so check the middle of the movement too. The bar must stay close to his legs and must not go through his knees. If it does, the tool needs a middle pose first. The tool does not always warn about this, so look at more than one picture between the start and the end. In the app's first picture the plates are smaller, so the bar is just above his ankles. In the clip the plates are bigger and the bar is a little below the middle of his shins. In the second picture there is no important difference.

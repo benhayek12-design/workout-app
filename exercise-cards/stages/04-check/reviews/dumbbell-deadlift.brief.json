@@ -1,9 +1,20 @@
 {
   "exercise": "dumbbell-deadlift",
   "step": "brief",
-  "date": "2026-12-28",
-  "checked": "Third round. The changed sentences in Motion from, against the form sheet, both app pictures and the measurements from round two, and the whole brief read once for contradictions. All 12 points are yes. The parts that did not change were checked in rounds one and two.",
+  "date": "2026-12-31",
+  "writer": {
+    "ai": "claude",
+    "model": "unknown"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.3-astra"
+  },
+  "checked": "All 12 checklist points passed against the form sheet, exercise card, shared rules and both app pictures. The brief identifies the picture differences, reverse-playback limitation and risk of the dumbbells intersecting the legs.",
   "fix": [],
   "ask": [],
-  "fingerprint": "8253ebd78be7fc11"
+  "inputs": {
+    "animations/stages/02_brief/output/dumbbell-deadlift.md": "6936cc059ea4",
+    "exercise-cards/stages/05-animations/output/dumbbell-deadlift.md": "64930959f14a"
+  }
 }

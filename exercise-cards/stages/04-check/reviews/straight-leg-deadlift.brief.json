@@ -1,9 +1,20 @@
 {
   "exercise": "straight-leg-deadlift",
   "step": "brief",
-  "date": "2026-12-28",
-  "checked": "Third round. The changed sentences in End and Motion from, against the form sheet, both app pictures and the measurements from round two, and the whole brief read once for contradictions. All 12 points are yes. The parts that did not change were checked in rounds one and two.",
+  "date": "2026-12-31",
+  "writer": {
+    "ai": "claude",
+    "model": "unknown"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.3-astra"
+  },
+  "checked": "All 12 checklist points passed against the form sheet, exercise card, shared rules and both pictures. The brief correctly identifies the differences in knee bend and bar height and follows the prescribed form, camera angle and timing.",
   "fix": [],
   "ask": [],
-  "fingerprint": "05cf8e442984fd31"
+  "inputs": {
+    "animations/stages/02_brief/output/straight-leg-deadlift.md": "a6b898fe68b8",
+    "exercise-cards/stages/05-animations/output/straight-leg-deadlift.md": "6ed95c5d0507"
+  }
 }

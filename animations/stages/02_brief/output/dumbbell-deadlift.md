@@ -11,8 +11,8 @@ approved_by: AI check
 
 **Steps the app teaches**
 1. Stand between two dumbbells. Bend your hips and knees with your back flat. Hold them outside your knees, palms facing each other, arms straight.
-2. Push through your heels and stand up. Let your hips and shoulders rise together, and keep your arms straight. Stand tall for a moment without leaning back.
-3. Bend your hips and knees together to lower the dumbbells slowly to the floor. Keep your back flat and your arms straight.
+2. Push through your whole foot and stand up. Let your hips and shoulders rise together, and keep your arms straight. Stand tall for a moment without leaning back.
+3. Push your hips back first, then bend your knees to lower the dumbbells slowly to the floor. Keep your back flat and your arms straight.
 
 **Common mistake. Never show this:** Lifting your hips before your shoulders. Use less weight, and let your hips and shoulders rise at the same time.
 
@@ -58,4 +58,4 @@ He stands tall with his hips and knees straight. He does not lean back. His arms
 Two dumbbells, one in each hand. They rest on the floor at the start and touch it again at the end of the way down. The bar of each one points front to back the whole time.
 
 ## Motion from
-Pose file. He goes up first: two seconds up, four seconds down. The handles are lower than the bar in Barbell deadlift, so his hips and knees must bend more to reach them. In the form above, his hips and knees straighten together on the way up, but his hips go back first on the way down. The tool plays the way up backwards for the way down, so it cannot show both exactly. Let his knees lead a little on the way up, while his hips and shoulders rise together. Backwards, his hips then go back first. The hips must not go up before the shoulders. If a start and an end alone do not give this path, the tool needs a middle pose first. Check the middle of the movement too: the dumbbells must stay beside his legs and must not go into his knees or thighs. In the app's pictures the dumbbells are in front of his legs and his palms face back. In the first picture his hips are high and the dumbbells are in the air, not on the floor. Do not copy that. The app still says to push through the heels and to bend the hips and knees together on the way down. The form above wins.
+Pose file. He goes up first: two seconds up, four seconds down. The handles are lower than the bar in Barbell deadlift, so his hips and knees must bend more to reach them. In the form above, his hips and knees straighten together on the way up, but his hips go back first on the way down. The tool plays the way up backwards for the way down, so it cannot show both exactly. Let his knees lead a little on the way up, while his hips and shoulders rise together. Backwards, his hips then go back first. The hips must not go up before the shoulders. If a start and an end alone do not give this path, the tool needs a middle pose first. Check the middle of the movement too: the dumbbells must stay beside his legs and must not go into his knees or thighs. In the app's pictures the dumbbells are in front of his legs and his palms face back. In the first picture his hips are high and the dumbbells are in the air, not on the floor. Do not copy that.

@@ -1,9 +1,20 @@
 {
   "exercise": "barbell-deadlift",
   "step": "brief",
-  "date": "2026-12-28",
-  "checked": "Second round, new checklist. All 12 points, against the form sheet, the card, form-details.md and both app pictures. Each changed sentence checked for truth and for contradictions. Angle, reach of straight arms and the middle of the movement measured with rough test poses of Muscle in a temporary copy of the tool.",
+  "date": "2026-12-30",
+  "writer": {
+    "ai": "codex",
+    "model": "gpt-6.3-astra"
+  },
+  "reviewer": {
+    "ai": "claude",
+    "model": "claude-opus-5-6"
+  },
+  "checked": "All 12 points of the check page, against the form sheet, the card, Ben's details, the look, the motion format and 2 pictures. Start, End, hands and wrists match the form sheet, and the copied form table and lists are the same as in the sheet. Steps and mistake match the card. Ben has no detail for this exercise. The plate size 0.225 puts the bar at 22.5 cm, a little below the middle of the shin (29 cm), as the brief says. The angle is 120, the rule for all deadlifts. Pace is two seconds up first, then four seconds down. The way down is the reverse of the way up, which agrees with the sheet. The brief warns that the bar can go through the knees in the middle. Both pictures are described: smaller plates and a bar just above the ankles in the first, no important difference in the second.",
   "fix": [],
   "ask": [],
-  "fingerprint": "c38cf404b5fca5b3"
+  "inputs": {
+    "animations/stages/02_brief/output/barbell-deadlift.md": "0ad3eab6c6af",
+    "exercise-cards/stages/05-animations/output/barbell-deadlift.md": "d6de95132c22"
+  }
 }
