@@ -37,7 +37,7 @@ Do NOT load: other exercises' output, the scripts, or `motion-sources.md` unless
 - `motion.json`, `preview.png`, one `preview-<body>.png` for each other character, `form-check.md` -> `output/<exercise-id>/`
 
 ## Check
-`check_form.py` says `pass`. The [other company's AI](../../../AGENTS.md#checks-and-approvals) does the [pose check](../../../exercise-cards/stages/04-check/ai-check.md). Refresh the tracker. Then Ben looks at all four previews in `progress.html`, under **Review poses one by one**, and pastes his answers in the chat. Each answer has a code for the exact picture. Save it from the main folder:
+`check_form.py` says `pass`. The [other company's AI](../../../AGENTS.md#checks-and-approvals) does the [pose check](../../../exercise-cards/stages/04-check/ai-check.md). Refresh the tracker. Then Ben looks at all four previews in `progress.html`, under **Approvals**. In the live dashboard he saves his answers himself. In the saved report he copies them and pastes them in the chat. Each answer has a code for the exact picture. Save it from the main folder:
 
 ```
 python -I _tools/approve.py pose <exercise-id> David=<code> Luna=<code> --no "Athena=<code>: his reason" --ben-said "his own words"

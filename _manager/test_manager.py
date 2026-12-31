@@ -21,7 +21,7 @@ import pretend
 import workers
 from core import Manager, Refused, safe
 from pretend import ANIM, CHECKS, HERE, build, dump, load, records_at, run, write
-from steps import make, output
+from steps import make, output, state
 from workers import git_env
 
 FIXTURE = None
@@ -494,20 +494,22 @@ class SchedulingTests(ProjectTest):
 record_review = Manager._record_review
 def slow(self, job, result):
     (root / "saving-review").touch()
-    time.sleep(3)
+    end = time.monotonic() + 60
+    while not (root / "finish-review").is_file():
+        if time.monotonic() >= end:
+            raise TimeoutError("The test did not release the review")
+        time.sleep(0.05)
     return record_review(self, job, result)
 Manager._record_review = slow
 """)
         self.wait_for(lambda: (self.root / "saving-review").is_file() or process.poll() is not None,
                       tick=False)
         self.assertIsNone(process.poll())
-        for name, args in (("pause", ()), ("resume", ()), ("cancel", (job,))):
-            start = time.monotonic()
-            try:
+        try:
+            for name, args in (("pause", ()), ("resume", ()), ("cancel", (job,))):
                 getattr(other, name)(*args)
-            except Refused as exc:
-                self.fail(f"{name} was refused during the review. {exc}")
-            self.assertLess(time.monotonic() - start, 1, f"{name} waited for the review")
+        finally:
+            (self.root / "finish-review").touch()
         self.expect_child_exit(process, 0)
         self.expect(job, "cancelled")
 
@@ -520,7 +522,11 @@ import steps
 script_check = steps.script_check
 def slow(*args):
     (root / "checking-output").touch()
-    time.sleep(3)
+    end = time.monotonic() + 60
+    while not (root / "finish-output-check").is_file():
+        if time.monotonic() >= end:
+            raise TimeoutError("The test did not release the output check")
+        time.sleep(0.05)
     return script_check(*args)
 steps.script_check = slow
 """)
@@ -529,8 +535,8 @@ steps.script_check = slow
         self.assertIsNone(process.poll())
         try:
             other.cancel(job)
-        except Refused as exc:
-            self.fail(f"Cancellation was refused during the script check. {exc}")
+        finally:
+            (self.root / "finish-output-check").touch()
         self.expect_child_exit(process, 0)
         self.expect(job, "cancelled")
         self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
@@ -674,6 +680,74 @@ Manager._deliver = crash
 
 
 class ExerciseTests(ProjectTest):
+    def decline(self, kind, slug, body):
+        version = self.records.pose_version if kind == "pose" else self.records.film_version
+        run(self.root, sys.executable, "-B", "_tools/approve.py", kind, slug, "--no",
+            f"{body}={version(slug, body)}: The wrist is bent", "--ben-said", "The wrist is bent")
+
+    def test_pose_waits_for_all_answers_then_rechecks_a_new_version(self):
+        slug = self.slugs[0]
+        job, = self.manager.plan([slug], "pose", characters=["female", "david"])["added"]
+        self.manager.run()
+        self.decline("pose", slug, "female")
+        self.manager.run()
+        self.assertEqual(self.expect(job, "ben")["rounds"], 0)
+        self.approval("pose", slug, "david")
+        self.manager.pause()
+        self.manager.tick()
+        row = self.expect(job, "to_fix")
+        self.assertEqual((row["rounds"], row["findings"]), (1, ["The wrist is bent"]))
+        self.manager.resume()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "ben")["rounds"], 1)
+        self.assertFalse(self.records.declined("pose", slug))
+        self.assertFalse(self.records.approved("pose", slug))
+        self.assertEqual(self.records.review(slug, "pose")[0], "pass")
+        self.assertEqual(load(max(self.attempts(job, "write")))["findings"], row["findings"])
+
+    def test_repeated_declined_video_uses_the_round_limit_without_another_review(self):
+        slug = self.slugs[0]
+        self.manager.plan([slug], "pose", characters=["female"])
+        self.manager.run()
+        self.approval("pose", slug, "female")
+        self.manager.run()
+        job, = self.manager.plan([slug], "film", characters=["female"])["added"]
+        self.manager.run()
+        self.expect(job, "ben")
+        self.decline("film", slug, "female")
+        self.behave(**{f"{slug}.film.write": ["empty"]})
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["rounds"], self.manager.settings["max_rounds"])
+        self.assertEqual(len(self.attempts(job, "check")), 1)
+        self.assertEqual(len(self.attempts(job, "write")), self.manager.settings["max_rounds"])
+
+    def test_no_at_the_round_limit_does_not_start_another_writer(self):
+        slug = self.slugs[0]
+        self.manager.settings["max_rounds"] = 1
+        job, = self.manager.plan([slug], "pose", characters=["female"])["added"]
+        self.manager.run()
+        self.decline("pose", slug, "female")
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["rounds"], 1)
+        self.assertEqual(len(self.attempts(job, "write")), 1)
+
+    def test_a_declined_version_gives_the_new_job_bens_findings(self):
+        slug = self.slugs[0]
+        from pretend import seed_pose, produce
+        seed_pose(self.root, slug)
+        for step in ("pose", "film"):
+            with self.subTest(step=step):
+                if step == "film":
+                    produce(self.root, {"step": "film", "subject": slug, "attempt": 1,
+                                        "outputs": [], "characters": ["female"]}, False)
+                self.decline(step, slug, "female")
+                self.assertEqual(state(self.records, self.root, slug, step), "fix")
+                with self.manager.reader() as db:
+                    drafts, _ = self.manager._drafts(db, [slug], step, "codex", ["female"], "", False)
+                self.assertEqual(drafts[0][-1]["step"], step)
+                self.assertEqual(drafts[0][-1]["start"], "fix")
+                self.assertEqual(drafts[0][-1]["findings"], ["The wrist is bent"])
+
     def test_check_only_job_runs_the_real_stage_script_before_saving(self):
         slug = self.slugs[0]
         card = self.root / output(slug, "card")

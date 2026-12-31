@@ -34,7 +34,20 @@ PLACES = {
     "film": "animations/stages/04_render/output",
 }
 PNG = base64.b64decode(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aJ2sAAAAASUVORK5CYII="
+    "iVBORw0KGgoAAAANSUhEUgAAADAAAABACAIAAADTQmMRAAAA7klEQVR4nO3ZwQmAMAwFUFdxLIdw"
+    "WBcQvHvTAbyKmFqbb/INgZ5E2keaNBW7ddupRucuSFBGKHMoqyzkOdQPIwuoH8bzcAZdNBBTINCt"
+    "Rm8KFCFGEF2VXUz6qcAgigjRbRlXUv/jHGIEaUyftA6NCQmCHAGNoEJIlKZvQQ2mFpC0TdILpiBp"
+    "7WYTEgQptxCgVzKLHJJYkF6Lv6D5nEM1EaK4MXo214KGDqSZMNZ3GRdIarFuW8YLKjyxA93Gw7Ps"
+    "pYV9QIVI+LQOLtDjktbdngtUuZjdBY0XBHyTHjTNC9XI3+TYHDIYCcoI7dFy6ACzOCsm0fV/6wAA"
+    "AABJRU5ErkJggg=="
+)
+# Second stick figure, arms raised. Alternate the pictures on corrections.
+RAISED = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAADAAAABACAIAAADTQmMRAAAA0ElEQVR42u3ZyQ2EMBBE0QqGkIiB"
+    "6LlBAHA3i+nq9kZJvsxIg56+UNvyYN32phYE+i1ompcmQKcjXdVAlxrShAgNYxLIAMp54qsm/wk+"
+    "IL6QQOVB5BwKATGTOgpk3svCQeYx9gOQbUAPASqzBOJB5Dmk/iFfIIEEEkgggQQaGtTWDZqu9L6A"
+    "0o+Vb9C83u5BQc9flgDdxeAjwTGPSyS4j2YyEnzz8JEQsXMxkeCeh4yEoI3dHAkReZhIiDv32CJ1"
+    "CyIvEvN/1S1I/9sLJJAVdABNfrkqE6bhzQAAAABJRU5ErkJggg=="
 )
 EXAMPLE = "https://example.invalid/pretend"
 FINDING = "Change the example in the output."
@@ -146,7 +159,18 @@ def seed(root, slugs):
     dump(root / CHECKS / "earlier-records.json", {"reviews": reviews})
 
 
-def build(folder, slugs=None):
+def seed_pose(root, slug):
+    """A pretend pose that passes both form and AI checks and waits for Ben."""
+    records = records_at(root)
+    produce(root, {"step": "pose", "subject": slug, "attempt": 1, "outputs": []}, False)
+    dump(records.REVIEWS / f"{slug}.pose.json", {
+        "exercise": slug, "step": "pose", "date": "2026-12-29", "checked": "Checked the pretend pictures.",
+        "fix": [], "ask": [], "writer": {"ai": "codex", "model": "pretend"},
+        "reviewer": {"ai": "claude", "model": "pretend"}, "inputs": records.inputs(slug, "pose"),
+    })
+
+
+def build(folder, slugs=None, dashboard=False):
     """Fill an empty folder with a small, committed project. Return its path."""
     root = Path(folder).resolve()
     if root.is_relative_to(SOURCE) or (root.exists() and any(root.iterdir())):
@@ -199,10 +223,18 @@ def build(folder, slugs=None):
     for body in load(root / ANIM / "settings.json")["bodies"]:
         write(root / f"animations/stages/01_character/output/{body}/rigged.glb", f"Pretend rig for {body}\n")
     write(root / "THROWAWAY", "For manager tests.\n")
-    write(root / "progress.html", "<!doctype html>\n<!-- exercises:start -->\n<!-- exercises:end -->\n")
+    if dashboard:
+        copy(root, "progress.html")
+        for name in ("dashboard.py", "core.py", "manager.py", "pretend.py", "steps.py", "workers.py"):
+            copy(root, f"_manager/{name}")
+        dump(root / "pretend.json", {"_default": ["dashboard"]})
+    else:
+        write(root / "progress.html", "<!doctype html>\n<head></head>\n<!-- exercises:start -->\n<!-- exercises:end -->\n")
     seed(root, chosen)
-    for script in ("auto_approve.py", "make_tracker.py"):
-        run(root / "exercise-cards", sys.executable, "-B", f"tools/{script}")
+    run(root / "exercise-cards", sys.executable, "-B", "tools/auto_approve.py")
+    if dashboard:
+        seed_pose(root, chosen[0])
+    run(root / "exercise-cards", sys.executable, "-B", "tools/make_tracker.py")
     commit(root)
     if run(root, "git", "status", "--porcelain", "-uall"):
         raise RuntimeError("The throwaway project has unsaved work.")
@@ -250,7 +282,8 @@ def produce(project, job, wrong):
         records = records_at(project)
         dump(records.POSES / slug / "motion.json", {"exercise": slug, "attempt": attempt})
         for body in records.bodies():
-            write(records.preview(slug, body), PNG)
+            picture = records.preview(slug, body)
+            write(picture, RAISED if picture.is_file() and picture.read_bytes() == PNG else PNG)
         versions = ", ".join(f"{b} {records.pose_version(slug, b)}" for b in records.bodies())
         write(records.POSES / slug / "form-check.md", f"{'fail' if wrong else 'pass'}\n\nVersions: {versions}\n")
     elif step == "film":
@@ -322,7 +355,8 @@ def checker(project, job, word):
 def behaviour(root, folder, job):
     path = root / "pretend.json"
     key = ".".join(job[k] for k in ("subject", "step", "role"))
-    words = load(path).get(key, ["ok"]) if path.is_file() else ["ok"]
+    rules = load(path) if path.is_file() else {}
+    words = rules.get(key, rules.get("_default", ["ok"]))
     count = 0
     for sibling in folder.parent.glob(f"{job['id']}-*/job.json"):
         try:
@@ -343,6 +377,8 @@ def main(folder):
     word = behaviour(root, folder, job)
     if word in {"hang", "slow"}:
         time.sleep(60 if word == "hang" else 0.6)
+    elif word == "dashboard":
+        time.sleep(2)
     if word == "crash":
         return 1
     if word == "half":

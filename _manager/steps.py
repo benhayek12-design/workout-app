@@ -120,6 +120,15 @@ def make(records, root, slug, step):
             "stop_when": "You need a missing source or an answer from Ben."}
 
 
+def findings(records, slug, step, characters=None):
+    if step in {"pose", "film"}:
+        declined = records.declined(step, slug)
+        reasons = [declined[body]["why"] for body in (characters or records.bodies()) if body in declined]
+        if reasons:
+            return reasons
+    return records.review(slug, step)[1].get("fix", [])
+
+
 def state(records, root, slug, step, characters=None):
     """Return the next action from the current project files."""
     result, _ = records.review(slug, step)
@@ -127,6 +136,8 @@ def state(records, root, slug, step, characters=None):
         return "done"
     if step in {"pose", "film"}:
         chosen = characters or records.bodies()
+        if set(chosen) & records.declined(step, slug).keys():
+            return "fix"
         if step == "pose":
             present = all(records.pose_version(slug, body) for body in chosen)
         else:

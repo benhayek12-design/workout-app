@@ -1,4 +1,4 @@
-<!-- The Exercises tab of ../progress.html. tools/make_tracker.py puts this in that page with the data. -->
+<!-- The saved exercise markup and data for progress.html. The dashboard mounts its three views from this template. -->
 <template id="exerciseTemplate">
 <style>
 :host{color-scheme:light;display:block;color:var(--ink);font:16px/1.5 "Segoe UI",-apple-system,BlinkMacSystemFont,Arial,sans-serif;--bg:#f6f7f9;--paper:#fff;--ink:#17191e;--muted:#5c636e;--line:#e1e4e9;--red:#d72930;--redbg:#fdebec;--ok:#14804f;--okbg:#e5f5ec;--amber:#955800;--amberbg:#fff2da;--soft:#f1f3f6}
@@ -13,15 +13,15 @@ h1,h2,h3,p,ol,ul{margin:0}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}h1{fon
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:15px}
 .btn:hover{border-color:var(--muted)}.btn.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}.btn.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
 
-/* the line of 8 steps */
-.flow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:22px 10px 12px}
+/* the line of 9 steps */
+.flow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));padding:22px 10px 12px}
 .flow button{display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0 6px 12px;text-align:center;position:relative;border-radius:12px}
 .flow button:hover .ring,.flow [aria-pressed=true] .ring{box-shadow:0 0 0 4px var(--soft),0 0 0 6px var(--ink)}
 .flow button:not(:last-child)::after{content:"";position:absolute;top:33px;left:calc(50% + 38px);width:calc(100% - 76px);height:3px;background:var(--line)}
 .ring{flex:none;width:68px;height:68px;border-radius:50%;margin:0 auto 11px;display:grid;place-items:center;background:conic-gradient(var(--ok) var(--p),var(--line) 0);position:relative}
 .ring::before{content:"";position:absolute;inset:6px;background:var(--paper);border-radius:50%}.ring b{position:relative;font-size:21px;letter-spacing:-.03em}
 .flow strong{display:block;font-size:15px;line-height:1.25}.flow small{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:3px}
-.turns{display:inline-block;margin-top:7px;padding:1px 9px;border-radius:20px;font-size:13px;font-weight:600;background:var(--redbg);color:var(--red)}
+.turns{display:inline-block;margin-top:7px;padding:1px 9px;border-radius:20px;font-size:13px;font-weight:600;background:var(--purplebg);color:var(--purple)}
 
 .turn{margin:20px 0;padding:22px 24px}.turn>div:first-child{display:flex;gap:12px 20px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .todo{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:16px}
@@ -33,11 +33,11 @@ h1,h2,h3,p,ol,ul{margin:0}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}h1{fon
 .row{display:grid;grid-template-columns:34px minmax(150px,1.1fr) minmax(300px,1.5fr) minmax(170px,1fr);gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 20px}
 .row:first-child{border-top:0}.row:hover{background:var(--soft)}.row>b{color:var(--muted);font-weight:600;font-size:14px}.row strong{display:block;line-height:1.3}
 .names{padding-block:9px;color:var(--muted);font-size:13px;border:0;cursor:default}.names+.row{border-top:1px solid var(--line)}.names:hover{background:none}.names .dots{text-align:center;line-height:1.2}.names .dots::before{display:none}
-.dots{display:grid;grid-template-columns:repeat(8,1fr);position:relative}.dots::before{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--line)}
+.dots{display:grid;grid-template-columns:repeat(9,1fr);position:relative}.dots::before{content:"";position:absolute;left:6%;right:6%;top:50%;height:2px;background:var(--line)}
 .dot{width:22px;height:22px;border-radius:50%;margin:auto;position:relative;background:var(--paper);border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;line-height:1}
-.dot.done{background:var(--ok);border-color:var(--ok);color:var(--paper)}.dot.you{background:var(--red);border-color:var(--red);color:var(--paper)}
+.dot.done{background:var(--ok);border-color:var(--ok);color:var(--paper)}.dot.you{background:var(--purplebg);border-color:var(--purple);color:var(--purple)}
 .dot.check,.dot.fix{background:var(--amberbg);border-color:var(--amber);color:var(--amber)}.dot.part{border-color:var(--ok);background:linear-gradient(90deg,var(--ok) 50%,var(--paper) 50%)}
-.tag{font-size:14px;color:var(--muted)}.tag.you{color:var(--red);font-weight:600}.tag.check,.tag.fix{color:var(--amber);font-weight:600}.tag.done{color:var(--ok);font-weight:600}
+.tag{font-size:14px;color:var(--muted)}.tag.you{color:var(--purple);font-weight:600}.tag.check,.tag.fix{color:var(--amber);font-weight:600}.tag.done{color:var(--ok);font-weight:600}
 .key{display:flex;gap:6px 20px;flex-wrap:wrap;margin:12px 4px 0;font-size:14px;color:var(--muted)}.key span{display:flex;gap:7px;align-items:center}.key .dot{margin:0;width:18px;height:18px;font-size:10px}
 .empty{padding:34px;text-align:center;color:var(--muted)}
 
@@ -66,182 +66,21 @@ dialog.wide{width:min(1100px,100vw)}
 
 .send{position:fixed;z-index:9;left:50%;bottom:18px;transform:translateX(-50%);width:min(620px,calc(100vw - 24px));background:var(--ink);color:var(--paper);border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px #0005}
 .send span{flex:1;font-weight:600}.send .btn{background:var(--paper);color:var(--ink);border:0}.send .plain{background:none;color:inherit;font-weight:400;padding:0 8px}
-@media(max-width:900px){.flow{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.flow button:nth-child(4)::after{display:none}.row{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:8px 12px}.dots{grid-column:2/-1;grid-row:2}.tag{text-align:right}}
+@media(max-width:900px){.flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.flow button:nth-child(3n)::after{display:none}.row{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:8px 12px}.dots{grid-column:2/-1;grid-row:2}.tag{text-align:right}}
 @media(max-width:900px){.names>span:not(.dots){display:none}}
-@media(max-width:520px){.flow{padding-inline:4px}.ring{width:56px;height:56px}.ring b{font-size:18px}.flow button{padding-inline:2px}.flow strong{font-size:14px}.flow button:not(:last-child)::after{top:27px;left:calc(50% + 31px);width:calc(100% - 62px)}.turn{padding:18px 16px}.row{padding:12px 14px;grid-template-columns:24px minmax(0,1fr)}.tag{grid-column:2;grid-row:3;text-align:left}.bar h2{width:100%}.bar input,.bar select{flex:1;width:auto}.todo{grid-template-columns:minmax(0,1fr)}.dbody{padding-inline:12px}.box{padding:16px}.in{padding-left:0}}
+@media(max-width:520px){.flow{padding-inline:4px}.ring{width:56px;height:56px}.ring b{font-size:18px}.flow button{padding-inline:2px}.flow strong{font-size:14px}.flow button:not(:last-child)::after{top:27px;left:calc(50% + 31px);width:calc(100% - 62px)}.turn{padding:18px 16px}.row{padding:12px 14px;grid-template-columns:24px minmax(0,1fr)}.tag{grid-column:2;grid-row:3;text-align:left}.bar h2{width:100%}.todo{grid-template-columns:minmax(0,1fr)}.dbody{padding-inline:12px}.box{padding:16px}.in{padding-left:0}}
 </style>
 <div class="wrap">
-<div class="top"><p class="muted" id="made"></p><button class="btn" id="copyStatus">Copy refresh request</button></div>
-<section class="panel flow" id="flow" aria-label="The 8 steps"></section>
-<section class="panel turn" id="turn"></section>
+<section class="panel flow" id="flow" aria-label="The 9 steps"></section>
 <div class="bar"><h2 id="count"></h2>
 <input id="find" type="search" placeholder="Find an exercise" aria-label="Find an exercise">
-<select id="show" aria-label="Show"><option value="all">All states</option><option value="you">Your turn</option><option value="ai">AI review</option><option value="going">Started</option><option value="new">Not started</option><option value="done">Finished</option></select>
+<select id="show" aria-label="Show"><option value="all">All states</option><option value="you">Waits for you</option><option value="ai">AI check or correction</option><option value="going">Started</option><option value="new">Not started</option><option value="done">Finished</option></select>
 <select id="muscle" aria-label="Main muscle"><option value="">All muscles</option></select>
 <button class="btn" id="clear" hidden>Show all</button></div>
 <section class="panel" id="list" style="overflow:hidden"></section>
-<div class="key"><span><i class="dot done">✓</i>Done</span><span><i class="dot you">!</i>Your turn</span><span><i class="dot check">?</i>Needs an AI check</span><span><i class="dot fix">×</i>Needs a fix</span><span><i class="dot part"></i>Partly done</span><span><i class="dot"></i>Not started</span></div>
+<div class="key"><span><i class="dot done">✓</i>Done</span><span><i class="dot you">!</i>Waits for you</span><span><i class="dot check">?</i>AI check</span><span><i class="dot fix">×</i>Needs a correction</span><span><i class="dot part"></i>Partly done</span><span><i class="dot todo"></i>Waiting</span></div>
 </div>
 <dialog id="box" aria-labelledby="dname"></dialog>
 <div class="send" id="send" hidden><span id="sendText"></span><button class="btn plain" id="forget">Clear</button><button class="btn" id="copy">Copy my answers</button></div>
 </template>
 <script type="application/json" id="exerciseData">/*DATA*/</script>
-<script>
-{
-const host=document.getElementById('exercises'),root=host.attachShadow({mode:'open'}),$=id=>root.getElementById(id);
-root.append(document.getElementById('exerciseTemplate').content.cloneNode(true));
-let D=JSON.parse(document.getElementById('exerciseData').textContent),L=[];
-// On this computer the pictures and books sit next to this page. Anywhere else the pictures come from GitHub, and the books are private.
-const local=/^(file:|http:\/\/(localhost|127\.))/.test(location.protocol+'//'+location.hostname),raw='https://raw.githubusercontent.com/benhayek12-design/workout-app/claude/amazing-darwin-zn55hn/';
-const src=p=>local?p:raw+p;
-const S=[['pages','Find pages','Script finds, AI looks'],['notes','Notes','AI writes, another AI checks'],['card','Card','AI writes, another AI checks'],['approve','Approve','Automatic, or you'],['form','Form sheet','AI writes, another AI checks'],['pose','Pose','AI poses and checks, then you'],['film','Film','Script and another AI, then you'],['app','In the app','Script']];
-const MARK={done:'✓',you:'!',check:'?',fix:'×',part:'',todo:''};
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// "stoppani p. 461" opens that page of the book on this computer
-const link=t=>{let last='';return esc(t).replace(/(?:([a-z]+(?:-[a-z]+)*) )?p\. (\d+)/g,(m,b,n)=>{if(D.books[b])last=b;return last&&local?`<a target="_blank" href="exercise-cards/sources/${D.books[last][1]}#page=${n}">${m}</a>`:m})};
-const md=t=>t.replace(/^---[\s\S]*?---\n/,'').split('\n').reduce((h,l)=>h+(l.startsWith('# ')||!l.trim()||/^\|[-| ]+\|$/.test(l)?'':l.startsWith('## ')?`<h4>${esc(l.slice(3))}</h4>`:/^\s*- /.test(l)?`<ul><li>${link(l.replace(/^\s*- /,''))}</li></ul>`:l[0]==='|'?`<table><tr>${l.split('|').slice(1,-1).map(c=>`<td>${link(c.trim())}</td>`).join('')}</tr></table>`:`<p>${link(l)}</p>`),'').replaceAll('</ul><ul>','').replaceAll('</table><table>','').replaceAll('<table>','<div class="scroll"><table>').replaceAll('</table>','</table></div>');
-const dot=x=>`<i class="dot ${x.s}" title="${esc(x.t)}">${MARK[x.s]}</i>`;
-
-// where each exercise is now: something for Ben, then a fix or a check, then the first step that is not done
-const place=()=>{for(const e of L){
-  const has=k=>S.find(([s])=>e.steps[s].s===k)?.[0];
-  e.asks=Object.entries(e.reviews).flatMap(([step,r])=>r.result==='ask'||r.result==='fix'?r.ask.map(q=>({step,q})):[]);
-  e.at=has('you')||has('fix')||has('check')||S.find(([s])=>e.steps[s].s!=='done'&&!(s==='pages'&&e.note))?.[0]||'app';
-  e.begun=!!e.note||e.steps.pose.s!=='todo';
-  const x=e.steps[e.at];
-  e.state=x.s==='you'?'you':x.s==='fix'||x.s==='check'?x.s:x.s==='done'?'done':'next';
-  e.next=e.state==='next'?(e.at==='pages'||e.at==='notes'?(e.steps.pose.s==='part'?'Pose drafted. Needs notes':'Next: notes'):'Next: '+S.find(([s])=>s===e.at)[1].toLowerCase()):x.t;
-}};
-const say=e=>e.at==='app'&&e.steps.app.t==='Pending app data or tips'?'Check app integration for '+e.name:({pages:`exercise ${e.id}`,notes:`exercise ${e.id}`,card:`exercise ${e.id}`,approve:'',form:`animation ${e.id}`,pose:`animation ${e.id}`,film:`animation ${e.id}`,app:`send to app ${e.id}`}[e.at]);
-
-// Ben's answers stay in this browser until he copies them. An answer is dropped when its card changes.
-let A={};try{A=JSON.parse(localStorage.getItem('tracker-answers')||'{}')}catch{}
-const prune=()=>{for(const k in A){const e=L.find(e=>e.slug===k.split(':')[0]),b=k.split(':p-')[1];if(b){const s=e?.shots.find(s=>s.body===b);if(!s||s.ok||s.print!==A[k].print)delete A[k];continue}if(!e||A[k].print!==e.print||(k.endsWith(':card')&&e.steps.approve.s==='done'&&A[k].v==='yes'))delete A[k]}};
-const save=()=>{try{localStorage.setItem('tracker-answers',JSON.stringify(A))}catch{}};
-const set=(e,k,v,text='')=>{const key=e.slug+':'+k;if(A[key]&&A[key].v===v&&v!=='change')delete A[key];else A[key]={v,text,print:e.print};save();draw()};
-const get=(e,k)=>A[e.slug+':'+k];
-const setPose=(p,v,text='')=>{A[p.e.slug+':'+p.k]={v,text,print:p.s.print};save();draw()};
-const message=()=>{const yes=[],rest=[];for(const e of L){
-  const ok=[];for(const s of e.shots){const a=A[e.slug+':p-'+s.body];if(a?.v==='yes')ok.push(`${s.who} [${s.print}]`);else if(a?.text.trim())rest.push(`Pose of ${e.name} (${e.slug}), ${s.who} [${s.print}]: not approved. ${a.text.trim()}`)}
-  if(ok.length)rest.push(`I approve the pose of ${e.name} (${e.slug}) for ${ok.join(', ')}.`);for(const k in A){if(k.split(':')[0]!==e.slug||k.includes(':p-'))continue;const a=A[k],kind=k.slice(e.slug.length+1);
-  if(kind==='card')a.v==='yes'?yes.push(e.id):a.text.trim()&&rest.push(`Card ${e.id} (${e.name}), please change: ${a.text.trim()}`);
-  else{const q=kind[0]==='q'?e.questions[+kind.slice(1)]:e.asks[+kind.slice(1)]?.q;if(q&&(a.v!=='change'||a.text.trim()))rest.push(`Exercise ${e.id} (${e.name}). Question: "${q}" My answer: ${a.v==='change'?a.text.trim():a.v}`)}}}
-  return[yes.length?`I approve card${yes.length>1?'s':''} ${yes.join(', ')}.`:'',...rest].filter(Boolean)};
-const copy=async(t,b)=>{let ok=true;try{await navigator.clipboard.writeText(t)}catch{const x=document.createElement('textarea');x.value=t;($('box').open?$('box'):root).append(x);x.select();ok=document.execCommand('copy');x.remove()}const old=b.textContent;b.textContent=ok?'Copied. Paste into chat':'Could not copy';setTimeout(()=>b.textContent=old,2200)};
-
-// Every pose picture that Ben has not approved yet, in the order of the exercises. One picture is one character.
-const poses=()=>L.flatMap(e=>e.shots.filter(s=>!s.draft&&!s.ok).map(s=>({e,s,k:'p-'+s.body,ready:e.steps.pose.s==='you'})));
-let step='',open=null,pose=-1;
-function draw(){
-  $('flow').innerHTML=S.map(([k,n,who])=>{const d=L.filter(e=>e.steps[k].s==='done').length,y=L.filter(e=>e.steps[k].s==='you').length;return`<button data-step="${k}" aria-pressed="${step===k}" title="Show the exercises that are at this step"><span class="ring" style="--p:${d/L.length*100}%"><b>${d}</b></span><strong>${n}</strong><small>${who}</small>${y?`<span class="turns">${y} for you</span>`:''}</button>`}).join('');
-  const mine=L.filter(e=>e.state==='you'),q=L.filter(e=>e.questions.length);
-  const tile=(e,t,done)=>`<button data-open="${e.slug}" class="${done?'set':''}">${e.pictures[0]?`<img src="${src(e.pictures[0])}" alt="" loading="lazy">`:''}<span><b>${e.id}. ${esc(e.name)}</b><span class="muted">${done?'You answered':esc(t)}</span></span></button>`;
-  $('turn').innerHTML=`<div><div><h2>${mine.length?`${mine.length} exercise${mine.length>1?'s':''} need${mine.length>1?'':'s'} you`:'Nothing needs you right now'}</h2><p class="muted">Another AI checks the work first. A card that passes is approved automatically.</p></div></div>
-  ${(p=>p.length?`<div class="acts"><button class="btn dark" data-poses>Review ${p.length} pose${p.length>1?'s':''} one by one</button><span class="muted" style="align-self:center">${p.filter(x=>get(x.e,x.k)).length} of ${p.length} answered</span></div>`:'')(poses())}
-  ${mine.length?`<div class="todo">${mine.map(e=>tile(e,e.next,get(e,'card')||e.asks.some((_,i)=>get(e,'a'+i)))).join('')}</div>`:''}
-  ${q.length?`<details style="margin-top:16px"><summary><div><b>${q.reduce((n,e)=>n+e.questions.length,0)} muscle questions</b><div class="muted">The books and your list disagree. These do not stop the work.</div></div></summary><div class="todo" style="margin:0 0 6px">${q.map(e=>tile(e,e.questions.length+(e.questions.length>1?' questions':' question'),e.questions.every((_,i)=>get(e,'q'+i)))).join('')}</div></details>`:''}`;
-  list();const m=message();$('send').hidden=!m.length;const n=Object.keys(A).filter(k=>A[k].v==='yes'||A[k].text.trim()||!['change','no'].includes(A[k].v)).length;$('sendText').textContent=`${n} answer${n>1?'s':''} ready`;
-  // Count written files separately from work that has passed review.
-  const done=k=>L.filter(e=>e.steps[k].s==='done').length;
-  const written=L.filter(e=>e.card).length, approved=done('approve');
-  const pending=L.filter(e=>e.card && e.steps.approve.s!=='done' &&
-    [e.steps.notes,e.steps.card].some(x=>x.s==='check')).length;
-  const counts=[
-    ['Sources checked',done('pages')],['Notes written',L.filter(e=>e.note).length],
-    ['Cards written',written],['Cards approved',approved],
-    ['Form sheets ready',done('form')],['Poses matched to form',done('pose')],
-    ['Video sets approved',done('film')],['In the app',done('app')]
-  ];
-  const pct=n=>Math.round(n/L.length*100);
-  const queue=[
-    pending && (pending===1?'1 card needs AI review':pending+' cards need AI review'),
-    L.length-written && (L.length-written===1?'1 card left to write':(L.length-written)+' cards left to write'),
-    mine.length && (mine.length===1?'1 exercise needs your input':mine.length+' exercises need your input')
-  ].filter(Boolean);
-  const questions=q.reduce((n,e)=>n+e.questions.length,0);
-  document.getElementById('exerciseSummary').innerHTML=`
-    <div class="row between top">
-      <div><div class="label">Stage 02 · Exercise cards</div>
-        <h2>${approved} of ${L.length} cards approved <span>· ${pct(approved)}%</span></h2>
-        ${queue.length?`<p>${queue.join(' · ')}</p>`:''}
-      </div>
-      <span class="btn dark">Open all ${L.length} exercises</span>
-    </div>
-    <div class="exbars">${counts.map(([label,n])=>`<div><span>${label}</span><b>${n}</b><i><u style="width:${n/L.length*100}%"></u></i></div>`).join('')}</div>
-    ${questions?`<p class="exneed"><strong>${questions} muscle question${questions===1?'':'s'}</strong> across ${q.length} exercise${q.length===1?'':'s'}. These don’t block card approval.</p>`:''}`;
-  const badge=document.getElementById('exerciseCount');badge.textContent=mine.length||'';badge.title=mine.length+' need you';
-}
-function list(){
-  const f=$('find').value.toLowerCase(),w=$('show').value,m=$('muscle').value;
-  const r=L.filter(e=>(!f||(e.id+' '+e.name+' '+e.gear).toLowerCase().includes(f))&&(!m||e.group===m)&&(!step||e.at===step)&&(w==='all'||w==='you'&&e.state==='you'||w==='ai'&&(e.state==='fix'||e.state==='check')||w==='going'&&e.begun||w==='new'&&!e.begun||w==='done'&&e.state==='done'));
-  $('count').textContent=(step?S.find(s=>s[0]===step)[1]+': ':'')+`${r.length} exercise${r.length===1?'':'s'}`;$('clear').hidden=!(f||m||step||w!=='all');
-  $('list').innerHTML=(r.length?`<div class="row names" aria-hidden="true"><span></span><span>Exercise</span><span class="dots">${['Pages','Notes','Card','You','Form','Pose','Film','App'].map(n=>`<span>${n}</span>`).join('')}</span><span>Now</span></div>`:'')+(r.map(e=>`<button class="row" data-open="${e.slug}"><b>${e.id}</b><span><strong>${esc(e.name)}</strong><span class="muted">${esc(e.group)}</span></span><span class="dots">${S.map(([k])=>dot(e.steps[k])).join('')}</span><span class="tag ${e.state}">${esc(e.next)}</span></button>`).join('')||'<p class="empty">No exercise matches. Try “Show all”.</p>');
-}
-const answer=(e,k,opts)=>{const a=get(e,k);return`<div class="acts">${opts.map(([v,t])=>`<button class="btn ${a?.v===v?'on':''}" data-set="${k}" data-v="${esc(v)}">${a?.v===v?'✓ ':''}${t}</button>`).join('')}</div>${a?.v==='change'?`<textarea id="t-${k}" data-text="${k}" placeholder="${k==='card'?'What should change?':'Your answer'}">${esc(a.text)}</textarea>`:''}`};
-function show(slug,keep){
-  const e=L.find(e=>e.slug===slug);if(!e)return;pose=-1;$('box').className='';const top=keep?$('box').scrollTop:0,was=[...$('box').querySelectorAll('details[open]')].map(d=>d.id);open=slug;
-  const part={
-    pages:()=>e.pages.length?`<ul>${e.pages.map(([b,p])=>`<li>${esc(D.books[b][0])}: ${p.split(/\s+/).map(n=>local?`<a target="_blank" href="exercise-cards/sources/${D.books[b][1]}#page=${parseInt(n)}">page ${esc(n)}</a>`:`page ${esc(n)}`).join(', ')}</li>`).join('')}</ul>`:'<p>No page in the 5 books.</p>',
-    notes:()=>e.note?md(e.note):'',card:()=>e.card?`<p>${link('Sources: '+e.card.sources.replace(/^- /gm,'').replace(/\n/g,', '))}</p>`:'',approve:()=>'',form:()=>e.sheet?md(e.sheet):'',
-    pose:()=>e.shots.length?`<div class="shots">${e.shots.map(s=>`<figure><a target="_blank" href="${src(s.src)}"><img src="${src(s.src)}" alt="Pose preview, ${esc(s.who)}" loading="lazy"></a><figcaption>${esc(s.who)}${s.draft?' (early example)':''}</figcaption></figure>`).join('')}</div>`:'',film:()=>'',app:()=>''};
-  const found=r=>r?`<div class="found ${r.result}"><b>${{pass:'AI check passed',fix:'AI check found a mistake',ask:'AI check has a question',old:'This check is old',same:'Needs a check by the other AI company'}[r.result]}</b> <span class="muted">${r.date}. ${r.by?`Checked by ${esc(r.by)}. `:''}${esc(r.checked)}</span>${[...r.fix,...r.ask].map(x=>`<p>${link(x)}</p>`).join('')}</div>`:'';
-  const cmd=say(e);root.append($('send'));
-  $('box').innerHTML=`<div class="dhead"><div><h2 id="dname">${e.id}. ${esc(e.name)}</h2><span class="tag ${e.state}">${esc(e.next)}</span></div><button class="sq" data-go="-1" aria-label="Previous exercise">←</button><button class="sq" data-go="1" aria-label="Next exercise">→</button><button class="sq" data-close aria-label="Close">×</button></div><div class="dbody">
-  ${e.card?`<section class="panel box cardtext"><h3>The card</h3><p>${esc(e.card.text)}</p><ol>${e.card.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="wrong"><b>Common mistake:</b> ${esc(e.card.mistake)}</p>${e.steps.approve.s==='you'?answer(e,'card',[['yes','Approve'],['change','Ask for a change']]):e.steps.approve.s==='done'?answer(e,'card',[['change','Approved. Ask for a change']]):''}</section>`:''}
-  ${e.asks.map((a,i)=>`<section class="panel box"><h3>Question from the AI check</h3><p>${link(a.q)}</p>${answer(e,'a'+i,[['change','Answer']])}</section>`).join('')}
-  ${e.questions.map((q,i)=>`<section class="panel box"><h3>Muscle question</h3><p>${link(q)}</p>${answer(e,'q'+i,[['Keep our list','Keep our list'],['Change it to match the books','Match the books'],['Ask the trainer','Ask the trainer'],['change','Other']])}</section>`).join('')}
-  <section class="panel box"><h3>The 8 steps</h3>${S.map(([k,n])=>{const x=e.steps[k],b=part[k]();return`<details id="d-${k}"><summary>${dot(x)}<div><b>${n}</b><div class="muted">${esc(x.t)}</div></div></summary><div class="in">${found(e.reviews[k])}${k==='card'||k==='form'?e.problems.map(p=>`<div class="found fix">${esc(p)}</div>`).join(''):''}${b||(e.reviews[k]?'':'<p class="muted">Nothing here yet.</p>')}</div></details>`}).join('')}</section>
-  ${e.state==='next'&&cmd?`<section class="panel box"><h3>To do the next step</h3><p>Ask for <code>${cmd}</code></p><div class="acts"><button class="btn" data-copy="${cmd}">Copy</button></div></section>`:''}
-  <section class="panel box"><h3>Muscles and equipment</h3><p><b>Main:</b> ${esc(e.muscles[0])}</p><p><b>Works hard:</b> ${esc(e.muscles[1]||'none')}</p><p><b>Helps:</b> ${esc(e.muscles[2]||'none')}</p><p class="muted">${esc(e.form)}. Equipment: ${esc(e.gear)}</p></section>
-  ${e.pictures.length?`<section class="panel box"><h3>Pictures in the app now</h3><div class="pics">${e.pictures.map((p,i)=>`<img src="${src(p)}" alt="${i?'End':'Start'} position" loading="lazy">`).join('')}</div></section>`:''}</div>`;
-  for(const id of was)if(keep)$(id).open=true;
-  if(!$('box').open)$('box').showModal();$('box').scrollTop=top;if(!keep)history.replaceState(null,'','#exercises/'+slug);$('box').append($('send'));
-}
-// One pose at a time: approve it, or write what is wrong.
-function showPose(i){
-  const all=poses();if(!all.length)return $('box').close();
-  pose=(i+all.length)%all.length;open=null;const p=all[pose],a=get(p.e,p.k),no=a&&a.v!=='yes';root.append($('send'));
-  $('box').className='wide';
-  $('box').innerHTML=`<div class="dhead"><div><h2 id="dname">${esc(p.e.name)}: ${esc(p.s.who)}</h2><span class="muted">Pose ${pose+1} of ${all.length}</span></div><button class="sq" data-turn="-1" aria-label="Previous pose">←</button><button class="sq" data-turn="1" aria-label="Next pose">→</button><button class="sq" data-close aria-label="Close">×</button></div>
-  <div class="review"><div class="pips">${all.map((x,n)=>{const b=get(x.e,x.k);return`<button data-at="${n}" class="${b?b.v==='yes'?'yes':'no':''}" ${n===pose?'aria-current="true"':''} title="${esc(x.e.name)}, ${esc(x.s.who)}" aria-label="${esc(x.e.name)}, ${esc(x.s.who)}">${b?b.v==='yes'?'✓':'×':n+1}</button>`}).join('')}</div>
-  <div><a class="big" target="_blank" href="${src(p.s.src)}"><img src="${src(p.s.src)}" alt="${esc(p.e.name)}, ${esc(p.s.who)}: start, middle and end from two sides"></a><div class="caps"><span>Start</span><span>Middle</span><span>End</span></div></div>
-  ${p.ready?'':`<p class="found fix"><b>Not ready to approve.</b> ${esc(p.e.steps.pose.t)}. You can already write a note.</p>`}
-  <div class="acts">${p.ready?`<button class="btn ${a?.v==='yes'?'on':''}" data-pose="yes">${a?.v==='yes'?'✓ Approved':'Approve'}</button>`:''}<button class="btn ${no?'off':''}" data-pose="no">${no?'× Not approved':'Not approved'}</button></div>
-  ${no?`<div><label for="poseNote">What is wrong?</label><textarea id="poseNote" placeholder="For example: the elbows are too far from the body">${esc(a.text)}</textarea><p class="muted">Then use the arrow for the next pose.</p></div>`:''}
-  ${p.e.card?`<details><summary><div><b>What the card says</b></div></summary><div class="in cardtext" style="padding-left:0"><ol>${p.e.card.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="wrong"><b>Common mistake:</b> ${esc(p.e.card.mistake)}</p></div></details>`:''}</div>`;
-  if(!$('box').open)$('box').showModal();$('box').scrollTop=0;$('box').append($('send'));
-}
-const shut=()=>{pose=-1;$('box').className='';if($('box').open)return;root.append($('send'));open=null;if(location.hash.startsWith('#exercises'))history.replaceState(null,'','#exercises')};
-$('box').addEventListener('close',shut);
-root.addEventListener('click',ev=>{
-  if(ev.target===$('box'))return $('box').close();
-  const b=ev.target.closest('button');if(!b)return;const d=b.dataset,e=L.find(e=>e.slug===open);
-  if('poses' in d)return showPose(Math.max(0,poses().findIndex(x=>!get(x.e,x.k))));
-  if(d.turn)return showPose(pose+ +d.turn);if(d.at)return showPose(+d.at);
-  if(d.pose){const p=poses()[pose],a=get(p.e,p.k);if(d.pose==='yes'){setPose(p,'yes');const left=poses().findIndex((x,n)=>n>pose&&!get(x.e,x.k));showPose(left<0?pose:left)}else{setPose(p,'no',a?.text||'');showPose(pose);$('poseNote').focus()}return}
-  if(d.open)show(d.open);else if(d.step){step=step===d.step?'':d.step;draw()}
-  else if('close' in d)$('box').close();
-  else if(d.go){const shown=[...root.querySelectorAll('#list [data-open]')].map(r=>r.dataset.open),all=shown.includes(open)?shown:L.map(e=>e.slug);show(all[(all.indexOf(open)+ +d.go+all.length)%all.length])}
-  else if(d.set){set(e,d.set,d.v,get(e,d.set)?.text);show(open,true);$('t-'+d.set)?.focus()}
-  else if(d.copy)copy(d.copy,b);
-  else if(b.id==='copy')copy(message().join('\n'),b);
-  else if(b.id==='forget'){A={};save();draw();if(open)show(open,true);else if(pose>=0)showPose(pose)}
-  else if(b.id==='copyStatus')copy('Refresh tracker from exercise-cards without changing approvals.',b);
-  else if(b.id==='clear'){step='';$('find').value='';$('show').value='all';$('muscle').value='';draw()}
-});
-root.addEventListener('input',ev=>{if(ev.target.id==='poseNote')return setPose(poses()[pose],'no',ev.target.value);const k=ev.target.dataset?.text;if(k){const e=L.find(e=>e.slug===open);A[e.slug+':'+k]={v:'change',text:ev.target.value,print:e.print};save();draw()}else if(['find','show','muscle'].includes(ev.target.id))list()});
-function load(d){
-  D=d;L=d.list;place();prune();const was=$('muscle').value;
-  $('muscle').innerHTML='<option value="">All muscles</option>'+[...new Set(L.map(e=>e.group))].sort().map(m=>`<option>${esc(m)}</option>`).join('');$('muscle').value=was;
-  $('made').textContent='Updated '+new Date(D.made).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'. Ask for “refresh tracker” after changing files. Use “status” for a read-only report.';
-  draw();if(open)show(open,true);else if(pose>=0)showPose(pose);
-}
-load(D);
-window.exercisePage={
-  get started(){return L.some(e=>e.note||e.card)},
-  // progress.html calls this with the newest report on GitHub. An older one is ignored.
-  update(text){const d=JSON.parse(text);if(Array.isArray(d.list)&&d.list.length&&Date.parse(d.made)>Date.parse(D.made))load(d)},
-  route(slug){if(slug)show(slug);else if($('box').open)$('box').close()}
-};
-}
-</script>

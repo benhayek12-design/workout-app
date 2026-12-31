@@ -15,7 +15,7 @@
     "film": {"writer": "codex", "reviewer": "claude"}
   },
   "workers": {
-    "claude": {"connected": false, "model": ""},
-    "codex": {"connected": false, "model": "gpt-6.2-sol"}
+    "claude": {"connected": false, "model": "", "effort": "high"},
+    "codex": {"connected": false, "model": "gpt-6.3-astra", "effort": "high"}
   }
 }

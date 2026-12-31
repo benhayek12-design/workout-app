@@ -160,6 +160,19 @@ class RecordTests(unittest.TestCase):
         self.yes("pose", *ALL)
         self.assertEqual(records.can_render("x", ALL), [])
 
+    def test_readiness_uses_checks_and_accepts_a_version_before_ben_answers(self):
+        self.assertTrue(records.approval_problems("pose", "x", "david"))
+        self.ready_to_film()
+        self.assertEqual(records.approval_problems("pose", "x", "david"), [])
+        (self.root / "rigs/david/rigged.glb").unlink()
+        self.assertTrue(records.approval_problems("pose", "x", "david"))
+        self.film("david", "female")
+        self.check("film")
+        self.assertEqual(records.approval_problems("film", "x", "david"), [])
+        self.write("stages/a/films/x/female.mp4", "changed")
+        self.assertTrue(records.approval_problems("film", "x", "female"))
+        self.assertEqual(records.approval_problems("film", "x", "david"), [])
+
     def test_only_the_approved_character_is_filmed(self):
         self.ready_to_film()
         self.yes("pose", "female")
@@ -235,6 +248,38 @@ class RecordTests(unittest.TestCase):
         self.assertEqual([approve.who(n) for n in ("Hercules", "luna", "gym_girl")], ["muscle", "female", "gym_girl"])
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             approve.who("Zeus")
+
+    def test_latest_decision_for_each_current_version_wins(self):
+        picture = records.preview("x", "female")
+        original = picture.read_bytes()
+        code = records.pose_version("x", "female")
+        approve.decide("pose", "x", {}, {"female": (code, "First reason")}, "no", "2026-12-28")
+        approve.decide("pose", "x", {}, {"female": (code, "Second reason")}, "no", "2026-12-29")
+        expected = {"female": {"date": "2026-12-29", "why": "Second reason"}}
+        self.assertEqual(records.declined("pose", "x"), expected)
+        picture.write_bytes(b"a newer preview")
+        self.assertEqual(records.declined("pose", "x"), {})
+        self.yes("pose", "female")
+        picture.write_bytes(original)
+        self.assertEqual(records.declined("pose", "x"), expected)
+        self.yes("pose", "female")
+        self.assertEqual(records.declined("pose", "x"), {})
+
+    def test_a_newer_no_wins_even_if_the_old_approval_file_remains(self):
+        approved = self.root / "stages/a/poses/x/approved.md"
+        self.yes("pose", "female")
+        before = approved.read_bytes()
+        code = records.pose_version("x", "female")
+        approve.decide("pose", "x", {}, {"female": (code, "Bend more")}, "no")
+        approved.write_bytes(before)
+        self.assertNotIn("female", records.approved("pose", "x"))
+
+    def test_public_text_hides_private_diagnostics(self):
+        for text in ("Path:/private/secret", r"File:C:\private\secret", "Bearer secret",
+                     "token=secret", "this wording is copied from a book: 'secret'"):
+            self.assertNotIn("secret", records.public_text(text, self.root))
+        url = "https://example.invalid/one/two"
+        self.assertEqual(records.public_text(url, self.root), url)
 
 
 class RealFolderTests(unittest.TestCase):

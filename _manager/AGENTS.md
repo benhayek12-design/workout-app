@@ -2,7 +2,7 @@
 
 One chat gives small jobs to AI workers, lets the other company's AI check each result, and tells Ben what needs him. The three workspaces keep their own stages and rules. This folder only decides who does what, and when.
 
-**Phase 2 is a trial.** No real AI is connected yet. A real job can be planned here, but it waits with the reason "not connected yet". Only pretend workers run, in a throwaway project. Connecting Claude and Codex is Phase 4 and needs Ben's yes.
+**This is still a trial.** No real AI is connected yet. A real job can be planned here, but it waits with the reason "not connected yet". Only pretend workers run, in a throwaway project. Connecting Claude and Codex is Phase 4 and needs Ben's yes.
 
 ## If you are the manager
 
@@ -22,6 +22,22 @@ One chat gives small jobs to AI workers, lets the other company's AI check each 
 | go on | `resume`, then `run` |
 | what happened with this exercise? | `history romanian-deadlift` |
 | show me how it works | `demo`. It uses pretend workers in a temporary folder |
+| open the dashboard | Not a manager command. See [the dashboard](#the-dashboard) |
+
+## The dashboard
+
+Ben opens it with a double click on [dashboard.cmd](../dashboard.cmd), or you run `python -B _manager/dashboard.py`. `python -B _manager/dashboard.py demo` opens a pretend project where he can try every button. The page is [progress.html](../progress.html) in two versions:
+
+| | Live, on this computer | Report, on GitHub or as a file |
+|---|---|---|
+| Shows | the files as they are now, and the jobs | the last saved report, with its date and a warning when it is old |
+| Answers | saves Ben's yes, no and answers | copies his answers, and he pastes them in the chat |
+| Buttons | pause, go on, stop, try again, fresh report | none of these |
+
+- **Only this computer can open the live version.** It listens on `127.0.0.1`, needs a new key at each start and refuses requests from other websites. Keep it like that. Never make it public.
+- **A yes counts only for the version on his screen.** The dashboard compares the code again and then runs [approve.py](../_tools/approve.py). It saves which button he pressed, and his own words for a no.
+- **A no starts a correction.** When each character has an answer, the job goes back to the writer with his reasons.
+- After a change to the rules, close the dashboard and start it again. It refuses answers until then.
 
 ## What it makes sure of
 
@@ -43,11 +59,12 @@ The rules are in [checks and approvals](../AGENTS.md#checks-and-approvals). [rec
 | [core.py](core.py), [steps.py](steps.py), [workers.py](workers.py) | jobs and order, what each step needs, starting and stopping workers |
 | [settings.json](settings.json) | how many workers, who writes and who checks |
 | [worker.md](worker.md) | what a worker is told |
+| [dashboard.py](dashboard.py), [test_dashboard.py](test_dashboard.py) | the live dashboard and its tests |
 | [pretend.py](pretend.py), [test_manager.py](test_manager.py) | pretend workers and the tests |
 | `handovers/`, `decisions.jsonl` | short reports and Ben's answers. They are public, so no private text |
 | `.local/` | running jobs, copies and logs. Only on this computer, not in Git |
 
-After a change here, run `python -B _manager/test_manager.py`. It takes about half a minute.
+After a change here, run `python -B _manager/test_manager.py` and `python -B _manager/test_dashboard.py`. Each takes about a minute, and longer on a busy computer.
 
 ## Before real AIs are connected (Phase 4)
 

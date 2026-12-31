@@ -9,7 +9,8 @@ Start with the [project map](CONTEXT.md). The three ICMs share exercise IDs and 
 | Research, exercise numbers, notes, card text, AI checks or form sheets | [Cards instructions](exercise-cards/AGENTS.md) and [stages](exercise-cards/CONTEXT.md) | Follow that workspace’s review rules |
 | Character rigs, exercise briefs, poses or clips | [Animation instructions](animations/AGENTS.md) and [stages](animations/CONTEXT.md) | Ben’s approval at the relevant step |
 | Several jobs at once, or who works on what | [The manager](_manager/AGENTS.md). Run `python -B _manager/manager.py status` | It is a trial with pretend workers. Real workers need Ben’s yes for Phase 4 |
-| Dashboard or a stale report | [Tracker workflow](CONTEXT.md#progress-and-reports) | Verify the source files and working copy before any refresh |
+| Open the dashboard | [The dashboard](_manager/AGENTS.md#the-dashboard). Run `python -B _manager/dashboard.py`, or double-click `dashboard.cmd` | It works only on this computer |
+| A stale report, or a change to the dashboard | [Tracker workflow](CONTEXT.md#progress-and-reports) | Verify the source files and working copy before any refresh |
 
 Run each workspace’s commands from its own folder unless the command gives a path from the project root. The app rules below govern work on the app. The branch and privacy rules apply everywhere.
 
@@ -63,7 +64,7 @@ Ben chose these rules on December 29, 2026. All three workspaces and the app cod
 3. **Heavy jobs go to Codex,** because Ben has a higher limit there. Claude plans, does short jobs and checks.
 4. **The checker only reports.** It starts fresh, reads the real files and pictures, and changes nothing. The AI that made the work corrects it, and then it is checked again. After three rounds with the same problem, stop and tell Ben.
 5. **A check belongs to exact files.** Save it with [record_review.py](exercise-cards/tools/record_review.py). It names both AIs and their models. If one of the files changes, the check does not count any more. For app code, write both AIs, the commit and the result in the stage's `output/check.md`.
-6. **Only Ben approves poses, videos, app stages and publishing.** Save his answer with [approve.py](_tools/approve.py), with his own words and the codes that the dashboard shows. Never write `approved.md` by hand. A changed picture or video needs a new yes.
+6. **Only Ben approves poses, videos, app stages and publishing.** Save his answer with [approve.py](_tools/approve.py), with his own words and the codes that the dashboard shows. In the [live dashboard](_manager/AGENTS.md#the-dashboard) he can press the buttons himself. An AI never presses them for him. Never write `approved.md` by hand. A changed picture or video needs a new yes.
 7. **Older checks and approvals stay valid** while their files stay the same. Nobody wrote down which AI made them, so their AI is unknown. Never add a name later.
 
 | Step | It opens when |
@@ -82,7 +83,7 @@ Checked December 28, 2026. It is a Windows computer.
 - **No Node.js.** `npm test` and `npm run build` cannot run here. They run on GitHub after a push to the working branch. Watch them with `gh run watch`. Ask Ben before each push.
 - **The iPhone Review Site is a ChatGPT Site.** Claude has no tool to update it. If you cannot update it, tell Ben. Then the phone test needs his clear yes to publish on `main`.
 - **Blender 5.3.1 and ffmpeg 9.1 are installed** for Animations 03 and 04. See [how to start them here](animations/setup/tools.md#on-bens-windows-computer). Ask Ben before you install anything else.
-- **Codex can check work from here.** It uses Ben's ChatGPT plan. The program is the newest `codex.exe` under `%LOCALAPPDATA%\OpenAI\Codex\bin\`. Tested on December 29, 2026 with `codex exec --ignore-user-config --ephemeral -s read-only -c 'windows.sandbox="elevated"' --disable apps --disable browser_use --disable computer_use -m gpt-6.2-sol --output-schema <file> -o <file> -i <picture> -`, with the task on standard input. Without the `windows.sandbox` part it cannot read files. Keep it on `read-only` for checks. Give it the exact files to read, and PNG pictures. If it says that it could not read or see something, that is not a pass.
+- **Codex can check work from here.** It uses Ben's ChatGPT plan. The program is the newest `codex.exe` under `%LOCALAPPDATA%\OpenAI\Codex\bin\`. Tested on December 29, 2026 with `codex exec --ignore-user-config --ephemeral -s read-only -c 'windows.sandbox="elevated"' --disable apps --disable browser_use --disable computer_use -m gpt-6.3-astra -c model_reasoning_effort=high --output-schema <file> -o <file> -i <picture> -`, with the task on standard input. Without the `windows.sandbox` part it cannot read files. Keep it on `read-only` for checks. Give it the exact files to read, and PNG pictures. If it says that it could not read or see something, that is not a pass. Ben wants the newest smart model, on High. The list of models is in `~/.codex/models_cache.json`.
 - Run the Python checks before each push: `python _tools/check_data.py`, `python _tools/links.py` and `python -B exercise-cards/tools/status.py`.
 - Git has no name or email set. Use Ben's GitHub noreply address for a commit, never his personal email.
 - Several chats can share this folder. Check `git status` first, and do not undo changes that you did not make.

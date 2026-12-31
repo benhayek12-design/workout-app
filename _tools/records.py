@@ -39,6 +39,42 @@ def first_line(path):
     return read(path).partition("\n")[0].strip()
 
 
+def json_lines(path):
+    """Read complete records, including when another process is adding a line."""
+    for line in read(path).split("\n"):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(entry, dict):
+            yield entry
+
+
+def public_text(value, root, limit=400):
+    """Clean text for the manager's public records and the dashboard."""
+    if isinstance(value, str):
+        value = re.sub(r"(?i)this wording is copied from a book:.*", "Some wording matches the book too closely", value)
+        value = re.sub(r"(?i)\b(?:bearer\s+|(?:token|password|api[_-]?key)\s*[:=]\s*)\S+", "[removed]", value)
+        for place, mark in ((root, "."), (Path.home(), "~")):
+            for name in {str(place), place.as_posix()}:
+                value = re.sub(re.escape(name), lambda _: mark, value, flags=re.IGNORECASE)
+        value = re.sub(r"(?i)(?<![\w/\\])(?:[a-z]:[/\\]Users[/\\]|/(?:mnt/)?[a-z]/Users/|/(?:home|Users)/)"
+                       r"""[^/\\\s"'<>:]+""", "~", value)
+        value = re.sub(r"""(?i)(?:file:/+|[a-z]:[/\\](?!/)|\\\\|(?<![\w./\\~])/(?!/))[^\s"'<>]+""",
+                       "[removed]", value)
+        value = re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", "[removed]", value)
+        value = re.sub(r"\b(?:sk-|gh[pousr]_|github_pat_)[\w-]+", "[removed]", value)
+        value = re.sub(r"(?<![\w./\\-])(?:[A-Za-z0-9_+=-]{32,}|[A-Za-z0-9+/]{32,}={1,2})(?![\w./\\-])",
+                       lambda m: "[removed]" if re.search(r"[A-Za-z]", m[0]) and re.search(r"[0-9]", m[0])
+                       else m[0], value)
+        return value[:limit]
+    if isinstance(value, list):
+        return [public_text(item, root, limit) for item in value]
+    if isinstance(value, dict):
+        return {public_text(key, root, limit): public_text(item, root, limit) for key, item in value.items()}
+    return value
+
+
 def settings():
     return json.loads(read(SETTINGS))
 
@@ -162,7 +198,28 @@ def approval(kind, slug):
 def approved(kind, slug):
     """The characters with an approval from Ben that still fits the files."""
     now = {"pose": pose_version, "film": film_version}[kind]
-    return {b for b, a in approval(kind, slug).items() if a["version"] and a["version"] == now(slug, b)}
+    valid = {b for b, a in approval(kind, slug).items() if a["version"] and a["version"] == now(slug, b)}
+    # The history is written first. A crash before approved.md is replaced must not undo a no.
+    return valid.difference(declined(kind, slug)) if valid else valid
+
+
+def declined(kind, slug, history=None):
+    """Ben's latest no for each current version. A later yes for it takes precedence."""
+    if history is None:
+        history = json_lines(POSES.parents[1] / "approval-history.jsonl")
+    latest = {}
+    for entry in history:
+        if entry.get("kind") != kind or entry.get("exercise") != slug:
+            continue
+        for body, code in entry.get("approved", {}).items():
+            latest[body, code] = None
+        for body, decision in entry.get("not_approved", {}).items():
+            latest[body, decision.get("version")] = {"date": entry.get("date", "unknown"), "why": decision.get("why", "")}
+    if not latest:
+        return {}
+    version_now = pose_version if kind == "pose" else film_version
+    return {body: decision for body in bodies() if any(b == body for b, _ in latest)
+            and (code := version_now(slug, body)) and (decision := latest.get((body, code)))}
 
 
 def brief_problem(slug):
@@ -197,12 +254,30 @@ CHECK_WORDS = {"none": "is missing", "old": "is old, because a file changed afte
                "ask": "has a question for Ben", "same": "does not come from a different AI company"}
 
 
-def can_render(slug, chosen):
-    """Everything that stops the final filming of these characters. An empty list means: go."""
+def pose_problems(slug):
     stop = [x for x in (brief_problem(slug), form_check_problem(slug)) if x]
     result = review(slug, "pose")[0]
     if result != "pass":
         stop.append(f"the independent pose check {CHECK_WORDS[result]}")
+    return stop
+
+
+def approval_problems(kind, slug, body):
+    """What needs to be fixed before Ben can say yes to this version."""
+    if kind == "film":
+        return film_problems(slug, body)
+    name = NAMES[body]
+    if not pose_version(slug, body):
+        return [f"The pose of {name} is missing"]
+    stop = pose_problems(slug)
+    if not (RIGS / body / "rigged.glb").is_file():
+        stop.append(f"The body file for {name} is missing")
+    return stop
+
+
+def can_render(slug, chosen):
+    """Everything that stops the final filming of these characters. An empty list means: go."""
+    stop = pose_problems(slug)
     given, valid = approval("pose", slug), approved("pose", slug)
     for b in chosen:
         name = NAMES.get(b, b)
@@ -217,25 +292,33 @@ def can_render(slug, chosen):
     return stop
 
 
+def film_problems(slug, body):
+    name, now = NAMES.get(body, body), film_version(slug, body)
+    if not now:
+        return [f"the video or the still picture of {name} is missing"]
+    stop = []
+    check = FILMS / slug / f"check-{body}.md"
+    seen = re.search(r"(?m)^version: (\w+)$", read(check))
+    seen = seen[1] if seen else earlier("clip_checks").get(slug, {}).get(body)
+    if first_line(check) != "pass":
+        stop.append(f"check-{body}.md does not say pass. Run check_clip.py")
+    elif seen != now:
+        stop.append(f"the video of {name} changed after check_clip.py. Run it again")
+    result = review(slug, "film", body)[0]
+    if result != "pass" and earlier("installed").get(slug, {}).get(body) != now:
+        stop.append(f"the independent check of {name}'s video {CHECK_WORDS[result]}")
+    return stop
+
+
 def can_install(slug, chosen):
     """Everything that stops these videos from going into the app."""
     stop = []
     given, valid = approval("film", slug), approved("film", slug)
     for b in chosen:
-        name, now = NAMES.get(b, b), film_version(slug, b)
-        check = FILMS / slug / f"check-{b}.md"
-        seen = re.search(r"(?m)^version: (\w+)$", read(check))
-        seen = seen[1] if seen else earlier("clip_checks").get(slug, {}).get(b)
-        if not now:
-            stop.append(f"the video or the still picture of {name} is missing")
+        name = NAMES.get(b, b)
+        stop += film_problems(slug, b)
+        if not film_version(slug, b):
             continue
-        if first_line(check) != "pass":
-            stop.append(f"check-{b}.md does not say pass. Run check_clip.py")
-        elif seen != now:
-            stop.append(f"the video of {name} changed after check_clip.py. Run it again")
-        result = review(slug, "film", b)[0]
-        if result != "pass" and earlier("installed").get(slug, {}).get(b) != now:
-            stop.append(f"the independent check of {name}'s video {CHECK_WORDS[result]}")
         if b not in given:
             stop.append(f"Ben has not approved the video of {name}")
         elif not given[b]["version"]:

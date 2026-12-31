@@ -73,25 +73,7 @@ def append_line(path, data):
         file.write(dump(data) + "\n")
 
 
-def safe(value, root, limit=400):
-    """Clean each text field before saving a public record."""
-    if isinstance(value, str):
-        for place, mark in ((root, "."), (Path.home(), "~")):
-            for name in {str(place), place.as_posix()}:
-                value = re.sub(re.escape(name), lambda _: mark, value, flags=re.IGNORECASE)
-        value = re.sub(r"(?i)(?<![\w/\\])(?:[a-z]:[/\\]Users[/\\]|/(?:mnt/)?[a-z]/Users/|/(?:home|Users)/)"
-                       r"""[^/\\\s"'<>:]+""", "~", value)
-        value = re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", "[removed]", value)
-        value = re.sub(r"\b(?:sk-|gh[pousr]_|github_pat_)[\w-]+", "[removed]", value)
-        value = re.sub(r"(?<![\w./\\-])(?:[A-Za-z0-9_+=-]{32,}|[A-Za-z0-9+/]{32,}={1,2})(?![\w./\\-])",
-                       lambda m: "[removed]" if re.search(r"[A-Za-z]", m[0]) and re.search(r"[0-9]", m[0])
-                       else m[0], value)
-        return value[:limit]
-    if isinstance(value, list):
-        return [safe(item, root, limit) for item in value]
-    if isinstance(value, dict):
-        return {safe(key, root, limit): safe(item, root, limit) for key, item in value.items()}
-    return value
+safe = steps.load_records(HERE.parent).public_text
 
 
 def includes(rule, path):
@@ -116,7 +98,9 @@ def check_path(root, name, output=False):
     parts = name.rstrip("/").split("/")
     if (not name or PureWindowsPath(name).drive or name.startswith("/") or name.endswith("//") or "\\" in name
             or any(not part or part in {".", ".."} or part.endswith((" ", ".")) or
-                   re.search(r'[:*?"<>|\x00-\x1f]', part) or PureWindowsPath(part).is_reserved()
+                   re.search(r'[:*?"<>|\x00-\x1f]', part) or
+                   re.fullmatch(r"CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³]",
+                                part.split(".", 1)[0].rstrip(), re.I)
                    for part in parts)):
         raise Refused(f"Unsafe path: {name}")
     path = root
@@ -421,7 +405,7 @@ class Manager:
                     jobs_roles = {"writer": ai, "reviewer": next(other for other in AIS if other != ai)}
                 else:
                     jobs_roles = self.settings["roles"][step]
-                findings = self.records.review(slug, step)[1]["fix"] if action == "fix" else []
+                findings = steps.findings(self.records, slug, step, characters) if action == "fix" else []
                 draft.append(self._validate(dict(job, **jobs_roles, subject=slug, step=step, start=action,
                                                  findings=findings, characters=characters or [], request=request)))
             drafts.append(draft)
@@ -540,6 +524,9 @@ class Manager:
         if changes is None:
             return "Git could not say which files have unsaved work"
         for name in changes:
+            # Ben's approval lives beside the pose, but is never a worker output.
+            if job["step"] in {"pose", "film"} and name == steps.output(job["subject"], job["step"]) + "approved.md":
+                continue
             if any(includes(path, name) for path in output_rules):
                 if not self._written(db, name, self.records.version(self.root / name)):
                     return f"Another chat has unsaved work in {name}"
@@ -671,13 +658,19 @@ class Manager:
     def _fix(self, db, job, result, findings):
         rounds = job["rounds"] + 1
         stuck = rounds >= self.settings["max_rounds"]
+        changes = dict(state="stuck" if stuck else "to_fix", rounds=rounds, findings=findings,
+                       reason=f"still wrong after {rounds} checks" if stuck else findings[0],
+                       return_state="to_fix")
+        if result is None:
+            # Ben's decision already has a history entry. It isn't an AI handover.
+            changes["reason"] = self._reason(changes["reason"])
+            self._save(db, job, **changes)
+            return
         if job["worker_role"] == "write":
             result = dict(result, findings=findings)
         else:
             result = dict(result, fix=findings)
-        self._finish(db, job, result, "stuck" if stuck else "to_fix",
-                     f"still wrong after {rounds} checks" if stuck else findings[0],
-                     rounds=rounds, findings=findings, return_state="to_fix")
+        self._finish(db, job, result, **changes)
 
     @contextmanager
     def _current(self, job):
@@ -768,6 +761,15 @@ class Manager:
         for name in rules:
             if self._missing(name, project, output=True):
                 self._settle(job, self._failure, f"The writer did not make {name}")
+                return
+        if job["return_state"] == "to_fix" and job["step"] in {"pose", "film"}:
+            # Compare the proposed media with Ben's history before copying it back.
+            # Changing only a check file must not turn an old no into a new review.
+            history = self.records.json_lines(self.root / "animations/stages/approval-history.jsonl")
+            declined = steps.load_records(project).declined(job["step"], job["subject"], history)
+            reasons = [declined[b]["why"] for b in job["characters"] if b in declined]
+            if reasons:
+                self._settle(job, self._fix, result, reasons)
                 return
         if job["return_state"] == "to_fix" and not any(
                 self.records.version(project / name) != job["base_outputs"].get(name, "") for name in changes):
@@ -965,7 +967,8 @@ class Manager:
             question = "\n".join(result["ask"])
             self._finish(db, job, result, "ben", question, question=question)
         elif job["step"] in {"pose", "film"}:
-            self._finish(db, job, result, "ben", "Look at the pictures in progress.html", question="")
+            item = "pose" if job["step"] == "pose" else "video"
+            self._finish(db, job, result, "ben", f"Look at the {item} in Approvals", question="")
         elif job["step"] == "brief" and (problem := self.records.brief_problem(job["subject"])):
             self._finish(db, job, result, "stuck", problem)
         else:
@@ -1007,8 +1010,17 @@ class Manager:
                 if check != "pass":
                     self._settle(job, self._save, state="to_check",
                                  reason=f"The {job['step']} check {self.records.CHECK_WORDS[check]}")
-                elif set(job["characters"]) <= self.records.approved(job["step"], job["subject"]):
-                    self._settle(job, self._save, state="done", reason="")
+                else:
+                    kind, slug = job["step"], job["subject"]
+                    declined = self.records.declined(kind, slug)
+                    approved = self.records.approved(kind, slug)
+                    if set(job["characters"]) - approved - declined.keys():
+                        continue
+                    reasons = [declined[b]["why"] for b in job["characters"] if b in declined]
+                    if reasons:
+                        self._settle(job, self._fix, None, reasons)
+                    else:
+                        self._settle(job, self._save, state="done", reason="")
                     if job["id"] not in finished:
                         finished.append(job["id"])
         with self.reader() as db:
@@ -1135,7 +1147,7 @@ class Manager:
             state = "to_fix" if job.get("worker_role") == "check" or has_output else "queued"
             self._save(db, job, state=state, reason="", answers=job["answers"] + [ben_said], question="")
 
-    def status(self):
+    def status(self, extra_fields=()):
         fields = ("id", "subject", "step", "workspace", "stage", "state", "reason", "writer",
                   "reviewer", "rounds", "failures", "started", "updated", "paused")
         with self.reader() as db:
@@ -1147,7 +1159,7 @@ class Manager:
             for job in jobs.values():
                 state = job["state"]
                 counts[state] += 1
-                row = {key: job[key] for key in fields}
+                row = {key: job[key] for key in (*fields, *extra_fields) if key in job}
                 row["ai"] = job["writer"] if state == "working" else job["reviewer"] if state == "checking" else ""
                 row["why_not"] = self._why(db, job, jobs, changes) if state in READY else job["reason"]
                 rows.append(row)

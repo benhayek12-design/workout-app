@@ -1,5 +1,6 @@
 """Run python -B tools/test_tracker.py from exercise-cards. No report writes."""
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -40,6 +41,39 @@ class TrackerTests(unittest.TestCase):
                 patch.object(tracker.records, "form_check_problem", return_value="not done"), \
                 patch.object(tracker.records, "approved", return_value=set(tracker.BODIES)):
             self.assertEqual(tracker.pose_step("example", True)["s"], "part")
+
+    def test_brief_describes_the_plan_and_pose_describes_the_motion(self):
+        self.assertEqual(tracker.brief_step("example", "", False), tracker.cell("todo", "Not started"))
+        with patch.object(tracker.records, "brief_problem", return_value="not yet"):
+            self.assertEqual(tracker.brief_step("example", "A draft", False),
+                             tracker.cell("part", "Draft. It waits for the form sheet"))
+        with patch.object(tracker.records, "brief_problem", return_value=""):
+            brief = tracker.brief_step("example", "---\nstatus: approved\napproved_by: AI check\n---", True)
+        self.assertEqual(brief, tracker.cell("done", "Approved automatically, because it passed the AI check"))
+        self.assertEqual(tracker.pose_step("example", True, brief), tracker.cell("todo", "Ready to pose"))
+        self.assertEqual(tracker.pose_step("example", True, tracker.cell("todo", "")),
+                         tracker.cell("todo", "Waits for the brief"))
+
+    def test_old_list_keys_and_new_animation_data_coexist(self):
+        row = next(e for e in tracker.collect() if e["slug"] == "hammer-curl")
+        self.assertEqual(list(row["steps"]), ["pages", "notes", "card", "approve", "form", "brief", "pose", "film", "app"])
+        self.assertTrue(row["brief"])
+        self.assertEqual(row["clips"], tracker.BODIES)
+        self.assertEqual({f["body"]: f["print"] for f in row["films"]},
+                         {body: tracker.records.film_version(row["slug"], body) for body in tracker.BODIES})
+
+    def test_a_report_can_be_collected_with_no_manager(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(tracker, "ROOT", Path(directory) / "exercise-cards"), \
+                patch.object(tracker, "collect", return_value=[]), patch.object(tracker, "activity", return_value=[]):
+            data = tracker.collect_data()
+        self.assertIsNone(data["manager"])
+        self.assertEqual(data["stages"], [])
+
+    def test_a_saved_report_matches_all_three_sections(self):
+        live = {"list": [], "stages": [], "activity": [], "manager": {"running": True}}
+        self.assertTrue(tracker.matches({**live, "manager": None}, live))
+        for key in ("list", "stages", "activity"):
+            self.assertFalse(tracker.matches({**live, key: [{}]}, live))
 
 
 if __name__ == "__main__":
