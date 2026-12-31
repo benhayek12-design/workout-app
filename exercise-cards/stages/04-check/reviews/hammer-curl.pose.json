@@ -1,9 +1,25 @@
 {
   "exercise": "hammer-curl",
   "step": "pose",
-  "date": "2026-12-28",
-  "checked": "Second check, after LeftArm was taken out of the end pose. All 9 Must see and 5 Must not see lines for all 4 characters, in the 4 new preview pictures (start, middle, end, both angles), the new motion.json and the joint measurements",
+  "date": "2026-12-29",
+  "writer": {
+    "ai": "codex",
+    "model": "unknown"
+  },
+  "reviewer": {
+    "ai": "claude",
+    "model": "claude-opus-5-6"
+  },
+  "checked": "Second elbow check, own tests. All four previews from both angles, both elbows and forearms up close at 5 moments, skin crossings, jumps between pictures, dents, waves, marble, joint positions, and the form check against the brief.",
   "fix": [],
   "ask": [],
-  "fingerprint": "b347a29cd721b668"
+  "inputs": {
+    "animations/stages/03_animate/output/hammer-curl/motion.json": "00400bb40774",
+    "exercise-cards/stages/05-animations/output/hammer-curl.md": "811dd45caed2",
+    "animations/stages/02_brief/output/hammer-curl.md": "cdf7204248de",
+    "animations/stages/03_animate/output/hammer-curl/preview-david.png": "e32a9af1d129",
+    "animations/stages/03_animate/output/hammer-curl/preview-female.png": "2a9830c3de08",
+    "animations/stages/03_animate/output/hammer-curl/preview-gym_girl.png": "a16e995cd8be",
+    "animations/stages/03_animate/output/hammer-curl/preview.png": "a9861d995681"
+  }
 }

@@ -21,7 +21,15 @@ Write yes or no under each character. Look at the previews first.
 | Does not show: The heels come off the floor. | yes | yes | yes | yes |
 | Does not show: The palms turn up or down. | yes | yes | yes | yes |
 
+Versions: muscle a4d42f319992, david 5e231b0fdb14, female bedfe5c6b7cb, gym_girl 5e962e3f607d
+
 ## Notes
+
+Codex checked both views of the four large previews on 2026-12-29 after correcting the elbow skin and forearm twist. Codex checked Luna again after smoothing the transition to the wrist. Both weights rise together with the thumbs up. The upper arms stay close to the sides and the torso stays upright.
+
+Codex checked both views of the four large previews on 2026-12-29 after adding the elbow point. The weights rise together with the thumbs leading. The upper arms stay by the sides. The point is easiest to see from the second angle.
+
+Codex checked both views of all four new previews on 2026-12-29 after the marble correction. The dumbbells rise together with a neutral grip. The elbows stay at the sides, and the feet stay planted.
 
 Checked 2026-12-28 from the four new previews, `motion.json` and measurements of the whole movement in Blender. An independent AI made the same table.
 

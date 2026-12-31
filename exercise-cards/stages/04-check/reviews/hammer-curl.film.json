@@ -1,0 +1,29 @@
+{
+  "exercise": "hammer-curl",
+  "step": "film",
+  "date": "2026-12-29",
+  "writer": {
+    "ai": "claude",
+    "model": "claude-opus-5-6"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.2-sol"
+  },
+  "checked": "Compared 16 frames and 12 arm close-ups per character with the form sheet, brief, and approved previews, and used FFmpeg to check all 157 frames per clip, the loop, the Snow background, and each WebP against frame 0.",
+  "fix": [],
+  "ask": [],
+  "inputs": {
+    "animations/stages/04_render/output/hammer-curl/david.mp4": "c535416d5a48",
+    "animations/stages/04_render/output/hammer-curl/female.mp4": "85c2504a095e",
+    "animations/stages/04_render/output/hammer-curl/gym_girl.mp4": "09309ac3479f",
+    "animations/stages/04_render/output/hammer-curl/muscle.mp4": "5fc4778f143c",
+    "animations/stages/04_render/output/hammer-curl/david.webp": "e42af3bf8581",
+    "animations/stages/04_render/output/hammer-curl/female.webp": "2f318ad661bd",
+    "animations/stages/04_render/output/hammer-curl/gym_girl.webp": "f787f430c819",
+    "animations/stages/04_render/output/hammer-curl/muscle.webp": "c078eca76891",
+    "animations/stages/03_animate/output/hammer-curl/motion.json": "00400bb40774",
+    "exercise-cards/stages/05-animations/output/hammer-curl.md": "811dd45caed2",
+    "animations/stages/02_brief/output/hammer-curl.md": "cdf7204248de"
+  }
+}

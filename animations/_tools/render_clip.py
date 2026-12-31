@@ -572,12 +572,27 @@ def detail_picture(mesh):
     return None
 
 
-def marble(detail=None):
+def marble(mesh):
+    """Keep both noise patterns fixed to the undeformed skin, even through Geometry Nodes."""
+    import numpy as np
+
+    detail = detail_picture(mesh)
+    data = mesh.data
+    co = np.empty((len(data.vertices), 3), dtype=np.float32)
+    data.vertices.foreach_get("co", co.ravel())
+    # Match Generated's per-axis bounds once. The elbow modifier can move
+    # Generated coordinates, but carries these point values through unchanged.
+    co -= co.min(axis=0)
+    co /= np.maximum(co.max(axis=0), 1e-8)
+    rest = data.attributes.new("MarbleRest", "FLOAT_VECTOR", "POINT")
+    rest.data.foreach_set("vector", co.ravel())
+
     m = bpy.data.materials.new("marble")
     m.use_nodes = True
     n, link = m.node_tree.nodes, m.node_tree.links
     b = n["Principled BSDF"]
-    where = n.new("ShaderNodeTexCoord")  # Generated = the rest shape, so veins do not slide as he moves
+    where = n.new("ShaderNodeAttribute")
+    where.attribute_name = rest.name
     cloud = n.new("ShaderNodeTexNoise")
     cloud.inputs["Scale"].default_value, cloud.inputs["Detail"].default_value = 5, 6
     vein = n.new("ShaderNodeTexNoise")
@@ -595,7 +610,7 @@ def marble(detail=None):
     weak = n.new("ShaderNodeMath")
     weak.operation, weak.inputs[1].default_value = "MULTIPLY", 0.28
     for t in (cloud, vein):
-        link.new(where.outputs["Generated"], t.inputs["Vector"])
+        link.new(where.outputs["Vector"], t.inputs["Vector"])
     link.new(cloud.outputs[0], stone.inputs["Fac"])
     link.new(vein.outputs[0], thin.inputs["Fac"])
     link.new(thin.outputs["Color"], weak.inputs[0])
@@ -822,11 +837,6 @@ def film(exercise, body, settings, preview):
         sys.exit("The model needs one character with bones.")
     if not source:
         stand(arm, meshes)
-    for m in meshes:
-        look = marble(detail_picture(m))
-        m.data.materials.clear()
-        m.data.materials.append(look)
-        m.data.shade_smooth()
     fps = settings["fps"]
 
     joints = ROOT / "_shared/joints" / f"{body}.json"
@@ -834,6 +844,11 @@ def film(exercise, body, settings, preview):
     if motion.get("raised"):
         import raised
         raised.add_bones(arm, meshes, short)
+    for m in meshes:
+        look = marble(m)
+        m.data.materials.clear()
+        m.data.materials.append(look)
+        m.data.shade_smooth()
     rig = Rig(arm, joints)
     if motion.get("raised"):
         rig.raised = raised
@@ -844,6 +859,8 @@ def film(exercise, body, settings, preview):
                 rig.stance[n] = rig.stance[side + "ForeArm"]
     if not source:
         rig.stand_on_floor(meshes)
+        from elbows import Elbows
+        skin = Elbows(rig, meshes)
     items = motion.get("equipment", [])
     holding, under_plate = set(), False
     for x in items:
@@ -872,6 +889,10 @@ def film(exercise, body, settings, preview):
         count = t["move"] + 1
         a, b = (read_pose(motion["poses"][k], rig) for k in ("start", "end"))
         names = set(a) | set(b)
+        hips = None
+        if body in ("david", "muscle") and names.intersection({"LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"}):
+            from hips import Hips
+            hips = Hips(rig, meshes, items)
         moves = [to_blender(motion["poses"][k].get("move", [0, 0, 0])) for k in ("start", "end")]
         hands = [to_blender(motion["poses"][k]["hands"]) for k in ("start", "end")
                  if "hands" in motion["poses"][k]]
@@ -914,6 +935,9 @@ def film(exercise, body, settings, preview):
                     for side, spot in spots.items():
                         rig.line_up(side, way)
                         rig.reach(side, spot)
+            skin.follow()
+            if hips:
+                hips.follow()
             put()
         # there, hold, back, hold. "back" can be slower than "move". The same length reuses the same pictures.
         back = t.get("back", t["move"])
