@@ -69,6 +69,7 @@ Commit `4551969` on the working branch.
 - **Maker:** Claude Opus 5.6. **Checker:** Codex, gpt-6.2-sol. **Result: pass.** The first try said `fix`, because Claude's instruction named the wrong way to make the version codes. With the right rule all four codes fit Ben's approval.
 - **In a hidden browser on Ben's computer:** each character plays their own video, on Body and in Exercises. A tap on the video does nothing, and the button pauses and plays it. The button stays beside the character on three screen sizes. With Reduce Motion the pictures show instead.
 - **The tests of the app:** 102 of 103 pass there. The one that fails belongs to the Quiz tab and is about copying without a share sheet. That code did not change and the test passed on GitHub on December 29, 2026, so the hidden browser is the likely reason. On GitHub `npm test`, `npm run build` and the checks of the four characters in Chrome all passed on December 30, 2026, for commit `f4335d8` ([the run](https://github.com/benhayek12-design/workout-app/actions/runs/52903529301)).
+- **Words of four deadlift cards, December 30, 2026:** Ben said "Send them now". `send_to_app.py` put the approved words of Romanian deadlift, Barbell Romanian deadlift, Dumbbell deadlift and Barbell deadlift in `form-tips.json`. Only the feet position, the push and the way down changed. The words passed the checks of their cards before. They have no video yet.
 
 ![David, Hercules, Luna and Athena on Body, and Athena in Exercises](../references/hammer-curl-snow-in-app.jpg)
 
