@@ -14,10 +14,10 @@ from pathlib import Path
 
 if __package__:
     from . import steps
-    from .core import Manager, Refused
+    from .core import AIS, Manager, Refused
 else:
     import steps
-    from core import Manager, Refused
+    from core import AIS, Manager, Refused
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,15 +27,17 @@ def show_json(data):
 
 
 def print_status(status):
-    if "codex" in status:
-        plan = status["codex"]
-        print(f"Codex started {plan['started_today']} jobs today.")
+    for ai, name in AIS.items():
+        if ai not in status:
+            continue
+        plan = status[ai]
+        print(f"{name} started {plan['started_today']} jobs today.")
         for used, reset in plan.get("windows", []):
             reading = "usage unknown" if used is None else f"{used}% used"
             when = "unknown" if reset is None else f"{datetime.fromtimestamp(reset):%Y-%m-%d %H:%M}"
-            print(f"Last Codex reading {reading}. Resets {when}.")
+            print(f"Last {name} reading {reading}. Resets {when}.")
         if plan.get("until"):
-            print(f"Codex waits until {datetime.fromtimestamp(plan['until']):%Y-%m-%d %H:%M}.")
+            print(f"{name} waits until {datetime.fromtimestamp(plan['until']):%Y-%m-%d %H:%M}.")
         if plan.get("reason"):
             print(plan["reason"])
     jobs = status["jobs"]

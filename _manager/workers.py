@@ -1,4 +1,5 @@
 """Start and identify worker processes."""
+import importlib
 import json
 import os
 import signal
@@ -93,13 +94,10 @@ def git_env(throwaway=True):
     return dict(env, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull) if throwaway else env
 
 
-def codex():
+def adapter(ai):
     # The standalone demo does not even need the real worker module.
-    if __package__:
-        from . import codex_worker
-    else:
-        import codex_worker
-    return codex_worker
+    name = {"codex": "codex_worker", "claude": "claude_worker"}[ai]
+    return importlib.import_module("." + name if __package__ else name, __package__)
 
 
 def throwaway(folder):
@@ -117,11 +115,11 @@ def start(ai, model, folder, pretend, seconds=None):
                                      cwd=folder, stdin=subprocess.DEVNULL, stdout=log,
                                      stderr=subprocess.STDOUT, **process_options())
     else:
-        if root or ai != "codex" or not WINDOWS or not seconds:
-            raise NotConnected("Real Codex jobs need Windows and a non-pretend project")
-        child = subprocess.Popen([sys.executable, "-I", "-S", "-B", str(HERE / "codex_worker.py"), str(seconds)],
+        if root or ai not in {"codex", "claude"} or not WINDOWS or not seconds:
+            raise NotConnected("Real jobs need Windows and a non-pretend project")
+        child = subprocess.Popen([sys.executable, "-I", "-S", "-B", adapter(ai).__file__, str(seconds)],
                                  cwd=folder, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
-                                 stderr=subprocess.DEVNULL, env=codex().environment(), **process_options())
+                                 stderr=subprocess.DEVNULL, env=adapter("codex").environment(), **process_options())
     started = process_started(child.pid)
     CHILDREN[child.pid] = child
     return child.pid, started

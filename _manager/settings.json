@@ -6,7 +6,10 @@
   "pose_group": 5,
   "poll_seconds": 0.5,
   "max_minutes": {"write": 45, "check": 15},
-  "limits": {"codex": {"stop_at_percent": 70, "jobs_per_day": 20}},
+  "limits": {
+    "codex": {"stop_at_percent": 70, "jobs_per_day": 20},
+    "claude": {"stop_at_percent": 85, "jobs_per_day": 20}
+  },
   "roles": {
     "notes": {"writer": "codex", "reviewer": "claude"},
     "card": {"writer": "codex", "reviewer": "claude"},
@@ -16,7 +19,7 @@
     "film": {"writer": "codex", "reviewer": "claude"}
   },
   "workers": {
-    "claude": {"connected": false, "model": "", "effort": "high"},
+    "claude": {"connected": false, "model": "claude-opus-5-6", "effort": "high"},
     "codex": {"connected": false, "model": "gpt-6.3-astra", "effort": "high"}
   }
 }

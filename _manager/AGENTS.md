@@ -2,7 +2,7 @@
 
 One chat gives small jobs to AI workers, lets the other company's AI check each result, and tells Ben what needs him. The three workspaces keep their own stages and rules. This folder only decides who does what, and when.
 
-**No real AI works here yet.** Codex is built in but switched off, and Claude still needs a sign-in. See [real AIs](#real-ais-phase-4). A real job can be planned, but it waits and says why. The demo always uses pretend workers.
+**Both real AIs are switched off.** See [real AIs](#real-ais-phase-4). A real job can be planned, but it waits and says why. The demo always uses pretend workers.
 
 ## If you are the manager
 
@@ -61,7 +61,8 @@ The rules are in [checks and approvals](../AGENTS.md#checks-and-approvals). [rec
 | [worker.md](worker.md) | what a worker is told |
 | [dashboard.py](dashboard.py), [test_dashboard.py](test_dashboard.py) | the live dashboard and its tests |
 | [pretend.py](pretend.py), [test_manager.py](test_manager.py) | pretend workers and the tests |
-| [codex_worker.py](codex_worker.py), [test_codex.py](test_codex.py) | Windows worker, limits and tests without a model |
+| [codex_worker.py](codex_worker.py), [test_codex.py](test_codex.py) | Codex jobs, shared Windows checks and tests |
+| [claude_worker.py](claude_worker.py), [test_claude.py](test_claude.py) | Claude checks, plan readings and tests with a fake program |
 | `handovers/`, `decisions.jsonl` | short reports and Ben's answers. They are public, so no private text |
 | `.local/` | running jobs, copies and logs. Only on this computer, not in Git |
 
@@ -69,22 +70,28 @@ After a change here, run `python -B _manager/test_manager.py` and `python -B _ma
 
 ## Real AIs (Phase 4)
 
-Codex is built in, and both AIs are switched off. Ben decides when the first real work starts. Then set `"connected": true` for Codex in [settings.json](settings.json). Claude needs its own program and one sign-in from Ben. Until then every check by Claude waits.
+Ben decides when the first real work starts. Only then set `"connected": true` for each AI he wants to use in [settings.json](settings.json). Codex writes. Claude only checks. Codex can also check work that Claude made elsewhere.
 
-Tested on December 30, 2026 in a copy of the project, with Codex 0.167 and `gpt-6.3-astra` on High. One real check of a brief took 56 seconds and about 66,000 tokens. A second one was stopped in the middle, and nothing kept running. A real job that writes files is not tested yet.
+On December 30, 2026, Codex 0.167 checked a brief in a copy of the project with `gpt-6.3-astra` on High. It took 56 seconds and about 66,000 tokens. A second check was stopped in the middle, and nothing kept running.
+
+On the same day, Claude Code 2.1.356 checked the same brief with `claude-opus-5-6` on High. It took 59 seconds and about 105,000 tokens, most of them from the cache. It read every file and saw both pictures. Another check was stopped in the middle, and nothing kept running. A real job that writes files, and both AIs on the same job, are tested only with fake programs.
+
+Claude Code has no Windows sandbox. It starts with tools to read and search the job copy and return the check. It has no tool to write, run commands or browse the web. The manager checks these settings at the start. It counts only files that Claude opened with Read and pictures sent as PNG.
 
 | Limit | How it works |
 |---|---|
-| Plan | Before each job the manager asks Codex how much of the plan is used. From 70% on, or when it cannot read the number, it starts nothing. Jobs that already run can go over it, because Codex has no limit for one job |
-| Day | 20 starts, also failed and repeated ones. Each copy of the project counts for itself, so switch Codex on in one copy only |
+| Plan | Before each job the manager checks that AI's plan. Codex waits at 70% and Claude at 85%. A missing percentage, or one from Claude that is older than 10 minutes, stops new jobs for that AI. The other AI can keep working |
+| Day | Each AI gets 20 starts a day, including retries and failed jobs. Each copy counts for itself, so switch them on in one copy only |
+| One job | A running job can go over the plan limit. Claude stops at an estimated $5 of work. On the subscription this is only a size limit. Codex has no such limit |
 | Time | 45 minutes for writing, 15 for checking. Then the worker and every program that it started are stopped. `cancel ID` does the same at once |
-| Files | A worker gets a copy with only the files of its job. It has no internet, and a check cannot write. The manager looks at the result before it copies anything back |
-| Program | Only the Codex on this computer with a valid OpenAI signature. Nothing is downloaded |
+| Files | A worker gets a copy with only the files of its job. If a checker changes a file, the job gets stuck. No change comes back |
+| Program | Windows must verify OpenAI's signature on Codex or Anthropic's on Claude Code. Nothing is downloaded |
 | Private things | A worker starts without the settings and keys of this chat. How much of the plan is used stays on this computer, and only `status` shows it. The token count of each job is in its public report |
 
-- When Codex says that the plan is used up, the job waits for the reset. It does not count as a mistake.
-- If the Windows sandbox does not work, the job stops. There is no weaker way around it.
+- A plan limit does not count as a mistake. The job waits for the reset. If Claude gives no clear reset time, the manager can check again after 30 minutes.
+- Codex must pass its Windows sandbox check. Claude must use Ben's claude.ai subscription. If Claude reports extra usage outside the plan, the check stops.
 - Pictures in WebP need exactly the ffmpeg 9.1 on this computer. After an update of ffmpeg, check it and put its new hash in [codex_worker.py](codex_worker.py).
-- After a change here, also run `python -B _manager/test_codex.py`. It uses no AI. Run it from Ben's normal Windows session, because its last test starts the real sandbox.
+- Also run `python -B _manager/test_claude.py` and `python -B _manager/test_codex.py`. Neither calls a model. The last Codex test starts the real sandbox, so it needs Ben's normal Windows session.
+- Claude Code came from winget (`Anthropic.ClaudeCode`) and does not update itself. After an update, do one small real check again before the next batch, because the names of its settings can change.
 
 Still open for the pilot: a pose worker needs Blender and the private rigs in its copy, and a video check needs pictures from the whole movement.

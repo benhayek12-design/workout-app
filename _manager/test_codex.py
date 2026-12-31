@@ -94,7 +94,10 @@ def wait_for(test):
 
 
 @unittest.skipUnless(os.name == "nt", "Real workers require Windows")
-class CodexTests(unittest.TestCase):
+class WorkerTests(unittest.TestCase):
+    ai = "codex"
+    script_text = FAKE
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -103,13 +106,13 @@ class CodexTests(unittest.TestCase):
         (self.root / "_tools").mkdir(parents=True)
         shutil.copyfile(HERE.parent / "_tools/records.py", self.root / "_tools/records.py")
         self.script = base / "fake.py"
-        self.script.write_text(FAKE)
+        self.script.write_text(self.script_text, encoding="utf-8")
         self.script.with_suffix(".json").write_text(json.dumps(RESULTS))
         self.mode = "ok"
-        self.settings = {"workers": {"codex": {"model": "test-model", "effort": "high", "connected": True}},
+        self.settings = {"workers": {self.ai: {"model": "test-model", "effort": "high", "connected": True}},
                          "poll_seconds": 0.05, "max_failures": 1}
         self.m = Manager(self.root, settings=self.settings)
-        self.program = self.enterContext(patch.object(adapter, "program", side_effect=self.fake))
+        self.program = self.enterContext(patch.object(workers.adapter(self.ai), "program", side_effect=self.fake))
         self.proof = self.enterContext(patch.object(adapter, "sandbox_ok", return_value=True))
         self.addCleanup(self.stop)
 
@@ -132,6 +135,18 @@ class CodexTests(unittest.TestCase):
                    reviewer="codex" if check else "claude")
         return self.m.add(job | changes)
 
+    def child(self, job, state="working"):
+        row = self.m.show(job)
+        self.assertEqual(row["state"], state, row)
+        file = Path(row["folder"]) / "project/pid"
+        wait_for(lambda: file.is_file() and file.stat().st_size)
+        pid = int(file.read_text())
+        stamp = workers.process_started(pid)
+        self.assertIsNotNone(stamp)
+        return pid, stamp
+
+
+class CodexTests(WorkerTests):
     def test_write_clean_environment_private_status_and_claude_wait(self):
         job = self.add()
         with patch.dict(os.environ, dict.fromkeys(["OPENAI_API_KEY", "FAKE_PASSWORD", "EMAIL", "PYTHONPATH",
@@ -139,7 +154,7 @@ class CodexTests(unittest.TestCase):
             self.m.run()
         row = self.m.show(job)
         self.assertEqual(row["state"], "to_check", row)
-        self.assertEqual(self.m.why_not(job), "Claude needs its own program and a sign-in from Ben")
+        self.assertEqual(self.m.why_not(job), "Claude is not connected yet")
         self.assertEqual(row["usage"], {"input_tokens": 123, "output_tokens": 42})
         self.assertEqual((self.root / "out.md").read_text(), "new")
         for data in (self.m.history("test"), self.m.status(), (Path(row["folder"]) / "log.txt").read_text()):
@@ -281,16 +296,6 @@ class CodexTests(unittest.TestCase):
         self.m.run()
         self.assertIn("Pretend", self.m.why_not(job))
         self.program.assert_not_called()
-
-    def child(self, job):
-        row = self.m.show(job)
-        self.assertEqual(row["state"], "working", row)
-        file = Path(row["folder"]) / "project/pid"
-        wait_for(lambda: file.is_file() and file.stat().st_size)
-        pid = int(file.read_text())
-        stamp = workers.process_started(pid)
-        self.assertIsNotNone(stamp)
-        return pid, stamp
 
     def test_wrapper_deadline_kills_descendants_without_manager(self):
         self.mode = "hang"

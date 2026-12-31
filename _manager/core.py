@@ -100,7 +100,7 @@ def linked(path):
 
 def check_path(root, name, output=False):
     parts = name.rstrip("/").split("/")
-    if set(name.lower().split("/")) & {"auth.json", ".codex", ".agents"}:
+    if set(name.lower().split("/")) & {"auth.json", ".codex", ".agents", ".claude", ".claude.json"}:
         raise Refused("Private or configuration files cannot be job files")
     if (not name or PureWindowsPath(name).drive or name.startswith("/") or name.endswith("//") or "\\" in name
             or any(not part or part in {".", ".."} or part.endswith((" ", ".")) or
@@ -177,6 +177,10 @@ def says_approved(path):
 
 def role(job):
     return "check" if job["state"] in {"to_check", "checking"} else "write"
+
+
+def worker_ai(job):
+    return job["reviewer"] if role(job) == "check" else job["writer"]
 
 
 def result_schema(current):
@@ -530,17 +534,17 @@ class Manager:
                 return name
         return next((name for name in job["inputs"] if any(overlap(name, path) for path in other["outputs"])), "")
 
-    def _budget(self, db, current, dispatch):
-        limits = self.settings.get("limits", {}).get("codex", {})
+    def _budget(self, db, ai, current, dispatch):
+        limits = self.settings.get("limits", {}).get(ai, {})
         daily, percent = limits.get("jobs_per_day"), limits.get("stop_at_percent")
         minutes = self.settings["max_minutes"].get(current)
         if (type(daily) is not int or daily < 1 or type(percent) not in (int, float) or not 0 < percent <= 100
                 or type(minutes) not in (int, float) or not 0 < minutes * 60 < 2**31):
-            return "Invalid or missing Codex limits"
-        if self._meta(db, "codex_day_" + str(date.today()), 0) >= daily:
-            return "Codex reached the daily job limit. Resets at local midnight"
-        plan = self._meta(db, "codex_plan", {})
-        if plan.get("until", 0) > time.time() or (not dispatch and "until" not in plan):
+            return f"Invalid or missing {AIS[ai]} limits"
+        if self._meta(db, ai + "_day_" + str(date.today()), 0) >= daily:
+            return f"{AIS[ai]} reached the daily job limit. Resets at local midnight"
+        plan = self._meta(db, ai + "_plan", {})
+        if plan.get("until", 0) > time.time() or ("until" not in plan and (not dispatch or ai in self._plan_blocked)):
             return plan.get("reason", "")
         return ""
 
@@ -564,17 +568,17 @@ class Manager:
         except Refused as exc:
             return str(exc)
         current = role(job)
-        ai = job["reviewer"] if current == "check" else job["writer"]
+        ai = worker_ai(job)
         if not self.pretend:
-            if ai == "claude":
-                return "Claude needs its own program and a sign-in from Ben"
-            if self.settings["workers"]["codex"].get("connected") is not True:
-                return "Codex is not connected yet"
+            if ai == "claude" and current == "write":
+                return "Claude only checks. Codex writes"
+            if self.settings["workers"].get(ai, {}).get("connected") is not True:
+                return f"{AIS[ai]} is not connected yet"
             if workers.throwaway(self.root):
                 return "Pretend projects cannot start a real AI"
             if not workers.WINDOWS:
-                return "Real Codex jobs require Windows"
-            if reason := self._budget(db, current, dispatch):
+                return f"Real {AIS[ai]} jobs require Windows"
+            if reason := self._budget(db, ai, current, dispatch):
                 return reason
         for other in jobs.values():
             path = self._ownership(job, other)
@@ -625,6 +629,7 @@ class Manager:
 
     def _start(self, job, changes):
         current = role(job)
+        ai = worker_ai(job)
         try:
             inputs = self._files(job["inputs"])
             outputs = self._files(job["outputs"], outputs=True)
@@ -634,19 +639,19 @@ class Manager:
             self._settle(job, self._save, state="stuck", return_state=job["state"], reason=self._reason(str(exc)))
             return False
         if not self.pretend:
-            adapter = workers.codex()
-            binary, plan = adapter.plan(self.settings["limits"]["codex"]["stop_at_percent"])
-            if not plan["reason"] and binary != self._sandbox_binary:
+            adapter = workers.adapter(ai)
+            binary, plan = adapter.plan(self.settings["limits"][ai]["stop_at_percent"])
+            if ai == "codex" and not plan["reason"] and binary != self._sandbox_binary:
                 if adapter.sandbox_ok(binary):
                     self._sandbox_binary = binary
                 else:
                     plan["reason"] = "Codex could not prove the Windows sandbox uses another user and blocks writes"
             with self.transaction() as db:
-                if self._meta(db, "codex_plan", {}).get("until", 0) > time.time():
+                if self._meta(db, ai + "_plan", {}).get("until", 0) > time.time():
                     return None
-                self._set_meta(db, "codex_plan", plan)
+                self._set_meta(db, ai + "_plan", plan)
             if plan["reason"]:
-                self._plan_blocked = True
+                self._plan_blocked.add(ai)
                 return None
         attempt = job["attempt"] + 1
         folder = self.local / "work" / f"{job['id']}-{attempt}"
@@ -659,7 +664,6 @@ class Manager:
                 folder = self.local / "work" / f"{job['id']}-{attempt}"
         project = folder / "project"
         project.mkdir()
-        ai = job["reviewer"] if current == "check" else job["writer"]
         model = "pretend" if self.pretend else self.settings["workers"][ai]["model"]
         attempt_fields = dict(attempt=attempt, folder=str(folder), return_state=job["state"], worker_role=current,
                               worker_model=model, pid=None, pid_started=None, review_before=None, review_process=None)
@@ -685,8 +689,8 @@ class Manager:
                 details["findings"] = []
             if not self.pretend:
                 details = safe(details, self.root, 4000)
-                args = adapter.command(binary[0], folder, current, self.settings["workers"][ai])
                 (folder / "schema.json").write_text(dump(result_schema(current)), encoding="utf-8")
+                args = adapter.command(binary[0], folder, current, self.settings["workers"][ai])
             (folder / "job.json").write_text(dump(details) + "\n", encoding="utf-8")
             prompt = self.root / "_manager/worker.md"
             fields = dict(details, writer=job["writer"])
@@ -707,8 +711,8 @@ class Manager:
                     pid, pid_started = workers.start(ai, model, folder, self.pretend, seconds)
                     if not self.pretend:
                         if pid_started is None:
-                            raise OSError("Could not identify the Codex wrapper")
-                        key = "codex_day_" + str(date.today())
+                            raise OSError(f"Could not identify the {AIS[ai]} wrapper")
+                        key = ai + "_day_" + str(date.today())
                         self._set_meta(db, key, self._meta(db, key, 0) + 1)
                 except (OSError, ValueError, workers.NotConnected) as exc:
                     self._failure(db, fresh, f"The worker could not start. {exc}")
@@ -793,17 +797,21 @@ class Manager:
         current = job["worker_role"]
         try:
             if job.get("real") and (folder / "problem").is_file():
+                ai = worker_ai(job)
                 code = (folder / "problem").read_text(encoding="ascii")
                 if code == "limit":
                     with self._current(job) as (db, fresh):
                         if fresh is not None:
-                            reason = "Codex reported the plan is used up"
-                            plan = self._meta(db, "codex_plan", {})
-                            until = max(job["resets"] + [plan.get("until", 0), time.time() + 60])
-                            self._set_meta(db, "codex_plan", dict(plan, reason=reason, until=until))
+                            reason = f"{AIS[ai]} reported the plan is used up"
+                            plan = self._meta(db, ai + "_plan", {})
+                            resets = job["resets"]
+                            if None in resets:
+                                resets = [time.time() + 1800]
+                            until = max(resets + [plan.get("until", 0), time.time() + 60])
+                            self._set_meta(db, ai + "_plan", dict(plan, reason=reason, until=until))
                             self._save(db, fresh, state=job["return_state"], reason=reason, pid=None, pid_started=None)
                     return
-                reason = workers.codex().PROBLEMS.get(code, "Codex stopped")
+                reason = workers.adapter(ai).PROBLEMS.get(code, f"{AIS[ai]} stopped")
                 if code in {"sandbox", "program", "picture"}:
                     self._settle(job, self._save, state="stuck", reason=reason, pid=None, pid_started=None)
                 else:
@@ -1147,8 +1155,6 @@ class Manager:
                         finished.append(job["id"])
         with self.reader() as db:
             jobs = self._jobs(db)
-        if not self.pretend and self._plan_blocked:
-            return {"started": started, "finished": finished, "active": sum(j["state"] in ACTIVE for j in jobs)}
         changes = self._git_changes() if any(job["state"] in READY for job in jobs) else []
         for job in jobs:
             if job["state"] not in READY:
@@ -1160,7 +1166,7 @@ class Manager:
             if ready:
                 launched = self._start(job, changes)
                 if launched is None:
-                    break
+                    continue
                 if launched:
                     started.append(job["id"])
                 elif job["id"] not in finished:
@@ -1182,7 +1188,7 @@ class Manager:
             if owner and workers.alive(*owner):
                 raise Refused("The manager is already running")
             self._set_meta(db, "run", [pid, stamp])
-        self._plan_blocked = False
+        self._plan_blocked = set()
         self._sandbox_binary = None
         try:
             while limit is None or limit > 0:
@@ -1284,9 +1290,11 @@ class Manager:
             owner = self._meta(db, "run")
             paused = self._meta(db, "paused", False)
             usage = {}
-            if private and not self.pretend and self.settings["workers"]["codex"].get("connected") is True:
-                plan = self._meta(db, "codex_plan", {})
-                usage["codex"] = dict(plan, started_today=self._meta(db, "codex_day_" + str(date.today()), 0))
+            if private and not self.pretend:
+                for ai in AIS:
+                    if self.settings["workers"].get(ai, {}).get("connected") is True:
+                        plan = self._meta(db, ai + "_plan", {})
+                        usage[ai] = dict(plan, started_today=self._meta(db, ai + "_day_" + str(date.today()), 0))
             changes = self._git_changes() if any(job["state"] in READY for job in jobs.values()) else []
             counts, rows = dict.fromkeys(STATES, 0), []
             for job in jobs.values():

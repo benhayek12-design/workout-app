@@ -71,18 +71,19 @@ def pinned(path):
 
 
 @lru_cache(maxsize=8)
-def signed(path, version):
+def signed(path, version, signers=("OpenAI OpCo, LLC", "OpenAI, L.L.C.", "OpenAI, Inc.")):
     script = r"""
 $ErrorActionPreference = 'Stop'
 $s = Get-AuthenticodeSignature -LiteralPath $env:VERIFY_FILE
 if ($s.Status -ne 'Valid') { exit 1 }
 $name = $s.SignerCertificate.GetNameInfo('SimpleName', $false)
-if ($name -notin @('OpenAI OpCo, LLC', 'OpenAI, L.L.C.', 'OpenAI, Inc.')) { exit 1 }
+if ($name -notin $env:VERIFY_SIGNERS.Split('|')) { exit 1 }
 exit 0
 """
     powershell = system32() / "WindowsPowerShell/v1.0/powershell.exe"
     result = subprocess.run([powershell, "-NoProfile", "-NonInteractive", "-Command", script],
-                            env=dict(environment(), VERIFY_FILE=str(path)), cwd=system32(),
+                            env=dict(environment(), VERIFY_FILE=str(path), VERIFY_SIGNERS="|".join(signers)),
+                            cwd=system32(),
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             timeout=20, creationflags=subprocess.CREATE_NO_WINDOW)
     return result.returncode == 0
@@ -103,11 +104,11 @@ def program():
     return [str(exe)], version
 
 
-def launch(command, version, cwd, stderr=subprocess.DEVNULL):
+def launch(command, version, cwd, stderr=subprocess.DEVNULL, extra_env=None):
     with pinned(command[0]) as actual:
         if actual != version:
             raise ValueError("The verified program changed")
-        return subprocess.Popen(command, cwd=cwd, env=environment(), stdin=subprocess.PIPE,
+        return subprocess.Popen(command, cwd=cwd, env=environment() | (extra_env or {}), stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE, stderr=stderr,
                                 creationflags=subprocess.CREATE_NO_WINDOW)
 
@@ -291,7 +292,7 @@ def error_code(message):
     return "failed"
 
 
-def run():
+def request():
     try:
         contain()
     except OSError:
@@ -303,10 +304,14 @@ def run():
     timer.daemon = True
     timer.start()
     # A manager death before SQLite commit closes the pipe without authorizing a turn.
-    request = sys.stdin.buffer.read()
-    if not request:
-        return
-    args, version, model, pictures = json.loads(request)
+    data = sys.stdin.buffer.read()
+    if not data:
+        sys.exit()
+    return json.loads(data)
+
+
+def run():
+    args, version, model, pictures = request()
     folder = Path.cwd()
     try:
         for index, name in enumerate(pictures):
