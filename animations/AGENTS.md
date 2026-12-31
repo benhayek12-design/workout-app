@@ -23,7 +23,7 @@ Use the [69-exercise catalog](../exercise-cards/shared/exercises.csv) and [hando
 |---|---|---|
 | first time on this computer | [setup/tools.md](setup/tools.md) | the test at the end |
 | a character is new, changed or has no `rigged.glb` | [01_character](stages/01_character/CONTEXT.md) | Ben's look at the test pose |
-| asked to start or continue | run `python -I _tools/status.py`, then the lowest open stage | that stage's Check |
+| asked to start or continue | the animation jobs in [Open work](../START-HERE.md#open-work). `python -I _tools/status.py` shows the state of each exercise | that stage's Check |
 | starting an exercise | [exercise-cards stage 5](../exercise-cards/stages/05-animations/CONTEXT.md), then [02_brief](stages/02_brief/CONTEXT.md) | the [AI check of the brief](stages/02_brief/ai-check.md) |
 | a brief says `status: approved` | [03_animate](stages/03_animate/CONTEXT.md) | Ben's look at `preview.png` |
 | Ben approved a preview and the form check passed | [04_render](stages/04_render/CONTEXT.md) | Ben's look at the MP4 |

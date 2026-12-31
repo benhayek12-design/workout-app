@@ -4,6 +4,7 @@ Start with the [project map](CONTEXT.md). The three ICMs share exercise IDs and 
 
 | Request | Where to start | Where to stop |
 |---|---|---|
+| “Continue”, or a new chat without a task | [Open work](START-HERE.md#open-work). Take the first open job of your company, and follow the steps below the list | One job is done and the list is up to date |
 | Overall status, next task or progress | Run `python -B exercise-cards/tools/status.py` from this folder | Report the open checks and pending work. This command only reads files. |
 | App UI, scoring, plans or offline use | [App stages](CONTEXT.md#app-stages), then the matching guide below | That app stage’s check |
 | Research, exercise numbers, notes, card text, AI checks or form sheets | [Cards instructions](exercise-cards/AGENTS.md) and [stages](exercise-cards/CONTEXT.md) | Follow that workspace’s review rules |
@@ -42,7 +43,7 @@ The GitHub Pages link shows the approved release. Even when review access fails,
 |---|---|---|
 | asked to do a stage | that stage's `CONTEXT.md` in `stages/` | its Check |
 | asked to work on a character, statue or body | [characters.md](stages/01_body-tab/characters.md) and the [latest review](stages/01_body-tab/output/check.md) | Ben’s visual review |
-| asked to start or continue | the lowest stage in [CONTEXT.md](CONTEXT.md) that is not complete | its Check |
+| asked to start or continue an app stage | the lowest stage in [CONTEXT.md](CONTEXT.md) that is not complete | its Check |
 | asked for app stage checks | `stages/*/output/check.md` | report which app stages pass |
 | asked to change a rule or name | the file in `_shared/`, then the code | the stage's Check |
 
@@ -91,6 +92,7 @@ Checked December 28, 2026. It is a Windows computer.
 ## How Ben likes to work
 
 - Simple English and short answers. Everyday words on the cards.
+- **He does not want to copy texts from one chat to another.** Hand work over in [Open work](START-HERE.md#open-work), also when the other company's AI has to check or fix something. The next chat reads it there. Ben asked for this on December 30, 2026.
 - Tell him what changed and what is not done. Ask one clear question when you need a decision.
 - When sources disagree, use the answer that most of them give.
 - When something looks or works wrong, such as an elbow that does not bend like a real one, look up how professionals solve it before you try a fix. Use good sources and name them. Then fix the cause, and compare the result with the real thing. Ben asked for this on December 29, 2026.
