@@ -15,7 +15,6 @@ It writes approved.md in the folder of the pose or the video, and adds a line to
 """
 import argparse
 import datetime
-import json
 import re
 import sys
 from pathlib import Path
@@ -33,6 +32,7 @@ def who(name):
     sys.exit(f"'{name}' is not a character. Use {', '.join(records.NAMES.values())}.")
 
 
+@records.one_at_a_time()
 def decide(kind, slug, yes, no, words, today=None):
     """yes: {body: code}. no: {body: (code, reason)}. Stops before writing when one code is old."""
     now = {"pose": records.pose_version, "film": records.film_version}[kind]
@@ -44,19 +44,21 @@ def decide(kind, slug, yes, no, words, today=None):
     today = today or datetime.date.today().isoformat()
     folder = {"pose": records.POSES, "film": records.FILMS}[kind] / slug
     path = folder / "approved.md"
+    seen = records.stamp(path)
     keep = {b: a for b, a in records.approval(kind, slug).items() if b in records.approved(kind, slug) and b not in no}
     for b in yes:
         keep[b] = {"version": yes[b], "rig": records.rig_version(b) if kind == "pose" else ""}
-    with (records.POSES.parents[1] / HISTORY).open("a", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps({"date": today, "kind": kind, "exercise": slug, "approved": yes,
-                            "not_approved": {b: {"version": c, "why": w} for b, (c, w) in no.items()},
-                            "before": records.read(path), "ben_said": words}, ensure_ascii=False) + "\n")
+    records.add_line(records.POSES.parents[1] / HISTORY, {
+        "date": today, "kind": kind, "exercise": slug, "approved": yes,
+        "not_approved": {b: {"version": c, "why": w} for b, (c, w) in no.items()},
+        "before": records.read(path), "ben_said": words})
     if not keep:
-        path.unlink(missing_ok=True)
+        records.when_free(lambda: path.unlink(missing_ok=True), watch=path, seen=seen)
         return keep
     lines = [f"- {b}: {a['version']}" + (f", rig {a['rig']}" if a["rig"] else "") for b, a in keep.items()]
-    path.write_text(f"approved: {' '.join(keep)}, {today}\n\nBen approved exactly these versions. After a change he has to look again.\n\n"
-                    + "\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    text = (f"approved: {' '.join(keep)}, {today}\n\nBen approved exactly these versions. After a change he has to look again.\n\n"
+            + "\n".join(lines) + "\n")
+    records.when_free(lambda: path.write_text(text, encoding="utf-8", newline="\n"), watch=path, seen=seen)
     return keep
 
 

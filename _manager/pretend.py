@@ -95,7 +95,7 @@ def records_at(root):
 
 
 def front(e, keys, status):
-    lines = [f"{key}: {e[key]}" for key in keys.split()]
+    lines = [f"{key}: {e[key]}".rstrip() for key in keys.split()]
     return "\n".join(["---", *lines, f"status: {status}", "---", ""])
 
 
@@ -199,6 +199,10 @@ def build(folder, slugs=None, dashboard=False):
                                          "card-template.md", "form-sheet-template.md")),
     ):
         copy(root, name)
+    settings = load(root / "_manager/settings.json")
+    for worker in settings["workers"].values():
+        worker["connected"] = False  # whatever the real switch says, a pretend project has no real AI
+    dump(root / "_manager/settings.json", settings)
     fields, rows = csv_rows(SOURCE / SHARED / "exercises.csv")
     rows = [row for row in rows if row["slug"] in selected]
     write_csv(root / SHARED / "exercises.csv", fields, rows)
@@ -235,6 +239,7 @@ def build(folder, slugs=None, dashboard=False):
     if dashboard:
         seed_pose(root, chosen[0])
     run(root / "exercise-cards", sys.executable, "-B", "tools/make_tracker.py")
+    shutil.rmtree(root / "_manager/.local", ignore_errors=True)  # only the lock of these scripts
     commit(root)
     if run(root, "git", "status", "--porcelain", "-uall"):
         raise RuntimeError("The throwaway project has unsaved work.")

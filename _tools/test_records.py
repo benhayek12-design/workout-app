@@ -1,10 +1,14 @@
 """Run python -B _tools/test_records.py from the main folder. It works in a temporary folder and changes no real file."""
 import contextlib
+import errno
 import io
 import json
+import mmap
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -13,8 +17,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent / "exercise-cards/tools"))
 import approve  # noqa: E402
+import auto_approve  # noqa: E402
 import record_review  # noqa: E402
 import records  # noqa: E402
+import send_to_app  # noqa: E402
+from common import split_card  # noqa: E402
 
 ALL = ["muscle", "david", "female", "gym_girl"]
 CLAUDE, CODEX = {"ai": "claude", "model": "a"}, {"ai": "codex", "model": "b"}
@@ -244,6 +251,12 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(history[1]["not_approved"]["david"]["why"], "the wrist")
         self.assertIn("david", history[1]["before"])
 
+    def test_half_a_line_from_a_crash_does_not_swallow_an_approval(self):
+        path = self.root / "stages" / approve.HISTORY
+        path.write_text('{"date": "2026-12-3', encoding="utf-8")
+        self.yes("pose", "david")
+        self.assertEqual([list(entry["approved"]) for entry in records.json_lines(path)], [["david"]])
+
     def test_names_from_the_dashboard_work(self):
         self.assertEqual([approve.who(n) for n in ("Hercules", "luna", "gym_girl")], ["muscle", "female", "gym_girl"])
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
@@ -274,6 +287,236 @@ class RecordTests(unittest.TestCase):
         approved.write_bytes(before)
         self.assertNotIn("female", records.approved("pose", "x"))
 
+    def test_a_file_that_another_program_reads_is_saved_a_moment_later(self):
+        path = self.root / "busy.txt"
+        path.write_bytes(b"old" * 1000)
+        with path.open("rb") as file:
+            seen = mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ)  # Git reads files like this
+        if sys.platform == "win32":
+            with self.assertRaises(OSError):
+                path.write_bytes(b"new")
+        timer = threading.Timer(0.3, seen.close)
+        timer.start()
+        self.addCleanup(timer.join)
+        records.when_free(lambda: path.write_bytes(b"new"))
+        self.assertEqual(path.read_bytes(), b"new")
+
+    def test_a_busy_file_is_tried_again_and_gives_its_answer(self):
+        answers = [OSError(errno.EINVAL, "busy"), OSError(errno.EACCES, "busy"), "saved"]
+
+        def action():
+            answer = answers.pop(0)
+            if isinstance(answer, OSError):
+                raise answer
+            return answer
+        self.assertEqual(records.when_free(action), "saved")
+        self.assertFalse(answers)
+
+    def test_waiting_never_overwrites_the_change_of_somebody_else(self):
+        for before, theirs in ((b"old", b"theirs"), (None, b"theirs"), (b"old", None)):
+            path = self.root / "shared.txt"
+            path.unlink(missing_ok=True)
+            if before is not None:
+                path.write_bytes(before)
+            tries = []
+
+            def action():
+                tries.append(1)
+                if len(tries) > 1:
+                    path.write_bytes(b"ours")
+                    return
+                path.unlink(missing_ok=True) if theirs is None else path.write_bytes(theirs)
+                raise OSError(errno.EACCES, "busy")
+            with self.subTest(before=before, theirs=theirs), self.assertRaises(OSError) as caught:
+                records.when_free(action, watch=path)
+            self.assertEqual(caught.exception.errno, errno.EBUSY)
+            self.assertEqual(path.read_bytes() if path.is_file() else None, theirs)
+
+    def test_a_change_since_reading_is_kept_too(self):
+        path = self.root / "shared.txt"
+        path.write_bytes(b"old")
+        seen = records.stamp(path)
+        path.write_bytes(b"theirs")
+        with self.assertRaises(OSError) as caught:
+            records.when_free(lambda: path.write_bytes(b"ours"), watch=path, seen=seen)
+        self.assertEqual((caught.exception.errno, path.read_bytes()), (errno.EBUSY, b"theirs"))
+
+    def test_only_one_program_saves_at_a_time(self):
+        code = ("import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import records\n"
+                "records.ROOT = Path(sys.argv[2])\n"
+                "try:\n    with records.one_at_a_time(0.2): print('saved')\n"
+                "except OSError as exc: print(exc.errno)")
+        other = lambda: subprocess.run([sys.executable, "-B", "-c", code, str(HERE), str(self.root)],
+                                       capture_output=True, text=True, check=True).stdout.strip()
+        with records.one_at_a_time():
+            with records.one_at_a_time():  # the same program may go on
+                pass
+            self.assertEqual(other(), str(errno.EBUSY))
+        self.assertEqual(other(), "saved")
+
+    def test_a_check_is_not_saved_for_files_that_the_checker_never_saw(self):
+        seen = records.inputs("x", "notes")
+        result = {"writer": CLAUDE, "reviewer": CODEX, "checked": "all", "fix": [], "ask": []}
+        record_review.save("x", "notes", result, seen)
+        self.assertEqual(records.review("x", "notes")[0], "pass")
+        before = (self.root / "checks/reviews/x.notes.json").read_bytes()
+        self.write("notes/x.md", "---\nstatus: ready\n---\nsomething else\n")
+        with self.assertRaises(SystemExit) as caught:
+            record_review.save("x", "notes", result, seen)
+        self.assertIn("changed after the check", str(caught.exception))
+        self.assertEqual((self.root / "checks/reviews/x.notes.json").read_bytes(), before)
+        self.assertEqual(records.review("x", "notes")[0], "old")
+
+    def test_a_busy_review_file_puts_the_old_check_in_the_history_once(self):
+        result = {"writer": CLAUDE, "reviewer": CODEX, "checked": "first", "fix": [], "ask": []}
+        record_review.save("x", "notes", result)
+        real, tries = Path.write_text, []
+
+        def busy(path, *args, **kwargs):
+            tries.append(1)
+            if len(tries) < 3:
+                raise PermissionError(errno.EACCES, "busy")
+            return real(path, *args, **kwargs)
+        with patch.object(Path, "write_text", busy):
+            record_review.save("x", "notes", {**result, "checked": "second"})
+        history = list(records.json_lines(self.root / "checks/review-history/x.notes.jsonl"))
+        self.assertEqual([entry["checked"] for entry in history], ["first"])
+        self.assertEqual(records.review("x", "notes")[1]["checked"], "second")
+
+    def test_an_approval_stops_when_a_check_gets_old_during_the_wait(self):
+        path = self.root / "cards/x.md"
+        path.write_text("---\nstatus: draft\n---\ncard\n", encoding="utf-8")
+        for answers, status in (([True, False], "draft"), ([True, True], "approved")):
+            with self.subTest(answers=answers), contextlib.redirect_stdout(io.StringIO()):
+                auto_approve.settle(path, "X", lambda: answers.pop(0), "draft")
+                self.assertIn(f"status: {status}\n", path.read_text(encoding="utf-8"))
+
+    def test_an_edit_during_the_last_look_at_the_checks_is_kept(self):
+        path, looks = self.root / "cards/x.md", []
+        path.write_text("---\nstatus: approved\napproved_by: AI check\n---\ncard\n", encoding="utf-8")
+
+        def passed():
+            looks.append(1)
+            if len(looks) == 2:
+                path.write_bytes(b"---\nstatus: draft\n---\nSomebody else wrote this.\n")
+            return False
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            auto_approve.settle(path, "X", passed, "draft")
+        self.assertIn("not changed", said.getvalue())
+        self.assertIn(b"Somebody else wrote this.", path.read_bytes())
+
+    def test_an_automatic_card_approval_counts_only_with_two_checks_that_still_fit(self):
+        self.write("cards/x.md", "---\nstatus: approved\napproved_by: AI check\n---\ncard\n")
+        self.assertFalse(records.card_approved("x"))
+        for step in ("notes", "card"):
+            record_review.save("x", step, {"writer": CLAUDE, "reviewer": CODEX, "checked": "all", "fix": [], "ask": []})
+        self.assertTrue(records.card_approved("x"))
+        self.write("notes/x.md", "---\nstatus: ready\n---\nsomething else\n")
+        self.assertFalse(records.card_approved("x"))
+        self.write("cards/x.md", "---\nstatus: approved\n---\nBen said yes to this one.\n")
+        self.assertTrue(records.card_approved("x"))
+
+    def test_spaces_never_turn_an_automatic_approval_into_one_from_ben(self):
+        for line in ("approved_by: AI check", "approved_by:  AI check", "approved_by:AI check", "approved_by:\tAI check ",
+                     " approved_by: AI check", "approved_by : AI check", "approved_by: ai check", "approved_by:"):
+            with self.subTest(line=line):
+                self.write("cards/x.md", f"---\nstatus: approved\n{line}\n---\ncard\n")
+                self.assertFalse(records.card_approved("x"))
+                brief = f"---\nstatus: approved\n{line}\n---\nbrief\n"
+                self.write("briefs/x.md", brief)
+                with patch.object(records, "earlier", return_value={"x": records.version(self.root / "briefs/x.md")}):
+                    self.assertTrue(records.brief_problem("x"))
+
+    def test_a_header_in_an_unusual_form_approves_nothing(self):
+        path = self.root / "cards/x.md"
+        self.write("cards/x.md", "---\nid: 3\nstatus: approved\n---\ncard\n")
+        self.assertTrue(records.card_approved("x"))  # Ben's own approval, in the normal form
+        for lines in (" status: approved", "status : approved", "status:approved", "status:  approved", "status:\tapproved",
+                      "status: approved ", "Status: approved", "status: draft\nstatus: approved", "status: approved\nBen said yes"):
+            for marker in ("", "\napproved_by: AI check"):
+                with self.subTest(lines=lines, marker=marker), contextlib.redirect_stdout(io.StringIO()):
+                    text = f"---\nid: 3\n{lines}{marker}\n---\ncard\n"
+                    self.write("cards/x.md", text)
+                    self.write("briefs/x.md", text)
+                    auto_approve.settle(path, "X", lambda: False, "draft")
+                    self.assertFalse(records.card_approved("x"))
+                    self.assertEqual(split_card(text), ({}, "card\n"))
+                    with patch.object(records, "earlier", return_value={"x": records.version(self.root / "briefs/x.md")}):
+                        self.assertTrue(records.brief_problem("x"))
+
+    def test_a_card_with_only_a_header_is_not_approved(self):
+        self.write("cards/x.md", "---\nid: 3\nstatus: approved\n---")
+        self.assertFalse(records.card_approved("x"))
+
+    def test_only_a_card_that_is_approved_now_goes_to_the_app(self):
+        self.write("cards/x.md", "---\nid: 3\nstatus: approved\napproved_by: AI check\n---\n## Steps\n1. Go.\n")
+        with patch.object(send_to_app, "CARDS", self.root / "cards"), patch.object(sys, "argv", ["send_to_app.py", "x"]), \
+                patch.object(send_to_app, "find_exercise", return_value={"slug": "x", "name": "X"}), \
+                patch.object(send_to_app, "check_card", return_value=([], "approved")), \
+                patch.object(send_to_app, "change") as change, contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                send_to_app.main()
+            change.assert_not_called()
+            self.check("notes")
+            self.check("card")
+            send_to_app.main()
+            self.assertEqual(change.call_count, 2)
+
+    def test_both_readers_of_a_header_agree(self):
+        for text in ("---\na: 1\n---", "---\na: 1\n---\n", "---\na: 1\n--- \nx\n", "---\nid: 3\nname: Curl: heavy\nsearch_terms:\n---\nx\n", "---\na: 1\na: 2\n---\nx\n", "---\n a: 1\n---\nx\n", "no header\n"):
+            with self.subTest(text=text):
+                self.assertEqual(split_card(text)[0], records.header(text))
+        self.assertEqual(records.header("---\nid: 3\nname: Curl: heavy\nsearch_terms:\n---\nx\n"),
+                         {"id": "3", "name": "Curl: heavy", "search_terms": ""})
+
+    def test_a_save_that_fails_and_runs_again_leaves_one_line_in_the_history(self):
+        result, waits = {"writer": CLAUDE, "reviewer": CODEX, "fix": [], "ask": []}, []
+        record_review.save("x", "notes", {**result, "checked": "first"})
+        with patch.object(records.time, "monotonic", lambda: sum(waits)), patch.object(records.time, "sleep", waits.append), \
+                patch.object(Path, "write_text", side_effect=PermissionError(errno.EACCES, "busy")), self.assertRaises(OSError):
+            record_review.save("x", "notes", {**result, "checked": "second"})
+        record_review.save("x", "notes", {**result, "checked": "second"})
+        history = list(records.json_lines(self.root / "checks/review-history/x.notes.jsonl"))
+        self.assertEqual([entry["checked"] for entry in history], ["first"])
+        self.assertEqual(records.review("x", "notes")[1]["checked"], "second")
+
+    def test_half_a_line_from_a_crash_does_not_spoil_the_next_line(self):
+        self.check("notes")
+        first = records.review("x", "notes")[1]
+        path = self.root / "checks/review-history/x.notes.jsonl"
+        path.parent.mkdir()
+        for half in (b'{"exercise": "x", "st', '{"checked": "caf\u00e9'.encode()[:-1]):  # the second one stops inside a letter
+            with self.subTest(half=half):
+                path.write_bytes(half)
+                (self.root / "checks/reviews/x.notes.json").write_text(json.dumps(first))
+                self.check("notes", fix=["wrong"])
+                self.assertEqual(list(records.json_lines(path)), [first])
+
+    def test_two_equal_checks_both_stay_in_the_history(self):
+        self.check("notes")
+        self.check("notes")
+        self.check("notes", fix=["wrong"])
+        history = list(records.json_lines(self.root / "checks/review-history/x.notes.jsonl"))
+        self.assertEqual([entry["fix"] for entry in history], [[], []])
+        self.assertEqual(records.review("x", "notes")[1]["fix"], ["wrong"])
+
+    def test_waiting_for_a_file_ends_and_other_errors_come_at_once(self):
+        waits = []
+        with patch.object(records.time, "monotonic", lambda: sum(waits)), patch.object(records.time, "sleep", waits.append), \
+                self.assertRaises(OSError):
+            records.when_free(lambda: (_ for _ in ()).throw(OSError(errno.EACCES, "busy")), 5)
+        self.assertAlmostEqual(sum(waits), 5)
+        for code, seconds, least, most in ((errno.EACCES, 0.1, 2, 20), (errno.EINVAL, 0.1, 2, 20), (errno.ENOSPC, 5, 1, 1)):
+            tries = []
+
+            def action():
+                tries.append(1)
+                raise OSError(code, "no")
+            with self.subTest(code=code), self.assertRaises(OSError) as caught:
+                records.when_free(action, seconds)
+            self.assertEqual(caught.exception.errno, code)
+            self.assertTrue(least <= len(tries) <= most, len(tries))
+
     def test_public_text_hides_private_diagnostics(self):
         for text in ("Path:/private/secret", r"File:C:\private\secret", "Bearer secret",
                      "token=secret", "this wording is copied from a book: 'secret'"):
@@ -289,7 +532,7 @@ class RealFolderTests(unittest.TestCase):
         for name, code in records.earlier("reviews").items():
             slug, step = name.rsplit(".", 1)
             history = records.CHECKS / "review-history" / f"{name}.jsonl"
-            kept = [json.loads(records.read(records.REVIEWS / f"{name}.json"))] + [json.loads(x) for x in records.read(history).splitlines()]
+            kept = [json.loads(records.read(records.REVIEWS / f"{name}.json"))] + list(records.json_lines(history))
             self.assertIn(code, [r.get("fingerprint") for r in kept], name)
         self.assertEqual(len(records.earlier("reviews")), 165)
 

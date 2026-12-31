@@ -89,7 +89,7 @@ def brief_step(slug, brief, form_done):
     if not brief:
         return cell("todo", "Not started")
     if not records.brief_problem(slug):
-        by_ai = re.search(r"(?m)^approved_by: AI check\s*$", brief.split("\n---", 1)[0])
+        by_ai = "approved_by" in records.header(brief)
         return cell("done", "Approved automatically, because it passed the AI check" if by_ai else "You approved the brief")
     if not form_done:
         return cell("part", "Draft. It waits for the form sheet")
@@ -191,8 +191,8 @@ def collect():
         s = {"pages": pages_step(rows)}
         s["notes"] = checked(slug, "notes") if note else cell("todo", "Not written")
         s["card"] = checked(slug, "card", problems) if card else cell("todo", "Not written")
-        if status == "approved":
-            s["approve"] = cell("done", "Approved automatically, because it passed the AI check" if split_card(card)[0].get("approved_by") else "You approved it")
+        if status == "approved" and records.card_approved(slug):
+            s["approve"] = cell("done", "Approved automatically, because it passed the AI check" if "approved_by" in split_card(card)[0] else "You approved it")
         elif card and s["notes"]["s"] in ("done", "you") and s["card"]["s"] in ("done", "you"):
             s["approve"] = cell("you", "It has a question for you")
         else:
@@ -371,17 +371,20 @@ def matches(saved, live):
     return all(saved.get(key) == live[key] for key in ("list", "stages", "activity"))
 
 
+@records.one_at_a_time()
 def main(data=None):
     data = collect_data() if data is None else data
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     part = (ROOT / "tools/tracker-template.html").read_text(encoding="utf-8").replace("/*DATA*/", text)
+    seen, seen_saved = records.stamp(PROGRESS), records.stamp(SAVED)
     page = PROGRESS.read_bytes().decode("utf-8")
     if page.count(START) != 1 or page.count(END) != 1:
         raise SystemExit("progress.html does not have the two exercises: marks, so nothing was changed in it.")
     page = page.replace("\r\n", "\n") if (crlf := "\r\n" in page) else page
     new = page[:page.index(START) + len(START)] + "\n" + part + page[page.index(END):]
-    PROGRESS.write_bytes((new.replace("\n", "\r\n") if crlf else new).encode("utf-8"))
-    SAVED.write_text(text + "\n", encoding="utf-8", newline="\n")
+    page = (new.replace("\n", "\r\n") if crlf else new).encode("utf-8")
+    records.when_free(lambda: PROGRESS.write_bytes(page), watch=PROGRESS, seen=seen)
+    records.when_free(lambda: SAVED.write_text(text + "\n", encoding="utf-8", newline="\n"), watch=SAVED, seen=seen_saved)
 
 
 if __name__ == "__main__":

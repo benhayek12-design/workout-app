@@ -41,6 +41,7 @@ TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg
          ".mp4": "video/mp4", ".pdf": "application/pdf"}
 MEDIA = ("animations/stages/", "app/public/")
 BOOKS = "exercise-cards/sources/"
+PORTS = 5
 LIMIT = 64 * 1024
 CHUNK = 32 * 1024
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
@@ -266,10 +267,11 @@ class Project:
             if action == "refresh" and request.keys() == {"do"}:
                 for path in (self.tracker.PROGRESS, self.tracker.SAVED, self.tracker.ROOT / "tools/tracker-template.html"):
                     check_local_file(self.root, path)
-                data = self.collect()
-                if self.rules_changed():
-                    raise Refused(RESTART)
-                self.tracker.main({**data, "made": now()})
+                with self.tracker.records.one_at_a_time():
+                    data = self.collect()
+                    if self.rules_changed():
+                        raise Refused(RESTART)
+                    self.tracker.main({**data, "made": now()})
                 self.saved = None
                 self.manager_due = 0
                 return "The saved report is up to date."
@@ -610,8 +612,11 @@ class PortBusy(Refused):
 
 
 def dashboard_id(project):
-    # A second launch must not open a different checkout or a demo by mistake.
-    return "demo" if project.pretend else hashlib.sha256(os.fsencode(project.root)).hexdigest()[:24]
+    # A second launch must not open a different checkout, a demo or a dashboard with old rules by mistake.
+    if project.restart:
+        return "old"  # it refuses every answer now
+    rules = sorted((str(path), stamp) for path, stamp in project.rules.items())
+    return "demo" if project.pretend else hashlib.sha256(repr((str(project.root), rules)).encode()).hexdigest()[:24]
 
 
 def already_running(project, port):
@@ -626,24 +631,37 @@ def already_running(project, port):
 
 
 def serve(project, port, open_browser):
+    # Another program can hold the first port, or an old dashboard without a window. After a change to the rules
+    # that one refuses every answer, so Ben needs a new one beside it. So look at all ports before a new one starts.
+    server = None
     try:
-        listener = Server(project, port)
-    except OSError as exc:
-        if exc.errno not in (errno.EADDRINUSE, errno.EACCES):
-            raise
-        if not already_running(project, port):
-            raise PortBusy(f"Port {port} is busy, so close the program using it or choose another port with --port.") from None
-        url = f"http://127.0.0.1:{port}/"
-        print(f"Dashboard already open: {url}", flush=True)
-        if open_browser:
-            webbrowser.open(url)
-        return
-    with listener as server:
+        for number in range(port, min(port + PORTS, 65536)):
+            try:
+                listener = Server(project, number)
+            except OSError as exc:
+                if exc.errno not in (errno.EADDRINUSE, errno.EACCES):
+                    raise
+                if already_running(project, number):
+                    url = f"http://127.0.0.1:{number}/"
+                    print(f"Dashboard already open: {url}", flush=True)
+                    if open_browser:
+                        webbrowser.open(url)
+                    return
+                continue
+            if server:
+                listener.server_close()
+            else:
+                server = listener
+        if not server:
+            raise PortBusy(f"Port {port} and the ports after it are busy, so close a program using one or choose another port with --port.")
         url = f"http://{server.hosts[0]}/"
         print(f"Dashboard: {url}", flush=True)
         if open_browser:
             webbrowser.open(url)
         server.serve_forever()
+    finally:
+        if server:
+            server.server_close()
 
 
 def demo(port, open_browser):

@@ -19,6 +19,11 @@ APP_DATA = ROOT.parent / "_shared/data"
 APP_COPY = ROOT.parent / "app/src/data"
 ANIMATIONS = ROOT.parent / "animations"
 BRIEFS = ANIMATIONS / "stages/02_brief/output"
+NO_HEADER = ('the block between the --- lines is missing, or one of its lines is not exactly "name: value". '
+             "Look for extra spaces, empty lines and a name that comes twice")
+
+sys.path.append(str(ROOT.parent / "_tools"))
+import records  # noqa: E402
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -103,15 +108,10 @@ def words(text):
 
 
 def split_card(text):
-    m = re.match(r"---\n(.*?)\n---\n(.*)", text.replace("\r\n", "\n"), re.S)
-    if not m:
-        return {}, text
-    front = {}
-    for line in m[1].split("\n"):
-        if ":" in line:
-            k, v = line.split(":", 1)
-            front[k.strip()] = v.strip()
-    return front, m[2]
+    """(the header, the text below it). The header is empty when it is missing or when one of its lines has another form."""
+    text = text.replace("\r\n", "\n")
+    m = re.match(r"---\n.*?\n---\n(.*)", text, re.S)
+    return (records.header(text), m[1]) if m else ({}, text)
 
 
 def open_questions(note):

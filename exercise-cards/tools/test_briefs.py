@@ -143,6 +143,15 @@ class BriefTests(unittest.TestCase):
         self.run_it()
         self.assertEqual(self.brief.read_text(encoding="utf-8"), mine)
 
+    def test_a_header_in_an_unusual_form_is_a_problem_and_approves_nothing(self):
+        for line in (" status: ready", "status : ready", "status: ready\nstatus: approved", "status: ready\nBen said yes"):
+            with self.subTest(line=line):
+                self.write(self.brief, BRIEF.replace("status: ready", line))
+                self.save("form")
+                self.save("brief")
+                self.assertEqual(check_briefs.check_brief("x"), [check_briefs.NO_HEADER])
+                self.assertEqual(self.run_it(), {})
+
     def test_the_script_finds_what_is_missing(self):
         self.assertEqual(check_briefs.check_brief("x"), [])
         for old, new, words in (

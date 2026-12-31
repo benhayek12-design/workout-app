@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import check_cards
 import make_tracker as tracker
 from common import ANIMATIONS, APP_DATA, exercises
 
@@ -48,11 +49,44 @@ class TrackerTests(unittest.TestCase):
             self.assertEqual(tracker.brief_step("example", "A draft", False),
                              tracker.cell("part", "Draft. It waits for the form sheet"))
         with patch.object(tracker.records, "brief_problem", return_value=""):
-            brief = tracker.brief_step("example", "---\nstatus: approved\napproved_by: AI check\n---", True)
+            brief = tracker.brief_step("example", "---\nstatus: approved\napproved_by: AI check\n---\n", True)
         self.assertEqual(brief, tracker.cell("done", "Approved automatically, because it passed the AI check"))
         self.assertEqual(tracker.pose_step("example", True, brief), tracker.cell("todo", "Ready to pose"))
         self.assertEqual(tracker.pose_step("example", True, tracker.cell("todo", "")),
                          tracker.cell("todo", "Waits for the brief"))
+
+    def test_copied_wording_is_found_also_when_the_header_is_wrong(self):
+        e, words = exercises()[0], "one two three four five six seven eight nine ten eleven twelve"
+        with tempfile.TemporaryDirectory() as folder, patch.object(check_cards, "CARDS", Path(folder)), \
+                patch.object(check_cards, "PAGES", Path(folder)):
+            (Path(folder) / f"{e['slug']}.txt").write_text(f"The book says {words}.", encoding="utf-8")
+            for header in ("---\nstatus: draft\n---\n", "---\nstatus: draft \n---\n", ""):
+                with self.subTest(header=header):
+                    (Path(folder) / f"{e['slug']}.md").write_text(f"{header}\n## Description\n{words}\n", encoding="utf-8")
+                    problems = check_cards.check_card(e, [])[0]
+                    self.assertTrue(any(p.startswith("this wording is copied from a book:") for p in problems), problems)
+
+    def test_the_public_card_report_has_no_book_words(self):
+        e, words = exercises()[0], "one two three four five six seven eight"
+        with tempfile.TemporaryDirectory() as folder, patch.object(check_cards, "CHECK", Path(folder)):
+            fail = f"## {e['id']}. {e['name']}\n\n- this wording is copied from a book: '{words}'\n- the card has an em dash\n"
+            check_cards.save_report([fail])
+            report = (Path(folder) / "check.md").read_text(encoding="utf-8")
+        self.assertTrue(report.startswith("fail: 1 to fix\n"), report)
+        self.assertIn(e["name"], report)
+        self.assertIn("matches the book too closely\n- the card has an em dash", report)
+        self.assertNotIn("three four", report)
+
+    def test_two_equal_checks_are_two_events(self):
+        check = {"date": "2026-12-31", "checked": "all", "fix": [], "ask": []}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "review-history").mkdir()
+            (root / "review-history/x.notes.jsonl").write_text(
+                "".join(json.dumps({**check, "check_id": code}) + "\n" for code in "ab"), encoding="utf-8")
+            with patch.object(tracker.records, "CHECKS", root), patch.object(tracker.records, "REVIEWS", root / "reviews"):
+                events = [event for event in tracker.activity([]) if event["slug"] == "x"]
+        self.assertEqual([event["result"] for event in events], ["pass", "pass"])
 
     def test_old_list_keys_and_new_animation_data_coexist(self):
         row = next(e for e in tracker.collect() if e["slug"] == "hammer-curl")

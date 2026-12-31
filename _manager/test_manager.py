@@ -4,6 +4,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import contextlib
+import errno
 import hashlib
 import json
 import os
@@ -17,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
+import core
 import pretend
 import workers
 from core import Manager, Refused, safe
@@ -612,6 +614,95 @@ Manager._record_review = crash
         self.assertEqual(self.records.review(slug, "notes"), ("pass", saved))
         self.assertEqual(lines(history), [old_review])
 
+    def test_a_new_manager_never_replaces_a_newer_check(self):
+        slug = self.slugs[0]
+        job = self.exercise(slug, "notes", start="check")
+        process = self.child_manager("""
+record_review = Manager._record_review
+def crash(self, job, result):
+    record_review(self, job, result)
+    os._exit(9)
+Manager._record_review = crash
+""")
+        self.expect_child_exit(process, 9)
+        self.assertEqual(self.records.review(slug, "notes")[0], "pass")
+        self.save_notes_review(slug, "--fix", "The newer check found a mistake.")
+        newer = self.records.review(slug, "notes")
+        self.manager = self.open_manager()
+        self.manager.run()
+        self.assertIn("could not be saved", self.expect(job, "stuck")["reason"])
+        self.assertEqual(self.records.review(slug, "notes"), newer)
+        self.assertEqual(newer[0], "fix")
+
+    def test_a_crash_while_a_save_starts_never_replaces_a_newer_check(self):
+        slug = self.slugs[0]
+        job = self.exercise(slug, "notes", start="check")
+        process = self.child_manager("""
+import workers
+save = Manager._save
+def crash(db, job, **changes):
+    if changes.get("review_process"):  # the save runs, but the database does not know it yet
+        while workers.alive(*changes["review_process"]):
+            time.sleep(0.05)
+        os._exit(9)
+    save(db, job, **changes)
+Manager._save = staticmethod(crash)
+""")
+        self.expect_child_exit(process, 9)
+        self.assertEqual(self.records.review(slug, "notes")[0], "pass")
+        self.save_notes_review(slug, "--fix", "The newer check found a mistake.")
+        newer = self.records.review(slug, "notes")
+        self.manager = self.open_manager()
+        self.manager.run()
+        self.assertIn("could not be saved", self.expect(job, "stuck")["reason"])
+        self.assertEqual(self.records.review(slug, "notes"), newer)
+        self.assertEqual(newer[0], "fix")
+
+    def test_a_crash_just_before_a_save_starts_loses_nothing(self):
+        slug = self.slugs[0]
+        job = self.exercise(slug, "notes", start="check")
+        history = self.root / CHECKS / "review-history" / f"{slug}.notes.jsonl"
+        old_review = load(self.root / CHECKS / "reviews" / f"{slug}.notes.json")
+        process = self.child_manager("""
+import subprocess
+class Crash(subprocess.Popen):
+    def __init__(self, command, *args, **kwargs):
+        if any("record_review.py" in str(part) for part in command):
+            os._exit(9)
+        super().__init__(command, *args, **kwargs)
+subprocess.Popen = Crash
+""")
+        self.expect_child_exit(process, 9)
+        self.assertEqual(load(self.root / CHECKS / "reviews" / f"{slug}.notes.json"), old_review)
+        self.manager = self.open_manager()
+        self.manager.run()
+        self.expect(job, "done")
+        self.assertEqual(self.records.review(slug, "notes")[0], "pass")
+        self.assertEqual(lines(history), [old_review])
+
+    def test_a_preview_deleted_just_before_the_save_gets_no_passing_check(self):
+        slug, real, seen = self.slugs[0], self.manager._record_review, []
+        self.manager.plan([slug], "pose", characters=["female", "david"])
+
+        def save(job, result):
+            if job["step"] == "pose":
+                seen.append(result["result"])
+                self.records.preview(slug, "david").unlink()
+            return real(job, result)
+        with patch.object(self.manager, "_record_review", save):
+            self.manager.run()
+        self.assertEqual(seen, ["pass"])
+        self.assertNotEqual(self.records.review(slug, "pose")[0], "pass")
+
+    def test_each_writer_can_start_its_own_check_in_its_private_copy(self):
+        for step, script in (("card", "check_cards"), ("form", "check_forms"), ("brief", "check_briefs")):
+            with self.subTest(step=step), tempfile.TemporaryDirectory() as folder:
+                for name in make(self.records, self.root, self.slugs[0], step)["support"]:
+                    (Path(folder) / name).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(self.root / name, Path(folder) / name)
+                run(Path(folder) / "exercise-cards", sys.executable, "-B", "-c",
+                    f"import sys; sys.path.insert(0, 'tools'); import {script}")
+
     def test_three_crashes_in_separate_rounds_do_not_stop_a_job(self):
         self.app_behaves(write_words=["crash", "ok"], check_words=["fix", "crash", "fix", "crash", "pass"])
         job = self.app()
@@ -658,6 +749,148 @@ Manager._deliver = crash
         self.assertEqual((self.root / OUTPUT).read_bytes(), delivered)
         self.assertFalse((self.root / MISSING).exists())
         return job, project
+
+    def deliver_with(self, replace):
+        """Two outputs. fixture/new.md goes first, then fixture/output.md.
+        The test groups are threads of one program, so a patch acts only in this project."""
+        job, real = self.app(outputs=[OUTPUT, MISSING]), os.replace
+
+        def here(source, target):
+            return (replace if self.root in Path(target).parents else lambda real, *names: real(*names))(real, source, Path(target))
+        with patch.object(core.os, "replace", here), \
+                patch.object(core, "COPY_SECONDS", 0.3):
+            self.manager.run()
+        return job
+
+    def test_a_file_that_is_busy_for_a_moment_is_copied_later(self):
+        tries = []
+
+        def replace(real, source, target):
+            if target == self.root / OUTPUT:
+                tries.append(1)
+                if len(tries) < 3:
+                    raise PermissionError(errno.EACCES, "busy")
+            return real(source, target)
+        self.expect(self.deliver_with(replace), "done")
+        self.assertEqual(len(tries), 3)
+        self.assertNotEqual((self.root / OUTPUT).read_bytes(), OLD)
+
+    def test_a_file_that_stays_busy_puts_the_first_file_back(self):
+        def replace(real, source, target):
+            if target == self.root / OUTPUT:
+                raise PermissionError(errno.EACCES, "busy")
+            return real(source, target)
+        self.assertIn("Could not copy", self.expect(self.deliver_with(replace), "stuck")["reason"])
+        self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
+        self.assertFalse((self.root / MISSING).exists())
+
+    def test_an_edit_during_the_wait_is_kept(self):
+        for name in (MISSING, OUTPUT):
+            with self.subTest(name=name):
+                (self.root / MISSING).unlink(missing_ok=True)
+                write(self.root / OUTPUT, OLD)
+                other = b"Somebody else wrote this during the wait.\n"
+
+                def replace(real, source, target):
+                    if target == self.root / OUTPUT:
+                        write(self.root / name, other)
+                        raise PermissionError(errno.EACCES, "busy")
+                    return real(source, target)
+                job = self.deliver_with(replace)
+                row = self.expect(job, "stuck")
+                self.assertIn(name, row["reason"])
+                self.assertTrue(row["output_conflict"])
+                self.assertEqual((self.root / name).read_bytes(), other)
+                self.manager.cancel(job)
+
+    def test_an_edit_of_a_delivered_file_is_not_taken_for_the_work_of_the_ai(self):
+        other = b"Somebody else wrote this between two files.\n"
+
+        def replace(real, source, target):
+            real(source, target)
+            if target == self.root / OUTPUT:
+                write(self.root / MISSING, other)
+        row = self.expect(self.deliver_with(replace), "stuck")
+        self.assertIn(MISSING, row["reason"])
+        self.assertEqual((self.root / MISSING).read_bytes(), other)
+        self.assertEqual((self.root / OUTPUT).read_bytes(), OLD)
+
+    def test_an_edit_of_an_unchanged_output_is_not_taken_for_the_work_of_the_ai(self):
+        other, extra = b"Somebody else wrote this in the same folder.\n", "fixture/extra/note.md"
+        write(self.root / extra, OLD)
+        run(self.root, "git", "add", extra)
+        run(self.root, "git", "-c", "user.name=Pretend Test", "-c", "user.email=pretend@example.invalid",
+            "commit", "-q", "--no-gpg-sign", "-m", "Add a note")
+        real, job = os.replace, self.app(outputs=[OUTPUT, "fixture/extra/"])
+
+        def replace(source, target):
+            real(source, target)
+            if Path(target) == self.root / OUTPUT:  # only in this project
+                write(self.root / extra, other)
+        with patch.object(core.os, "replace", replace):
+            self.manager.run()
+        self.assertIn(extra, self.expect(job, "stuck")["reason"])
+        self.assertEqual((self.root / extra).read_bytes(), other)
+
+    def test_an_edit_right_after_the_comparison_is_not_taken_for_the_work_of_the_ai(self):
+        other, real, job = b"Somebody else wrote this just now.\n", self.manager._deliver, self.app(outputs=[OUTPUT, MISSING])
+
+        def deliver(*args):
+            real(*args)
+            write(self.root / MISSING, other)
+        with patch.object(self.manager, "_deliver", deliver):
+            self.manager.run()
+        self.assertIn("after the AI delivered it", self.expect(job, "stuck")["reason"])
+        self.assertEqual((self.root / MISSING).read_bytes(), other)
+        self.assertFalse(self.attempts(job, "check"))
+
+    def test_a_file_that_changes_while_the_save_starts_does_not_get_the_check(self):
+        slug, real, saves = self.slugs[0], subprocess.Popen, []
+        job, note = self.exercise(slug, "notes", start="check"), self.root / output(slug, "notes")
+        review = self.records.REVIEWS / f"{slug}.notes.json"
+        before = review.read_bytes()
+
+        def popen(command, *args, **kwargs):
+            if self.root / "exercise-cards" == kwargs.get("cwd") and any(str(part).endswith("record_review.py") for part in command):
+                saves.append(1)
+                write(note, note.read_bytes() + b"\nOne more line.\n")
+            return real(command, *args, **kwargs)
+        with patch.object(core.subprocess, "Popen", popen):
+            self.manager.run()
+        self.assertEqual(len(saves), 1)
+        self.assertIn("changed", self.expect(job, "stuck")["reason"])
+        self.assertEqual(self.records.review(slug, "notes")[0], "old")
+        self.assertEqual(review.read_bytes(), before)
+
+    def test_a_check_is_saved_without_its_private_log(self):
+        job, real = self.exercise(self.slugs[0], "notes", start="check"), Path.open
+
+        def no_log(path, *args, **kwargs):
+            if path.name == "save.txt" and self.root in path.parents:
+                raise PermissionError(errno.EACCES, "no log")
+            return real(path, *args, **kwargs)
+        with patch.object(Path, "open", no_log):
+            self.manager.run()
+        self.expect(job, "done")
+
+    def test_checks_saved_at_the_same_moment_are_all_kept(self):
+        slug, words = self.slugs[0], ["one", "two", "three"]
+        command = [sys.executable, "-B", "tools/record_review.py", slug, "notes", "--writer", "claude", "--reviewer", "codex",
+                   "--reviewer-model", "pretend", "--checked"]
+        started = [subprocess.Popen([*command, word], cwd=self.root / "exercise-cards", stdout=subprocess.DEVNULL) for word in words]
+        self.assertEqual([process.wait(60) for process in started], [0, 0, 0])
+        history = list(self.records.json_lines(self.records.REVIEWS.parent / f"review-history/{slug}.notes.jsonl"))
+        saved = [entry["checked"] for entry in history] + [self.records.review(slug, "notes")[1]["checked"]]
+        self.assertEqual(sorted(saved), sorted(["Pretend fixture", *words]))
+
+    def test_a_failed_save_keeps_its_reason_private(self):
+        job = self.exercise(self.slugs[0], "notes", start="check")
+        write(self.root / "exercise-cards/tools/record_review.py", "import sys\nsys.exit('The disk is full')\n")
+        self.manager.run()
+        row = self.expect(job, "stuck")
+        self.assertIn("could not be saved", row["reason"])
+        self.assertNotIn(".local", row["reason"])
+        self.assertIn("The disk is full", (Path(row["folder"]) / "save.txt").read_text(encoding="utf-8"))
 
     def test_recovery_copies_the_rest_of_a_partial_delivery(self):
         job, project = self.interrupt_delivery()
@@ -916,7 +1149,7 @@ class BoundaryTests(ProjectTest):
             write(project / path, f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
         write(project / output(slug, "card"), "Invalid draft.\n")
         problems = self.manager._script_check(dict(step="card", subject=slug), folder)
-        self.assertIn("the block between the --- lines is missing", problems)
+        self.assertTrue(problems[0].startswith("the block between the --- lines is missing"), problems)
         write(project / ANIM / "settings.json", (self.root / ANIM / "settings.json").read_bytes())
         problems = self.manager._script_check(dict(step="pose", subject=slug), folder)
         self.assertTrue(any("is missing" in problem for problem in problems))

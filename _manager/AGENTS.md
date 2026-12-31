@@ -2,7 +2,7 @@
 
 One chat gives small jobs to AI workers, lets the other company's AI check each result, and tells Ben what needs him. The three workspaces keep their own stages and rules. This folder only decides who does what, and when.
 
-**Both real AIs are switched off.** See [real AIs](#real-ais-phase-4). A real job can be planned, but it waits and says why. The demo always uses pretend workers.
+**Both real AIs are switched off again after the pilot of December 31, 2026.** See [real AIs](#real-ais-phase-4). A real job can be planned, but it waits and says why. The demo always uses pretend workers.
 
 ## If you are the manager
 
@@ -37,7 +37,7 @@ Ben opens it with a double click on [dashboard.cmd](../dashboard.cmd), or you ru
 - **Only this computer can open the live version.** It listens on `127.0.0.1`, needs a new key at each start and refuses requests from other websites. Keep it like that. Never make it public.
 - **A yes counts only for the version on his screen.** The dashboard compares the code again and then runs [approve.py](../_tools/approve.py). It saves which button he pressed, and his own words for a no.
 - **A no starts a correction.** When each character has an answer, the job goes back to the writer with his reasons.
-- After a change to the rules, close the dashboard and start it again. It refuses answers until then.
+- After a change to the rules, start the dashboard again. An old one that still runs refuses every answer. So the new one opens beside it, on the next free port.
 
 ## What it makes sure of
 
@@ -70,11 +70,23 @@ After a change here, run `python -B _manager/test_manager.py` and `python -B _ma
 
 ## Real AIs (Phase 4)
 
-Ben decides when the first real work starts. Only then set `"connected": true` for each AI he wants to use in [settings.json](settings.json). Codex writes. Claude only checks. Codex can also check work that Claude made elsewhere.
+Ben decides when real work starts. Only then set `"connected": true` for each AI he wants to use in [settings.json](settings.json). Codex writes. Claude only checks. Codex can also check work that Claude made elsewhere.
 
 On December 30, 2026, Codex 0.167 checked a brief in a copy of the project with `gpt-6.3-astra` on High. It took 56 seconds and about 66,000 tokens. A second check was stopped in the middle, and nothing kept running.
 
-On the same day, Claude Code 2.1.356 checked the same brief with `claude-opus-5-6` on High. It took 59 seconds and about 105,000 tokens, most of them from the cache. It read every file and saw both pictures. Another check was stopped in the middle, and nothing kept running. A real job that writes files, and both AIs on the same job, are tested only with fake programs.
+On the same day, Claude Code 2.1.356 checked the same brief with `claude-opus-5-6` on High. It took 59 seconds and about 105,000 tokens, most of them from the cache. It read every file and saw both pictures. Another check was stopped in the middle, and nothing kept running.
+
+**The pilot, December 30 and 31, 2026.** Ben said yes to four deadlift briefs. Codex corrected Barbell deadlift, and Claude checked it twice, because its first check found old app steps. Codex checked the other three. The chat corrected those, because Claude wrote them. All four passed. A changed brief lost its approval and got it back only after a pass.
+
+Two finished checks said that they could not be saved. Windows refuses to overwrite a file while Git reads it. `when_free` in [records.py](../_tools/records.py) now waits a moment and tries again, as SQLite and Git for Windows do. When a save still fails, the reason is in `save.txt` in the private folder of the job.
+
+Only one program at a time saves checks, approvals and the tracker. `one_at_a_time` in the same file is the lock, and it ends by itself after a crash.
+
+**The repair of this step is finished.** Codex (`gpt-6.3-astra` on High) checked it nine times. Its last check, on December 31, 2026, found nothing more in it. Every fault got a test that failed before its repair. Keep these three rules:
+
+- **A header counts only in the exact form that the scripts write.** Anything else approves nothing, as [the advice for strict readers](https://www.rfc-editor.org/rfc/rfc9413.html) says.
+- **Every check has its own number.** So a second try never adds a line again. [Payment services do the same](https://docs.stripe.com/api/idempotent_requests).
+- **Half a line from a crash never swallows the next one.** Always add to a history with `add_line` in [records.py](../_tools/records.py).
 
 Claude Code has no Windows sandbox. It starts with tools to read and search the job copy and return the check. It has no tool to write, run commands or browse the web. The manager checks these settings at the start. It counts only files that Claude opened with Read and pictures sent as PNG.
 
@@ -94,4 +106,4 @@ Claude Code has no Windows sandbox. It starts with tools to read and search the 
 - Also run `python -B _manager/test_claude.py` and `python -B _manager/test_codex.py`. Neither calls a model. The last Codex test starts the real sandbox, so it needs Ben's normal Windows session.
 - Claude Code came from winget (`Anthropic.ClaudeCode`) and does not update itself. After an update, do one small real check again before the next batch, because the names of its settings can change.
 
-Still open for the pilot: a pose worker needs Blender and the private rigs in its copy, and a video check needs pictures from the whole movement.
+Still open before a pose or a video: a pose worker needs Blender and the private rigs in its copy, and a video check needs pictures from the whole movement.

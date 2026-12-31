@@ -7,7 +7,7 @@ auto_approve.py uses it too. The rest is for the AI check: ../animations/stages/
 import re
 
 from check_forms import details
-from common import BRIEFS, MOTION, exercises, section, split_card
+from common import BRIEFS, MOTION, NO_HEADER, exercises, section, split_card
 
 PARTS = ("Start", "End", "Angle", "Equipment in the scene", "Motion from")
 
@@ -22,6 +22,8 @@ def check_brief(slug):
     if not text:
         return ["there is no brief"]
     front, body = split_card(text)
+    if not front:
+        return [NO_HEADER]
     part = {name: section(body, name).strip() for name in PARTS}
     bad = []
     if front.get("exercise") != slug:
@@ -58,7 +60,7 @@ def main():
         if not path.exists():
             continue
         front = split_card(read(path))[0]
-        if front.get("status") == "approved" and not front.get("approved_by"):
+        if front.get("status") == "approved" and "approved_by" not in front:
             print(f"{e['slug']}: Ben approved it himself")
             continue
         print(f"{e['slug']}: " + ("; ".join(check_brief(e["slug"])) or "pass"))

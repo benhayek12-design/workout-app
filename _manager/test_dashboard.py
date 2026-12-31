@@ -141,13 +141,43 @@ class DashboardTests(unittest.TestCase):
 
     def test_second_launch_recognizes_only_this_dashboard(self):
         port = self.server.server_port
-        with patch.object(dashboard.webbrowser, "open") as opened, contextlib.redirect_stdout(io.StringIO()):
+        with patch.object(dashboard.webbrowser, "open") as opened, contextlib.redirect_stdout(io.StringIO()), \
+                patch.object(dashboard.Server, "serve_forever") as served:
             dashboard.serve(self.project, port, True)
             opened.assert_called_once_with("http://" + self.host + "/")
+            served.assert_not_called()
             other = dashboard.Project(self.root)
-            with self.assertRaisesRegex(dashboard.PortBusy, "choose another port"):
+            with patch.object(dashboard, "PORTS", 1), self.assertRaisesRegex(dashboard.PortBusy, "choose another port"):
                 dashboard.serve(other, port, True)
             self.assertEqual(opened.call_count, 1)
+            dashboard.serve(other, port, True)
+            served.assert_called_once()
+            self.assertNotEqual(opened.call_args[0][0], "http://" + self.host + "/")
+
+    def test_a_dashboard_with_old_rules_is_not_opened_again(self):
+        running, same, changed = (dashboard.Project(self.root) for _ in range(3))
+        changed.rules[self.root / "_tools/records.py"] = "a new rule"
+        with dashboard.Server(running, 0) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                self.assertTrue(dashboard.already_running(same, server.server_port))
+                self.assertFalse(dashboard.already_running(changed, server.server_port))
+                running.restart = True  # it refuses every answer now, also when the rules look the same again
+                self.assertFalse(dashboard.already_running(same, server.server_port))
+            finally:
+                server.shutdown()
+
+    def test_the_same_dashboard_on_a_later_port_is_opened(self):
+        with dashboard.Server(dashboard.Project(self.root), 0) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                with patch.object(dashboard.webbrowser, "open") as opened, contextlib.redirect_stdout(io.StringIO()), \
+                        patch.object(dashboard.Server, "serve_forever") as served:
+                    dashboard.serve(dashboard.Project(self.root), server.server_port - 2, True)
+                opened.assert_called_once_with(f"http://{server.hosts[0]}/")
+                served.assert_not_called()
+            finally:
+                server.shutdown()
 
     def test_broken_manager_database_still_gives_a_live_report(self):
         db = self.manager.db
@@ -491,9 +521,9 @@ class LocalTests(unittest.TestCase):
                 self.assertIsNone(dashboard.manager_snapshot(root, fake))
 
     def test_startup_output_has_only_the_local_url(self):
-        fake = type("FakeServer", (), {"hosts": ["127.0.0.1:8765"], "serve_forever": lambda _: None})
+        fake = type("FakeServer", (), {"hosts": ["127.0.0.1:8765"], "serve_forever": lambda _: None, "server_close": lambda _: None})
         output = io.StringIO()
-        with patch.object(dashboard, "Server", return_value=contextlib.nullcontext(fake())), contextlib.redirect_stdout(output):
+        with patch.object(dashboard, "Server", return_value=fake()), contextlib.redirect_stdout(output):
             dashboard.serve(object(), 8765, False)
         self.assertEqual(output.getvalue().strip(), "Dashboard: http://127.0.0.1:8765/")
 

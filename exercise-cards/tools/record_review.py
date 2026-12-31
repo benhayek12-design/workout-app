@@ -13,6 +13,7 @@ The check that was there before goes to stages/04-check/review-history/, so noth
 import argparse
 import datetime
 import json
+import secrets
 import sys
 from pathlib import Path
 
@@ -28,17 +29,26 @@ def ai(name):
     return {"chatgpt": "codex", "openai": "codex", "anthropic": "claude"}.get(name, name)
 
 
-def save(slug, step, result):
-    """Write the new check. Keep the old one in the history."""
+@records.one_at_a_time()
+def save(slug, step, result, versions=None):
+    """Write the new check. Keep the old one in the history. versions: the files that the checker really saw."""
     records.REVIEWS.mkdir(parents=True, exist_ok=True)
     path = records.REVIEWS / f"{slug}.{step}.json"
-    if path.exists():
-        history = records.REVIEWS.parent / "review-history"
-        history.mkdir(exist_ok=True)
-        with (history / f"{slug}.{step}.jsonl").open("a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(json.loads(records.read(path)), ensure_ascii=False) + "\n")
-    path.write_text(json.dumps({"exercise": slug, "step": step, "date": datetime.date.today().isoformat(), **result,
-                                "inputs": records.inputs(slug, step)}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    history = records.REVIEWS.parent / "review-history" / f"{slug}.{step}.jsonl"
+    seen, old, now = records.stamp(path), records.read(path), records.inputs(slug, step)
+    if versions is not None and versions != now:
+        changed = min(name for name in {*versions, *now} if versions.get(name) != now.get(name))
+        sys.exit(f"Not saved: {changed} changed after the check, so it has to be checked again.")
+    # Every check gets its own number, so two equal checks stay two lines and a second try never adds a line again.
+    text = json.dumps({"check_id": secrets.token_hex(6), "exercise": slug, "step": step,
+                       "date": datetime.date.today().isoformat(), **result, "inputs": now}, indent=2, ensure_ascii=False) + "\n"
+    before = json.loads(old) if old else None
+
+    def write():
+        if before and before not in records.json_lines(history):
+            records.add_line(history, before)
+        path.write_text(text, encoding="utf-8", newline="\n")
+    records.when_free(write, watch=path, seen=seen)
 
 
 def main():
@@ -52,6 +62,7 @@ def main():
     a.add_argument("--checked", required=True, help="what you compared, in one line")
     a.add_argument("--fix", action="append", default=[])
     a.add_argument("--ask", action="append", default=[])
+    a.add_argument("--versions", type=json.loads, help="for the manager: the versions that the checker saw, as JSON")
     x = a.parse_args()
     if not records.different(x.writer, x.reviewer):
         sys.exit(f"Not saved: {WRITERS[x.writer]} made this, so {WRITERS[x.writer]} cannot check it. "
@@ -63,7 +74,7 @@ def main():
     if x.step == "film" and not any(p.suffix == ".mp4" for p in files(slug, "film")):
         sys.exit("There is nothing to check yet: no video is filmed.")
     save(slug, x.step, {"writer": {"ai": x.writer, "model": x.writer_model}, "reviewer": {"ai": x.reviewer, "model": x.reviewer_model},
-                        "checked": x.checked, "fix": x.fix, "ask": x.ask})
+                        "checked": x.checked, "fix": x.fix, "ask": x.ask}, x.versions)
     print(f"{slug} {x.step}: {review(slug, x.step)[0]}")
     import auto_approve
     import make_tracker

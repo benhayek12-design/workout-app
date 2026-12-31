@@ -9,7 +9,7 @@ import json
 import re
 import sys
 
-from common import APP_COPY, APP_DATA, CARDS, books, find_exercise, section, split_card
+from common import APP_COPY, APP_DATA, CARDS, books, find_exercise, records, section, split_card
 from check_cards import check_card
 
 
@@ -43,9 +43,9 @@ def main():
     card = CARDS / f"{e['slug']}.md"
     if not card.exists():
         sys.exit(f"There is no card for {e['name']} yet.")
-    problems, status = check_card(e, [b["code"] for b in books()])
-    if status != "approved":
-        sys.exit("Stop: this card is not approved.")
+    problems, _ = check_card(e, [b["code"] for b in books()])
+    if not records.card_approved(e["slug"]):
+        sys.exit("Stop: this card is not approved, or one of its checks is old.")
     if problems:
         sys.exit("Stop: correct the card first.\n- " + "\n- ".join(problems))
     _, body = split_card(card.read_text(encoding="utf-8-sig"))

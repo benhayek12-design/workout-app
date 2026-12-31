@@ -1,4 +1,4 @@
-"""Which checks and approvals count right now. Standard library only. It changes no file.
+"""Which checks and approvals count right now. Standard library only. It changes no record.
 
 The scripts in exercise-cards/tools and animations/_tools all ask this file, so they follow the same rules.
 The rules are in AGENTS.md, under "Checks and approvals".
@@ -7,9 +7,14 @@ A check or an approval belongs to exact files. If one of those files changes, it
 earlier-records.json holds the versions of the checks and approvals from before December 29, 2026. They stay valid
 while their files stay the same. Nobody knows for sure which AI made those old checks, so no name was added.
 """
+import errno
 import hashlib
 import json
 import re
+import sqlite3
+import threading
+import time
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,6 +36,60 @@ REVIEWERS = ("claude", "codex")
 NAMES = {"david": "David", "muscle": "Hercules", "female": "Luna", "gym_girl": "Athena"}  # the names in the app
 
 
+_turn, _inside = threading.RLock(), []
+
+
+@contextmanager
+def one_at_a_time(seconds=30):
+    """Only one program at a time saves checks, approvals and the tracker. The lock ends by itself after a crash."""
+    with _turn:
+        if _inside:  # this program already has the lock
+            yield
+            return
+        place = ROOT / "_manager/.local"
+        place.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(place / "records.lock", timeout=seconds)) as lock:
+            try:
+                lock.execute("BEGIN EXCLUSIVE")
+            except sqlite3.OperationalError as exc:
+                raise OSError(errno.EBUSY, "Another program is still saving. Try again") from exc
+            _inside.append(1)
+            try:
+                yield
+            finally:
+                _inside.pop()
+
+
+def stamp(path):
+    """Changes when somebody writes or replaces this file. It also works while another program holds the file."""
+    try:
+        info = path.stat()
+    except FileNotFoundError:
+        return ()
+    return info.st_ino, info.st_size, info.st_mtime_ns
+
+
+def when_free(action, seconds=5, watch=None, seen=None):
+    """Do this now, or as soon as the file is free. Windows refuses to overwrite a file while Git, a virus scanner or
+    another program reads it. SQLite and Git for Windows also wait a moment and try again.
+    watch: the file that gets overwritten. When somebody else changes it, stop and keep their version.
+    seen: its stamp from the moment you read it. Without it, the stamp from now."""
+    end, wait = time.monotonic() + seconds, 0.02
+    if watch and seen is None:
+        seen = stamp(watch)
+    while True:
+        if watch and stamp(watch) != seen:
+            raise OSError(errno.EBUSY, "Somebody else changed this file at the same moment", str(watch))
+        try:
+            return action()
+        except OSError as exc:
+            left = end - time.monotonic()
+            if exc.errno not in {errno.EINVAL, errno.EACCES} or left <= 0:
+                raise
+        time.sleep(min(wait, left))
+        wait = min(wait * 2, 0.25)
+
+
 def read(path):
     return path.read_text(encoding="utf-8-sig").replace("\r\n", "\n") if path.is_file() else ""
 
@@ -40,14 +99,22 @@ def first_line(path):
 
 
 def json_lines(path):
-    """Read complete records, including when another process is adding a line."""
-    for line in read(path).split("\n"):
+    """Read complete records, also while another process adds a line, and after a crash in the middle of one."""
+    for line in path.read_bytes().split(b"\n") if path.is_file() else ():
         try:
             entry = json.loads(line)
         except ValueError:
             continue
         if isinstance(entry, dict):
             yield entry
+
+
+def add_line(path, entry):
+    """Add one record to a history. A crash can leave half a line there, so that one gets its line end first."""
+    path.parent.mkdir(exist_ok=True)
+    half = path.is_file() and path.read_bytes()[-1:] not in (b"", b"\n")
+    with path.open("a", encoding="utf-8", newline="\n") as f:
+        f.write("\n" * half + json.dumps(entry, ensure_ascii=False) + "\n")
 
 
 def public_text(value, root, limit=400):
@@ -222,14 +289,30 @@ def declined(kind, slug, history=None):
             and (code := version_now(slug, body)) and (decision := latest.get((body, code)))}
 
 
+def header(text):
+    """The lines above a card, a form sheet or a brief. Every script reads them here, so two scripts never disagree.
+    One line that is not exactly "name: value", or a name that comes twice, and the whole header counts as missing.
+    Then nothing is approved. Guessing is not safe: a script that cannot change such a line could turn an automatic
+    approval into one from Ben. RFC 9413 explains why professionals stopped accepting almost-right input."""
+    top = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    lines = [re.fullmatch(r"([a-z][a-z0-9_]*):(?: (\S|\S.*\S))?", line) for line in top[1].split("\n")] if top else []
+    front = {line[1]: line[2] or "" for line in lines if line}
+    return front if len(front) == len(lines) else {}
+
+
+def card_approved(slug):
+    """Ben approved this card himself, or the script did and both checks still pass. Ben's own approval has no approved_by line."""
+    front = header(read(CARDS / f"{slug}.md"))
+    return front.get("status") == "approved" and (
+        "approved_by" not in front or all(review(slug, step)[0] == "pass" for step in ("notes", "card")))
+
+
 def brief_problem(slug):
     """Why this brief may not be posed or filmed, or "" when it may."""
-    text = read(BRIEFS / f"{slug}.md")
-    front = text.split("\n---", 1)[0]
-    if not re.search(r"(?m)^status: approved\s*$", front):
+    front = header(read(BRIEFS / f"{slug}.md"))
+    if front.get("status") != "approved":
         return "the brief is not approved"
-    by_ben = not re.search(r"(?m)^approved_by: AI check\s*$", front)
-    if by_ben and earlier("briefs").get(slug) == version(BRIEFS / f"{slug}.md"):
+    if "approved_by" not in front and earlier("briefs").get(slug) == version(BRIEFS / f"{slug}.md"):
         return ""
     if review(slug, "form")[0] == "pass" and review(slug, "brief")[0] == "pass":
         return ""

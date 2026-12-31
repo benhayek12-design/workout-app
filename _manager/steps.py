@@ -155,8 +155,7 @@ def state(records, root, slug, step, characters=None):
 
 def gate(records, root, slug, step, characters=None):
     if step == "form":
-        front = re.match(r"\A---\n(.*?)\n---(?:\n|$)", records.read(root / output(slug, "card")), re.S)
-        if not front or not re.search(r"(?m)^status: approved[ \t]*$", front[1]):
+        if records.header(records.read(root / output(slug, "card"))).get("status") != "approved":
             return "the card is not approved yet, so finish stages 2 to 4 first"
         for name in ("notes", "card"):
             result, _ = records.review(slug, name)

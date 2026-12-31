@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, suppress
 from datetime import date, datetime
 from pathlib import Path, PureWindowsPath
 
@@ -26,6 +26,7 @@ READY = {"queued", "to_check", "to_fix"}
 CLOSED = {"done", "cancelled"}
 AFTER = CLOSED | {"ben", "stuck"}
 AIS = {"claude": "Claude", "codex": "Codex"}
+COPY_SECONDS = 4  # to wait for busy files. Copying and putting back together stay below the 10 seconds of the database
 PREFIX = {"cards": "CARDS", "animations": "ANIM", "app": "APP"}
 REQUIRED = {"subject", "step", "goal", "inputs", "outputs", "writer", "reviewer", "done_when", "stop_when"}
 DEFAULTS = {"support": [], "start": "write", "findings": [], "needs": [], "after": [],
@@ -923,7 +924,8 @@ class Manager:
         except OSError as exc:
             self._settle(job, self._finish, result, "stuck", f"Could not copy the outputs. {exc}")
             return
-        delivered = self._versions(rules, outputs=True)
+        # The versions that were compared. Read again now, an edit by somebody else would count as the work of the AI.
+        delivered = job["base_outputs"] | {name: self.records.version(project / name) for name in changes}
         model = result["model"] or "unknown"
         with self._current(job) as (db, current):
             if current is not None:
@@ -957,31 +959,56 @@ class Manager:
             with self._current(job) as (_, current):
                 if current is None:
                     return
+                end = time.monotonic() + COPY_SECONDS
+
+                def when_free(action):
+                    return self.records.when_free(action, max(0, end - time.monotonic()))
                 try:
                     for name, file in staged.items():
-                        target = self.root / name
-                        check_path(self.root, name, output=True)
-                        present = content_hash(target)
-                        if present == content_hash(file):
-                            continue
-                        if present != job["raw_outputs"].get(name, ""):
-                            raise Refused(f"Somebody else changed {name} while the AI worked")
-                        os.replace(file, target)
-                        replaced.append(name)
-                except (OSError, Refused):
+                        if when_free(lambda: self._swap(job, name, file)):
+                            replaced.append(name)
+                    copied = {name: content_hash(project / name) for name in changes}
+                    if name := self._write_conflict(job, copied, changes) or first_change(
+                            copied, {name: content_hash(self.root / name) for name in changes}):
+                        raise Refused(f"Somebody else changed {name} while the AI worked")
+                except (OSError, Refused) as exc:
+                    end, kept = time.monotonic() + COPY_SECONDS, []
                     for name in reversed(replaced):
-                        target, old = self.root / name, backup / name
-                        if content_hash(target) != content_hash(project / name):
-                            continue
-                        if old.is_file():
-                            shutil.copyfile(old, staged[name])
-                            os.replace(staged[name], target)
-                        else:
-                            target.unlink()
+                        try:
+                            when_free(lambda: self._put_back(name, project / name, backup / name, staged[name]))
+                        except (OSError, Refused):
+                            kept.append(name)
+                    if kept:
+                        raise Refused(f"{exc}. Not put back: {', '.join(kept)}") from exc
                     raise
         finally:
             for file in staged.values():
-                file.unlink(missing_ok=True)
+                with suppress(OSError):  # a left copy must not hide the real problem
+                    self.records.when_free(lambda: file.unlink(missing_ok=True), 1)
+
+    def _swap(self, job, name, file):
+        """Replace one output. Look again at each try, because somebody may change the file while we wait."""
+        target = self.root / name
+        check_path(self.root, name, output=True)
+        present = content_hash(target)
+        if present == content_hash(file):
+            return False
+        if present != job["raw_outputs"].get(name, ""):
+            raise Refused(f"Somebody else changed {name} while the AI worked")
+        os.replace(file, target)
+        return True
+
+    def _put_back(self, name, delivered, old, spare):
+        """Take back one output. Never touch it when somebody changed it after us."""
+        target = self.root / name
+        check_path(self.root, name, output=True)
+        if content_hash(target) != content_hash(delivered):
+            raise Refused(f"Somebody else changed {name}")
+        if old.is_file():
+            shutil.copyfile(old, spare)
+            os.replace(spare, target)
+        else:
+            target.unlink()
 
     def _script_check(self, job, folder):
         try:
@@ -995,9 +1022,18 @@ class Manager:
 
     def _record_review(self, job, result):
         subject, step = job["subject"], job["step"]
-        expected = self.records.inputs(subject, step)
-        if any(job["base"].get(path) != version for path, version in expected.items()):
+        folder = Path(job["folder"])
+        # From the private copy, so a file that is deleted or added in the project now is noticed too.
+        expected = steps.load_records(folder / "project", self.root).inputs(subject, step)
+        log = folder / "save.txt"  # private
+
+        def failed(why):
+            with suppress(OSError), log.open("a", encoding="utf-8") as file:
+                file.write(f"{why}\n")
             return False
+
+        if any(job["base"].get(path) != version for path, version in expected.items()):
+            return failed("A file changed before the check was saved")
         fields = {"inputs": expected, "checked": safe(result["checked"], self.root, 4000)}
         command = [sys.executable, "-B", str(self.root / "exercise-cards/tools/record_review.py"),
                    subject, step, "--writer", job["writer"], "--reviewer", job["reviewer"]]
@@ -1009,6 +1045,7 @@ class Manager:
         for key in ("fix", "ask"):
             fields[key] = safe(result[key], self.root, 4000)
             command += [f"--{key}={value}" for value in fields[key]]
+        command.append(f"--versions={json.dumps(expected)}")
         path = self.records.REVIEWS / f"{subject}.{step}.json"
 
         def stamp():
@@ -1026,20 +1063,32 @@ class Manager:
             if previous:
                 while workers.alive(*previous):
                     time.sleep(0.05)
-            recovered = job.get("review_before") not in {None, stamp()} and matches()
+            recovered = job.get("review_before") not in {None, stamp()}
+            if recovered and not matches():
+                return failed("Another check was saved after this one started to save. The newer one stays")
             with self._current(job) as (db, current):
                 if current is None:
                     return False
                 if recovered:
                     return True
-                before = stamp()
-                run = subprocess.Popen(command, cwd=self.root / "exercise-cards", stdout=subprocess.DEVNULL,
-                                       stderr=subprocess.DEVNULL, **workers.process_options())
-                self._save(db, current, review_before=before,
-                           review_process=[run.pid, workers.process_started(run.pid)])
-            return run.wait() == 0 and matches()
-        except (OSError, ValueError):
-            return False
+                # In the database before the save starts, so a new manager always knows which check was there.
+                self._save(db, current, review_before=stamp(), review_process=None)
+            with self._current(job) as (db, current):
+                if current is None:
+                    return False
+                try:
+                    errors = log.open("ab")
+                except OSError:
+                    errors = open(os.devnull, "wb")  # without a log it can still save
+                with errors:
+                    run = subprocess.Popen(command, cwd=self.root / "exercise-cards", stdout=subprocess.DEVNULL,
+                                           stderr=errors, **workers.process_options())
+                self._save(db, current, review_process=[run.pid, workers.process_started(run.pid)])
+            if code := run.wait():
+                return failed(f"The save ended with code {code}")
+            return matches() or failed("The saved check is not the same as this check")
+        except (OSError, ValueError) as exc:
+            return failed(f"{type(exc).__name__}: {exc}")
 
     def _collect_check(self, job, result, manifest):
         changed = first_change(job["manifest"], manifest)
@@ -1077,6 +1126,10 @@ class Manager:
             self._settle(job, self._fix, result, problems)
             return
         saved = job["step"] == "app" or self._record_review(job, result)
+        if not saved and (changed := first_change(
+                job["base"], self._versions(job["inputs"]) | self._versions(job["outputs"], outputs=True))):
+            self._settle(job, self._finish, result, "to_check", f"{changed} changed during the check, so check again")
+            return
         with self._current(job) as (db, current):
             if current is not None:
                 self._finish_check(db, current, result, saved)
@@ -1084,7 +1137,9 @@ class Manager:
     def _finish_check(self, db, job, result, saved):
         outcome = result["result"]
         if not saved:
-            self._finish(db, job, result, "stuck", "The check could not be saved")
+            log = Path(job["folder"]) / "save.txt"
+            why = ". The reason is in save.txt in its private folder" if log.is_file() and log.stat().st_size else ""
+            self._finish(db, job, result, "stuck", f"The check could not be saved{why}")
             return
         job["failures"] = 0
         if outcome == "fix":
