@@ -1809,7 +1809,8 @@ class GuardTests(ProjectTest):
         settings = load(HERE / "settings.json")
         self.assertEqual({ai: settings["limits"][ai]["jobs_per_day"] for ai in core.AIS}, {"claude": 50, "codex": 50})
         self.assertGreater(settings["max_starts"], 2 * settings["max_rounds"], "Three full rounds must fit, and a few crashes")
-        self.assertGreaterEqual(min(settings["max_stopped"], settings["max_stops"]), 2)
+        self.assertGreaterEqual(settings["max_stops"], 2)
+        self.assertNotIn("max_stopped", settings, "A stopped job never stops the others. Ben chose this")
 
     def test_work_that_was_started_too_often_stops_and_waits_for_ben(self):
         job = self.stop_after(4)
@@ -1914,23 +1915,11 @@ class GuardTests(ProjectTest):
         self.assertEqual(row["return_state"], "queued")
         self.assertIn("The last reason: Codex reported the plan is used up", row["reason"])
 
-    def test_a_question_does_not_take_the_brake_off(self):
-        self.stopped("one", "two")
+    def test_a_question_is_not_finished_work(self):
         self.app_behaves(write_words=["ask"])
-        self.expect(self.run_one("app-test"), "ben")
-        self.stopped("three")
-        self.assertIn("The brake is on", self.manager.status()["brake"])
-        with self.manager.transaction() as db:  # also work that a chat finishes now does not show the cause
-            row = self.manager._job(db, self.manager.show("APP-0001")["id"])
-            self.manager._save(db, row, state="done")
-        self.assertIn("The brake is on", self.manager.status()["brake"])
-        self.manager.resume()
-        self.assertEqual(self.manager.status()["brake"], "")
-
-    def run_one(self, name):
-        job = self.app(name)
+        job = self.app()
         self.manager.run()
-        return job
+        self.assertEqual(self.expect(job, "ben")["starts"], 1, "The count goes on until the work is finished")
 
     def stopped(self, *names, words=("blocked",)):
         self.behave(**{f"{name}.app.write": list(words) for name in names})
@@ -1942,36 +1931,80 @@ class GuardTests(ProjectTest):
         self.manager.run()
         return ids
 
-    def test_three_stopped_jobs_in_a_row_stop_all_workers_until_somebody_looks(self):
-        ids = self.stopped("one", "two", "three")
-        last = self.app("app-test")
+    def test_stopped_jobs_never_stop_the_others(self):
+        ids = self.stopped("one", "two", "three", "four")
         for id in ids:
-            self.assertIn(id, self.manager.why_not(last))
-        self.assertTrue(self.manager.why_not(last).startswith("The brake is on"))
+            self.expect(id, "stuck")
+        free = self.app("app-test")
+        waits = self.app("five", outputs=["fixture/five.md"], needs=[ids[0]])
+        self.assertEqual(self.manager.why_not(free), "")
+        self.assertIn(ids[0], self.manager.why_not(waits))
         self.manager.run()
-        self.expect(last, "queued")
-        self.assertFalse(self.manager._hope(), "A manager that keeps going ends here and says why")
-        self.assertIn("The brake is on", self.cli("status").stdout)
-        self.manager.resume()
-        self.assertEqual(self.manager.why_not(last), "")
-        self.manager.run()
-        self.expect(last, "done")
+        self.expect(free, "done")
+        self.expect(waits, "queued")
+        self.assertEqual(self.manager.tick()["started"], [], "A stopped job does not start again by itself")
+        self.assertFalse(self.manager._hope(), "Only stopped jobs, and jobs that need them, are left. So a manager that keeps going ends")
 
-    def test_a_finished_job_in_between_keeps_the_brake_off(self):
-        self.stopped("one", "two")
-        done = self.app("app-test")
-        self.manager.run()
-        self.expect(done, "done")
-        self.stopped("three")
-        self.assertEqual(self.manager.status()["brake"], "")
+    def test_a_manager_that_keeps_going_ends_when_everything_left_needs_a_stopped_job(self):
+        first = self.stopped("one")[0]
+        second = self.app("two", outputs=["fixture/two.md"], needs=[first])
+        self.app("three", outputs=["fixture/three.md"], needs=[second])
+        self.assertFalse(self.manager._hope())
 
-    def test_a_job_that_ben_cancels_does_not_count_for_the_brake(self):
-        self.manager = self.open_manager(max_stopped=1)
+    def test_a_stopped_job_holds_only_its_own_unfinished_files(self):
+        first = self.stopped("one")[0]
+        same, read = self.app("two", outputs=["fixture/one.md"]), self.app("three", outputs=[INPUT])
+        self.assertEqual((self.manager.why_not(same), self.manager.why_not(read)), ("", ""), "It changed nothing, so it holds nothing")
+        write(self.root / "fixture/one.md", "Half done.\n")
+        with self.manager.transaction() as db:
+            self.manager._remember(db, self.manager._job(db, first), {"fixture/one.md": self.manager.records.version(self.root / "fixture/one.md")})
+        self.assertEqual(self.manager.why_not(same), f"Job {first} owns fixture/one.md")
+        self.assertEqual(self.manager.why_not(read), "")
+        self.manager.cancel(read)
+        self.app("four", outputs=["fixture/four.md"], needs=[same])
+        self.assertFalse(self.manager._hope(), "Only a person can free that file, and the last job needs the one that waits for it")
+
+    def test_a_manager_that_keeps_going_ends_for_every_kind_of_waiting(self):
+        first = self.stopped("one")[0]
+        write(self.root / "fixture/two.md", "Finished.\n")
+        second = self.app("two", outputs=["fixture/two.md"], needs=[first], start="check")
+        self.app("three", outputs=["fixture/three.md"], after=[second])
+        self.app("four", outputs=["fixture/two.md"])
+        self.assertFalse(self.manager._hope(), "One waits with after, one waits for a finished file")
+        self.app("five", outputs=["fixture/five.md"], after=[first])
+        self.assertTrue(self.manager._hope(), "A stopped job is enough for after, so this one can start")
+
+    def test_a_manager_that_keeps_going_waits_for_the_end_of_a_cancel(self):
+        job = self.app()
+        self.app("two")
+        with self.manager.transaction() as db:
+            row = self.manager._job(db, job)
+            self.manager._save(db, row, state="working", worker_role="write")
+            self.manager._save(db, row, state="stuck", cancel_pending=True, reason="Stopping the worker")
+        self.assertTrue(self.manager._hope(), "The file is free in a moment")
+
+    def test_finished_work_keeps_its_files_when_its_check_stops(self):
+        self.app_behaves(check_words=["crash"])
+        job = self.app()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["return_state"], "to_check")
+        self.assertEqual(self.manager.why_not(self.app("two")), f"Job {job} owns {OUTPUT}")
+        self.assertEqual(self.manager.why_not(self.app("three", outputs=[INPUT])), "")
+
+    def test_only_the_job_that_failed_three_times_stops(self):
+        self.stopped("one", words=("crash",))
+        self.expect(self.app("app-test"), "queued")
+        self.manager.run()
+        rows = {row["subject"]: self.manager.show(row["id"]) for row in self.manager.status()["jobs"]}
+        self.assertEqual((rows["one"]["state"], rows["one"]["failures"]), ("stuck", 3))
+        self.assertEqual(rows["app-test"]["state"], "done")
+
+    def test_a_job_that_ben_cancels_does_not_count_as_stopped(self):
         self.app_behaves(write_words=["hang"])
         job = self.app()
         self.wait_for(lambda: self.state(job) == "working")
         self.manager.cancel(job)
-        self.assertEqual(self.manager.status()["brake"], "")
+        self.assertEqual(self.expect(job, "cancelled")["stops"], 0)
 
 
 def run_suite(case):

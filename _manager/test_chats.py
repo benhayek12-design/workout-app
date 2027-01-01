@@ -253,12 +253,6 @@ class RoundTests(TakenTest):
             self.manager.take("claude", self.id)
         self.assertIn("how professionals solve it", self.manager.card(self.id))
 
-    def test_the_brake_stops_workers_but_a_chat_can_still_repair_the_cause(self):
-        with self.manager.transaction() as db:
-            self.manager._set_meta(db, "stopped", ["A-1", "A-2", "A-3"])
-        self.manager.give_back(self.id, "Only a test.")
-        self.assertEqual(self.manager.take("claude"), self.id)
-
     def test_a_start_from_a_chat_counts_and_stops_at_the_limit_of_the_day(self):
         self.manager.settings["limits"] = {"codex": {"stop_at_percent": 70, "jobs_per_day": 2}}
         plan = {"reason": "", "windows": []}
@@ -573,25 +567,17 @@ class ListTests(ChatTest):
         self.checked(again)
         self.assertEqual(load(self.root / "_manager/jobs/list.json")["failed"], {}, "finished work has no old faults")
 
-    def test_a_job_that_stops_with_the_lost_folder_counts_for_the_brake(self):
-        id = self.job("one")
+    def test_a_job_at_its_limit_comes_back_stopped_and_the_others_go_on(self):
+        id, other = self.job("one"), self.job("other", outputs=["fixture/other.md"])
         with self.manager.transaction() as db:
-            self.manager._set_meta(db, "stopped", ["A-1", "A-2"])
             self.manager._save(db, self.manager._job(db, id), starts=8)
         self.manager.take("claude", id)
-        self.assertEqual(self.manager.status()["brake"], "")
+        saved = self.root / "_manager/jobs/list.json"
+        self.assertNotIn("stopped", load(saved))
+        write(saved, json.dumps(load(saved) | {"stopped": ["A-1", "A-2", "A-3"]}))  # a list from before January 1, 2027
         self.lose()
-        self.manager.pause()
-        self.assertIn(f"A-1, A-2, {id}", self.manager.status()["brake"])
-
-    def test_a_lost_private_folder_keeps_the_brake(self):
-        self.job("one")
-        with self.manager.transaction() as db:
-            self.manager._set_meta(db, "stopped", ["A-1", "A-2", "A-3"])
-        self.manager.publish()
-        self.lose()
-        self.manager.pause()
-        self.assertIn("The brake is on", self.manager.status()["brake"])
+        self.assertEqual(self.manager.take("claude"), other)
+        self.assertEqual(self.state(id), "stuck")
 
     def test_a_lost_private_folder_never_empties_the_public_list(self):
         id = self.job()

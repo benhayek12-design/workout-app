@@ -54,8 +54,7 @@ class Board(Manager):
                 if job["delivered"]:
                     self._remember(db, job, job["delivered"])
             self._set_meta(db, "next_number", data["next_number"])
-            for key, empty in (("stopped", []), ("failed", {})):
-                self._set_meta(db, key, data.get(key, empty))
+            self._set_meta(db, "failed", data.get("failed", {}))
 
     def publish(self):
         """Write the open jobs for everybody: one card each, the list, and the table in START-HERE.md."""
@@ -69,7 +68,7 @@ class Board(Manager):
             numbers = dict(db.execute("SELECT id, number FROM jobs"))
             jobs = {job["id"]: job for job in self._jobs(db)}
             following = max([number + 1 for number in numbers.values()] + [self._meta(db, "next_number", 1)])
-            stopped, failed = self._meta(db, "stopped", []), self._failed(db, jobs.values())
+            failed = self._failed(db, jobs.values())
             changes = self._git_changes()
             why = {id: self._why(db, job, jobs, changes, chat=True) if job["state"] in READY else "" for id, job in jobs.items()}
         order = sorted((id for id, job in jobs.items() if job["state"] not in CLOSED), key=lambda id: jobs[id]["rank"])
@@ -82,13 +81,12 @@ class Board(Manager):
                 entry["state"] = jobs[id].get("wrote_from", "queued")
             if entry["state"] != jobs[id]["state"] and self._too_often(jobs[id], entry["state"]):  # no free start there either
                 entry.update(return_state=entry["state"], state="stuck", reason=self._often(jobs[id]))
-                stopped = list(dict.fromkeys([*stopped, id]))
             for key, over in (("needs", {"done"}), ("after", CLOSED)):  # a lost private folder never gets closed jobs back
                 entry[key] = [other for other in jobs[id][key] if jobs.get(other, AWAY)["state"] not in over]
             saved.append(dict(entry, number=numbers[id]))
         pages = {f"{PAGES}/{id}.md": self._card(jobs[id], jobs, why[id]) for id in order}
         pages[f"{PAGES}/list.json"] = json.dumps(
-            {"about": "The open jobs. The manager writes this file. Never edit it by hand.", "next_number": following, "stopped": stopped, "failed": failed,
+            {"about": "The open jobs. The manager writes this file. Never edit it by hand.", "next_number": following, "failed": failed,
              "jobs": saved}, ensure_ascii=False, indent=1) + "\n"
         for name, text in pages.items():
             self._replace(self.root / name, text)

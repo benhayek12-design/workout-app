@@ -16,15 +16,14 @@ One job: find what happened in the first column, and do what stands beside it. N
 | The film room stopped | It tries three times. Then read `room.txt` in the folder that `show ID` names. When Blender or a body is missing, it says so at once. After the repair: `retry ID`. The movement text is still there |
 | A job waits because the film scripts have a change that is not saved | Compare the pictures, save the change in Git, and `run` again. So nobody films with a half-finished script |
 | A checker cannot open a file or see a picture | That is not a pass. Say which file, and give the job back |
-| Somebody changed a file after it was handed in | Find out who, with `git status` and `git diff`. When the old file is back, `retry ID` goes on. Otherwise `cancel ID` and add the job again, with the company that made the newest version as writer |
-| A file has unsaved work of another chat | Leave it alone. Take another job |
+| Somebody changed a file after it was handed in | Find out who, with `git status` and `git diff`. Never bring back an older version of a file that another chat changed. `cancel ID` and add the job again, with the company that made the newest version as writer. The jobs that need it still wait for the old number. So cancel and add them again too, with the new number in `needs`. `show ID` has all their fields. For an exercise, `plan` makes them again |
+| A file has unsaved work of another chat | Leave it alone. Take another job, or ask Ben if that work may be saved in Git first. Then the file is free |
 | An AI stops, or a plan limit is reached | Nothing half-done is copied. The manager starts the job again after the reset, with `run --keep-going` by itself. After three crashes it stops |
 | The computer restarts | Nothing is lost. A worker's job goes back to the list at the next `run`. A chat looks at `card ID` and goes on, or uses `give-back ID --why "..."` |
 | A chat is gone and its job still says `working` | The list says so after a day. Ask Ben. Then use `give-back` |
 | `_manager/.local` is lost, or the project moved | The next `take` or `add` reads the open jobs from `_manager/jobs/list.json` |
 | Three failed checks, also with different faults, or nine starts | Stop. Finished work still gets its check after start nine. Tell Ben, and show him the results side by side. Nothing starts again by itself. With his yes: `retry ID --ben-said "his words"` |
 | The card says “This is the last try” | This comes after two failed checks. Start nine alone gives no such warning. Do not do the same kind of repair again. Look up how professionals solve it, name that page with `--source`, and choose another way. No other way? Then `give-back`, and say what you tried |
-| `status` says that the brake is on | Three jobs stopped, and none was finished in between. Put their reasons side by side with `show ID`, and find what they have in common: an unclear rule, a broken script, the computer. Make one job for that cause, which a chat can take. When it is repaired: `resume` |
 | Ben says no | His words go on the card, and the job goes back to the writer |
 | A fault is already in the live app | Ben decides. The last good video is in Git |
 

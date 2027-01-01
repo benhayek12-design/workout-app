@@ -5,7 +5,6 @@
   "max_failures": 3,
   "max_starts": 9,
   "max_stops": 3,
-  "max_stopped": 3,
   "pose_group": 5,
   "poll_seconds": 0.5,
   "look_again_seconds": 30,

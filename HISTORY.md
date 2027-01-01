@@ -51,7 +51,7 @@ The other ten are not posed yet: Dumbbell shrug, Barbell shrug, Goblet squat, Ba
 - **Three new briefs:** Barbell row, Incline curl and Rope pushdown. Codex checked them.
 - **Too many starts.** Codex had 28 starts, and the limit is 20. The manager counted 16. Claude had started 12 more checks without the manager, and noticed it at 05:30. Then it switched both AIs off.
 
-**50 starts a day, January 1, 2027.** You said: "yes, raise both to 50 starts a day and add some gaurdrails if its having trouble with one job or problem over and over again". A start of ChatGPT takes about 0.1% of its week. [The limits](_manager/workers.md#switch-one-on) now also stop work that fails again and again. On the same day ChatGPT checked the last four things of that night, and all four passed: the whole line, the exam fix, and the new poses of the Barbell curl and the Lateral raise.
+**50 starts a day, January 1, 2027.** You said: "yes, raise both to 50 starts a day and add some gaurdrails if its having trouble with one job or problem over and over again". A start of ChatGPT takes about 0.1% of its week. [The limits](_manager/workers.md#switch-one-on) now also stop work that fails again and again. Later that day you changed one rule: "when a job fails three times, only that job stops. All other jobs go on, and only jobs that need the stopped one wait." Before, three stopped jobs in a row stopped all workers. On the same day ChatGPT checked the last four things of that night, and all four passed: the whole line, the exam fix, and the new poses of the Barbell curl and the Lateral raise.
 
 ## Changed since the blueprint
 

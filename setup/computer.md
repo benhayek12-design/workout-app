@@ -7,7 +7,7 @@ One job: what an AI has to know before it runs a program here. Checked December 
 - **Blender 5.3.1 and ffmpeg 9.1 are installed** for Animations 03 and 04. See [how to start them here](../animations/setup/tools.md#on-bens-windows-computer). Ask Ben before you install anything else.
 - Before each push run the Python checks: `python _tools/check_data.py`, `python -B _tools/links.py` and `python -B exercise-cards/tools/status.py`. All tests at once: `python -B _tools/test_all.py`.
 - **Git** has no name or email set. Use Ben's GitHub noreply address for a commit, never his personal email.
-- Several chats can share this folder. Check `git status` first, and do not undo changes that you did not make.
+- Several chats can share this folder. Check `git status` first, and do not undo changes that you did not make. Never bring back an older version of a file that another chat changed, also not for a moment.
 
 ## Ask Codex for a check from a Claude chat
 

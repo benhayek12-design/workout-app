@@ -314,7 +314,7 @@ class Manager:
                 state = "stuck"
             if state == "done":
                 changes["done_at"] = now()
-            self._count_stops(db, job, state, changes)
+            self._count_stops(job, state, changes)
         job.update(changes, updated=now())
         db.execute("UPDATE jobs SET data = ? WHERE id = ?", (dump(job), job["id"]))
 
@@ -658,14 +658,16 @@ class Manager:
 
     def _ownership(self, db, job, other, changes):
         """The file of this job that another job still needs. Where nobody works now, because the job was given back or needs a
-        fix, only the unsaved work of that job counts. Its next writer reads everything else again."""
+        fix, only the unsaved work of that job counts. Its next writer reads everything else again. A stopped job holds no more
+        than that, so the others go on. Only its finished work, which still needs a check or Ben, keeps all its files."""
         if (other["id"] == job["id"] or other["state"] in CLOSED
                 or job["id"] in other["needs"]):  # a video waits for the correction of its pose, so it does not hold the pose
             return ""
         makes, reads = other["outputs"], []
-        if other["state"] in ("queued", "to_fix"):
+        stopped = other["state"] == "stuck" and not other.get("cancel_pending")
+        if other["state"] in ("queued", "to_fix") or stopped and other.get("return_state") not in ("to_check", "ben"):
             makes = [name for name in changes or () if any(overlap(name, path) for path in makes) and self._from_job(db, name) == other["id"]]
-        else:
+        elif not stopped:
             reads = self._still_needs(other)
         for name in job["outputs"]:
             if any(overlap(name, path) for path in reads + makes):
@@ -710,8 +712,6 @@ class Manager:
         ai = worker_ai(job)
         if not chat and job["step"] in steps.KINDS:
             return f"A {AIS[ai]} chat takes this job"
-        if not chat and (brake := self._brake(db)):
-            return brake
         if not chat and current == "film" and not self.pretend and workers.throwaway(self.root):
             return "Pretend projects cannot start Blender"
         if chat and job["state"] == "to_film":
@@ -757,25 +757,14 @@ class Manager:
         return failed | {work: {key: job.get(key, 0) for key in ("id", *COUNTS)} for work, job in last.items()
                          if job["state"] == "cancelled" and any(job.get(key, 0) for key in COUNTS)}
 
-    def _count_stops(self, db, job, state, changes):
-        """Keep count of the stops, of this job and of all jobs in a row. Only finished work makes the row short again."""
-        stopped = self._meta(db, "stopped", [])
+    def _count_stops(self, job, state, changes):
+        """Keep count of how often this job stopped, until its work is finished. A stopped job never holds up the others."""
         question = changes.get("question", job.get("question", ""))
         good = state == "done" or state == "ben" and question in {"", job["look"]}  # Ben only has to look. A question is not finished work
         if good:
             changes.update(starts=0, stops=0)
-            if len(stopped) < self.settings["max_stopped"]:  # a brake that is on stays on, until somebody looked for the cause
-                self._set_meta(db, "stopped", [])
         elif state == "stuck" and not changes.get("cancel_pending"):  # a job that Ben stops is no fault
             changes["stops"] = job.get("stops", 0) + 1
-            if job["id"] not in stopped:
-                self._set_meta(db, "stopped", [*stopped, job["id"]])
-
-    def _brake(self, db):
-        """Several jobs stopped, and none was finished in between. Then the fault is not in one job, and more starts only cost."""
-        stopped = self._meta(db, "stopped", [])
-        return ("" if len(stopped) < self.settings["max_stopped"] else
-                f"The brake is on. {', '.join(stopped)} stopped one after the other. Find what they have in common, repair it, then resume")
 
     def _too_often(self, job, state):
         return state in WAITS and job.get("starts", 0) >= self.settings["max_starts"]
@@ -1652,24 +1641,30 @@ class Manager:
                         finished.append(job["id"])
 
     def _hope(self):
-        """Can something still happen without a new command? A plan resets, Ben answers in the dashboard, or a chat hands in."""
+        """Can something still happen without a new command? A plan resets, Ben answers in the dashboard, or a chat hands in.
+        It begins with the jobs where somebody is busy, and adds each job that waits only for these. The rest needs a person."""
         with self.reader() as db:
-            if self._brake(db):
-                return False
             jobs = {job["id"]: job for job in self._jobs(db)}
+            if any(job.get("cancel_pending") for job in jobs.values()):
+                return True  # a worker is being stopped, and then its files are free
             changes = self._git_changes()
-            for job in jobs.values():
-                if job["step"] in steps.KINDS or job["paused"]:
+            busy = {id for id, job in jobs.items() if not job["paused"] and job["state"] in ACTIVE | {"ben"}}
+            repair = any(jobs[id]["step"] in steps.KINDS for id in busy)  # it can bring the body move or the skill that is missing
+            waits = {}
+            for id, job in jobs.items():
+                if job["paused"] or job["state"] not in READY:
                     continue
-                if job["state"] == "ben" or (job["state"] in ACTIVE and job.get("chat")):
-                    return True
-                if (job["state"] not in READY or any(jobs.get(id, AWAY)["state"] in {"stuck", "cancelled"} for id in job["needs"])
-                        or steps.gate(self.records, self.root, job["subject"], job["step"], job["characters"])):
-                    continue  # only a person can change that
+                if not repair and steps.gate(self.records, self.root, job["subject"], job["step"], job["characters"]):
+                    continue
                 why = self._why(db, job, jobs, changes, True)
-                if not (why.endswith("is not connected yet") or why.startswith("Missing input")):
-                    return True
-        return False
+                if why.endswith("is not connected yet") or why.startswith("Missing input"):
+                    continue
+                waits[id] = ({other for other in job["needs"] if jobs.get(other, AWAY)["state"] != "done"}
+                             | {other for other in job["after"] if jobs.get(other, AWAY)["state"] not in AFTER}
+                             | {other for other in jobs if self._ownership(db, job, jobs[other], changes)})
+            while more := {id for id, others in waits.items() if id not in busy and others <= busy}:
+                busy |= more
+            return any(jobs[id]["step"] not in steps.KINDS for id in busy)
 
     def run(self, limit=None, keep=False, say=None):
         """Work until nothing is free any more. keep: then wait, look again, and go on, until only stopped jobs are left."""
@@ -1720,8 +1715,6 @@ class Manager:
         with self.transaction() as db:
             if id is None:
                 self._set_meta(db, "paused", paused)
-                if not paused:
-                    self._set_meta(db, "stopped", [])
             else:
                 self._save(db, self._job(db, id), paused=paused)
 
@@ -1836,7 +1829,6 @@ class Manager:
             jobs = {job["id"]: job for job in self._jobs(db)}
             owner = self._meta(db, "run")
             paused = self._meta(db, "paused", False)
-            brake = self._brake(db)
             usage = {}
             if private and not self.pretend:
                 for ai in AIS:
@@ -1865,7 +1857,7 @@ class Manager:
             if len(next_steps) == 10:
                 break
         today = date.today().isoformat()
-        return {**usage, "made": now(), "paused": paused, "brake": brake, "running": bool(owner and workers.alive(*owner)), "jobs": rows,
+        return {**usage, "made": now(), "paused": paused, "running": bool(owner and workers.alive(*owner)), "jobs": rows,
                 "counts": counts, "done_today": sum(job["state"] == "done" and
                                                   job.get("done_at", job["updated"]).startswith(today)
                                                   for job in jobs.values()),

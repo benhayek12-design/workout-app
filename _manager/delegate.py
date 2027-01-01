@@ -189,11 +189,8 @@ def may_open(board, id):
     with board.reader() as db:
         jobs = {row["id"]: row for row in board._jobs(db)}
         chosen, reasons = board._next(db, ai, board._git_changes(), id)
-        brake = board._brake(db)
     if chosen is None:
         raise Refused("\n".join(reasons))
-    if brake:
-        raise Refused(brake)
     opened = [row for row in jobs.values() if row["state"] in ACTIVE and (row.get("chat") or {}).get("pid")]
     if len(opened) >= board.settings["max_workers"]:
         raise Refused(f"{len(opened)} opened chats work already. Wait until one is finished")
@@ -305,7 +302,7 @@ def open_items(board):
                     if job["state"] in {"ben", "stuck"} or job["paused"]],
             "waiting": sum(bool(text) and not jobs[id]["paused"] for id, text in why.items()),
             "more": [entry for entry in status["exercises"]["next"] if entry["state"] == "write"],
-            "brake": status["brake"], "paused": status["paused"]}
+            "paused": status["paused"]}
 
 
 def usage_states(job):

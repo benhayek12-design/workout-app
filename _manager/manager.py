@@ -51,8 +51,6 @@ def print_status(status):
             print("All jobs are finished.")
     if status["paused"]:
         print("Everything is paused.")
-    if status["brake"]:
-        print(status["brake"] + ".")
     sections = {
         "Working now": {"working", "filming", "checking"},
         "Waiting": {"queued", "to_film", "to_fix", "to_check"},

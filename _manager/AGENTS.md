@@ -19,7 +19,7 @@ The rules are in [checks and approvals](../AGENTS.md#checks-and-approvals). [rec
 - **"I am done" is no proof.** The files, the script and the other AI decide. [The film room](workers.md#the-film-room) makes the pictures, so no AI can show a better one.
 - **Only Ben approves poses and videos.** After a passed check these jobs wait for him.
 - **An exercise waits for its [body moves](../animations/stages/01_character/moves/CONTEXT.md).** Poses follow their groups.
-- **Nothing goes round and round.** After three failed checks, three crashes or nine starts, a job stops. The faults of the three checks can be different ones. Finished work still gets its check after start nine. After two failed checks the writer is told to find another way. Start nine alone gives no such warning. Three stopped jobs in a row stop all workers. [The limits](workers.md#switch-one-on).
+- **Nothing goes round and round.** After three failed checks, three crashes or nine starts, a job stops. The faults of the three checks can be different ones. Finished work still gets its check after start nine. After two failed checks the writer is told to find another way. Start nine alone gives no such warning. Only that job stops. All other jobs go on, and only jobs that need it wait. [The limits](workers.md#switch-one-on).
 - **Shared files have one writer.** Only the manager saves checks, writes the job cards and refreshes the tracker and `progress.html`.
 
 ## Where things live
@@ -38,7 +38,7 @@ The rules are in [checks and approvals](../AGENTS.md#checks-and-approvals). [rec
 
 ## Before you change it
 
-Run `python -B _tools/test_all.py _manager` before and after. Every fault gets a test that fails before the repair. The limits against endless tries follow two professional methods: Amazon [takes a message out of the line](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html) after a fixed number of tries, and Microsoft describes [a brake that stops all tries](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker) after several faults. Keep these three rules of the step that saves:
+Run `python -B _tools/test_all.py _manager` before and after. Every fault gets a test that fails before the repair. The limits against endless tries follow a professional method: Amazon [takes a message out of the line](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html) after a fixed number of tries, and the other messages go on. Keep these three rules of the step that saves:
 
 - **A header counts only in the exact form that the scripts write.** Anything else approves nothing, as [the advice for strict readers](https://www.rfc-editor.org/rfc/rfc9413.html) says.
 - **Every check has its own number.** So a second try never adds a line again. [Payment services do the same](https://docs.stripe.com/api/idempotent_requests).

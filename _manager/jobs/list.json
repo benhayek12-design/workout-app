@@ -1,9 +1,6 @@
 {
  "about": "The open jobs. The manager writes this file. Never edit it by hand.",
  "next_number": 134,
- "stopped": [
-  "MAN-0126"
- ],
  "failed": {
   "cable-curl brief": {
    "id": "ANIM-0119",
@@ -61,9 +58,7 @@
    "done_when": "One real small job went from the list to a Codex chat and back, and Ben did nothing for it. No folder is locked: the instructions stand in the files. A chat that stops gives its job back. Each of this has a test.",
    "stop_when": "It needs a paid service, or a right that Ben did not give.",
    "start": "write",
-   "needs": [
-    "MAN-0126"
-   ],
+   "needs": [],
    "after": [],
    "characters": [],
    "request": "",
@@ -4186,118 +4181,6 @@
    "attempt": 0,
    "updated": "2027-01-01T05:36:55-05:00",
    "number": 125
-  },
-  {
-   "id": "MAN-0126",
-   "subject": "guardrails",
-   "step": "manager",
-   "workspace": "manager",
-   "stage": "manager",
-   "title": "50 starts a day, and a stop when the same work fails again and again",
-   "goal": "Each AI may start 50 times a day. Work that fails again and again stops by itself and waits for Ben, and a fault that stops several jobs stops all workers.",
-   "inputs": [
-    "_manager/AGENTS.md",
-    "_manager/workers.md"
-   ],
-   "support": [
-    "_manager/core.py",
-    "_manager/chats.py",
-    "_manager/manager.py",
-    "_manager/dashboard.py",
-    "_manager/rescue.md",
-    "_manager/job-card.md",
-    "setup/computer.md"
-   ],
-   "outputs": [
-    "_manager/settings.json",
-    "_manager/core.py",
-    "_manager/chats.py",
-    "_manager/manager.py",
-    "_manager/dashboard.py",
-    "_manager/test_manager.py",
-    "_manager/test_chats.py",
-    "_manager/test_codex.py",
-    "_manager/test_dashboard.py",
-    "_manager/AGENTS.md",
-    "_manager/workers.md",
-    "_manager/rescue.md",
-    "_manager/job-card.md",
-    "setup/computer.md",
-    "animations/quality-plan/plan-for-ben.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "A test shows each guardrail: nine starts stop a piece of work, a new number or a retry is no way around it, only Ben's words let it go on, three stopped jobs in a row stop all workers, and a start from a chat counts. Finished work still gets its check.",
-   "stop_when": "A change would let an AI approve something, or would start a job again without Ben.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [
-    "_manager/test_manager.py",
-    "_manager/test_chats.py",
-    "_manager/test_codex.py",
-    "_manager/test_claude.py",
-    "_manager/test_dashboard.py"
-   ],
-   "next": "Nothing. Both AIs stay switched off until Ben starts the next loop.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "to_fix",
-   "reason": "",
-   "rounds": 0,
-   "findings": [
-    "workers.md, lines 26 and 44: one line says that a second visit to the film room is no new start, the other says that it is. A second video counts toward the nine starts of the job, but not toward the 50 of the day. Explain both.",
-    "workers.md line 44, AGENTS.md line 40, rescue.md line 25: say that finished work still gets its check after start nine.",
-    "AGENTS.md line 40, rescue.md line 25: three failed checks stop a job also when the faults differ. The warning comes after two failed checks. A ninth start after give-back gets no warning."
-   ],
-   "answers": [],
-   "delivered": {
-    "_manager/AGENTS.md": "0affe9a3c5df",
-    "_manager/chats.py": "cb57946b907a",
-    "_manager/core.py": "8911caa8d164",
-    "_manager/dashboard.py": "065f5b018dc3",
-    "_manager/job-card.md": "7762d639cdba",
-    "_manager/manager.py": "dee1042dcc36",
-    "_manager/rescue.md": "af35dfb15fdf",
-    "_manager/settings.json": "35a0b8b55935",
-    "_manager/test_chats.py": "daba52bcfa50",
-    "_manager/test_codex.py": "ea1711834dc1",
-    "_manager/test_dashboard.py": "f6e6bcf4ee02",
-    "_manager/test_manager.py": "81dddb0ac871",
-    "_manager/workers.md": "ce7840117713",
-    "animations/quality-plan/plan-for-ben.md": "88b97312ec77",
-    "setup/computer.md": "3b90615524c9"
-   },
-   "report": {
-    "done": [
-     "The four points of the second check are corrected. Each visit of a video to the film room counts as a start, so a changed input cannot start it forever. An inherited limit counts for a look too. The public list keeps the counts of cancelled work, and a job that stops in the recovery counts for the brake"
-    ],
-    "checks": [
-     "A new test for each point. All five test files of the manager pass",
-     "The manager ran _manager/test_manager.py: pass",
-     "The manager ran _manager/test_chats.py: pass",
-     "The manager ran _manager/test_codex.py: pass",
-     "The manager ran _manager/test_claude.py: pass",
-     "The manager ran _manager/test_dashboard.py: pass"
-    ],
-    "findings": [
-     "Nothing new"
-    ],
-    "also": {
-     "_manager/test_claude.py": "two old tests retry one job ten times, so they set a higher limit"
-    }
-   },
-   "writer_model": "claude-opus-5-6",
-   "worker_role": "check",
-   "attempt": 6,
-   "starts": 0,
-   "stops": 0,
-   "return_state": "to_fix",
-   "updated": "2027-01-01T14:33:53-05:00",
-   "number": 126
   }
  ]
 }

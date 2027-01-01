@@ -17,7 +17,7 @@ One job: what comes first now, in which order, and when each step is good. Ben c
 
 | Step | Job | Good when |
 |---|---|---|
-| **0. Free the manager files** | [MAN-0126](jobs/MAN-0126.md). It stopped after three checks, so it needs Ben's yes. Three sentences about the limits are wrong. The code is right. Correct them, and ChatGPT checks once more | ChatGPT says pass. Then save the work in Git, without the pictures that wait for Ben |
+| **0. Free the manager files** | MAN-0126 | **Done on January 1, 2027.** ChatGPT said pass, and the work is saved in Git on this computer. It also has the new rule of Ben: a job that fails three times stops alone |
 | **1. The manager opens the chats** | [MAN-0131](jobs/MAN-0131.md). [What is tested and what is missing](open-chats.md) | One small Claude job and one small ChatGPT job each go from the numbered list to an opened chat, to the check by the other AI, and to done. Ben does nothing but name the number. He sees both chats in his apps, in Claude Code and in Codex. Each chat proves that it works in this folder: it names the main folder, reads `AGENTS.md` and its job card by itself, and changes one file of its job. **Each chat leaves a short report** in `_manager/handovers/`, also a hidden check, with the number of the chat and its usage |
 | **2. The usage page** | [MAN-0132](jobs/MAN-0132.md) | The dashboard shows the usage by day, by job and by chat |
 | **3. Tidy the ICM** | [PAGE-0133](jobs/PAGE-0133.md) | Each rule has one home, and the other pages link to it. The status of the project stands in one place |
@@ -30,5 +30,12 @@ Only then: body repairs, poses and videos. Ben can look at [the poses that wait]
 - One step, one fresh chat. Steps 0 to 2 change the same files, so they go one after the other.
 - Try each part with something small and real before you call it done. Write "not tested" when it is not tested.
 - Keep it simple. The safety rules are enough now. Do not add new ones in these steps.
+- A check fails only for a mistake in the code, or for a sentence that would make an AI do something wrong. Ben chose this on January 1, 2027. Small wording points go on the list below, and the check can still pass.
 - Count each start of ChatGPT with `book`. At most 50 a day.
 - Tell Ben after each step in two or three sentences what he can do now that he could not do before.
+
+## Small wording points for step 3
+
+- [manager-chat.md](manager-chat.md), “When he chose”, point 5: `book` is only for a start that the chat makes itself. Workers in the background count their own starts.
+- [manager-chat.md](manager-chat.md), the last table: `retry` without Ben's words works only when the job reached none of its limits. Three crashes are the exception: after the repair of the computer it works without his words.
+- [The rules](../AGENTS.md#checks-and-approvals), point 4, and [the animation plan](../animations/quality-plan/plan-for-ben.md), part 17: they say “three rounds with the same problem”. The manager stops after three failed checks, also when the faults differ.
