@@ -23,11 +23,13 @@ HERE = Path(__file__).resolve().parent
 STATES = ("queued", "working", "to_film", "filming", "to_check", "checking", "to_fix", "ben", "stuck", "cancelled", "done")
 ACTIVE = {"working", "filming", "checking"}
 READY = {"queued", "to_film", "to_check", "to_fix"}
+FIRST = {"write": "queued", "check": "to_check", "fix": "to_fix", "ask": "ben", "look": "ben"}  # where a new job begins
 # What a job that waits for another one says about it.
 NOT_YET = {"queued": "is not done yet", "working": "is not done yet", "to_film": "is in the film room", "filming": "is in the film room",
            "to_check": "is not checked yet", "checking": "is not checked yet", "to_fix": "needs a correction", "ben": "waits for Ben",
            "stuck": "is stopped", "cancelled": "is cancelled"}
 CLOSED = {"done", "cancelled"}
+AWAY = {"state": "cancelled"}  # a needed job that did not come back from the public list. The list leaves out the done ones before
 AFTER = CLOSED | {"ben", "stuck"}
 AIS = {"claude": "Claude", "codex": "Codex"}
 ASK_AGAIN = 1800
@@ -317,6 +319,12 @@ class Manager:
         return db.execute("SELECT ai, model FROM written WHERE path = ? AND version = ?",
                           (path, version)).fetchone() if db and version else None
 
+    def _from_job(self, db, path):
+        """The job that wrote this file as it is now, or ""."""
+        row = db.execute("SELECT job FROM written WHERE path = ? AND version = ?",
+                         (path, self.records.version(self.root / path) or GONE)).fetchone()
+        return row[0] if row else ""
+
     def _remember(self, db, job, versions):
         db.executemany("INSERT OR REPLACE INTO written VALUES (?, ?, ?, ?, ?)",
                        [(name, version, job["writer"], job["writer_model"], job["id"])
@@ -439,6 +447,13 @@ class Manager:
         start = job["start"]
         model = ""
         versions = self._delivery(job)
+        delivered = versions if start in {"check", "fix", "look"} else {}
+        replaced = {name: GONE for name in (self._git_changes() if delivered else None) or ()  # old pictures that the new ones replaced
+                    if not (self.root / name).is_file() and any(includes(rule, name) for rule in job["outputs"])}
+        for path in delivered | replaced:
+            owner = self._from_job(db, path)
+            if owner and rows[owner]["state"] not in CLOSED:  # the record of who wrote it has to stay with that job
+                raise Refused(f"{path} is unfinished work of {owner}. Finish or cancel that job first")
         if any(versions.values()) and job["step"] not in steps.KINDS:  # a page or a script may have had both writers
             saved = self.records.review(job["subject"], job["step"])[1] if job["step"] != "app" else {}
             for path, version in versions.items():
@@ -448,14 +463,13 @@ class Manager:
                     if writer != job["writer"]:
                         raise Refused(f"{path} was written by {AIS[writer]}, not by {AIS[job['writer']]}")
                     model = model or saved_model
-        delivered = versions if start in {"check", "fix", "look"} else {}
         job = dict(job, id=id, workspace=info["workspace"], stage=info["stage"],
-                   state={"write": "queued", "check": "to_check", "fix": "to_fix", "ask": "ben", "look": "ben"}[start],
+                   state=FIRST[start],
                    reason=self._look_at(job) if start == "look" else "", rounds=0, failures=0, attempt=0, pid=None, pid_started=None, folder="",
                    started="", updated=now(), base={}, delivered=delivered, answers=[], writer_model=model if delivered else "",
                    usage={}, paused=False)
         db.execute("INSERT INTO jobs VALUES (?, ?, ?)", (number, id, dump(job)))
-        self._remember(db, job, delivered)
+        self._remember(db, job, delivered | replaced)
         return id
 
     def add(self, job):
@@ -617,15 +631,30 @@ class Manager:
         if result.returncode != 1 or result.stderr or result.stdout:
             raise Refused("Git could not check which files are ignored")
 
-    @staticmethod
-    def _ownership(job, other):
-        if (other["id"] == job["id"] or not other["attempt"] or other["state"] in CLOSED
+    def _still_needs(self, job):
+        """The files of others that this job needs as they are. While it only waits for Ben, these are the ones that its check
+        is about. The pages of its writer are free then. After a no, the writer reads them again, as they are at that time."""
+        if job["state"] != "ben":
+            return job["inputs"]
+        if job["step"] not in steps.NEEDS:
+            return []
+        return [path.relative_to(self.records.ROOT).as_posix() for path in self.records.files(job["subject"], job["step"])]
+
+    def _ownership(self, db, job, other, changes):
+        """The file of this job that another job still needs. Where nobody works now, because the job was given back or needs a
+        fix, only the unsaved work of that job counts. Its next writer reads everything else again."""
+        if (other["id"] == job["id"] or other["state"] in CLOSED
                 or job["id"] in other["needs"]):  # a video waits for the correction of its pose, so it does not hold the pose
             return ""
+        makes, reads = other["outputs"], []
+        if other["state"] in ("queued", "to_fix"):
+            makes = [name for name in changes or () if any(overlap(name, path) for path in makes) and self._from_job(db, name) == other["id"]]
+        else:
+            reads = self._still_needs(other)
         for name in job["outputs"]:
-            if any(overlap(name, path) for path in other["inputs"] + other["outputs"]):
+            if any(overlap(name, path) for path in reads + makes):
                 return name
-        return next((name for name in job["inputs"] if any(overlap(name, path) for path in other["outputs"])), "")
+        return next((name for name in job["inputs"] if any(overlap(name, path) for path in makes)), "")
 
     def _budget(self, db, ai, current, dispatch):
         limits = self.settings.get("limits", {}).get(ai, {})
@@ -648,8 +677,9 @@ class Manager:
             return "This job is paused"
         for key, allowed in (("needs", {"done"}), ("after", AFTER)):
             for id in job[key]:
-                if jobs[id]["state"] not in allowed or jobs[id].get("cancel_pending"):
-                    return f"Job {id} {NOT_YET[jobs[id]['state']]}"
+                other = jobs.get(id, AWAY)
+                if other["state"] not in allowed or other.get("cancel_pending"):
+                    return f"Job {id} {NOT_YET[other['state']]}"
         problem = steps.gate(self.records, self.root, job["subject"], job["step"], job["characters"])
         if problem:
             return problem
@@ -678,7 +708,7 @@ class Manager:
             if reason := self._budget(db, ai, current, dispatch):
                 return reason
         for other in jobs.values():
-            path = self._ownership(job, other)
+            path = self._ownership(db, job, other, changes)
             if path:
                 return f"Job {other['id']} owns {path}"
         blender = current == "film"
@@ -1120,7 +1150,19 @@ class Manager:
             self._settle(job, self._finish, result, "stuck", str(exc))
 
     def _delivery_problem(self, job):
-        return first_change(job["delivered"], self._delivery(job))
+        """The first delivered file that somebody changed. New codes of a pose do not count: compare.py writes them when it
+        proved that the pictures are still the same, and every film looks at the codes itself."""
+        work = lambda files: {name: code for name, code in files.items() if job["step"] != "pose" or Path(name).name != CODES}
+        return first_change(work(job["delivered"]), work(self._delivery(job)))
+
+    def _still_in_the_way(self, job):
+        """The file of somebody else that stopped this job, when it is still not right. A job that stopped while it was written
+        had delivered nothing yet. Then the files have to be what they were when the writing began."""
+        if job.get("return_state") in {"to_check", "ben"}:
+            return self._delivery_problem(job)
+        began = job.get("raw_outputs") or {}
+        names = began.keys() | set(self._files(job["outputs"], outputs=True))
+        return first_change({name: began.get(name, "") for name in names}, {name: content_hash(self.root / name) for name in names})
 
     def _write_conflict(self, job, manifest, changes):
         names = self._files(job["outputs"], outputs=True)
@@ -1525,7 +1567,7 @@ class Manager:
                 self._settle(job, self._save, state="to_check", question="", delivered=self._delivery(job),
                              reason=f"{changed} changed after the check")
             elif changed:
-                self._settle(job, self._save, state="stuck", output_conflict=True,
+                self._settle(job, self._save, state="stuck", return_state=state, output_conflict=True,
                              reason=f"Somebody changed {changed} after the AI delivered it")
             elif state == "ben" and job["step"] in {"pose", "film"}:
                 check, _ = self.records.review(job["subject"], job["step"])
@@ -1556,7 +1598,7 @@ class Manager:
                     continue
                 if job["state"] == "ben" or (job["state"] in ACTIVE and job.get("chat")):
                     return True
-                if (job["state"] not in READY or any(jobs[id]["state"] in {"stuck", "cancelled"} for id in job["needs"])
+                if (job["state"] not in READY or any(jobs.get(id, AWAY)["state"] in {"stuck", "cancelled"} for id in job["needs"])
                         or steps.gate(self.records, self.root, job["subject"], job["step"], job["characters"])):
                     continue  # only a person can change that
                 why = self._why(db, job, jobs, changes, True)
@@ -1660,10 +1702,11 @@ class Manager:
                 raise Refused("Only a stuck job can be retried")
             if job.get("cancel_pending"):
                 raise Refused("The worker could not be stopped. Cancel again")
-            if job.get("output_conflict"):
-                raise Refused("Somebody changed the output. Cancel this job and add it again with the right writer")
-            previous = job.get("return_state", "queued")
-            self._save(db, job, state=previous, reason="", failures=0, rounds=0)
+            if job.get("output_conflict") and (changed := self._still_in_the_way(job)):
+                raise Refused(f"Somebody changed {changed}. Put the old file back, or cancel this job and add it again with the right writer")
+            previous = job.get("return_state") or FIRST[job["start"]]
+            self._save(db, job, state=previous, reason=(job["question"] or self._look_at(job)) if previous == "ben" else "",
+                       failures=0, rounds=0, output_conflict=False)
 
     def answer(self, id, ben_said, yes=None):
         """Save what Ben said. yes: True or False when he looked at finished work, None for an answer to a question."""

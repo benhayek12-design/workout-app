@@ -41,12 +41,13 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Cross-body hammer curl: pose**, then [videos](_manager/jobs/ANIM-0013.md), then [videos for the app](_manager/jobs/INST-0014.md) | Ben | Look at the pose in Approvals | [ANIM-0012](_manager/jobs/ANIM-0012.md) |
 | **Reverse curl: pose**, then [videos](_manager/jobs/ANIM-0016.md), then [videos for the app](_manager/jobs/INST-0017.md) | Ben | Look at the pose in Approvals | [ANIM-0015](_manager/jobs/ANIM-0015.md) |
 | **Lateral raise: pose**, then [videos](_manager/jobs/ANIM-0019.md), then [videos for the app](_manager/jobs/INST-0020.md) | Ben | Look at the pose in Approvals | [ANIM-0018](_manager/jobs/ANIM-0018.md) |
-| **Goals in place of angles** | Claude | open | [SCRIPT-0023](_manager/jobs/SCRIPT-0023.md) |
+| **Goals in place of angles** | Claude | working: a chat since January 01, 02:22 | [SCRIPT-0023](_manager/jobs/SCRIPT-0023.md) |
 | **Barbell shrug: pose**, then [videos](_manager/jobs/ANIM-0029.md), then [videos for the app](_manager/jobs/INST-0030.md) | Ben | The Barbell shrug holds the top for one second. With your slow pace the video is 7.3 seconds long, and our limit is 7. May this one video be 7.3 seconds long? If not, the pause at the top gets shorter. | [ANIM-0028](_manager/jobs/ANIM-0028.md) |
 | **Incline dumbbell curl: form sheet**, then [brief](_manager/jobs/ANIM-0037.md) | Claude | open | [CARDS-0036](_manager/jobs/CARDS-0036.md) |
 | **Barbell row: form sheet**, then [brief](_manager/jobs/ANIM-0040.md) | Claude | open | [CARDS-0039](_manager/jobs/CARDS-0039.md) |
 | **App 03: scoring and saving** | Codex | open | [APP-0065](_manager/jobs/APP-0065.md) |
-| **A waiting pose goes on after new codes** | Codex | ready to check | [MAN-0071](_manager/jobs/MAN-0071.md) |
+| **Overhead extension: pose**, then [videos](_manager/jobs/ANIM-0077.md), then [videos for the app](_manager/jobs/INST-0078.md) | Ben | Look at the pose in Approvals | [ANIM-0076](_manager/jobs/ANIM-0076.md) |
+| **Write both exams, and the test of the whole line** | Claude | working: a chat since January 01, 02:03 | [MAN-0083](_manager/jobs/MAN-0083.md) |
 
 **These wait for another job, or for a yes:**
 
@@ -66,13 +67,11 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Romanian deadlift: pose**, then [videos](_manager/jobs/ANIM-0051.md), then [videos for the app](_manager/jobs/INST-0052.md) | Codex | waits: the body move “Deep hip bend” is not ready | [ANIM-0050](_manager/jobs/ANIM-0050.md) |
 | **Barbell Romanian deadlift: pose**, then [videos](_manager/jobs/ANIM-0054.md), then [videos for the app](_manager/jobs/INST-0055.md) | Codex | waits: the body move “Deep hip bend” is not ready | [ANIM-0053](_manager/jobs/ANIM-0053.md) |
 | **Straight-leg deadlift: pose**, then [videos](_manager/jobs/ANIM-0057.md), then [videos for the app](_manager/jobs/INST-0058.md) | Codex | waits: the body move “Deep hip bend” is not ready | [ANIM-0056](_manager/jobs/ANIM-0056.md) |
-| **Barbell deadlift: pose**, then [videos](_manager/jobs/ANIM-0060.md), then [videos for the app](_manager/jobs/INST-0061.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready, the film script cannot do “more than two key moments” yet | [ANIM-0059](_manager/jobs/ANIM-0059.md) |
-| **Dumbbell deadlift: pose**, then [videos](_manager/jobs/ANIM-0063.md), then [videos for the app](_manager/jobs/INST-0064.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready, the film script cannot do “more than two key moments” yet | [ANIM-0062](_manager/jobs/ANIM-0062.md) |
-| **Write the exam for new chats** | Codex | waits: “A waiting pose goes on after new codes” owns _manager/rescue.md | [MAN-0066](_manager/jobs/MAN-0066.md) |
-| **Both AIs take the exam for new chats** | Claude | waits: “Write the exam for new chats” is not done yet | [MAN-0067](_manager/jobs/MAN-0067.md) |
-| **Write the exam for checkers** | Codex | waits: “Write the exam for new chats” is not done yet | [MAN-0068](_manager/jobs/MAN-0068.md) |
-| **Both AIs take the exam for checkers** | Claude | waits: “Write the exam for checkers” is not done yet | [MAN-0069](_manager/jobs/MAN-0069.md) |
-| **The Hammer curl through the whole line, in a private copy** | Claude | waits: “Both AIs take the exam for checkers” is not done yet | [MAN-0070](_manager/jobs/MAN-0070.md) |
+| **Barbell deadlift: pose**, then [videos](_manager/jobs/ANIM-0060.md), then [videos for the app](_manager/jobs/INST-0061.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready | [ANIM-0059](_manager/jobs/ANIM-0059.md) |
+| **Dumbbell deadlift: pose**, then [videos](_manager/jobs/ANIM-0063.md), then [videos for the app](_manager/jobs/INST-0064.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready | [ANIM-0062](_manager/jobs/ANIM-0062.md) |
+| **Both AIs take both exams** | Claude | waits: “Write both exams, and the test of the whole line” is not done yet | [MAN-0084](_manager/jobs/MAN-0084.md) |
+| **The Hammer curl through the whole line, in a private copy** | Claude | waits: “Write both exams, and the test of the whole line” is not done yet | [MAN-0085](_manager/jobs/MAN-0085.md) |
+| **The digital office in the dashboard** | Claude | waits: Another chat has unsaved work in _manager/dashboard.py | [MAN-0087](_manager/jobs/MAN-0087.md) |
 
 <!-- jobs:end -->
 

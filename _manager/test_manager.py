@@ -391,6 +391,57 @@ class FileTests(ProjectTest):
         self.assertIn("after the AI delivered it", self.expect(job, "stuck")["reason"])
         self.assertFalse(self.attempts(job, "check"))
 
+    def test_a_stopped_job_goes_on_when_its_file_is_right_again(self):
+        job = self.app()
+        self.manager.tick()
+        self.manager.pause()
+        self.manager.run()
+        self.expect(job, "to_check")
+        good = (self.root / OUTPUT).read_bytes()
+        write(self.root / OUTPUT, "Changed after delivery.\n")
+        self.manager.resume()
+        self.manager.run()
+        self.expect(job, "stuck")
+        with self.assertRaisesRegex(Refused, f"Somebody changed {OUTPUT}"):
+            self.manager.retry(job)
+        write(self.root / OUTPUT, good)
+        self.manager.retry(job)
+        self.expect(job, "to_check")
+        self.manager.run()
+        self.expect(job, "done")
+
+    def test_a_changed_file_with_the_name_of_the_codes_stops_every_job_that_is_not_a_pose(self):
+        codes = "fixture/made.json"
+        job = self.app(outputs=[OUTPUT, codes])
+        self.manager.tick()
+        self.manager.pause()
+        self.manager.run()
+        self.expect(job, "to_check")
+        good = (self.root / OUTPUT).read_bytes()
+        for name in (OUTPUT, codes):
+            write(self.root / name, "Changed after delivery.\n")
+        self.manager.resume()
+        self.manager.run()
+        self.expect(job, "stuck")
+        write(self.root / OUTPUT, good)
+        with self.assertRaisesRegex(Refused, f"Somebody changed {codes}"):
+            self.manager.retry(job)
+
+    def test_a_job_that_stopped_while_it_was_written_goes_on_when_the_file_is_right_again(self):
+        self.app_behaves(write_words=["slow", "ok"])
+        job = self.app()
+        self.assertIn(job, self.manager.tick()["started"])
+        write(self.root / OUTPUT, b"Another chat wrote this.\n")
+        self.manager.run()
+        self.expect(job, "stuck")
+        with self.assertRaisesRegex(Refused, f"Somebody changed {OUTPUT}"):
+            self.manager.retry(job)
+        write(self.root / OUTPUT, OLD)
+        self.manager.retry(job)
+        self.expect(job, "queued")
+        self.manager.run()
+        self.expect(job, "done")
+
 
 class SchedulingTests(ProjectTest):
     def test_cancel_retries_the_same_worker_when_stopping_fails(self):
@@ -1261,6 +1312,56 @@ class RoomTests(ProjectTest):
         self.expect(pose, "done")
         self.expect(film, "ben")
 
+    def test_a_pose_that_was_made_before_the_manager_is_protected_while_it_waits_for_ben(self):
+        self.film_words("ok")
+        self.plan()
+        self.manager.run()
+        for path in (self.root / "_manager/.local").glob("manager.db*"):
+            path.unlink()
+        self.manager = self.open_manager()
+        pose, = self.plan()
+        self.assertEqual((self.expect(pose, "ben")["attempt"], self.expect(pose, "ben")["start"]), (0, "look"))
+        picture, brief = f"{self.pose.relative_to(self.root).as_posix()}/preview.png", f"animations/stages/02_brief/output/{self.slug}.md"
+        for subject, name in (("new-picture", picture), ("new-brief", brief)):
+            self.assertEqual(self.manager.why_not(self.app(subject, outputs=[name])), f"Job {pose} owns {name}")
+
+    def test_new_codes_from_the_comparison_do_not_stop_a_pose_that_waits_for_ben(self):
+        self.film_words("ok")
+        self.plan()
+        self.manager.run()
+        for path in (self.root / "_manager/.local").glob("manager.db*"):
+            path.unlink()
+        self.manager = self.open_manager()
+        job, = self.plan()
+        codes, motion = self.pose / "made.json", self.pose / "motion.json"
+        old, good = codes.read_text(encoding="utf-8"), motion.read_bytes()
+        write(codes, old.replace('"filmed": "', '"filmed": "0', 1))  # compare.py --save does this after a changed script
+        self.assertNotEqual(codes.read_text(encoding="utf-8"), old)
+        self.manager.tick()
+        self.expect(job, "ben")
+        write(motion, good + b"\n")  # a changed movement still stops it
+        self.manager.tick()
+        self.assertIn("motion.json", self.expect(job, "stuck")["reason"])
+        write(motion, good)
+        self.manager.retry(job)
+        self.assertEqual(self.expect(job, "ben")["reason"], "Look at the pose in Approvals")
+
+    def test_a_pose_that_waits_for_ben_keeps_what_its_check_is_about_and_frees_the_pages_of_its_writer(self):
+        self.film_words("ok")
+        job, = self.plan()
+        self.manager.tick()
+        page, brief = "animations/_shared/motion-format.md", f"animations/stages/02_brief/output/{self.slug}.md"
+        self.assertTrue({page, brief} <= set(self.expect(job, "working")["inputs"]))
+        new_page, new_brief = self.app("app-page", outputs=[page]), self.app("app-brief", outputs=[brief])
+        for id, name in ((new_page, page), (new_brief, brief)):
+            self.assertEqual(self.manager.why_not(id), f"Job {job} owns {name}", "the writer reads it now")
+        self.manager.pause(new_page)
+        self.manager.run()
+        self.expect(job, "ben")
+        self.assertEqual(self.manager.why_not(new_brief), f"Job {job} owns {brief}")
+        self.manager.resume(new_page)
+        self.assertEqual(self.manager.why_not(new_page), "")
+
     def test_his_no_to_a_pose_from_before_the_manager_starts_its_correction(self):
         self.film_words("ok")
         self.plan()
@@ -1323,6 +1424,20 @@ class RoomTests(ProjectTest):
         self.assertEqual((len(list(self.pose.glob("*.png"))), len(list(self.pose.glob("*.webp"))), len(list(self.pose.glob("*.mp4")))), (0, 4, 4))
         kept = [p.name for p in (self.root / "_manager/.local/work").glob("*/before/**/*.png")]
         self.assertEqual(len(kept), 4, "the old pictures stay in the private folder")
+
+    def test_a_pose_that_was_filmed_before_its_job_was_planned_can_be_checked(self):
+        for body in self.records.bodies():
+            write(self.records.preview(self.slug, body), pretend.PNG)
+        run(self.root, "git", "add", "-A", "animations")
+        run(self.root, "git", "-c", "user.name=Pretend Test", "-c", "user.email=pretend@example.invalid", "commit", "-q", "--no-gpg-sign", "-m", "old")
+        write(self.pose / "motion.json", '{"about": "new", "poses": {"start": {}, "end": {"LeftForeArm": [-90, 0, 0]}}}')
+        pretend.room_pose(self.root, self.root, self.slug)  # a chat started the film room itself
+        self.assertFalse(list(self.pose.glob("*.png")))
+        job, = self.plan(writer="claude")
+        self.expect(job, "to_check")
+        self.assertEqual(self.manager.why_not(job), "")
+        self.manager.run()
+        self.expect(job, "ben")
 
     def test_the_checker_answers_every_question_or_the_check_does_not_count(self):
         self.film_words("ok", check=("silent", "no but pass", "no", "ok"))

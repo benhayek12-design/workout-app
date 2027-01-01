@@ -16,7 +16,7 @@ One job: find what happened in the first column, and do what stands beside it. N
 | The film room stopped | It tries three times. Then read `room.txt` in the folder that `show ID` names. When Blender or a body is missing, it says so at once. After the repair: `retry ID`. The movement text is still there |
 | A job waits because the film scripts have a change that is not saved | Compare the pictures, save the change in Git, and `run` again. So nobody films with a half-finished script |
 | A checker cannot open a file or see a picture | That is not a pass. Say which file, and give the job back |
-| Somebody changed a file after it was handed in | Find out who, with `git status` and `git diff`. Then `cancel ID` and add the job again, with the company that made the newest version as writer |
+| Somebody changed a file after it was handed in | Find out who, with `git status` and `git diff`. When the old file is back, `retry ID` goes on. Otherwise `cancel ID` and add the job again, with the company that made the newest version as writer |
 | A file has unsaved work of another chat | Leave it alone. Take another job |
 | An AI stops, or a plan limit is reached | Nothing half-done is copied. The manager starts the job again after the reset, with `run --keep-going` by itself. After three crashes it stops |
 | The computer restarts | Nothing is lost. A worker's job goes back to the list at the next `run`. A chat looks at `card ID` and goes on, or uses `give-back ID --why "..."` |

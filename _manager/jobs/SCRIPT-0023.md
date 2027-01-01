@@ -1,13 +1,18 @@
 # SCRIPT-0023 · Goals in place of angles
 
-The manager writes this card. Never edit it by hand. **Claude** is next: open.
+The manager writes this card. Never edit it by hand. **Claude** is next: working: a chat since January 01, 02:22.
 
 1. **Goal.** A movement text can say where something has to be, such as "the bar is 7 mm in front of the thighs", and the script finds the angles for each body. It can also have more than two key moments. Old movements keep working and look the same.
-2. **Read** only this, about 4,258 tokens:
+2. **Read** only this, about 29,555 tokens:
    - [animations/_shared/methods/goals.md](../../animations/_shared/methods/goals.md)
    - [animations/_shared/motion-format.md](../../animations/_shared/motion-format.md)
-   - [animations/_tools/CONTEXT.md](../../animations/_tools/CONTEXT.md)
+   - [animations/_tools/film.py](../../animations/_tools/film.py)
    - [animations/_tools/goals.py](../../animations/_tools/goals.py)
+   - [animations/_tools/motion.py](../../animations/_tools/motion.py)
+   - [animations/_tools/test_clip.py](../../animations/_tools/test_clip.py)
+   - [animations/_tools/test_film.py](../../animations/_tools/test_film.py)
+   - [animations/stages/01_character/moves/moves.json](../../animations/stages/01_character/moves/moves.json)
+   - [animations/_tools/CONTEXT.md](../../animations/_tools/CONTEXT.md)
    Open these only when you need them:
    - [animations/_tools/film.py](../../animations/_tools/film.py)
    - [animations/_tools/motion.py](../../animations/_tools/motion.py)
@@ -39,6 +44,13 @@ The manager writes this card. Never edit it by hand. **Claude** is next: open.
 10. **What comes next:** The test page for Shoulders up.
 
 **Stop and ask when:** A goal needs a longer arm or leg.
+
+## Correct these faults first
+
+- goals.py 55: a hand that should be closer to the shoulder than it can be is not measured. film.py 189: lining up a bar replaces the wanted place by the reached one, so the miss disappears. Measure the last grip against the first wanted place
+- motion.py 239: with turns about several axes one direction can still go a little past a key moment. Test each direction alone, and correct the curve or promise less
+- numbers.txt: the Hammer curl is missing. Put its four unchanged columns beside the others
+- raised.py 538: only 17 places of the movement are looked at, so a short high moment between them can pass the 115 degrees and is not learned. Look at each key moment too
 
 ## Take it, and hand it in
 

@@ -393,12 +393,14 @@ class RecordTests(unittest.TestCase):
         self.assertFalse((self.root / "stages/a/poses/x/approved.md").exists())
 
     def test_ben_can_take_an_approval_back_and_the_history_stays(self):
+        self.check("pose")
         self.yes("pose", *ALL)
         approve.decide("pose", "x", {}, {"david": (records.pose_version("x", "david"), "the wrist")}, "no")
         self.assertEqual(records.approved("pose", "x"), {"muscle", "female", "gym_girl"})
         history = [json.loads(s) for s in (self.root / "stages" / approve.HISTORY).read_text(encoding="utf-8").splitlines()]
         self.assertEqual(len(history), 2)
         self.assertEqual(history[1]["not_approved"]["david"]["why"], "the wrist")
+        self.assertEqual(set(history[1]["check"].values()), {"claude", "codex"}, "Who made it and who passed it")
         self.assertIn("david", history[1]["before"])
 
     def test_half_a_line_from_a_crash_does_not_swallow_an_approval(self):

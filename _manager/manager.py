@@ -76,6 +76,25 @@ def print_status(status):
         print("There are no unfinished exercises.")
 
 
+def print_score(score):
+    """Two small tables: what each AI made, and what it found as the checker."""
+    def table(title, rows, heads, cells):
+        print(title)
+        lines = [heads, *([AIS[ai], step, *cells(row)] for (ai, step), row in sorted(rows.items(), key=lambda item: item[0][::-1]))]
+        wide = [max(len(str(line[n])) for line in lines) for n in range(len(heads))]
+        for line in lines:
+            print("  " + "  ".join(str(cell).ljust(size) for cell, size in zip(line, wide)).rstrip())
+
+    def tokens(row):
+        return f"{row['tokens'] // row['counted']:,}" if row["counted"] else "not known"
+
+    table("What each AI made", score["made"], ["AI", "kind", "jobs", "right at once", "checks for each job", "Ben said no", "tokens for each job"],
+          lambda row: [row["jobs"], row["at_once"], f"{row['checks'] / row['jobs']:.1f}" if row["jobs"] else "-", row["ben_no"], tokens(row)])
+    table("What each AI found as the checker", score["checked"], ["AI", "kind", "jobs", "faults found", "Ben said no after its pass", "tokens for each job"],
+          lambda row: [row["jobs"], row["faults"], row["ben_no"], tokens(row)])
+    print("With fewer than ten jobs of one kind, the difference can be chance. Only workers in the background know their tokens.")
+
+
 def remove_readonly(function, path, error):
     if not isinstance(error, PermissionError) or Path(path).is_symlink():
         raise error
@@ -196,6 +215,7 @@ def parser():
     back = commands.add_parser("give-back", help="for a chat: give a job back that it cannot finish")
     back.add_argument("id")
     back.add_argument("--why", required=True)
+    commands.add_parser("score", help="how well each AI does each kind of job").add_argument("--json", action="store_true")
     commands.add_parser("publish", help="write the table and the cards again")
     commands.add_parser("demo").add_argument("--keep", action="store_true")
     return cli
@@ -230,6 +250,9 @@ def main():
         elif args.command == "give-back":
             manager.give_back(args.id, args.why)
             print(f"{args.id} is free again.")
+        elif args.command == "score":
+            score = manager.score()
+            show_json({kind: [dict(ai=ai, step=step, **row) for (ai, step), row in rows.items()] for kind, rows in score.items()}) if args.json else print_score(score)
         elif args.command == "publish":
             manager.publish()
         elif args.command == "status":

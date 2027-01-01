@@ -150,6 +150,16 @@ class HandInTests(TakenTest):
         report = self.manager.history("chat-job")[-1]
         self.assertIn(f"Also changed: {INPUT}, The old input had a wrong word.", report["remaining"])
 
+    def test_the_checker_reads_what_the_writer_says(self):
+        write(self.root / INPUT, "Changed input.\n")
+        self.made(self.id, also={INPUT: "The old input had a wrong word."}, checks=["I read it twice."], findings=["The last line."])
+        said = ("Changed the example.", "I read it twice.", "The last line.", "The old input had a wrong word.")
+        for text in said:
+            self.assertIn(text, self.manager.card(self.id))
+        self.checked(self.id, "fix", fix=["The word is still wrong."])
+        for text in said:
+            self.assertNotIn(text, self.manager.card(self.id))
+
     def test_a_committed_change_outside_the_job_is_seen_too(self):
         write(self.root / INPUT, "Changed input.\n")
         run(self.root, "git", "add", INPUT)
@@ -231,6 +241,86 @@ class RoundTests(TakenTest):
         self.manager.give_back(self.id, "The usage limit is near.")
         self.assertIn("The usage limit is near.", self.manager.show(self.id)["reason"])
         self.assertEqual(self.manager.take("claude"), self.id)
+
+    def test_a_job_that_is_given_back_holds_a_file_only_while_its_half_done_work_is_in_there(self):
+        other = self.job("other", inputs=[OUTPUT], outputs=["fixture/other.md"])
+        before = (self.root / OUTPUT).read_bytes()
+        write(self.root / OUTPUT, "Half done.\n")
+        self.manager.give_back(self.id, "The usage limit is near.")
+        self.assertIn(f"Job {self.id} owns {OUTPUT}", self.refused("no free job", self.manager.take, "claude", other))
+        write(self.root / OUTPUT, before)
+        self.assertEqual(self.manager.take("claude", other), other)
+
+    def test_a_file_that_a_job_took_away_is_remembered_when_it_is_given_back(self):
+        (self.root / OUTPUT).unlink()
+        self.manager.give_back(self.id, "The usage limit is near.")
+        self.assertEqual(self.manager.take("claude"), self.id, "Its own missing file may not block it")
+
+    def test_a_new_job_cannot_take_over_the_half_done_files_of_another_one(self):
+        write(self.root / OUTPUT, "Half done.\n")
+        self.manager.give_back(self.id, "The usage limit is near.")
+        for start in ("fix", "check"):
+            self.assertIn(self.id, self.refused("unfinished work", self.job, "another-one", start=start))
+        self.manager.cancel(self.id)
+        self.job("another-one", start="fix")
+
+    def test_a_new_job_cannot_take_over_a_file_that_another_one_took_away(self):
+        kept, gone = "fixture/folder/kept.md", "fixture/folder/gone.md"
+        self.manager.give_back(self.id, "Another day.")
+        for name in (kept, gone):
+            write(self.root / name, "As it was.\n")
+        run(self.root, "git", "add", "-A")
+        run(self.root, "git", "-c", "user.name=Pretend", "-c", "user.email=pretend@example.invalid", "commit", "-qm", "A folder")
+        owner = self.job("owner", outputs=["fixture/folder/"])
+        self.manager.take("claude", owner)
+        (self.root / gone).unlink()
+        self.manager.give_back(owner, "The usage limit is near.")
+        self.assertIn(f"{gone} is unfinished work of {owner}", self.refused("unfinished work", self.job, "another-one", outputs=["fixture/folder/"], start="fix"))
+
+    def test_a_failed_test_shows_its_fault_also_when_it_prints_more_after_it(self):
+        write(self.root / "fixture/bad_test.py", "import sys\nprint('FAIL: test_of_the_arm')\nprint('The arm is too long')\nprint('fine\\n' * 40)\nsys.exit(1)\n")
+        self.manager.give_back(self.id, "Another day.")
+        id = self.job("tested", outputs=["fixture/tested.md"], tests=["fixture/bad_test.py"])
+        self.manager.take("claude", id)
+        write(self.root / "fixture/tested.md", "New.\n")
+        said = self.refused("do not pass", self.manager.hand_in, id, "done", "pretend", {"fixture/bad_test.py": "A test."}, done=["Changed it."])
+        self.assertIn("The arm is too long", said)
+
+    def test_one_half_done_file_of_a_job_that_was_given_back_does_not_hold_its_other_files(self):
+        first, second = "fixture/first.md", "fixture/second.md"
+        self.manager.give_back(self.id, "Another day.")
+        for name in (first, second):
+            write(self.root / name, "As it was.\n")
+        run(self.root, "git", "add", "-A")
+        run(self.root, "git", "-c", "user.name=Pretend", "-c", "user.email=pretend@example.invalid", "commit", "-qm", "Two pages")
+        two = self.job("two", outputs=[first, second])
+        self.manager.take("claude", two)
+        write(self.root / first, "Half done.\n")
+        self.manager.give_back(two, "The usage limit is near.")
+        on_first, on_second = self.job("on-first", outputs=[first]), self.job("on-second", outputs=[second])
+        self.assertIn(f"Job {two} owns {first}", self.refused("no free job", self.manager.take, "claude", on_first))
+        self.assertEqual(self.manager.take("claude", on_second), on_second)
+
+    def test_a_job_that_needs_a_fix_holds_only_its_unsaved_work(self):
+        page, old = "fixture/page.md", "fixture/old.md"
+        for name in (page, old):
+            write(self.root / name, "As it was.\n")
+        run(self.root, "git", "add", "-A")
+        run(self.root, "git", "-c", "user.name=Pretend", "-c", "user.email=pretend@example.invalid", "commit", "-qm", "Two pages again")
+        self.manager.give_back(self.id, "Another day.")
+        nobody = self.job("nobody", outputs=[old], inputs=[page], start="fix", findings=["An old fault."])
+        on_page, on_old = self.job("on-page", outputs=[page]), self.job("on-old", outputs=[old])
+        self.assertEqual(self.state(nobody), "to_fix")
+        for id in (on_page, on_old):  # nobody ever took the other job
+            self.manager.take("claude", id)
+            self.manager.give_back(id, "Only a look.")
+        self.manager.take("claude", nobody)
+        write(self.root / old, "Wrong.\n")
+        self.manager.hand_in(nobody, "done", "pretend", done=["Changed it."])
+        self.assertIn(f"Job {nobody} owns {page}", self.refused("no free job", self.manager.take, "claude", on_page))
+        self.assertEqual(self.checked(nobody, "fix", fix=["It is still wrong."]), "to_fix")
+        self.assertIn(f"Job {nobody} owns {old}", self.refused("no free job", self.manager.take, "claude", on_old))
+        self.assertEqual(self.manager.take("claude", on_page), on_page)
 
 
 class LookTests(ChatTest):
@@ -380,6 +470,60 @@ class ListTests(ChatTest):
         self.assertEqual(self.manager.take("codex"), first)
         self.assertEqual(self.manager.take("claude"), second)
         self.assertEqual(self.job("four", outputs=["fixture/four.md"]).split("-")[1], "0004", "An old number never comes back")
+
+    def test_a_job_that_needs_a_finished_or_a_cancelled_one_comes_back_too(self):
+        done, gone = self.job("one"), self.job("two", outputs=["fixture/two.md"])
+        free = self.job("three", outputs=["fixture/three.md"], needs=[done], after=[gone])
+        waits = self.job("four", outputs=["fixture/four.md"], needs=[gone])
+        self.manager.take("claude", done)
+        self.made(done)
+        self.assertEqual(self.checked(done), "done")
+        self.manager.cancel(gone)
+        for path in (self.root / "_manager/.local").iterdir():
+            if path.is_file():
+                path.unlink()
+        self.manager = self.open_manager()
+        self.assertEqual(self.manager.take("claude"), free, "Its needed job is done, so nothing holds it")
+        self.refused(f"{waits} waits. Job {gone} is cancelled", self.manager.take, "claude", waits)
+
+    def test_the_score_counts_the_first_try_the_checks_and_what_ben_found_later(self):
+        good = self.job("good")
+        self.manager.take("claude", good)
+        self.made(good)
+        self.checked(good)
+        bad = self.job("bad", outputs=["fixture/bad.md"], look="Is it good?")
+        for text in ("One.\n", "Two.\n"):
+            self.manager.take("claude", bad)
+            write(self.root / "fixture/bad.md", text)
+            self.manager.hand_in(bad, "done", "pretend", done=["Changed it."])
+            self.checked(bad, "fix" if text == "One.\n" else "pass", fix=["The first line.", "The last line."] if text == "One.\n" else [])
+        self.manager.answer(bad, "No.", False)
+        self.job("open", outputs=["fixture/open.md"])
+        score = self.manager.score()
+        made, checked = score["made"]["claude", "manager"], score["checked"]["codex", "manager"]
+        self.assertEqual([made[key] for key in ("jobs", "at_once", "checks", "ben_no", "counted")], [2, 1, 3, 1, 0])
+        self.assertEqual([checked[key] for key in ("jobs", "faults", "ben_no")], [2, 2, 1])
+        shown = self.cli("score")
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        self.assertRegex(shown.stdout, r"Claude +manager +2 +1 +1\.5 +1 +not known")
+        self.assertEqual(json.loads(self.cli("score", "--json").stdout)["checked"][0]["faults"], 2)
+
+    def test_the_score_leaves_out_questions_and_counts_a_fault_in_a_video(self):
+        row = {"role": "check", "ai": "claude", "step": "film", "findings": [], "question": "", "usage": {}}
+        write(self.root / "_manager/handovers/barbell-curl.jsonl", "".join(json.dumps(dict(row, **change)) + "\n" for change in (
+            {"job": "A", "result": "ben", "question": "Red or blue?"}, {"job": "A", "result": "queued", "findings": ["The arm."]},
+            {"job": "A", "result": "to_check", "findings": ["The files changed during this check."]}, {"job": "A", "result": "ben"}, {"job": "B", "result": "ben", "question": "Blue?"})))
+        made = self.manager.score()["made"]["codex", "film"]
+        self.assertEqual([made[key] for key in ("jobs", "at_once", "checks", "faults")], [1, 0, 2, 1])
+
+    def test_a_no_to_a_pose_counts_for_the_ai_that_made_it(self):
+        entry = {"date": "2026-12-30", "kind": "pose", "exercise": "barbell-curl", "approved": {}, "not_approved": {"david": {"version": "1", "why": "No."}},
+                 "check": {"writer": "codex", "reviewer": "claude"}}
+        old = {key: value for key, value in entry.items() if key != "check"}
+        write(self.root / "animations/stages/approval-history.jsonl", "".join(json.dumps(line) + "\n" for line in (entry, dict(entry, not_approved={}), old, dict(entry, check={}))))
+        score = self.manager.score()
+        self.assertEqual(score["made"]["codex", "pose"]["ben_no"], 1)
+        self.assertEqual(list(score["checked"]), [("claude", "pose")])
 
     def test_a_job_with_too_much_reading_is_refused(self):
         write(self.root / "fixture/long.md", "Many words. " * 4000)

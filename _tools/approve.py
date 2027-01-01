@@ -32,6 +32,12 @@ def who(name):
     sys.exit(f"'{name}' is not a character. Use {', '.join(records.NAMES.values())}.")
 
 
+def checked_by(slug, kind):
+    """Which AI made these files and which one passed them, when that check still fits. Later Ben can see who misses what."""
+    result, saved = records.review(slug, kind)
+    return {key: saved[key]["ai"] for key in ("writer", "reviewer")} if result == "pass" and "inputs" in saved else {}
+
+
 @records.one_at_a_time()
 def decide(kind, slug, yes, no, words, today=None):
     """yes: {body: code}. no: {body: (code, reason)}. Stops before writing when one code is old."""
@@ -50,7 +56,7 @@ def decide(kind, slug, yes, no, words, today=None):
         keep[b] = {"version": yes[b], "rig": records.rig_version(b) if kind == "pose" else ""}
     records.add_line(records.POSES.parents[1] / HISTORY, {
         "date": today, "kind": kind, "exercise": slug, "approved": yes,
-        "not_approved": {b: {"version": c, "why": w} for b, (c, w) in no.items()},
+        "not_approved": {b: {"version": c, "why": w} for b, (c, w) in no.items()}, "check": checked_by(slug, kind),
         "before": records.read(path), "ben_said": words})
     if not keep:
         records.when_free(lambda: path.unlink(missing_ok=True), watch=path, seen=seen)

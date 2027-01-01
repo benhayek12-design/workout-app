@@ -3,7 +3,7 @@
 The manager writes this card. Never edit it by hand. **Claude** is next: waits: Job SCRIPT-0023 is not done yet.
 
 1. **Goal.** The hands can hold one dumbbell in front of the chest, and a bar on the front of the shoulders, on all four characters.
-2. **Read** only this, about 4,521 tokens:
+2. **Read** only this, about 7,053 tokens:
    - [animations/_shared/methods/hands-and-grip.md](../../animations/_shared/methods/hands-and-grip.md)
    - [animations/_tools/CONTEXT.md](../../animations/_tools/CONTEXT.md)
    - [animations/_tools/equipment.py](../../animations/_tools/equipment.py)
@@ -24,7 +24,7 @@ The manager writes this card. Never edit it by hand. **Claude** is next: waits: 
    - [animations/_shared/motion-format.md](../../animations/_shared/motion-format.md)
    - [animations/_shared/methods/hands-and-grip.md](../../animations/_shared/methods/hands-and-grip.md)
    - [animations/stages/01_character/moves/moves.json](../../animations/stages/01_character/moves/moves.json)
-4. **Waits for:** SCRIPT-0023, queued.
+4. **Waits for:** SCRIPT-0023, working.
 5. **What comes out:** the files of point 3.
 6. **How it is checked:** Codex reads the files and answers point by point. The manager runs these tests when you hand it in:
    - `python -B animations/_tools/test_film.py`

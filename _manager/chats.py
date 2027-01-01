@@ -14,12 +14,12 @@ from pathlib import Path
 
 if __package__:
     from . import steps, workers
-    from .core import (ACTIVE, AIS, ANSWERED, ANSWERS, CLOSED, CODES, GONE, OUTCOMES, READY, Manager, Refused, blank, dump,
+    from .core import (ACTIVE, AIS, ANSWERED, ANSWERS, AWAY, CLOSED, CODES, GONE, OUTCOMES, READY, Manager, Refused, blank, dump,
                        first_change, includes, now, protected_for_chats, read_json, role, safe, worker_ai)
 else:
     import steps
     import workers
-    from core import (ACTIVE, AIS, ANSWERED, ANSWERS, CLOSED, CODES, GONE, OUTCOMES, READY, Manager, Refused, blank, dump,
+    from core import (ACTIVE, AIS, ANSWERED, ANSWERS, AWAY, CLOSED, CODES, GONE, OUTCOMES, READY, Manager, Refused, blank, dump,
                       first_change, includes, now, protected_for_chats, read_json, role, safe, worker_ai)
 
 START, END = "<!-- jobs:start -->", "<!-- jobs:end -->"
@@ -30,7 +30,7 @@ TEXT = {".md", ".txt", ".csv", ".json", ".jsonl", ".py", ".ts", ".tsx", ".css", 
 NOTES = ("START-HERE.md", "HISTORY.md")  # every chat may write what is true now
 PUBLIC = ("number", "id", "subject", "step", "workspace", "stage", "title", "goal", "inputs", "support", "outputs", "writer",
           "reviewer", "done_when", "stop_when", "start", "needs", "after", "characters", "request", "tests", "next", "look",
-          "question", "rank", "state", "reason", "rounds", "findings", "answers", "delivered", "writer_model", "worker_role",
+          "question", "rank", "state", "reason", "rounds", "findings", "answers", "delivered", "report", "writer_model", "worker_role",
           "attempt", "updated")
 
 
@@ -77,6 +77,8 @@ class Board(Manager):
                 entry["state"] = jobs[id].get("return_state", "queued")
             if entry["state"] == "to_film":  # and it does not have the private copy of the writer
                 entry["state"] = jobs[id].get("wrote_from", "queued")
+            for key, over in (("needs", {"done"}), ("after", CLOSED)):  # a lost private folder never gets closed jobs back
+                entry[key] = [other for other in jobs[id][key] if jobs.get(other, AWAY)["state"] not in over]
             saved.append(dict(entry, number=numbers[id]))
         pages = {f"{PAGES}/{id}.md": self._card(jobs[id], jobs, why[id]) for id in order}
         pages[f"{PAGES}/list.json"] = json.dumps(
@@ -230,6 +232,11 @@ class Board(Manager):
             lines += self._film_lines(job, current)
         if job["findings"] and job["state"] in {"to_fix", "working", "stuck"}:
             lines += ["## Correct these faults first", "", *(f"- {text}" for text in job["findings"]), ""]
+        if current == "check" and (report := job.get("report")):
+            said = [("Did", report["done"]), ("Tested", report["checks"]), ("Not sure about", report["findings"])]
+            lines += [f"## What {AIS[job['writer']]} says about it", "", "Believe the files, not this. Look first at what it is not sure about.", "",
+                      *(f"- **{word}:** {' '.join(texts)}" for word, texts in said if texts),
+                      *(f"- **Changed too:** {link(name)}. {reason}" for name, reason in report["also"].items()), ""]
         if job["answers"]:
             lines += ["## Ben said", "", *(f"- {text}" for text in job["answers"]), ""]
         if job["state"] in READY and not why or job["state"] in ACTIVE:
@@ -288,6 +295,55 @@ class Board(Manager):
         codes = self._codes(sorted(names))
         before = lambda name: photo["files"].get(name, "") if name in photo["changed"] else committed.get(name, "")
         return sorted(name for name in names if before(name) != codes.get(name, ""))
+
+    # ---------- how well each AI does each kind of job ----------
+
+    def score(self):
+        """Counts from the reports, the checks and Ben's answers. {(AI, step): numbers} for the maker and for the checker.
+        Only a check that said pass or fault counts, and no question to Ben. A chat does not know its tokens, so they only
+        count for workers in the background."""
+        jobs, made, checked = {}, {}, {}
+        for path in sorted((self.root / "_manager/handovers").glob("*.jsonl")):
+            for entry in self.records.json_lines(path):
+                jobs.setdefault(entry["job"], []).append(entry)
+
+        def row(table, ai, step):
+            return table.setdefault((ai, step), dict.fromkeys(("jobs", "at_once", "checks", "faults", "ben_no", "tokens", "counted"), 0))
+
+        def spent(entry):
+            return sum(entry["usage"].get(key, 0) for key in ("input_tokens", "output_tokens"))
+
+        def other(ai):
+            return next(name for name in AIS if name != ai)
+
+        for entries in jobs.values():
+            looks = [entry for entry in entries if entry["role"] == "check" and not entry["question"]
+                     and entry["result"] != "to_check"  # the files changed during this check, so it says nothing
+                     and (entry["findings"] or entry["result"] in ("done", "ben"))]
+            if not looks:
+                continue
+            step, checker = looks[0]["step"], looks[0]["ai"]
+            maker = next((entry["ai"] for entry in entries if entry["role"] == "write"), other(checker))
+            for table, ai, kind in ((made, maker, "write"), (checked, checker, "check")):
+                line, tokens = row(table, ai, step), [spent(entry) for entry in entries if entry["role"] == kind]
+                line["jobs"] += 1
+                line["at_once"] += not looks[0]["findings"]
+                line["checks"] += len(looks)
+                line["faults"] += sum(len(entry["findings"]) for entry in looks)
+                line["tokens"] += sum(tokens)
+                line["counted"] += any(tokens)
+        for entry in self.records.json_lines(self.root / "_manager/decisions.jsonl"):
+            if entry.get("yes") is False and (entries := jobs.get(entry["job"])):
+                checker = next((old["ai"] for old in entries if old["role"] == "check"), "")
+                if checker:
+                    row(made, other(checker), entry["step"])["ben_no"] += 1
+                    row(checked, checker, entry["step"])["ben_no"] += 1
+        for entry in self.records.json_lines(self.root / "animations/stages/approval-history.jsonl"):
+            check = entry.get("check") or {}  # approve.py writes it since January 1, 2027. Before that, nobody knows whose work it was
+            if entry["not_approved"] and {check.get("writer"), check.get("reviewer")} == set(AIS):
+                row(made, check["writer"], entry["kind"])["ben_no"] += 1
+                row(checked, check["reviewer"], entry["kind"])["ben_no"] += 1
+        return {"made": made, "checked": checked}
 
     # ---------- take, hand in, give back ----------
 
@@ -425,7 +481,8 @@ class Board(Manager):
             if current is None:
                 raise Refused("This job changed in the meantime. Look at its card again")
             self._finish(db, current, result, "to_check", delivered=delivered, writer_model=result["model"],
-                         return_state="to_check", question="", failures=0, chat=None)
+                         return_state="to_check", question="", failures=0, chat=None,
+                         report={key: result[key] for key in ("done", "checks", "findings")} | {"also": also})
             self._remember(db, current, delivered | dict.fromkeys(gone, GONE)
                            | {name: self.records.version(self.root / name) or GONE for name in also})
 
@@ -437,7 +494,9 @@ class Board(Manager):
                                       text=True, encoding="utf-8", errors="replace", timeout=900)
             except (OSError, subprocess.SubprocessError) as exc:
                 return f"{test} could not run: {type(exc).__name__}"
-            tail = "\n    ".join((done.stderr or done.stdout).strip().splitlines()[-12:])
+            lines = (done.stdout + done.stderr).strip().splitlines()
+            bad = [n for n, line in enumerate(lines) if line.startswith(("FAIL:", "ERROR:"))]  # a test may print more after its faults
+            tail = "\n    ".join(line for n in bad[:3] for line in lines[n:n + 25]) if bad else "\n    ".join(lines[-12:])
             return f"{test} failed.\n    {tail}" if done.returncode else ""
         with ThreadPoolExecutor(4) as pool:
             return [text for text in pool.map(one, job["tests"]) if text]
@@ -488,10 +547,15 @@ class Board(Manager):
         return "" if self.records.review(job["subject"], job["step"])[0] == result["result"] else "The saved check says something else"
 
     def _keep(self, job):
-        """The half-done files belong to this company, so its next chat can go on with them."""
+        """The half-done files belong to this company, so its next chat can go on with them. A file that this chat did not
+        change stays the work of whoever wrote it."""
+        changed = self._changed_since(job["chat"]["photo"])
         with self._current(job) as (db, current):
             if current is not None:
-                self._remember(db, dict(current, writer_model="unknown"), self._delivery(current))
+                made = self._delivery(current)
+                gone = [name for name in changed if not (self.root / name).is_file() and any(includes(rule, name) for rule in current["outputs"])]
+                self._remember(db, dict(current, writer_model="unknown"),
+                               {name: made[name] for name in changed if name in made} | dict.fromkeys(gone, GONE))
 
     def give_back(self, id, why):
         """A chat cannot go on, or it is gone. The job is free again, with the reason on its card."""

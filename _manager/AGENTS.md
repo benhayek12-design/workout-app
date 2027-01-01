@@ -23,6 +23,7 @@ One chat gives small jobs to AI workers and to chats, lets the other company's A
 | go on | `resume`, then `run` |
 | work as long as you can | `run --keep-going`. It waits for a plan reset or for Ben, and goes on by itself |
 | what happened with this exercise? | `history romanian-deadlift` |
+| which AI is better at what? | `score`. It counts the checks, the faults and the tokens of each kind of job |
 | show me how it works | `demo` uses pretend workers. For the page: [the dashboard](dashboard.md) |
 
 ## What it makes sure of

@@ -6,7 +6,7 @@ One job: what the manager has to know before it gives a job to Claude or Codex, 
 
 ## Who does what
 
-Ben chose on December 31, 2026 that both make things, because he has Claude Max now. The other company always checks. After ten jobs of each kind, look at the rounds and at the faults that Ben finds later, and correct this table.
+Ben chose on December 31, 2026 that both make things, because he has Claude Max now. The other company always checks. `python -B _manager/manager.py score` counts for each AI and each kind of job how often the first try was right, how many checks it took, what Ben found later, and the tokens. After ten jobs of each kind, look at those numbers and correct this table.
 
 | Job | Who makes it | Why |
 |---|---|---|
