@@ -3,13 +3,16 @@
   "max_blender": 1,
   "max_rounds": 3,
   "max_failures": 3,
+  "max_starts": 9,
+  "max_stops": 3,
+  "max_stopped": 3,
   "pose_group": 5,
   "poll_seconds": 0.5,
   "look_again_seconds": 30,
   "max_minutes": {"write": 45, "check": 15, "film": 40},
   "limits": {
-    "codex": {"stop_at_percent": 70, "jobs_per_day": 20},
-    "claude": {"stop_at_percent": 85, "jobs_per_day": 20}
+    "codex": {"stop_at_percent": 70, "jobs_per_day": 50},
+    "claude": {"stop_at_percent": 85, "jobs_per_day": 50}
   },
   "roles": {
     "notes": {"writer": "codex", "reviewer": "claude"},

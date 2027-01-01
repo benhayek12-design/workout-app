@@ -23,7 +23,7 @@ The sources are in [the plan](../animations/quality-plan/plan-for-ben.md#18-who-
 
 ## The film room
 
-Blender makes the pictures and the videos. It is no AI, so it costs nothing of a plan, and a second visit is no new start.
+Blender makes the pictures and the videos. It is no AI, so a visit costs nothing of a plan and is never one of the 50 starts of the day. But for a video each visit is one of [the nine starts of its job](#switch-one-on).
 
 1. An AI writes only the movement text. A script checks it before Blender starts.
 2. [The film room](film_room.py) measures all four characters. When a number is over its limit, the job goes back to the writer with that number, and nobody waits for pictures.
@@ -40,7 +40,9 @@ Only after Ben's yes: set `"connected": true` for that AI in [settings.json](set
 | Limit | How it works |
 |---|---|
 | Plan | Before each job the manager checks that AI's plan. Codex waits at 70% and Claude at 85%. A missing percentage, or one from Claude that is older than 10 minutes, stops new jobs for that AI. The other AI can keep working |
-| Day | Each AI gets 20 starts a day, including retries and failed jobs |
+| Day | Each AI gets 50 starts a day, including retries and failed jobs. Ben chose 50 on January 1, 2027. When a chat starts the other AI itself, it counts that start first: `python -B _manager/manager.py book --ai codex --why "..."`. If that says no, do not start it |
+| The same work | After three failed checks, or nine starts, it stops. Finished work still gets its check after start nine. If that check finds a fault, the job stops. For a video, each visit to the film room is one of the nine starts, but not one of the 50 of the day. For a pose only the starts of its AIs count. A job that stopped three times for any reason waits for Ben too. A new job for the same work keeps the old counts. Only Ben lets it go on: `retry ID --ben-said "his words"` |
+| The brake | When three jobs stop and none is finished in between, no worker starts any more, until `resume`. The fault is then probably not in one job. [What to do](rescue.md) |
 | One job | A running job can go over the plan limit. Claude stops at an estimated $5 of work. On the subscription this is only a size limit. Codex has no such limit |
 | Time | 45 minutes for writing, 15 for checking, 40 for the film room. Then the worker and every program that it started are stopped. `cancel ID` does the same at once |
 | Files | A worker gets a copy with only the files of its job. If a checker changes a file, the job stops. No change comes back |

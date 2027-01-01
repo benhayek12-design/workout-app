@@ -28,7 +28,7 @@ The manager writes this card. Never edit it by hand. **Claude** is next: waits: 
 6. **How it is checked:** Codex reads the files and answers point by point. The manager runs these tests when you hand it in:
    - `python -B animations/_tools/test_film.py`
 7. **Who checks:** Codex. Claude makes it. Nobody swaps.
-8. **If it fails:** the card comes back with the faults. After three rounds it stops, and Ben hears it. See [the rescue page](../rescue.md).
+8. **If it fails:** the card comes back with the faults. After three rounds, or nine starts, it stops, and Ben hears it. See [the rescue page](../rescue.md).
 9. **Done when:** Test movements with all four characters: a walk on the spot, and a neck hold. The loop has no jump, and a still hold moves a little, so that it does not look like a photo. “held still” says ready too. A wrong text is refused in plain words, and the number sheet finds the new kind of fault. compare.py shows no change in the stored pictures. “sides take turns” says ready in moves.json.
 10. **What comes next:** Farmer's walk, Heel-to-toe walk, Bicycle crunch, Plank and Neck hold.
 

@@ -9,8 +9,10 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest.mock import patch
 
 import test_manager
+import workers
 from chats import END, START, Board
 from core import Refused
 from pretend import build, load, produce, room_film, room_pose, run, write
@@ -227,6 +229,47 @@ class RoundTests(TakenTest):
                 self.assertIn(f"Fault {number}.", self.manager.card(self.id))
                 self.manager.take("claude", self.id)
         self.assertIn("| Ben | stopped: still wrong after 3 checks |", self.table())
+
+    def test_the_starts_of_chats_count_and_only_ben_lets_the_job_go_on(self):
+        self.manager = self.open_manager(max_starts=4)
+        self.made(self.id, "One.\n")
+        self.checked(self.id, "fix", fix=["Wrong."])
+        for _ in range(2):   # take it and give it back: that is how a chat could go round and round
+            self.manager.take("claude", self.id)
+            self.manager.give_back(self.id, "I do not find it.")
+        self.assertEqual(self.manager.show(self.id)["starts"], 4)
+        self.assertEqual(self.state(self.id), "stuck")
+        self.refused("no free job", self.manager.take, "claude")
+        self.refused("only Ben", self.manager.retry, self.id)
+        self.assertIn("| Ben | stopped: this work was started 4 times", self.table())
+        self.manager.retry(self.id, "Try it with the book.")
+        self.assertEqual(self.manager.take("claude"), self.id)
+
+    def test_the_card_of_the_last_try_sends_the_chat_to_the_professionals(self):
+        for number in (1, 2):
+            self.made(self.id, f"Try {number}.\n")
+            self.checked(self.id, "fix", fix=["Still wrong."])
+            self.assertEqual("This is the last try" in self.manager.card(self.id), number == 2)
+            self.manager.take("claude", self.id)
+        self.assertIn("how professionals solve it", self.manager.card(self.id))
+
+    def test_the_brake_stops_workers_but_a_chat_can_still_repair_the_cause(self):
+        with self.manager.transaction() as db:
+            self.manager._set_meta(db, "stopped", ["A-1", "A-2", "A-3"])
+        self.manager.give_back(self.id, "Only a test.")
+        self.assertEqual(self.manager.take("claude"), self.id)
+
+    def test_a_start_from_a_chat_counts_and_stops_at_the_limit_of_the_day(self):
+        self.manager.settings["limits"] = {"codex": {"stop_at_percent": 70, "jobs_per_day": 2}}
+        plan = {"reason": "", "windows": []}
+        with patch.object(workers, "adapter") as adapter:
+            adapter.return_value.plan.side_effect = lambda most: ("codex", plan)
+            self.refused("what this start is for", self.manager.book, "codex", " ")
+            self.assertEqual([self.manager.book("codex", "A check."), self.manager.book("codex", "A check.")], [(1, 2), (2, 2)])
+            self.refused("had its 2 starts for today", self.manager.book, "codex", "One more.")
+            self.manager.settings["limits"]["codex"]["jobs_per_day"] = 9
+            plan["reason"] = "Codex reached the plan limit"
+            self.refused("reached the plan limit", self.manager.book, "codex", "One more.")
 
     def table(self):
         write(self.root / "START-HERE.md", PAGE)
@@ -492,6 +535,73 @@ class ListTests(ChatTest):
         self.assertEqual(self.manager.take("codex"), first)
         self.assertEqual(self.manager.take("claude"), second)
         self.assertEqual(self.job("four", outputs=["fixture/four.md"]).split("-")[1], "0004", "An old number never comes back")
+
+    def lose(self):
+        for path in (self.root / "_manager/.local").iterdir():
+            if path.is_file():
+                path.unlink()
+        self.manager = self.open_manager()
+
+    def test_a_lost_private_folder_keeps_the_limits(self):
+        write(self.root / "fixture/two.md", "Old.\n")
+        working, checked = self.job("one"), self.job("two", outputs=["fixture/two.md"])
+        with self.manager.transaction() as db:
+            self.manager._save(db, self.manager._job(db, working), starts=8)
+            self.manager._save(db, self.manager._job(db, checked), state="stuck", return_state="to_check", rounds=1)
+        self.manager.take("claude", working)
+        self.lose()
+        self.manager.resume()
+        row = self.manager.show(working)
+        self.assertEqual((row["state"], row["return_state"], row["starts"]), ("stuck", "queued", 9))
+        self.refused("only Ben", self.manager.retry, working)
+        self.manager.retry(checked)
+        self.assertEqual(self.state(checked), "to_check", "a stopped check goes on as a check")
+
+    def test_a_lost_private_folder_keeps_the_counts_of_cancelled_work(self):
+        gone = self.job("one")
+        self.job("other", outputs=["fixture/other.md"])
+        with self.manager.transaction() as db:
+            self.manager._save(db, self.manager._job(db, gone), state="stuck", return_state="to_fix", rounds=3)
+        self.manager.cancel(gone)
+        self.lose()
+        again = self.job("one")
+        self.assertEqual((self.state(again), self.manager.show(again)["rounds"]), ("stuck", 3))
+        self.refused("only Ben", self.manager.retry, again)
+        self.manager.retry(again, "Go on.")
+        self.manager.take("claude", again)
+        self.made(again)
+        self.checked(again)
+        self.assertEqual(load(self.root / "_manager/jobs/list.json")["failed"], {}, "finished work has no old faults")
+
+    def test_a_job_that_stops_with_the_lost_folder_counts_for_the_brake(self):
+        id = self.job("one")
+        with self.manager.transaction() as db:
+            self.manager._set_meta(db, "stopped", ["A-1", "A-2"])
+            self.manager._save(db, self.manager._job(db, id), starts=8)
+        self.manager.take("claude", id)
+        self.assertEqual(self.manager.status()["brake"], "")
+        self.lose()
+        self.manager.pause()
+        self.assertIn(f"A-1, A-2, {id}", self.manager.status()["brake"])
+
+    def test_a_lost_private_folder_keeps_the_brake(self):
+        self.job("one")
+        with self.manager.transaction() as db:
+            self.manager._set_meta(db, "stopped", ["A-1", "A-2", "A-3"])
+        self.manager.publish()
+        self.lose()
+        self.manager.pause()
+        self.assertIn("The brake is on", self.manager.status()["brake"])
+
+    def test_a_lost_private_folder_never_empties_the_public_list(self):
+        id = self.job()
+        self.lose()
+        self.manager.settings["limits"] = {"codex": {"stop_at_percent": 70, "jobs_per_day": 2}}
+        with patch.object(workers, "adapter") as adapter:
+            adapter.return_value.plan.return_value = ("codex", {"reason": "", "windows": []})
+            self.manager.book("codex", "A check.")
+        self.manager.resume()
+        self.assertEqual([job["id"] for job in load(self.root / "_manager/jobs/list.json")["jobs"]], [id])
 
     def test_a_job_that_needs_a_finished_or_a_cancelled_one_comes_back_too(self):
         done, gone = self.job("one"), self.job("two", outputs=["fixture/two.md"])

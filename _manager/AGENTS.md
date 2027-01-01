@@ -2,29 +2,12 @@
 
 One chat gives small jobs to AI workers and to chats, lets the other company's AI check each result, and tells Ben what needs him. The three workspaces keep their own stages and rules. This folder only decides who does what, and when.
 
-**A chat that Ben opened to do one job** needs only [the job card](job-card.md#take-and-hand-in). This page is for the manager chat, and for a job that changes the manager.
-
-## If you are the manager
-
-1. Run `python -B _manager/manager.py status` from the main folder. It changes no file. It shows what works, what waits and why, what waits for Ben, and what comes next. You need nothing from an older chat. Run `git status` too, because another chat can have unsaved work.
-2. Turn Ben's request into jobs with `plan --until STEP` and `--exercises SLUG ...` or `--next N`. Keep the stop that he named: "until the pose review" is `--until pose`, and then no video job exists. For other work [add a job](job-card.md#add-a-job).
-3. Chats take the jobs, or you start workers with `run`. It starts every free job in the list, also older ones, so look at `status` first. Real workers start only when [Ben switched them on](workers.md#switch-one-on). Read the short reports with `history SLUG` and `show ID`. Open the work itself only when something stopped.
-4. When a job fails, open [the rescue page](rescue.md).
-5. Give Ben only the questions that the files cannot answer. Save his words with `answer ID --ben-said "his words"`, and add `--yes` or `--no` when he looked at finished work. That file is public, so leave private things out. Save his approval of a pose or a video with [approve.py](../_tools/approve.py), never here.
-6. Tell him what is done, what is open and what needs him.
-
-| Ben says | Command after `python -B _manager/manager.py` |
+| You are | Read |
 |---|---|
-| what is going on? | `status` |
-| continue, or do this job | `take --ai claude` or `take ID --ai codex`. Then [the job card](job-card.md) |
-| do the next 5 briefs | `plan --until brief --next 5`, then `run`. It also makes the form sheets that are still missing |
-| let the other AI check this finished brief once more | `plan --until brief --exercises barbell-deadlift --writer claude --again`, then `run` |
-| stop everything | `pause`. Running workers finish their job. `cancel ID` stops one now |
-| go on | `resume`, then `run` |
-| work as long as you can | `run --keep-going`. It waits for a plan reset or for Ben, and goes on by itself |
-| what happened with this exercise? | `history romanian-deadlift` |
-| which AI is better at what? | `score`. It counts the checks, the faults and the tokens of each kind of job |
-| show me how it works | `demo` uses pretend workers. For the page: [the dashboard](dashboard.md) |
+| the manager chat. Ben typed **manager**, or he wants to know what is open | [the manager chat](manager-chat.md) |
+| a chat with one job | [the job card](job-card.md#take-and-hand-in) |
+| in front of a job that failed | [the rescue page](rescue.md) |
+| changing the manager itself | the rest of this page |
 
 ## What it makes sure of
 
@@ -36,14 +19,14 @@ The rules are in [checks and approvals](../AGENTS.md#checks-and-approvals). [rec
 - **"I am done" is no proof.** The files, the script and the other AI decide. [The film room](workers.md#the-film-room) makes the pictures, so no AI can show a better one.
 - **Only Ben approves poses and videos.** After a passed check these jobs wait for him.
 - **An exercise waits for its [body moves](../animations/stages/01_character/moves/CONTEXT.md).** Poses follow their groups.
-- **Three rounds.** After three failed checks, or three crashes, the job stops.
+- **Nothing goes round and round.** After three failed checks, three crashes or nine starts, a job stops. The faults of the three checks can be different ones. Finished work still gets its check after start nine. After two failed checks the writer is told to find another way. Start nine alone gives no such warning. Three stopped jobs in a row stop all workers. [The limits](workers.md#switch-one-on).
 - **Shared files have one writer.** Only the manager saves checks, writes the job cards and refreshes the tracker and `progress.html`.
 
 ## Where things live
 
 | File | What it holds |
 |---|---|
-| [job-card.md](job-card.md), [rescue.md](rescue.md), [workers.md](workers.md), [dashboard.md](dashboard.md) | the four pages for one job each |
+| [manager-chat.md](manager-chat.md), [job-card.md](job-card.md), [rescue.md](rescue.md), [workers.md](workers.md), [dashboard.md](dashboard.md) | the five pages for one job each |
 | [manager.py](manager.py) | the commands |
 | [core.py](core.py), [chats.py](chats.py), [steps.py](steps.py) | jobs and order, the jobs of chats and the public list, what each step needs |
 | [workers.py](workers.py), [film_room.py](film_room.py) | starting and stopping workers, one visit to Blender |
@@ -55,7 +38,7 @@ The rules are in [checks and approvals](../AGENTS.md#checks-and-approvals). [rec
 
 ## Before you change it
 
-Run `python -B _tools/test_all.py _manager` before and after. Every fault gets a test that fails before the repair. Keep these three rules of the step that saves:
+Run `python -B _tools/test_all.py _manager` before and after. Every fault gets a test that fails before the repair. The limits against endless tries follow two professional methods: Amazon [takes a message out of the line](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html) after a fixed number of tries, and Microsoft describes [a brake that stops all tries](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker) after several faults. Keep these three rules of the step that saves:
 
 - **A header counts only in the exact form that the scripts write.** Anything else approves nothing, as [the advice for strict readers](https://www.rfc-editor.org/rfc/rfc9413.html) says.
 - **Every check has its own number.** So a second try never adds a line again. [Payment services do the same](https://docs.stripe.com/api/idempotent_requests).

@@ -28,7 +28,7 @@ The manager writes this card. Never edit it by hand. **Claude** is next: waits: 
 6. **How it is checked:** Codex reads the files and answers point by point. The manager runs these tests when you hand it in:
    - `python -B animations/_tools/test_film.py`
 7. **Who checks:** Codex. Claude makes it. Nobody swaps.
-8. **If it fails:** the card comes back with the faults. After three rounds it stops, and Ben hears it. See [the rescue page](../rescue.md).
+8. **If it fails:** the card comes back with the faults. After three rounds, or nine starts, it stops, and Ben hears it. See [the rescue page](../rescue.md).
 9. **Done when:** Test movements with all four characters: standing on one foot, a lunge with a step, and a step up on a box. The foot on the floor moves less than 3 mm, and the middle of the body stays over the foot that carries it. A wrong text is refused in plain words, and the number sheet finds the new kind of fault. compare.py shows no change in the stored pictures. “one leg or a moving foot” says ready in moves.json.
 10. **What comes next:** Group 5: lunges, Split squat, Step-up, Single-leg calf raise.
 

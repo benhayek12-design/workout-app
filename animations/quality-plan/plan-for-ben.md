@@ -10,7 +10,7 @@ Part 1 is for Ben. Part 2 has the details for the AIs that will build it.
 
 Updated on January 1, 2027. The [job list](../../START-HERE.md#open-work) is always newer than this page.
 
-**The system is built, and the manager is ready to use.** Three last checks by ChatGPT are still open, and they are on the job list. What is left after that is the work itself: repairing hips and knees, and making the videos of the other exercises.
+**The manager is not finished, and it comes first now.** Ben chose this on January 1, 2027. [The next plan](../../_manager/next-plan.md) has the order. The table below is from the morning of that day. The three checks of ChatGPT that it calls open passed later. In step G, only the way to a checked brief was tested.
 
 | Step | What it is, in simple words | Done | Still open |
 |---|---|---|---|
@@ -409,7 +409,7 @@ Claude also misses things. It did not see that the elbow had no point. You saw i
 | Your looks, two per exercise | 138 | 600 |
 
 - [GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) allows 1 GB for the website and recommends at most 1 GB for the project. So new previews must be saved smaller. Old ones stay as they are.
-- The manager allows 20 starts a day for each AI. One exercise needs about seven AI jobs. So the most is about five exercises a day, when nothing fails.
+- The manager allows 50 starts a day for each AI since January 1, 2027. Before, it was 20. One exercise needs about seven AI jobs. So the AIs could do at most about 14 exercises a day, when nothing fails. Your looks and the body moves are slower than that.
 - Later, when many videos in a row got a yes, you can decide to look only once. I would not start with that.
 
 ## 20. The jobs that build it

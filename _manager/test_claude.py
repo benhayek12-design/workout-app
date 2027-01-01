@@ -272,6 +272,7 @@ class ClaudeTests(test_codex.WorkerTests):
                 self.m.retry(job)
 
     def test_read_proof_edit_and_invalid_results(self):
+        self.m.settings["max_starts"] = 99  # one job for many examples
         job = self.check()
         for self.mode, reason in (("unread", "read or see out.md"), ("failed-read", "read or see out.md"),
                                   ("empty-read", "read or see out.md"), ("empty-part", "read or see out.md"),
@@ -344,6 +345,7 @@ class ClaudeTests(test_codex.WorkerTests):
         self.assertFalse((self.root / "out.md").exists())
 
     def test_the_wrapper_never_writes_a_file_outside_the_job(self):
+        self.m.settings["max_starts"] = 99  # one job for many examples
         job = self.write(outputs=["out.md", "notes/"])
         for self.mode in ("twice", "up", "elsewhere", "script", "drive", "hidden", "zero", "number", "none", "lost"):
             with self.subTest(mode=self.mode):

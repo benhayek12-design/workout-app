@@ -300,6 +300,8 @@ class Project:
                 manager = self.manager or Board(self.root)
                 if action in {"pause", "resume"} and job is None and not manager.db.is_file():
                     return "There are no jobs yet."
+                if action == "retry":  # only Ben can press this button
+                    args.append("Pressed “Try again” in the dashboard.")
                 getattr(manager, action)(*args)
             except Refused:
                 raise Refused("The job could not take that action. Check its current state.") from None

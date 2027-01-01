@@ -29,7 +29,7 @@ The manager writes this card. Never edit it by hand. **Claude** is next: waits: 
 6. **How it is checked:** Codex reads the files and answers point by point. The manager runs these tests when you hand it in:
    - `python -B animations/_tools/test_film.py`
 7. **Who checks:** Codex. Claude makes it. Nobody swaps.
-8. **If it fails:** the card comes back with the faults. After three rounds it stops, and Ben hears it. See [the rescue page](../rescue.md).
+8. **If it fails:** the card comes back with the faults. After three rounds, or nine starts, it stops, and Ben hears it. See [the rescue page](../rescue.md).
 9. **Done when:** One test machine with a part that turns and one with a part that slides, each with all four characters. The body touches the handle or the pad in every picture, by at most 4 mm too deep and with no gap. A wrong text is refused in plain words, and the number sheet finds the new kind of fault. compare.py shows no change in the stored pictures. “moving machine” says ready in moves.json.
 10. **What comes next:** The 12 machine exercises of group 6.
 

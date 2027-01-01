@@ -53,6 +53,10 @@ RESULTS = {
               "files_read": [], "pictures_seen": [], "usage": {}},
 }
 OUTCOMES = {"write": {"done", "ask", "blocked"}, "check": {"pass", "fix", "ask", "blocked"}}
+WAITS = {"queued", "to_check", "to_fix"}   # from here an AI starts
+COUNTS = ("rounds", "starts", "stops")   # failed checks, starts of an AI or of a video, and how often the job stopped
+LAST_TRY = ("This is the last try before the job stops. The repairs so far did not work, so do not do the same kind again. "
+            "Find the cause first, and choose another way. If you find none, say so.")
 ROOM = "The film room"
 CODES = "made.json"   # what the film room used. Only scripts read it
 ANSWERED = "form-check.md"   # the manager writes the answers of the checker into it
@@ -300,10 +304,17 @@ class Manager:
     def _set_meta(db, key, value):
         db.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", (key, dump(value)))
 
-    @staticmethod
-    def _save(db, job, **changes):
-        if changes.get("state") == "done" and job["state"] != "done":
-            changes["done_at"] = now()
+    def _save(self, db, job, **changes):
+        state = changes.get("state", job["state"])
+        if state != job["state"]:
+            handed_in = state == "to_check" and job.get("worker_role") != "check"  # finished work always gets its check
+            if self._too_often(dict(job, **changes), state) and not handed_in:
+                why = changes.get("reason", "")
+                changes.update(state="stuck", return_state=state, reason=self._often(job) + (f". The last reason: {why}" if why else ""))
+                state = "stuck"
+            if state == "done":
+                changes["done_at"] = now()
+            self._count_stops(db, job, state, changes)
         job.update(changes, updated=now())
         db.execute("UPDATE jobs SET data = ? WHERE id = ?", (dump(job), job["id"]))
 
@@ -445,6 +456,8 @@ class Manager:
                      self._meta(db, "next_number", 1))
         id = f"{info.get('prefix') or PREFIX[info['workspace']]}-{number:04d}"
         start = job["start"]
+        before = self._failed(db, rows.values()).get(f"{job['subject']} {job['step']}", {})  # a new number is no new beginning
+        counts = {key: before.get(key, 0) for key in COUNTS}
         model = ""
         versions = self._delivery(job)
         delivered = versions if start in {"check", "fix", "look"} else {}
@@ -465,9 +478,12 @@ class Manager:
                     model = model or saved_model
         job = dict(job, id=id, workspace=info["workspace"], stage=info["stage"],
                    state=FIRST[start],
-                   reason=self._look_at(job) if start == "look" else "", rounds=0, failures=0, attempt=0, pid=None, pid_started=None, folder="",
+                   reason=self._look_at(job) if start == "look" else "", failures=0, attempt=0, pid=None, pid_started=None, folder="",
                    started="", updated=now(), base={}, delivered=delivered, answers=[], writer_model=model if delivered else "",
-                   usage={}, paused=False)
+                   usage={}, paused=False, **counts)
+        if (job["state"] in WAITS or start == "look") and self._needs_ben(job):  # a look can go back to the check by itself
+            job.update(state="stuck", return_state=FIRST[start],
+                       reason=f"{before['id']} was the same work, and it failed again and again. Ben decides how it goes on")
         db.execute("INSERT INTO jobs VALUES (?, ?, ?)", (number, id, dump(job)))
         self._remember(db, job, delivered | replaced)
         return id
@@ -694,6 +710,8 @@ class Manager:
         ai = worker_ai(job)
         if not chat and job["step"] in steps.KINDS:
             return f"A {AIS[ai]} chat takes this job"
+        if not chat and (brake := self._brake(db)):
+            return brake
         if not chat and current == "film" and not self.pretend and workers.throwaway(self.root):
             return "Pretend projects cannot start Blender"
         if chat and job["state"] == "to_film":
@@ -731,6 +749,44 @@ class Manager:
         if blender and sum(row["worker_role"] == "film" for row in active) >= self.settings["max_blender"]:
             return "All Blender places are taken"
         return ""
+
+    def _failed(self, db, jobs):
+        """{"subject step": how often it failed} for work whose last job was cancelled. The list of a lost folder counts too."""
+        last = {f"{job['subject']} {job['step']}": job for job in jobs}  # the later number wins
+        failed = {work: counts for work, counts in self._meta(db, "failed", {}).items() if work not in last}
+        return failed | {work: {key: job.get(key, 0) for key in ("id", *COUNTS)} for work, job in last.items()
+                         if job["state"] == "cancelled" and any(job.get(key, 0) for key in COUNTS)}
+
+    def _count_stops(self, db, job, state, changes):
+        """Keep count of the stops, of this job and of all jobs in a row. Only finished work makes the row short again."""
+        stopped = self._meta(db, "stopped", [])
+        question = changes.get("question", job.get("question", ""))
+        good = state == "done" or state == "ben" and question in {"", job["look"]}  # Ben only has to look. A question is not finished work
+        if good:
+            changes.update(starts=0, stops=0)
+            if len(stopped) < self.settings["max_stopped"]:  # a brake that is on stays on, until somebody looked for the cause
+                self._set_meta(db, "stopped", [])
+        elif state == "stuck" and not changes.get("cancel_pending"):  # a job that Ben stops is no fault
+            changes["stops"] = job.get("stops", 0) + 1
+            if job["id"] not in stopped:
+                self._set_meta(db, "stopped", [*stopped, job["id"]])
+
+    def _brake(self, db):
+        """Several jobs stopped, and none was finished in between. Then the fault is not in one job, and more starts only cost."""
+        stopped = self._meta(db, "stopped", [])
+        return ("" if len(stopped) < self.settings["max_stopped"] else
+                f"The brake is on. {', '.join(stopped)} stopped one after the other. Find what they have in common, repair it, then resume")
+
+    def _too_often(self, job, state):
+        return state in WAITS and job.get("starts", 0) >= self.settings["max_starts"]
+
+    @staticmethod
+    def _often(job):
+        return f"this work was started {job['starts']} times, and it is still not finished. Ben decides how it goes on"
+
+    def _needs_ben(self, job):
+        """Only Ben lets a job go on when the same work failed again and again."""
+        return any(job.get(key, 0) >= self.settings["max_" + key] for key in COUNTS)
 
     def why_not(self, id):
         with self.reader() as db:
@@ -797,6 +853,8 @@ class Manager:
         details = {key: job[key] for key in ("id", "subject", "step", "characters")}
         (folder / "room-job.json").write_text(dump(details) + "\n", encoding="utf-8")
         fields.update(return_state=job["state"], worker_role="film", worker_model=ROOM, pid=None, pid_started=None)
+        if job["step"] == "film":  # no AI writes a video, so the visits count. For a pose the starts of its writer count
+            fields["starts"] = job.get("starts", 0) + 1
         with self._current(job) as (db, fresh):
             if fresh is None or self._why(db, fresh, {row["id"]: row for row in self._jobs(db)}, changes, True):
                 return False
@@ -881,6 +939,8 @@ class Manager:
             returns_files = ai == "claude" and current == "write" and not self.pretend
             if returns_files:
                 details["returns_files"] = True
+            if current == "write" and self._last_try(job):
+                details["findings"] = [*details["findings"], LAST_TRY]
             if current == "check":
                 details["findings"] = []
                 if job["step"] == "pose":
@@ -916,7 +976,7 @@ class Manager:
                 except (OSError, ValueError, workers.NotConnected) as exc:
                     self._failure(db, fresh, f"The worker could not start. {exc}")
                     return False
-                self._save(db, fresh, state="checking" if current == "check" else "working", reason="",
+                self._save(db, fresh, state="checking" if current == "check" else "working", reason="", starts=fresh.get("starts", 0) + 1,
                            started=now(), started_at=time.time(), pid=pid, pid_started=pid_started,
                            base=self._seen(job) if current == "check" else inputs | outputs,
                            base_inputs=inputs, base_outputs=outputs, raw_outputs=raw,
@@ -951,6 +1011,9 @@ class Manager:
                     remaining=result.get("remaining", []), next=result.get("next", ""), usage=result.get("usage", {}))
         append_line(self.root / "_manager/handovers" / f"{job['subject']}.jsonl", safe(data, self.root))
 
+    def _last_try(self, job):
+        return bool(job["findings"]) and job["rounds"] == self.settings["max_rounds"] - 1
+
     def _failure(self, db, job, reason):
         failures = job["failures"] + 1
         state = "stuck" if failures >= self.settings["max_failures"] else job["return_state"]
@@ -960,7 +1023,7 @@ class Manager:
     def _finish(self, db, job, result, state, reason="", **changes):
         self._save(db, job, state=state, reason=self._reason(reason), pid=None, pid_started=None,
                    usage=result["usage"], **changes)
-        self._handover(job, result, state)
+        self._handover(job, result, job["state"])
 
     def _reason(self, reason):
         return safe(" ".join(reason.splitlines()), self.root)
@@ -982,7 +1045,7 @@ class Manager:
         if result is None:
             # Ben's decision already has a history entry. It isn't an AI handover.
             changes["reason"] = self._reason(changes["reason"])
-            self._save(db, job, **changes)
+            self._save(db, job, **changes, starts=0, stops=0)
             return
         if job["worker_role"] == "check":
             result = dict(result, fix=findings)
@@ -1591,6 +1654,8 @@ class Manager:
     def _hope(self):
         """Can something still happen without a new command? A plan resets, Ben answers in the dashboard, or a chat hands in."""
         with self.reader() as db:
+            if self._brake(db):
+                return False
             jobs = {job["id"]: job for job in self._jobs(db)}
             changes = self._git_changes()
             for job in jobs.values():
@@ -1655,6 +1720,8 @@ class Manager:
         with self.transaction() as db:
             if id is None:
                 self._set_meta(db, "paused", paused)
+                if not paused:
+                    self._set_meta(db, "stopped", [])
             else:
                 self._save(db, self._job(db, id), paused=paused)
 
@@ -1693,7 +1760,7 @@ class Manager:
         self._settle(job, self._save, state="cancelled", reason="", cancel_pending=False,
                      pid=None, pid_started=None, review_process=None)
 
-    def retry(self, id):
+    def retry(self, id, ben_said=None):
         if not self.db.is_file():
             raise Refused(f"There is no job {id}")
         with self.transaction() as db:
@@ -1702,11 +1769,35 @@ class Manager:
                 raise Refused("Only a stuck job can be retried")
             if job.get("cancel_pending"):
                 raise Refused("The worker could not be stopped. Cancel again")
+            words = ben_said.strip() if isinstance(ben_said, str) else ""
+            if self._needs_ben(job) and not words:
+                raise Refused(f"{id} failed again and again, so only Ben can let it go on. Show him the results side by side, and what "
+                              "professionals do. Then: retry " + id + ' --ben-said "his words"')
             if job.get("output_conflict") and (changed := self._still_in_the_way(job)):
                 raise Refused(f"Somebody changed {changed}. Put the old file back, or cancel this job and add it again with the right writer")
+            if words:
+                append_line(self.root / "_manager/decisions.jsonl", safe(dict(
+                    date=date.today().isoformat(), job=id, subject=job["subject"], step=job["step"],
+                    question=f"May it go on? {job['reason']}", ben_said=words), self.root, 4000))
             previous = job.get("return_state") or FIRST[job["start"]]
             self._save(db, job, state=previous, reason=(job["question"] or self._look_at(job)) if previous == "ben" else "",
-                       failures=0, rounds=0, output_conflict=False)
+                       failures=0, output_conflict=False, **{key: 0 if words else job.get(key, 0) for key in COUNTS})
+
+    def book(self, ai, why):
+        """A chat wants to start this AI itself, for a check. That start counts like every other one. (starts today, the most)"""
+        if not why.strip():
+            raise Refused("Say what this start is for")
+        limits = self.settings["limits"][ai]
+        plan = workers.adapter(ai).plan(limits["stop_at_percent"])[1]
+        if plan["reason"]:
+            raise Refused(f"{plan['reason']}. Do not start {AIS[ai]} now")
+        with self.transaction(create=True) as db:
+            key = ai + "_day_" + str(date.today())
+            started = self._meta(db, key, 0)
+            if started >= limits["jobs_per_day"]:
+                raise Refused(f"{AIS[ai]} had its {started} starts for today. Do not start it. The count begins again at midnight")
+            self._set_meta(db, key, started + 1)
+        return started + 1, limits["jobs_per_day"]
 
     def answer(self, id, ben_said, yes=None):
         """Save what Ben said. yes: True or False when he looked at finished work, None for an answer to a question."""
@@ -1731,12 +1822,12 @@ class Manager:
                 self._save(db, job, state="done", reason="", answers=job["answers"] + [ben_said], question="")
                 return
             if looks:
-                self._save(db, job, state="to_fix", reason=self._reason(ben_said), findings=[ben_said], rounds=0,
+                self._save(db, job, state="to_fix", reason=self._reason(ben_said), findings=[ben_said], rounds=0, starts=0, stops=0,
                            return_state="to_fix", question="")
                 return
             has_output = any(self._delivery(job).values()) and job["step"] not in steps.KINDS
             state = "to_fix" if job.get("worker_role") == "check" or has_output else "queued"
-            self._save(db, job, state=state, reason="", answers=job["answers"] + [ben_said], question="")
+            self._save(db, job, state=state, reason="", answers=job["answers"] + [ben_said], question="", starts=0, stops=0)
 
     def status(self, extra_fields=(), private=False):
         fields = ("id", "subject", "step", "workspace", "stage", "state", "reason", "writer",
@@ -1745,12 +1836,14 @@ class Manager:
             jobs = {job["id"]: job for job in self._jobs(db)}
             owner = self._meta(db, "run")
             paused = self._meta(db, "paused", False)
+            brake = self._brake(db)
             usage = {}
             if private and not self.pretend:
                 for ai in AIS:
-                    if self.settings["workers"].get(ai, {}).get("connected") is True:
-                        plan = self._meta(db, ai + "_plan", {})
-                        usage[ai] = dict(plan, started_today=self._meta(db, ai + "_day_" + str(date.today()), 0))
+                    started = self._meta(db, ai + "_day_" + str(date.today()), 0)
+                    if started or self.settings["workers"].get(ai, {}).get("connected") is True:
+                        usage[ai] = dict(self._meta(db, ai + "_plan", {}), started_today=started,
+                                         most_today=self.settings["limits"].get(ai, {}).get("jobs_per_day"))
             changes = self._git_changes() if any(job["state"] in READY for job in jobs.values()) else []
             counts, rows = dict.fromkeys(STATES, 0), []
             for job in jobs.values():
@@ -1772,7 +1865,7 @@ class Manager:
             if len(next_steps) == 10:
                 break
         today = date.today().isoformat()
-        return {**usage, "made": now(), "paused": paused, "running": bool(owner and workers.alive(*owner)), "jobs": rows,
+        return {**usage, "made": now(), "paused": paused, "brake": brake, "running": bool(owner and workers.alive(*owner)), "jobs": rows,
                 "counts": counts, "done_today": sum(job["state"] == "done" and
                                                   job.get("done_at", job["updated"]).startswith(today)
                                                   for job in jobs.values()),

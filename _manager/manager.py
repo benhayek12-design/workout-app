@@ -15,11 +15,11 @@ from pathlib import Path
 if __package__:
     from . import steps
     from .chats import Board
-    from .core import AIS, OUTCOMES, Manager, Refused, role, worker_ai
+    from .core import AIS, OUTCOMES, READY, Manager, Refused, role, worker_ai
 else:
     import steps
     from chats import Board
-    from core import AIS, OUTCOMES, Manager, Refused, role, worker_ai
+    from core import AIS, OUTCOMES, READY, Manager, Refused, role, worker_ai
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -33,7 +33,7 @@ def print_status(status):
         if ai not in status:
             continue
         plan = status[ai]
-        print(f"{name} started {plan['started_today']} jobs today.")
+        print(f"{name} had {plan['started_today']} of {plan['most_today']} starts today.")
         for used, reset in plan.get("windows", []):
             reading = "usage unknown" if used is None else f"{used}% used"
             when = "unknown" if reset is None else f"{datetime.fromtimestamp(reset):%Y-%m-%d %H:%M}"
@@ -51,6 +51,8 @@ def print_status(status):
             print("All jobs are finished.")
     if status["paused"]:
         print("Everything is paused.")
+    if status["brake"]:
+        print(status["brake"] + ".")
     sections = {
         "Working now": {"working", "filming", "checking"},
         "Waiting": {"queued", "to_film", "to_fix", "to_check"},
@@ -186,8 +188,14 @@ def parser():
     go = commands.add_parser("run", help="start every free job that a worker or the film room can do")
     go.add_argument("--keep-going", action="store_true",
                     help="stay, wait for plan resets and for Ben, and start the next free job. Stop it with Ctrl+C or pause")
-    for name in ("show", "cancel", "retry"):
+    for name in ("show", "cancel"):
         commands.add_parser(name).add_argument("id")
+    again = commands.add_parser("retry", help="let a stopped job go on. When it failed again and again, only with Ben's words")
+    again.add_argument("id")
+    again.add_argument("--ben-said")
+    book = commands.add_parser("book", help="before a chat starts the other AI itself: count that start, or hear that it may not")
+    book.add_argument("--ai", required=True, choices=list(AIS))
+    book.add_argument("--why", required=True)
     commands.add_parser("history").add_argument("subject")
     for name in ("pause", "resume"):
         commands.add_parser(name).add_argument("id", nargs="?")
@@ -249,7 +257,8 @@ def main():
             print(after_that(manager, worker_ai(job)))
         elif args.command == "give-back":
             manager.give_back(args.id, args.why)
-            print(f"{args.id} is free again.")
+            state = manager.show(args.id)["state"]
+            print(f"{args.id} is free again." if state in READY else f"{args.id}: {STATE_WORDS[state]}")
         elif args.command == "score":
             score = manager.score()
             show_json({kind: [dict(ai=ai, step=step, **row) for (ai, step), row in rows.items()] for kind, rows in score.items()}) if args.json else print_score(score)
@@ -276,6 +285,11 @@ def main():
             show_json(manager.history(args.subject))
         elif args.command == "run":
             manager.run(keep=args.keep_going, say=lambda last: tell(manager, last))
+        elif args.command == "retry":
+            manager.retry(args.id, args.ben_said)
+        elif args.command == "book":
+            started, most = manager.book(args.ai, args.why)
+            print(f"Counted. This is start {started} of {most} for {AIS[args.ai]} today.")
         elif args.command == "answer":
             manager.answer(args.id, args.ben_said, True if args.yes else False if args.no else None)
         else:

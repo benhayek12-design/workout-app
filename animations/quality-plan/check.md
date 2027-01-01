@@ -219,4 +219,4 @@ Codex (`gpt-6.3-astra` on High) checked everything that was built in steps B and
 | Exam for checkers | A rule with words cannot judge a sentence. It failed three times, so the rule is gone. Now there are 24 pictures, and a guess passes once in about 16,000 tries | passed |
 | Office page | The result is in its handover | passed |
 
-**Not checked yet:** the [report of the whole line](../../_manager/exam/whole-line.md), and a later correction of the exam: it could pick a practice job that nobody could solve. Both wait for a Codex chat, because Codex had used its starts for that day.
+**Checked later on January 1, 2027:** the [report of the whole line](../../_manager/exam/whole-line.md), and a correction of the exam: it could pick a practice job that nobody could solve. Codex compared the report with the logs. Both passed.

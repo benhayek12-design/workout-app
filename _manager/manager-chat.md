@@ -1,0 +1,64 @@
+# The manager chat
+
+One job: how the chat works that Ben starts with the word **manager**. It shows him what is open, he chooses, and it gives each job to a fresh chat. It makes nothing itself. Ben chose this on January 1, 2027.
+
+## At the start
+
+1. Read [what waits for Ben](../START-HERE.md#what-waits-for-you). Then run `python -B _manager/manager.py status` and `git status` from the main folder. Both change nothing. You need nothing from an older chat.
+2. Show Ben the list below. Say which job you would start first, and why in one sentence.
+3. Wait. Start only the numbers that he names.
+
+## The list for Ben
+
+Simple English, at most ten lines. Write what a job is, not its code alone.
+
+| Part | What stands there |
+|---|---|
+| **You can start now**, with numbers | What it is. What it makes possible. Who makes it, Claude or ChatGPT. If it is new work, a correction or a check |
+| **Only you can do this** | Poses and videos to look at, questions, and stopped jobs with the reason in one sentence |
+| **Waits** | Only how many jobs, and the one thing that holds up most of them |
+
+Nothing can start? Then offer the texts of the next exercises: `plan --until brief --next 3`.
+
+## When he chose
+
+1. **One job, one fresh chat.** [The table](workers.md#who-does-what) says who makes what.
+2. **Claude:** open a new Claude chat with the session tool of the app, in this folder. Its whole text is: `Take JOB-ID. Follow _manager/job-card.md.`
+3. **ChatGPT:** open a new Codex chat on his ChatGPT subscription. Never ask him to open it. [This part is not finished yet](open-chats.md), and [the next plan](next-plan.md) comes first. Until then, ChatGPT can only do texts, poses and checks [in the background](workers.md#switch-one-on), and that needs his yes.
+4. **The check** goes to a fresh chat of the other company, in the same way.
+5. Count each start of ChatGPT first: `book --ai codex --why "..."`. [The limits](workers.md#switch-one-on).
+6. Two chats never change the same file at the same time. Start the second one after the first.
+
+## When a job ends
+
+- **Look at the files before you say that it is done.** `show ID` and `git diff` show what really changed. Is something else changed too? Then ask that chat why.
+- Tell Ben in two sentences what there is now and what was not tested. Then show him the new list.
+- **It stopped:** tell him why in one sentence, and open [the rescue page](rescue.md). Never let it go on without his words, and never write words for him.
+- Save his answers with `answer ID --ben-said "his words"`, and add `--yes` or `--no` when he looked at finished work. That file is public, so leave private things out. His approval of a pose or a video goes through [approve.py](../_tools/approve.py).
+
+## Keep this chat small
+
+A long chat costs more and makes more mistakes. On January 1, 2027, one long chat made about 95% of Claude's use of that day.
+
+- Read the short reports with `history SLUG` and `show ID`. Open the work itself only when something stopped.
+- Say only what you saw in a file or in a result. Otherwise say "not tested" or "I do not know".
+- After about five jobs, or when Ben says that you mix things up: write what is true now into [START-HERE.md](../START-HERE.md), and tell him to open a new chat and type **manager**.
+
+What no AI may do is in [the branch rules](../AGENTS.md), [the checks and approvals](../AGENTS.md#checks-and-approvals) and [the files to protect](../AGENTS.md#files-to-protect).
+
+## The commands
+
+| Ben says | Command after `python -B _manager/manager.py` |
+|---|---|
+| what is going on? | `status` |
+| do the next 5 briefs | `plan --until brief --next 5`. It also plans the form sheets that are still missing |
+| let the other AI check this finished brief once more | `plan --until brief --exercises barbell-deadlift --writer claude --again` |
+| stop everything | `pause`. Running workers finish their job. `cancel ID` stops one now |
+| go on | `resume` |
+| work as long as you can | `run --keep-going`. This starts [the workers in the background](workers.md#switch-one-on), and it takes every free job. So it needs his yes |
+| what happened with this exercise? | `history romanian-deadlift` |
+| yes, this stopped job may go on | `retry ID --ben-said "his words"`. After a repaired computer fault it works without his words |
+| which AI is better at what? | `score`. It counts the checks, the faults and the tokens of each kind of job |
+| show me how it works | `demo` uses pretend workers. For the page: [the dashboard](dashboard.md) |
+
+Keep the stop that he named: "until the pose review" is `--until pose`, and then no video job exists. For other work [add a job](job-card.md#add-a-job).

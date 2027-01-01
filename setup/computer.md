@@ -11,7 +11,7 @@ One job: what an AI has to know before it runs a program here. Checked December 
 
 ## Ask Codex for a check from a Claude chat
 
-It uses Ben's ChatGPT plan, so ask once for a finished piece, not for each small step. The program is the newest `codex.exe` under `%LOCALAPPDATA%\OpenAI\Codex\bin\`. Tested on December 29, 2026, with the task on standard input:
+It uses Ben's ChatGPT plan, so ask once for a finished piece, not for each small step. First count the start with `python -B _manager/manager.py book --ai codex --why "..."`. If that says no, wait. The program is the newest `codex.exe` under `%LOCALAPPDATA%\OpenAI\Codex\bin\`. Tested on December 29, 2026, with the task on standard input:
 
 ```
 codex exec --ignore-user-config --ephemeral -s read-only -c 'windows.sandbox="elevated"' --disable apps --disable browser_use --disable computer_use -m gpt-6.3-astra -c model_reasoning_effort=high --output-schema <file> -o <file> -i <picture> -

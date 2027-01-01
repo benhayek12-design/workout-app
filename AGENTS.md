@@ -12,7 +12,7 @@ Three ICMs share exercise IDs and feed one iPhone app: the app, the exercise car
 | Research, exercise numbers, notes, card text or form sheets | [Cards](exercise-cards/AGENTS.md) | Its review rules |
 | Rigs, body moves, briefs, poses or clips | [Animations](animations/AGENTS.md) | Ben’s approval at that step |
 | Exercise 70 or later | [The checklist](_shared/new-exercise.md) | Ben’s yes to the idea |
-| Several jobs at once, or who works on what | [The manager](_manager/AGENTS.md) | The jobs are planned. Ben decides when real AIs run |
+| “Manager”, what is open, several jobs at once, or who works on what | [The manager chat](_manager/manager-chat.md) | Ben has the list. Only what he chose is started |
 | A job failed, or something looks wrong | [The rescue page](_manager/rescue.md) | The step that it names |
 | Open the dashboard | `python -B _manager/dashboard.py`, or double-click `dashboard.cmd`. [How it works](_manager/dashboard.md) | It works only on this computer |
 | A stale report, or a change to the dashboard | [Progress and reports](CONTEXT.md#progress-and-reports) | Check the source files before any refresh |

@@ -14,12 +14,12 @@ from pathlib import Path
 
 if __package__:
     from . import steps, workers
-    from .core import (ACTIVE, AIS, ANSWERED, ANSWERS, AWAY, CLOSED, CODES, GONE, OUTCOMES, READY, Manager, Refused, blank, dump,
+    from .core import (ACTIVE, AIS, ANSWERED, ANSWERS, AWAY, CLOSED, CODES, GONE, LAST_TRY, OUTCOMES, READY, Manager, Refused, blank, dump,
                        first_change, includes, now, protected_for_chats, read_json, role, safe, worker_ai)
 else:
     import steps
     import workers
-    from core import (ACTIVE, AIS, ANSWERED, ANSWERS, AWAY, CLOSED, CODES, GONE, OUTCOMES, READY, Manager, Refused, blank, dump,
+    from core import (ACTIVE, AIS, ANSWERED, ANSWERS, AWAY, CLOSED, CODES, GONE, LAST_TRY, OUTCOMES, READY, Manager, Refused, blank, dump,
                       first_change, includes, now, protected_for_chats, read_json, role, safe, worker_ai)
 
 START, END = "<!-- jobs:start -->", "<!-- jobs:end -->"
@@ -31,7 +31,7 @@ NOTES = ("START-HERE.md", "HISTORY.md")  # every chat may write what is true now
 PUBLIC = ("number", "id", "subject", "step", "workspace", "stage", "title", "goal", "inputs", "support", "outputs", "writer",
           "reviewer", "done_when", "stop_when", "start", "needs", "after", "characters", "request", "tests", "next", "look",
           "question", "rank", "state", "reason", "rounds", "findings", "answers", "delivered", "report", "writer_model", "worker_role",
-          "attempt", "updated")
+          "attempt", "starts", "stops", "return_state", "updated")
 
 
 class Board(Manager):
@@ -47,13 +47,15 @@ class Board(Manager):
                 return
             data = read_json(saved)
             for entry in data["jobs"]:
-                job = {"base": {}, "failures": 0, "attempt": 0, "pid": None, "pid_started": None, "folder": "",
+                job = {"base": {}, "failures": 0, "attempt": 0, "starts": 0, "pid": None, "pid_started": None, "folder": "",
                        "started": "", "usage": {}, "paused": False, **entry}
                 del job["number"]
                 db.execute("INSERT INTO jobs VALUES (?, ?, ?)", (entry["number"], job["id"], dump(job)))
                 if job["delivered"]:
                     self._remember(db, job, job["delivered"])
             self._set_meta(db, "next_number", data["next_number"])
+            for key, empty in (("stopped", []), ("failed", {})):
+                self._set_meta(db, key, data.get(key, empty))
 
     def publish(self):
         """Write the open jobs for everybody: one card each, the list, and the table in START-HERE.md."""
@@ -67,6 +69,7 @@ class Board(Manager):
             numbers = dict(db.execute("SELECT id, number FROM jobs"))
             jobs = {job["id"]: job for job in self._jobs(db)}
             following = max([number + 1 for number in numbers.values()] + [self._meta(db, "next_number", 1)])
+            stopped, failed = self._meta(db, "stopped", []), self._failed(db, jobs.values())
             changes = self._git_changes()
             why = {id: self._why(db, job, jobs, changes, chat=True) if job["state"] in READY else "" for id, job in jobs.items()}
         order = sorted((id for id, job in jobs.items() if job["state"] not in CLOSED), key=lambda id: jobs[id]["rank"])
@@ -77,12 +80,15 @@ class Board(Manager):
                 entry["state"] = jobs[id].get("return_state", "queued")
             if entry["state"] == "to_film":  # and it does not have the private copy of the writer
                 entry["state"] = jobs[id].get("wrote_from", "queued")
+            if entry["state"] != jobs[id]["state"] and self._too_often(jobs[id], entry["state"]):  # no free start there either
+                entry.update(return_state=entry["state"], state="stuck", reason=self._often(jobs[id]))
+                stopped = list(dict.fromkeys([*stopped, id]))
             for key, over in (("needs", {"done"}), ("after", CLOSED)):  # a lost private folder never gets closed jobs back
                 entry[key] = [other for other in jobs[id][key] if jobs.get(other, AWAY)["state"] not in over]
             saved.append(dict(entry, number=numbers[id]))
         pages = {f"{PAGES}/{id}.md": self._card(jobs[id], jobs, why[id]) for id in order}
         pages[f"{PAGES}/list.json"] = json.dumps(
-            {"about": "The open jobs. The manager writes this file. Never edit it by hand.", "next_number": following,
+            {"about": "The open jobs. The manager writes this file. Never edit it by hand.", "next_number": following, "stopped": stopped, "failed": failed,
              "jobs": saved}, ensure_ascii=False, indent=1) + "\n"
         for name, text in pages.items():
             self._replace(self.root / name, text)
@@ -120,7 +126,7 @@ class Board(Manager):
         if state == "ben":
             return "Ben", job["question"] or job["reason"]
         if state == "stuck":
-            return "Ben" if job["rounds"] >= self.settings["max_rounds"] else "the manager", f"stopped: {job['reason']}"
+            return "Ben" if self._needs_ben(job) else "the manager", f"stopped: {job['reason']}"
         if state in CLOSED:
             return "Nobody", "done" if state == "done" else "cancelled"
         words = {"queued": "open", "to_check": "ready to check", "to_fix": "needs a fix"}[state]
@@ -240,7 +246,7 @@ class Board(Manager):
                   f"6. **How it is checked:** {other} reads the files and answers point by point."
                   + (f" The manager runs these tests when you hand it in:\n{tests}" if tests else ""),
                   f"7. **Who checks:** {other}. {AIS[job['writer']]} makes it. Nobody swaps.",
-                  "8. **If it fails:** the card comes back with the faults. After three rounds it stops, and Ben hears it. See [the rescue page](../rescue.md).",
+                  "8. **If it fails:** the card comes back with the faults. After three rounds, or nine starts, it stops, and Ben hears it. See [the rescue page](../rescue.md).",
                   f"9. **Done when:** {job['done_when']}",
                   f"10. **What comes next:** {job['next'] or ('Ben looks at it.' if job['look'] or job['step'] in {'pose', 'film'} else 'the next free job in the list.')}", ""]
         if job["stop_when"]:
@@ -251,6 +257,9 @@ class Board(Manager):
             lines += self._film_lines(job, current)
         if job["findings"] and job["state"] in {"to_fix", "working", "stuck"}:
             lines += ["## Correct these faults first", "", *(f"- {text}" for text in job["findings"]), ""]
+            if self._last_try(job):
+                lines += [f"**{LAST_TRY}** [The rescue page](../rescue.md) says how: look up how professionals solve it, and name "
+                          "the page with `--source`.", ""]
         if current == "check" and (report := job.get("report")):
             said = [("Did", report["done"]), ("Tested", report["checks"]), ("Not sure about", report["findings"])]
             lines += [f"## What {AIS[job['writer']]} says about it", "", "Believe the files, not this. Look first at what it is not sure about.", "",
@@ -402,7 +411,7 @@ class Board(Manager):
                 raise Refused("\n".join([f"There is no free job for {AIS[ai]} right now.", *reasons, *more]))
             current = "check" if role(chosen) == "check" else "write"  # a chat can start the film room itself
             self._save(db, chosen, state="checking" if current == "check" else "working", return_state=chosen["state"],
-                       worker_role=current, worker_model="", attempt=chosen["attempt"] + 1, chat={"ai": ai, "photo": photo},
+                       worker_role=current, worker_model="", attempt=chosen["attempt"] + 1, starts=chosen.get("starts", 0) + 1, chat={"ai": ai, "photo": photo},
                        pid=None, pid_started=None, folder="", started=now(), started_at=time.time(), reason="",
                        base=self._base(chosen))
             taken = chosen["id"]
@@ -640,10 +649,15 @@ class Board(Manager):
         super().cancel(id)
         self.publish()
 
-    def retry(self, id):
-        super().retry(id)
+    def book(self, ai, why):
+        self._open()  # an empty list must never take the place of the public one
+        return super().book(ai, why)
+
+    def retry(self, id, ben_said=None):
+        super().retry(id, ben_said)
         self.publish()
 
     def _pause(self, id, paused):
+        self._open()
         super()._pause(id, paused)
         self.publish()

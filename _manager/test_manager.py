@@ -691,13 +691,13 @@ Manager._record_review = crash
         process = self.child_manager("""
 import workers
 save = Manager._save
-def crash(db, job, **changes):
+def crash(self, db, job, **changes):
     if changes.get("review_process"):  # the save runs, but the database does not know it yet
         while workers.alive(*changes["review_process"]):
             time.sleep(0.05)
         os._exit(9)
-    save(db, job, **changes)
-Manager._save = staticmethod(crash)
+    save(self, db, job, **changes)
+Manager._save = crash
 """)
         self.expect_child_exit(process, 9)
         self.assertEqual(self.records.review(slug, "notes")[0], "pass")
@@ -1231,6 +1231,43 @@ class RoomTests(ProjectTest):
         self.assertEqual(self.happened(job), [("write", "to_film"), ("film", "failed"), ("film", "failed"), ("film", "to_check"), ("check", "ben")])
         self.assertEqual((len(self.attempts(job, "write")), row["failures"]), (1, 0))
 
+    def test_a_video_that_is_filmed_again_and_again_waits_for_ben(self):
+        self.manager.settings["max_starts"] = 2
+        self.film_words("ok")
+        self.plan()
+        self.manager.run()
+        for body in self.records.bodies():
+            self.approval("pose", self.slug, body)
+        job = next(id for id in self.manager.plan([self.slug], "film")["added"])
+        self.film_words("ok", step="film")
+        real, page = core.first_change, "animations/stages/04_render/CONTEXT.md"
+        with patch.object(core, "first_change", side_effect=lambda old, new: page if page in old else real(old, new)):
+            self.manager.run()
+        row = self.expect(job, "stuck")
+        self.assertEqual((row["starts"], [role for role, _ in self.happened(job)]), (2, ["film", "film"]))
+        self.assertIn("changed while the film room worked", row["reason"])
+
+    def test_a_look_is_no_way_around_the_limit(self):
+        self.film_words("ok")
+        job, = self.plan()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "ben")["starts"], 0, "checked work only waits for his look")
+        with self.manager.transaction() as db:
+            self.manager._save(db, self.manager._job(db, job), rounds=3)
+        self.manager.cancel(job)
+        again, = self.plan()
+        row = self.expect(again, "stuck")
+        self.assertEqual((row["start"], row["rounds"], row["return_state"]), ("look", 3, "ben"))
+        self.manager.retry(again, "Show it to me.")
+        self.expect(again, "ben")
+
+    def test_a_pose_from_the_last_start_still_gets_its_pictures_and_its_check(self):
+        self.manager.settings["max_starts"] = 1
+        self.film_words("ok")
+        job, = self.plan()
+        self.manager.run()
+        self.assertEqual(self.happened(job), [("write", "to_film"), ("film", "to_check"), ("check", "ben")])
+
     def test_three_broken_visits_stop_the_job_and_retry_goes_on_with_the_same_text(self):
         self.film_words("stopped", "stopped", "stopped", "ok")
         job, = self.plan()
@@ -1260,7 +1297,7 @@ class RoomTests(ProjectTest):
         self.manager.run()
         self.assertFalse(self.pose.exists(), "nothing half-done reaches the project")
         self.assertEqual(self.expect(job, "stuck")["findings"], ["Luna: A foot slides on the floor: 9.0, left at 2.0 s. Limit 1 mm"])
-        self.manager.retry(job)
+        self.manager.retry(job, "Yes, once more.")
         self.expect(job, "to_fix")
         self.manager.run()
         self.expect(job, "ben")
@@ -1758,6 +1795,185 @@ class DemoTests(unittest.TestCase):
                 self.assertEqual(list(Path(folder).iterdir()), [])
 
 
+class GuardTests(ProjectTest):
+    """Work that fails again and again costs starts and brings nothing. So it stops, and only Ben lets it go on."""
+
+    def stop_after(self, starts, words=("fix",) * 9, **job):
+        self.manager = self.open_manager(max_starts=starts, max_rounds=9)
+        self.app_behaves(check_words=list(words))
+        id = self.app(**job)
+        self.manager.run()
+        return id
+
+    def test_the_real_limits_are_there(self):
+        settings = load(HERE / "settings.json")
+        self.assertEqual({ai: settings["limits"][ai]["jobs_per_day"] for ai in core.AIS}, {"claude": 50, "codex": 50})
+        self.assertGreater(settings["max_starts"], 2 * settings["max_rounds"], "Three full rounds must fit, and a few crashes")
+        self.assertGreaterEqual(min(settings["max_stopped"], settings["max_stops"]), 2)
+
+    def test_work_that_was_started_too_often_stops_and_waits_for_ben(self):
+        job = self.stop_after(4)
+        row = self.expect(job, "stuck")
+        self.assertEqual((row["starts"], row["rounds"]), (4, 2))
+        self.assertIn("this work was started 4 times", row["reason"])
+        self.assertEqual(self.manager.tick()["started"], [])
+
+    def test_finished_work_still_gets_its_check(self):
+        job = self.stop_after(3, ["fix", "pass"])
+        self.expect(job, "done")
+        self.assertEqual(len(self.attempts(job, "write")) + len(self.attempts(job, "check")), 4)
+
+    def test_only_bens_words_let_it_go_on(self):
+        job = self.stop_after(4)
+        for words in (None, "", "  "):
+            with self.assertRaisesRegex(Refused, "only Ben"):
+                self.manager.retry(job, words)
+        self.app_behaves(check_words=["pass"])
+        self.manager.retry(job, "Yes, try the other way.")
+        self.assertEqual(self.expect(job, "to_fix")["starts"], 0)
+        self.assertEqual(lines(self.root / "_manager/decisions.jsonl")[-1]["ben_said"], "Yes, try the other way.")
+        self.manager.run()
+        self.expect(job, "done")
+
+    def test_three_rounds_need_bens_words_too(self):
+        self.app_behaves(check_words=["fix"])
+        job = self.app()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["rounds"], 3)
+        with self.assertRaisesRegex(Refused, "only Ben"):
+            self.manager.retry(job)
+        self.assertIn("only Ben", self.cli("retry", job).stderr)
+        self.assertEqual(self.cli("retry", job, "--ben-said", "Once more.").returncode, 0)
+        self.expect(job, "to_fix")
+
+    def test_a_new_number_is_no_way_around_the_limit(self):
+        job = self.stop_after(4)
+        self.manager.cancel(job)
+        again = self.app(start="fix", findings=["Still wrong."])
+        row = self.expect(again, "stuck")
+        self.assertEqual(row["starts"], 4)
+        with self.assertRaisesRegex(Refused, "only Ben"):
+            self.manager.retry(again)
+        self.manager.retry(again, "Go on.")
+        self.expect(again, "to_fix")
+
+    def test_finished_work_begins_at_zero_again(self):
+        job = self.stop_after(4, ["pass"])
+        self.assertEqual(self.expect(job, "done")["starts"], 0)
+        again = self.manager.show(self.app(start="check"))
+        self.assertEqual([again[key] for key in core.COUNTS], [0, 0, 0])
+
+    def test_a_retry_after_a_crash_keeps_the_count(self):
+        self.manager = self.open_manager(max_starts=5)
+        self.app_behaves(write_words=["crash"])
+        job = self.app()
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["starts"], 3)
+        self.manager.retry(job)
+        self.manager.run()
+        self.assertEqual(self.expect(job, "stuck")["starts"], 5)
+        with self.assertRaisesRegex(Refused, "only Ben"):
+            self.manager.retry(job)
+
+    def test_the_last_try_tells_the_writer_to_find_another_way(self):
+        self.app_behaves(check_words=["fix"])
+        job = self.app()
+        self.manager.run()
+        told = [core.LAST_TRY in load(p)["findings"] for p in sorted(self.attempts(job, "write"), key=lambda p: load(p)["attempt"])]
+        self.assertEqual(told, [False, False, True])
+
+    def test_failed_checks_go_along_to_a_new_number(self):
+        self.app_behaves(check_words=["fix"])
+        job = self.app()
+        self.manager.run()
+        self.manager.cancel(job)
+        again = self.app(start="fix", findings=["Still wrong."])
+        self.assertEqual(self.expect(again, "stuck")["rounds"], 3)
+        self.assertIn(f"{job} was the same work", self.manager.show(again)["reason"])
+        with self.assertRaisesRegex(Refused, "only Ben"):
+            self.manager.retry(again)
+
+    def test_a_job_that_stops_three_times_waits_for_ben(self):
+        self.app_behaves(write_words=["blocked"])
+        job = self.app()
+        for number in (1, 2, 3):
+            self.manager.run()
+            self.assertEqual(self.expect(job, "stuck")["stops"], number)
+            if number < 3:
+                self.manager.retry(job)
+        with self.assertRaisesRegex(Refused, "only Ben"):
+            self.manager.retry(job)
+
+    def test_a_used_up_plan_gives_no_start_beyond_the_limit(self):
+        job = self.app()
+        with self.manager.transaction() as db:
+            row = self.manager._job(db, job)
+            self.manager._save(db, row, state="working", worker_role="write", starts=9)
+            self.manager._save(db, row, state="queued", reason="Codex reported the plan is used up")
+        row = self.expect(job, "stuck")
+        self.assertEqual(row["return_state"], "queued")
+        self.assertIn("The last reason: Codex reported the plan is used up", row["reason"])
+
+    def test_a_question_does_not_take_the_brake_off(self):
+        self.stopped("one", "two")
+        self.app_behaves(write_words=["ask"])
+        self.expect(self.run_one("app-test"), "ben")
+        self.stopped("three")
+        self.assertIn("The brake is on", self.manager.status()["brake"])
+        with self.manager.transaction() as db:  # also work that a chat finishes now does not show the cause
+            row = self.manager._job(db, self.manager.show("APP-0001")["id"])
+            self.manager._save(db, row, state="done")
+        self.assertIn("The brake is on", self.manager.status()["brake"])
+        self.manager.resume()
+        self.assertEqual(self.manager.status()["brake"], "")
+
+    def run_one(self, name):
+        job = self.app(name)
+        self.manager.run()
+        return job
+
+    def stopped(self, *names, words=("blocked",)):
+        self.behave(**{f"{name}.app.write": list(words) for name in names})
+        for name in names:
+            write(self.root / f"fixture/{name}.md", "Old.\n")
+        run(self.root, "git", "add", "fixture")
+        run(self.root, "git", "-c", "user.name=Pretend Test", "-c", "user.email=pretend@example.invalid", "commit", "-q", "--no-gpg-sign", "-m", "More")
+        ids = [self.app(name, outputs=[f"fixture/{name}.md"]) for name in names]
+        self.manager.run()
+        return ids
+
+    def test_three_stopped_jobs_in_a_row_stop_all_workers_until_somebody_looks(self):
+        ids = self.stopped("one", "two", "three")
+        last = self.app("app-test")
+        for id in ids:
+            self.assertIn(id, self.manager.why_not(last))
+        self.assertTrue(self.manager.why_not(last).startswith("The brake is on"))
+        self.manager.run()
+        self.expect(last, "queued")
+        self.assertFalse(self.manager._hope(), "A manager that keeps going ends here and says why")
+        self.assertIn("The brake is on", self.cli("status").stdout)
+        self.manager.resume()
+        self.assertEqual(self.manager.why_not(last), "")
+        self.manager.run()
+        self.expect(last, "done")
+
+    def test_a_finished_job_in_between_keeps_the_brake_off(self):
+        self.stopped("one", "two")
+        done = self.app("app-test")
+        self.manager.run()
+        self.expect(done, "done")
+        self.stopped("three")
+        self.assertEqual(self.manager.status()["brake"], "")
+
+    def test_a_job_that_ben_cancels_does_not_count_for_the_brake(self):
+        self.manager = self.open_manager(max_stopped=1)
+        self.app_behaves(write_words=["hang"])
+        job = self.app()
+        self.wait_for(lambda: self.state(job) == "working")
+        self.manager.cancel(job)
+        self.assertEqual(self.manager.status()["brake"], "")
+
+
 def run_suite(case):
     import io
 
@@ -1768,6 +1984,7 @@ def run_suite(case):
 
 def main():
     global FIXTURE
+    screen = sys.stdout  # two tests at once may each put their own stream there, and leave a closed one behind
     with tempfile.TemporaryDirectory() as folder:
         FIXTURE = build(Path(folder) / "template")
         write(FIXTURE / INPUT, "Read this pretend input.\n")
@@ -1776,11 +1993,11 @@ def main():
         run(FIXTURE, "git", "-c", "user.name=Pretend Test", "-c", "user.email=pretend@example.invalid",
             "commit", "-q", "--no-gpg-sign", "-m", "Add manager test inputs")
         cases = (DemoTests, ExerciseTests, RoomTests, CommandLineTests, FileTests, RecoveryTests, ReviewTests,
-                 SchedulingTests, BoundaryTests)
+                 SchedulingTests, BoundaryTests, GuardTests)
         with ThreadPoolExecutor(max_workers=len(cases)) as pool:
             results = list(pool.map(run_suite, cases))
     for _, output in results:
-        print(output, end="")
+        print(output, end="", file=screen)
     return int(not all(result.wasSuccessful() for result, _ in results))
 
 

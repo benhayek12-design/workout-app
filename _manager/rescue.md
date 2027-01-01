@@ -22,7 +22,9 @@ One job: find what happened in the first column, and do what stands beside it. N
 | The computer restarts | Nothing is lost. A worker's job goes back to the list at the next `run`. A chat looks at `card ID` and goes on, or uses `give-back ID --why "..."` |
 | A chat is gone and its job still says `working` | The list says so after a day. Ask Ben. Then use `give-back` |
 | `_manager/.local` is lost, or the project moved | The next `take` or `add` reads the open jobs from `_manager/jobs/list.json` |
-| Three rounds with the same fault | Stop. Tell Ben, and show him the results side by side. Nothing starts again by itself |
+| Three failed checks, also with different faults, or nine starts | Stop. Finished work still gets its check after start nine. Tell Ben, and show him the results side by side. Nothing starts again by itself. With his yes: `retry ID --ben-said "his words"` |
+| The card says “This is the last try” | This comes after two failed checks. Start nine alone gives no such warning. Do not do the same kind of repair again. Look up how professionals solve it, name that page with `--source`, and choose another way. No other way? Then `give-back`, and say what you tried |
+| `status` says that the brake is on | Three jobs stopped, and none was finished in between. Put their reasons side by side with `show ID`, and find what they have in common: an unclear rule, a broken script, the computer. Make one job for that cause, which a chat can take. When it is repaired: `resume` |
 | Ben says no | His words go on the card, and the job goes back to the writer |
 | A fault is already in the live app | Ben decides. The last good video is in Git |
 

@@ -110,7 +110,7 @@ class WorkerTests(unittest.TestCase):
         self.script.with_suffix(".json").write_text(json.dumps(RESULTS))
         self.mode = "ok"
         self.settings = {"workers": {self.ai: {"model": "test-model", "effort": "high", "connected": True}},
-                         "poll_seconds": 0.05, "max_failures": 1}
+                         "poll_seconds": 0.05, "max_failures": 1, "max_stops": 99}
         self.m = Manager(self.root, settings=self.settings)
         self.program = self.enterContext(patch.object(workers.adapter(self.ai), "program", side_effect=self.fake))
         self.proof = self.enterContext(patch.object(adapter, "sandbox_ok", return_value=True))

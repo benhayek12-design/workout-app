@@ -1,7 +1,228 @@
 {
  "about": "The open jobs. The manager writes this file. Never edit it by hand.",
- "next_number": 126,
+ "next_number": 134,
+ "stopped": [
+  "MAN-0126"
+ ],
+ "failed": {
+  "cable-curl brief": {
+   "id": "ANIM-0119",
+   "rounds": 1,
+   "starts": 0,
+   "stops": 0
+  },
+  "cable-lateral-raise form": {
+   "id": "CARDS-0120",
+   "rounds": 3,
+   "starts": 0,
+   "stops": 0
+  }
+ },
  "jobs": [
+  {
+   "id": "MAN-0131",
+   "subject": "open-chats",
+   "step": "manager",
+   "workspace": "manager",
+   "stage": "manager",
+   "title": "The manager opens the chats that Ben chooses",
+   "goal": "Ben sees a numbered list of open items and says which ones to start. The manager opens a Codex chat for each one with his ChatGPT plan, waits for it, and hands its work in.",
+   "inputs": [
+    "_manager/AGENTS.md",
+    "_manager/open-chats.md",
+    "_manager/delegate.py"
+   ],
+   "support": [
+    "_manager/manager.py",
+    "_manager/chats.py",
+    "_manager/core.py",
+    "_manager/codex_worker.py",
+    "_manager/usage.py",
+    "_manager/worker.md"
+   ],
+   "outputs": [
+    "_manager/open-chats.md",
+    "_manager/delegate.py",
+    "_manager/usage.py",
+    "_manager/test_delegate.py",
+    "_manager/AGENTS.md",
+    "_manager/worker.md",
+    "_manager/workers.md",
+    "_manager/job-card.md",
+    "_manager/manager.py",
+    "_manager/chats.py",
+    "_manager/core.py",
+    "_manager/settings.json",
+    "_manager/test_chats.py",
+    "_manager/manager-chat.md"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "One real small job went from the list to a Codex chat and back, and Ben did nothing for it. No folder is locked: the instructions stand in the files. A chat that stops gives its job back. Each of this has a test.",
+   "stop_when": "It needs a paid service, or a right that Ben did not give.",
+   "start": "write",
+   "needs": [
+    "MAN-0126"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "_manager/test_delegate.py",
+    "_manager/test_manager.py",
+    "_manager/test_chats.py",
+    "_manager/test_codex.py",
+    "_manager/test_claude.py"
+   ],
+   "next": "The usage page.",
+   "look": "",
+   "question": "",
+   "rank": -1,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "starts": 0,
+   "stops": 0,
+   "updated": "2027-01-01T14:06:09-05:00",
+   "number": 131
+  },
+  {
+   "id": "MAN-0132",
+   "subject": "usage-page",
+   "step": "manager",
+   "workspace": "manager",
+   "stage": "manager",
+   "title": "The usage of each chat and each job, over time",
+   "goal": "Ben sees in the dashboard, and with one command, how much each chat and each job used, by day.",
+   "inputs": [
+    "_manager/AGENTS.md",
+    "_manager/open-chats.md",
+    "_manager/usage.py",
+    "_manager/dashboard.md"
+   ],
+   "support": [
+    "_manager/dashboard.py",
+    "_manager/chats.py",
+    "_manager/manager.py",
+    "progress.html"
+   ],
+   "outputs": [
+    "_manager/open-chats.md",
+    "_manager/usage.py",
+    "_manager/test_delegate.py",
+    "_manager/AGENTS.md",
+    "_manager/manager.py",
+    "_manager/chats.py",
+    "_manager/core.py",
+    "_manager/dashboard.py",
+    "_manager/dashboard.md",
+    "_manager/test_dashboard.py",
+    "_manager/test_chats.py",
+    "_manager/manager-chat.md"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "The counts are the ones that the programs wrote. No text of a chat is saved, and no title of a chat is in the saved report. Each of this has a test, and somebody looked at the page.",
+   "stop_when": "It needs a paid service, or a right that Ben did not give.",
+   "start": "write",
+   "needs": [
+    "MAN-0131"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "_manager/test_delegate.py",
+    "_manager/test_manager.py",
+    "_manager/test_chats.py",
+    "_manager/test_dashboard.py"
+   ],
+   "next": "The manager chat shows Ben the open items.",
+   "look": "",
+   "question": "",
+   "rank": -1,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "starts": 0,
+   "stops": 0,
+   "updated": "2027-01-01T14:06:11-05:00",
+   "number": 132
+  },
+  {
+   "id": "PAGE-0133",
+   "subject": "one-home",
+   "step": "page",
+   "workspace": "project",
+   "stage": "pages",
+   "title": "Tidy the ICM: one home for each rule, and one place for the status",
+   "goal": "Each rule stands in one page, and the other pages link to it. The status of the project stands in one place. So two pages can never say different things.",
+   "inputs": [
+    "CONTEXT.md",
+    "_manager/next-plan.md",
+    "_manager/AGENTS.md",
+    "_manager/rescue.md"
+   ],
+   "support": [
+    "AGENTS.md",
+    "START-HERE.md",
+    "_manager/workers.md",
+    "_manager/job-card.md",
+    "_manager/manager-chat.md",
+    "animations/quality-plan/plan-for-ben.md"
+   ],
+   "outputs": [
+    "AGENTS.md",
+    "CONTEXT.md",
+    "_manager/AGENTS.md",
+    "_manager/workers.md",
+    "_manager/rescue.md",
+    "_manager/job-card.md",
+    "_manager/manager-chat.md",
+    "_manager/next-plan.md",
+    "animations/quality-plan/plan-for-ben.md"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "The limits after failed tries stand on one page only. No page but START-HERE.md says how far the project is. No rule got lost: a list shows the old and the new place of each one. All links work.",
+   "stop_when": "Two pages say different things, and the code does not show which one is right.",
+   "start": "write",
+   "needs": [
+    "MAN-0132"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "_tools/test_links.py"
+   ],
+   "next": "Ben tests the manager in a new chat.",
+   "look": "",
+   "question": "",
+   "rank": -1,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "starts": 0,
+   "stops": 0,
+   "updated": "2027-01-01T14:23:55-05:00",
+   "number": 133
+  },
   {
    "id": "ANIM-0012",
    "subject": "cross-body-hammer-curl",
@@ -2486,6 +2707,7 @@
    "writer_model": "claude-opus-5-6",
    "worker_role": "check",
    "attempt": 1,
+   "return_state": "to_check",
    "updated": "2026-12-31T21:03:52-05:00",
    "number": 76
   },
@@ -2609,68 +2831,6 @@
    "attempt": 0,
    "updated": "2026-12-31T21:03:43-05:00",
    "number": 78
-  },
-  {
-   "id": "MAN-0090",
-   "subject": "whole-line",
-   "step": "manager",
-   "workspace": "manager",
-   "stage": "manager",
-   "title": "The Hammer curl through the whole line, in a private copy",
-   "goal": "A log proves that every step runs for all four characters, from the movement text to the checked videos.",
-   "inputs": [
-    "_manager/AGENTS.md",
-    "_manager/exam/CONTEXT.md",
-    "_manager/workers.md"
-   ],
-   "support": [
-    "_manager/film_room.py",
-    "animations/_tools/compare.py"
-   ],
-   "outputs": [
-    "_manager/exam/whole-line.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "The new videos match the live ones in numbers and pictures. The copy only reads the real bodies. Nothing is published, and nobody writes an approval in Ben's name.",
-   "stop_when": "Ben has not said yes to starting both AIs. He said yes for the night of January 1, 2027.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "Ask Ben if both AIs may work on the list by themselves.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "to_check",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {
-    "_manager/exam/whole-line.md": "004f897da0d5"
-   },
-   "report": {
-    "done": [
-     "The Hammer curl went through the whole line in a private copy, with real AIs and the real film room. First half: from the brief to a checked pose in 15 minutes. Second half: from the approved pose to four checked videos in 20 minutes. whole-line.md has the times, the two movement texts and the comparison with the live videos"
-    ],
-    "checks": [
-     "The four new videos are 99.8 % alike to the live ones and have the same length. I compared the new pose with the approved one, and they look the same. The script compared the real bodies, videos and approvals before and after: nothing changed"
-    ],
-    "findings": [
-     "The first try of the first half stopped after one minute, because a check of the Claude program had only 20 seconds on a busy computer. MAN-0105 repaired it"
-    ],
-    "also": {
-     "_manager/settings.json": "Ben said yes to both AIs for this night"
-    }
-   },
-   "writer_model": "claude-opus-5-6",
-   "worker_role": "write",
-   "attempt": 1,
-   "updated": "2027-01-01T05:29:41-05:00",
-   "number": 90
   },
   {
    "id": "SCRIPT-0091",
@@ -3527,13 +3687,13 @@
    "look": "",
    "question": "",
    "rank": 0,
-   "state": "to_check",
-   "reason": "",
+   "state": "ben",
+   "reason": "Look at the pose in Approvals",
    "rounds": 0,
    "findings": [],
    "answers": [],
    "delivered": {
-    "animations/stages/03_animate/output/barbell-curl/form-check.md": "f34d2c1ea276",
+    "animations/stages/03_animate/output/barbell-curl/form-check.md": "0e67d4b2989c",
     "animations/stages/03_animate/output/barbell-curl/made.json": "13004ac87e25",
     "animations/stages/03_animate/output/barbell-curl/motion.json": "dcdcfac88708",
     "animations/stages/03_animate/output/barbell-curl/moving-david.mp4": "b42d749a2b7e",
@@ -3559,9 +3719,10 @@
     "also": {}
    },
    "writer_model": "claude-opus-5-6",
-   "worker_role": "write",
-   "attempt": 1,
-   "updated": "2027-01-01T05:29:46-05:00",
+   "worker_role": "check",
+   "attempt": 2,
+   "return_state": "to_check",
+   "updated": "2027-01-01T12:46:58-05:00",
    "number": 107
   },
   {
@@ -3730,13 +3891,13 @@
    "look": "",
    "question": "",
    "rank": 0,
-   "state": "to_check",
-   "reason": "",
+   "state": "ben",
+   "reason": "Look at the pose in Approvals",
    "rounds": 0,
    "findings": [],
    "answers": [],
    "delivered": {
-    "animations/stages/03_animate/output/lateral-raise/form-check.md": "3e1865e56d1e",
+    "animations/stages/03_animate/output/lateral-raise/form-check.md": "c1bf879ab754",
     "animations/stages/03_animate/output/lateral-raise/made.json": "5512ce491de6",
     "animations/stages/03_animate/output/lateral-raise/motion.json": "de10b015c20f",
     "animations/stages/03_animate/output/lateral-raise/moving-david.mp4": "44024f68f046",
@@ -3764,9 +3925,10 @@
     }
    },
    "writer_model": "claude-opus-5-6",
-   "worker_role": "write",
-   "attempt": 1,
-   "updated": "2027-01-01T05:31:13-05:00",
+   "worker_role": "check",
+   "attempt": 2,
+   "return_state": "to_check",
+   "updated": "2027-01-01T12:47:17-05:00",
    "number": 110
   },
   {
@@ -3932,71 +4094,6 @@
    "number": 113
   },
   {
-   "id": "MAN-0123",
-   "subject": "exam-practice-brief",
-   "step": "manager",
-   "workspace": "manager",
-   "stage": "manager",
-   "title": "The exam picks a practice job that can be solved",
-   "goal": "The practice job of the exam uses only a brief that passes today's script when it is correct. The report of the whole line says what the writer did.",
-   "inputs": [
-    "_manager/AGENTS.md",
-    "_manager/exam/CONTEXT.md"
-   ],
-   "support": [
-    "_manager/exam/new_chat.py",
-    "_manager/exam/whole_line.py",
-    "_manager/exam/test_exam.py",
-    "exercise-cards/tools/check_briefs.py"
-   ],
-   "outputs": [
-    "_manager/exam/new_chat.py",
-    "_manager/exam/whole_line.py",
-    "_manager/exam/test_exam.py"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "An old brief that Ben approved himself, and that does not pass check_briefs.py, can never become the practice job. All tests of the exam pass.",
-   "stop_when": "A fix would change the questions or the pass mark.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "Nothing. The exams of January 1, 2027 used a brief that passes the script.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "to_check",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {
-    "_manager/exam/new_chat.py": "f8c85c501d68",
-    "_manager/exam/test_exam.py": "0313cc177397",
-    "_manager/exam/whole_line.py": "703b77f34de4"
-   },
-   "report": {
-    "done": [
-     "The practice job uses only briefs that pass check_briefs.py. A new test holds this. The report of the whole line shows what the writer did, not only its doubts"
-    ],
-    "checks": [
-     "test_exam.py: 30 tests, 0 failed. Before the fix, 10 failed by chance, because the pick was a brief that Ben approved before the script existed"
-    ],
-    "findings": [
-     "Nothing"
-    ],
-    "also": {}
-   },
-   "writer_model": "claude-opus-5-6",
-   "worker_role": "write",
-   "attempt": 1,
-   "updated": "2027-01-01T05:29:23-05:00",
-   "number": 123
-  },
-  {
    "id": "PAGE-0124",
    "subject": "three-clear-rules",
    "step": "page",
@@ -4089,6 +4186,118 @@
    "attempt": 0,
    "updated": "2027-01-01T05:36:55-05:00",
    "number": 125
+  },
+  {
+   "id": "MAN-0126",
+   "subject": "guardrails",
+   "step": "manager",
+   "workspace": "manager",
+   "stage": "manager",
+   "title": "50 starts a day, and a stop when the same work fails again and again",
+   "goal": "Each AI may start 50 times a day. Work that fails again and again stops by itself and waits for Ben, and a fault that stops several jobs stops all workers.",
+   "inputs": [
+    "_manager/AGENTS.md",
+    "_manager/workers.md"
+   ],
+   "support": [
+    "_manager/core.py",
+    "_manager/chats.py",
+    "_manager/manager.py",
+    "_manager/dashboard.py",
+    "_manager/rescue.md",
+    "_manager/job-card.md",
+    "setup/computer.md"
+   ],
+   "outputs": [
+    "_manager/settings.json",
+    "_manager/core.py",
+    "_manager/chats.py",
+    "_manager/manager.py",
+    "_manager/dashboard.py",
+    "_manager/test_manager.py",
+    "_manager/test_chats.py",
+    "_manager/test_codex.py",
+    "_manager/test_dashboard.py",
+    "_manager/AGENTS.md",
+    "_manager/workers.md",
+    "_manager/rescue.md",
+    "_manager/job-card.md",
+    "setup/computer.md",
+    "animations/quality-plan/plan-for-ben.md"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "A test shows each guardrail: nine starts stop a piece of work, a new number or a retry is no way around it, only Ben's words let it go on, three stopped jobs in a row stop all workers, and a start from a chat counts. Finished work still gets its check.",
+   "stop_when": "A change would let an AI approve something, or would start a job again without Ben.",
+   "start": "write",
+   "needs": [],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "_manager/test_manager.py",
+    "_manager/test_chats.py",
+    "_manager/test_codex.py",
+    "_manager/test_claude.py",
+    "_manager/test_dashboard.py"
+   ],
+   "next": "Nothing. Both AIs stay switched off until Ben starts the next loop.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "to_fix",
+   "reason": "",
+   "rounds": 0,
+   "findings": [
+    "workers.md, lines 26 and 44: one line says that a second visit to the film room is no new start, the other says that it is. A second video counts toward the nine starts of the job, but not toward the 50 of the day. Explain both.",
+    "workers.md line 44, AGENTS.md line 40, rescue.md line 25: say that finished work still gets its check after start nine.",
+    "AGENTS.md line 40, rescue.md line 25: three failed checks stop a job also when the faults differ. The warning comes after two failed checks. A ninth start after give-back gets no warning."
+   ],
+   "answers": [],
+   "delivered": {
+    "_manager/AGENTS.md": "0affe9a3c5df",
+    "_manager/chats.py": "cb57946b907a",
+    "_manager/core.py": "8911caa8d164",
+    "_manager/dashboard.py": "065f5b018dc3",
+    "_manager/job-card.md": "7762d639cdba",
+    "_manager/manager.py": "dee1042dcc36",
+    "_manager/rescue.md": "af35dfb15fdf",
+    "_manager/settings.json": "35a0b8b55935",
+    "_manager/test_chats.py": "daba52bcfa50",
+    "_manager/test_codex.py": "ea1711834dc1",
+    "_manager/test_dashboard.py": "f6e6bcf4ee02",
+    "_manager/test_manager.py": "81dddb0ac871",
+    "_manager/workers.md": "ce7840117713",
+    "animations/quality-plan/plan-for-ben.md": "88b97312ec77",
+    "setup/computer.md": "3b90615524c9"
+   },
+   "report": {
+    "done": [
+     "The four points of the second check are corrected. Each visit of a video to the film room counts as a start, so a changed input cannot start it forever. An inherited limit counts for a look too. The public list keeps the counts of cancelled work, and a job that stops in the recovery counts for the brake"
+    ],
+    "checks": [
+     "A new test for each point. All five test files of the manager pass",
+     "The manager ran _manager/test_manager.py: pass",
+     "The manager ran _manager/test_chats.py: pass",
+     "The manager ran _manager/test_codex.py: pass",
+     "The manager ran _manager/test_claude.py: pass",
+     "The manager ran _manager/test_dashboard.py: pass"
+    ],
+    "findings": [
+     "Nothing new"
+    ],
+    "also": {
+     "_manager/test_claude.py": "two old tests retry one job ten times, so they set a higher limit"
+    }
+   },
+   "writer_model": "claude-opus-5-6",
+   "worker_role": "check",
+   "attempt": 6,
+   "starts": 0,
+   "stops": 0,
+   "return_state": "to_fix",
+   "updated": "2027-01-01T14:33:53-05:00",
+   "number": 126
   }
  ]
 }
