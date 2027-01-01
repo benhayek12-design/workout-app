@@ -51,7 +51,7 @@ def query(binary, args, extra_env=EXTRA_ENV):
     prefix, version = binary
     with common.launch([*prefix, *args], version, common.system32(), extra_env=extra_env) as process:
         try:
-            output, _ = process.communicate(timeout=45)
+            output, _ = process.communicate(timeout=common.PATIENCE)
         except subprocess.TimeoutExpired:
             process.kill()
             raise
@@ -113,6 +113,8 @@ def plan(limit):
     """Discard account details and all usage text, including errors."""
     try:
         binary = program()
+    except subprocess.TimeoutExpired:
+        return None, common.busy("Claude")
     except (OSError, KeyError, ValueError, subprocess.SubprocessError):
         return None, {"reason": "Could not verify the Claude program and Anthropic signature"}
     try:
@@ -129,6 +131,8 @@ def plan(limit):
             if fresh:
                 return binary, read_usage(usage, limit)
         return None, {"reason": "Claude gave only an old plan reading", "until": time.time() + 300}
+    except subprocess.TimeoutExpired:
+        return None, common.busy("Claude")
     except (AttributeError, KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
         return None, {"reason": "Could not read the Claude sign-in or plan usage"}
 

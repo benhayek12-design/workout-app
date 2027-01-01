@@ -7,6 +7,7 @@ import json
 import random
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -117,6 +118,13 @@ class NewChats(unittest.TestCase):
         answer = self.answer(brief=lambda text: "not written")
         new_chat.save_files(self.exam.project, [{"path": self.exam.brief, "text": good}], [self.exam.brief])
         self.assertTrue(self.exam.mark(answer)[1])
+
+    def test_the_practice_job_can_be_solved(self):
+        """Ben approved some old briefs himself. They do not pass the script, so nobody could hand them in."""
+        told = subprocess.run([sys.executable, "-B", "tools/check_briefs.py"], cwd=ROOT / "exercise-cards", capture_output=True,
+                              text=True, encoding="utf-8", check=True).stdout
+        self.assertIn("Ben approved it himself", told)
+        self.assertIn(f"{Path(self.exam.brief).stem}: pass", told.splitlines())
 
     def test_a_question_whose_rule_is_gone_stops_the_exam(self):
         page = self.exam.desk / "AGENTS.md"

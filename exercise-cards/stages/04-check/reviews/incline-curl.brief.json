@@ -1,0 +1,21 @@
+{
+  "check_id": "dcae6654f79f",
+  "exercise": "incline-curl",
+  "step": "brief",
+  "date": "2027-01-01",
+  "writer": {
+    "ai": "claude",
+    "model": "unknown"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.3-astra"
+  },
+  "checked": "All 12 checklist points passed against the form sheet, card, Ben's details, both pictures, camera and motion rules, and required body moves.",
+  "fix": [],
+  "ask": [],
+  "inputs": {
+    "animations/stages/02_brief/output/incline-curl.md": "e488d19c0005",
+    "exercise-cards/stages/05-animations/output/incline-curl.md": "7f9c384f6730"
+  }
+}

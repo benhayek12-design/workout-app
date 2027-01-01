@@ -155,7 +155,8 @@ def compare_films(root):
 def report():
     """whole-line.md: what happened in both copies, in words that Ben can read."""
     place = PLACE.parent / "line"
-    lines = ["# The Hammer curl through the whole line", "", f"A script wrote this on {date.today()}. [What this test is](CONTEXT.md).", ""]
+    lines = ["# The Hammer curl through the whole line", "", f"A script wrote this on {date.today()}. [What this test is](CONTEXT.md).", "",
+             "Real AIs and the real film room did every step. The test stops where Ben would look, and it never writes an answer for him.", ""]
     for half, title in (("pose", "From the brief to a checked pose"), ("film", "From the approved pose to four checked videos")):
         path = place / f"{half}.json"
         if not path.is_file():
@@ -167,7 +168,8 @@ def report():
                   "| Time | Who | Result | Tokens |", "|---|---|---|---|"]
         for entry in data["reports"]:
             who = {"film": "the film room"}.get(entry["role"], f"{AIS.get(entry['ai'], entry['ai'])} {'checked' if entry['role'] == 'check' else 'wrote'}")
-            words = " ".join(" ".join(entry["findings"] or ([entry["summary"]] if isinstance(entry["summary"], str) else entry["summary"])).replace("|", "/").split())
+            # a writer says here what it did, and a checker what it found
+            words = " ".join(" ".join((entry["role"] == "check" and entry["findings"]) or ([entry["summary"]] if isinstance(entry["summary"], str) else entry["summary"])).replace("|", "/").split())
             used = sum(entry["usage"].get(key, 0) for key in ("input_tokens", "output_tokens"))
             lines.append(f"| {entry['time'][11:16]} | {who} | {words[:300] or entry['result']} | {used:,} |")
         lines.append("")

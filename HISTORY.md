@@ -40,6 +40,17 @@ The other ten are not posed yet: Dumbbell shrug, Barbell shrug, Goblet squat, Ba
 
 **Approved on December 31, 2026.** You said: "I approve the plan, start the tidy-up". [The plan](animations/quality-plan/plan-for-ben.md) has seven steps. Only step A, the tidy-up, is open. Codex checked the plan three times, and Claude corrected what it found. [What changed](animations/quality-plan/plan-for-ben.md#what-changed-after-codex-checked-it). The four 3D bodies have a private copy since December 31, 2026, in the place that you picked. Every later step, every push and every installation still gets its own question. On the same day you said about the rest: "Can you finish the new plan implementation".
 
+**The night to January 1, 2027.** You slept and said yes to both AIs for the exams, one test run and the checks. What came out:
+
+- **The checks of steps B and C.** Codex found faults in the film room, the job list and the exams. Claude corrected them, and they passed. [The list](animations/quality-plan/check.md#check-of-steps-b-and-c).
+- **The exams.** Both AIs passed both. [The results](_manager/exam/results.md).
+- **The whole line.** The Hammer curl went from the brief to four checked videos in a private copy. The new videos are 99.8 % alike to the live ones. [The report](_manager/exam/whole-line.md).
+- **Exercise 70.** A pretend exercise went through a private copy, and no folder had to change.
+- **The office.** The dashboard has a page that shows who works on what.
+- **Two new poses.** The Barbell curl and the Lateral raise are filmed again on the repaired bodies.
+- **Three new briefs:** Barbell row, Incline curl and Rope pushdown. Codex checked them.
+- **Too many starts.** Codex had 28 starts, and the limit is 20. The manager counted 16. Claude had started 12 more checks without the manager, and noticed it at 05:30. Then it switched both AIs off.
+
 ## Changed since the blueprint
 
 Where they differ, `_shared/` is right and `blueprint.pdf` is old.

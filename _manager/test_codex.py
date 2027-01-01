@@ -229,6 +229,15 @@ class CodexTests(WorkerTests):
         self.assertIn("signature", self.m.why_not(job))
         self.assertEqual(self.m.show(job)["attempt"], 0)
 
+    def test_a_busy_computer_is_no_bad_signature(self):
+        self.program.side_effect = subprocess.TimeoutExpired("powershell", adapter.PATIENCE)
+        job = self.add()
+        self.m.run()
+        self.assertIn("too busy", self.m.why_not(job))
+        self.assertEqual(self.m.show(job)["attempt"], 0, "Nothing starts before the check has an answer")
+        plan = self.m.status(private=True)["codex"]
+        self.assertAlmostEqual(plan["until"] - time.time(), adapter.PATIENCE, delta=5)
+
     def test_private_files_refused_before_copy(self):
         for name in ("auth.json", "foo/AUTH.JSON", ".codex/config.toml"):
             with self.assertRaises(Refused):

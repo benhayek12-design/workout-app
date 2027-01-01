@@ -205,3 +205,18 @@ PASS
 - 28 solved
 
 GPT-6 (Codex)
+
+## Check of steps B and C
+
+Codex (`gpt-6.3-astra` on High) checked everything that was built in steps B and C, in the night to January 1, 2027. Claude wrote this summary. The result of each job is in [the handovers](../../_manager/handovers/).
+
+| Part | What Codex found first | After the corrections |
+|---|---|---|
+| Goals in place of angles | The grip was measured against the wrong point. Very slow movements lost moments in the middle | passed |
+| Film room and numbers | The comparison could write over the original picture, and then compare it with itself. A renamed video or missing pictures were not noticed | passed |
+| Folders and job list | A file that was deleted and already noted in Git was not noticed | passed |
+| Exam for new chats | It took facts about the practice job from the real project | passed |
+| Exam for checkers | A rule with words cannot judge a sentence. It failed three times, so the rule is gone. Now there are 24 pictures, and a guess passes once in about 16,000 tries | passed |
+| Office page | The result is in its handover | passed |
+
+**Not checked yet:** the [report of the whole line](../../_manager/exam/whole-line.md), and a later correction of the exam: it could pick a practice job that nobody could solve. Both wait for a Codex chat, because Codex had used its starts for that day.

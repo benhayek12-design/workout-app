@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import subprocess
 import sys
 import time
 import unittest
@@ -195,6 +196,17 @@ class ClaudeTests(test_codex.WorkerTests):
                 self.assertNotIn("private", str(plan))
                 if self.mode in ("out", "key", "other"):
                     self.assertIn("sign-in", plan["reason"])
+
+    def test_a_busy_computer_is_no_bad_answer(self):
+        job = self.check()
+        slow = subprocess.TimeoutExpired("claude", adapter.common.PATIENCE)
+        for name in ("program", "query"):
+            with self.subTest(name), patch.object(adapter, name, side_effect=slow):
+                self.m.run()
+                self.assertIn("too busy", self.m.why_not(job))
+                self.assertEqual(self.m.show(job)["attempt"], 0, "Nothing starts before the check has an answer")
+            with self.m.transaction() as db:
+                self.m._set_meta(db, "claude_plan", {})
 
     def test_an_old_reading_never_starts_a_job(self):
         job = self.check()

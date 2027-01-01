@@ -1,0 +1,24 @@
+{
+  "check_id": "180fa4e00cb2",
+  "exercise": "cable-curl",
+  "step": "brief",
+  "date": "2027-01-01",
+  "writer": {
+    "ai": "claude",
+    "model": "claude-opus-5-6"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.3-astra"
+  },
+  "checked": "All 12 points against the brief, form sheet, card, both pictures, Ben's details, visual rules, motion format and body moves. Points 5 and 7 fail.",
+  "fix": [
+    "Point 5 — animations/stages/02_brief/output/cable-curl.md. Start and End prescribe straight wrists, but the form sheet explicitly says wrist position is not shown. Return this missing direction to the form sheet for verification before prescribing straight wrists or a zero-degree wrist goal.",
+    "Point 7 — animations/stages/02_brief/output/cable-curl.md. The equipment section removes the weight stack even though the form sheet requires the lifted weight to be visible at the start. Show the selected weight already raised clear of its resting position and moving with the cable. Specify what supports the low pulley and flag the moving stack as a posing requirement."
+  ],
+  "ask": [],
+  "inputs": {
+    "animations/stages/02_brief/output/cable-curl.md": "c50a0bc997b1",
+    "exercise-cards/stages/05-animations/output/cable-curl.md": "60afc1075879"
+  }
+}

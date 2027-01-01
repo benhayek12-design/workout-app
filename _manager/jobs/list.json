@@ -1,193 +1,7 @@
 {
  "about": "The open jobs. The manager writes this file. Never edit it by hand.",
- "next_number": 105,
+ "next_number": 125,
  "jobs": [
-  {
-   "id": "ANIM-0009",
-   "subject": "barbell-curl",
-   "step": "pose",
-   "workspace": "animations",
-   "stage": "03",
-   "title": "",
-   "goal": "Write the movement text for this exercise: Barbell curl. The film room makes the pictures and measures them.",
-   "inputs": [
-    "animations/stages/03_animate/CONTEXT.md",
-    "exercise-cards/stages/04-check/ai-check.md",
-    "exercise-cards/stages/05-animations/output/barbell-curl.md",
-    "animations/stages/02_brief/output/barbell-curl.md",
-    "animations/_shared/settings.json",
-    "animations/_shared/motion-format.md",
-    "animations/_shared/methods/hands-and-grip.md",
-    "animations/stages/03_animate/notes/barbell-curl.md"
-   ],
-   "support": [
-    "_tools/records.py",
-    "exercise-cards/stages/04-check/earlier-records.json",
-    "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
-   ],
-   "outputs": [
-    "animations/stages/03_animate/output/barbell-curl/"
-   ],
-   "writer": "codex",
-   "reviewer": "claude",
-   "done_when": "Every number is inside its limit, and the other company answers yes to each question of the form check.",
-   "stop_when": "A number or a form rule needs something that a movement text cannot do. Say what is missing.",
-   "start": "look",
-   "needs": [],
-   "after": [],
-   "characters": [
-    "muscle",
-    "david",
-    "female",
-    "gym_girl"
-   ],
-   "request": "",
-   "tests": [],
-   "next": "",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "ben",
-   "reason": "Look at the pose in Approvals",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {
-    "animations/stages/03_animate/output/barbell-curl/form-check.md": "9fcbaac5a587",
-    "animations/stages/03_animate/output/barbell-curl/made.json": "7c69b94a6e8b",
-    "animations/stages/03_animate/output/barbell-curl/motion.json": "a88dcbf3c224",
-    "animations/stages/03_animate/output/barbell-curl/preview-david.png": "5390ab0ba371",
-    "animations/stages/03_animate/output/barbell-curl/preview-female.png": "1036294e5415",
-    "animations/stages/03_animate/output/barbell-curl/preview-gym_girl.png": "6d90853ab235",
-    "animations/stages/03_animate/output/barbell-curl/preview.png": "4c28dad4ba5b"
-   },
-   "writer_model": "unknown",
-   "attempt": 0,
-   "updated": "2026-12-31T20:26:40-05:00",
-   "number": 9
-  },
-  {
-   "id": "ANIM-0010",
-   "subject": "barbell-curl",
-   "step": "film",
-   "workspace": "animations",
-   "stage": "04",
-   "title": "",
-   "goal": "Make the videos for this exercise: Barbell curl.",
-   "inputs": [
-    "animations/stages/04_render/CONTEXT.md",
-    "exercise-cards/stages/04-check/ai-check.md",
-    "exercise-cards/stages/05-animations/output/barbell-curl.md",
-    "animations/stages/02_brief/output/barbell-curl.md",
-    "animations/_shared/settings.json",
-    "animations/stages/03_animate/output/barbell-curl/motion.json",
-    "animations/stages/03_animate/output/barbell-curl/preview-david.png",
-    "animations/stages/03_animate/output/barbell-curl/preview-female.png",
-    "animations/stages/03_animate/output/barbell-curl/preview-gym_girl.png",
-    "animations/stages/03_animate/output/barbell-curl/preview.png"
-   ],
-   "support": [
-    "_tools/records.py",
-    "exercise-cards/stages/04-check/earlier-records.json",
-    "animations/stages/03_animate/output/barbell-curl/form-check.md"
-   ],
-   "outputs": [
-    "animations/stages/04_render/output/barbell-curl/muscle.mp4",
-    "animations/stages/04_render/output/barbell-curl/muscle.webp",
-    "animations/stages/04_render/output/barbell-curl/check-muscle.md",
-    "animations/stages/04_render/output/barbell-curl/david.mp4",
-    "animations/stages/04_render/output/barbell-curl/david.webp",
-    "animations/stages/04_render/output/barbell-curl/check-david.md",
-    "animations/stages/04_render/output/barbell-curl/female.mp4",
-    "animations/stages/04_render/output/barbell-curl/female.webp",
-    "animations/stages/04_render/output/barbell-curl/check-female.md",
-    "animations/stages/04_render/output/barbell-curl/gym_girl.mp4",
-    "animations/stages/04_render/output/barbell-curl/gym_girl.webp",
-    "animations/stages/04_render/output/barbell-curl/check-gym_girl.md"
-   ],
-   "writer": "codex",
-   "reviewer": "claude",
-   "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
-   "stop_when": "You need a missing source or an answer from Ben.",
-   "start": "write",
-   "needs": [
-    "ANIM-0009"
-   ],
-   "after": [],
-   "characters": [
-    "muscle",
-    "david",
-    "female",
-    "gym_girl"
-   ],
-   "request": "",
-   "tests": [],
-   "next": "",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:35-05:00",
-   "number": 10
-  },
-  {
-   "id": "INST-0011",
-   "subject": "barbell-curl",
-   "step": "install",
-   "workspace": "animations",
-   "stage": "05",
-   "title": "Barbell curl: videos for the app",
-   "goal": "The approved videos of this exercise play in the app, one for each character.",
-   "inputs": [
-    "animations/stages/05_add-to-app/CONTEXT.md"
-   ],
-   "support": [],
-   "outputs": [
-    "app/public/clips/muscle/barbell-curl.mp4",
-    "app/public/clips/muscle/barbell-curl.webp",
-    "app/public/clips/david/barbell-curl.mp4",
-    "app/public/clips/david/barbell-curl.webp",
-    "app/public/clips/female/barbell-curl.mp4",
-    "app/public/clips/female/barbell-curl.webp",
-    "app/public/clips/gym_girl/barbell-curl.mp4",
-    "app/public/clips/gym_girl/barbell-curl.webp",
-    "app/public/clips/clips.json"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "The status of the animations shows this exercise in the app for each character, and point 3 of the stage page is tested.",
-   "stop_when": "Ben has not said yes to a video, or add_to_app.py refuses one.",
-   "start": "write",
-   "needs": [
-    "ANIM-0010"
-   ],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "Ask Ben if it may go online.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:35-05:00",
-   "number": 11
-  },
   {
    "id": "ANIM-0012",
    "subject": "cross-body-hammer-curl",
@@ -558,237 +372,6 @@
    "attempt": 0,
    "updated": "2026-12-31T17:01:36-05:00",
    "number": 17
-  },
-  {
-   "id": "ANIM-0018",
-   "subject": "lateral-raise",
-   "step": "pose",
-   "workspace": "animations",
-   "stage": "03",
-   "title": "",
-   "goal": "Write the movement text for this exercise: Lateral raise. The film room makes the pictures and measures them.",
-   "inputs": [
-    "animations/stages/03_animate/CONTEXT.md",
-    "exercise-cards/stages/04-check/ai-check.md",
-    "exercise-cards/stages/05-animations/output/lateral-raise.md",
-    "animations/stages/02_brief/output/lateral-raise.md",
-    "animations/_shared/settings.json",
-    "animations/_shared/motion-format.md",
-    "animations/_shared/methods/hands-and-grip.md",
-    "animations/stages/03_animate/notes/lateral-raise.md"
-   ],
-   "support": [
-    "_tools/records.py",
-    "exercise-cards/stages/04-check/earlier-records.json",
-    "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
-   ],
-   "outputs": [
-    "animations/stages/03_animate/output/lateral-raise/"
-   ],
-   "writer": "codex",
-   "reviewer": "claude",
-   "done_when": "Every number is inside its limit, and the other company answers yes to each question of the form check.",
-   "stop_when": "A number or a form rule needs something that a movement text cannot do. Say what is missing.",
-   "start": "look",
-   "needs": [],
-   "after": [],
-   "characters": [
-    "muscle",
-    "david",
-    "female",
-    "gym_girl"
-   ],
-   "request": "",
-   "tests": [],
-   "next": "",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "ben",
-   "reason": "Look at the pose in Approvals",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {
-    "animations/stages/03_animate/output/lateral-raise/form-check.md": "f79178956cde",
-    "animations/stages/03_animate/output/lateral-raise/made.json": "caa79f12e109",
-    "animations/stages/03_animate/output/lateral-raise/motion.json": "ff9ef3a8c679",
-    "animations/stages/03_animate/output/lateral-raise/preview-david.png": "8caf221d7f6b",
-    "animations/stages/03_animate/output/lateral-raise/preview-female.png": "1b657d23a153",
-    "animations/stages/03_animate/output/lateral-raise/preview-gym_girl.png": "b397b57e863a",
-    "animations/stages/03_animate/output/lateral-raise/preview.png": "00b0d69aca1f"
-   },
-   "writer_model": "unknown",
-   "attempt": 0,
-   "updated": "2026-12-31T20:26:44-05:00",
-   "number": 18
-  },
-  {
-   "id": "ANIM-0019",
-   "subject": "lateral-raise",
-   "step": "film",
-   "workspace": "animations",
-   "stage": "04",
-   "title": "",
-   "goal": "Make the videos for this exercise: Lateral raise.",
-   "inputs": [
-    "animations/stages/04_render/CONTEXT.md",
-    "exercise-cards/stages/04-check/ai-check.md",
-    "exercise-cards/stages/05-animations/output/lateral-raise.md",
-    "animations/stages/02_brief/output/lateral-raise.md",
-    "animations/_shared/settings.json",
-    "animations/stages/03_animate/output/lateral-raise/motion.json",
-    "animations/stages/03_animate/output/lateral-raise/preview-david.png",
-    "animations/stages/03_animate/output/lateral-raise/preview-female.png",
-    "animations/stages/03_animate/output/lateral-raise/preview-gym_girl.png",
-    "animations/stages/03_animate/output/lateral-raise/preview.png"
-   ],
-   "support": [
-    "_tools/records.py",
-    "exercise-cards/stages/04-check/earlier-records.json",
-    "animations/stages/03_animate/output/lateral-raise/form-check.md"
-   ],
-   "outputs": [
-    "animations/stages/04_render/output/lateral-raise/muscle.mp4",
-    "animations/stages/04_render/output/lateral-raise/muscle.webp",
-    "animations/stages/04_render/output/lateral-raise/check-muscle.md",
-    "animations/stages/04_render/output/lateral-raise/david.mp4",
-    "animations/stages/04_render/output/lateral-raise/david.webp",
-    "animations/stages/04_render/output/lateral-raise/check-david.md",
-    "animations/stages/04_render/output/lateral-raise/female.mp4",
-    "animations/stages/04_render/output/lateral-raise/female.webp",
-    "animations/stages/04_render/output/lateral-raise/check-female.md",
-    "animations/stages/04_render/output/lateral-raise/gym_girl.mp4",
-    "animations/stages/04_render/output/lateral-raise/gym_girl.webp",
-    "animations/stages/04_render/output/lateral-raise/check-gym_girl.md"
-   ],
-   "writer": "codex",
-   "reviewer": "claude",
-   "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
-   "stop_when": "You need a missing source or an answer from Ben.",
-   "start": "write",
-   "needs": [
-    "ANIM-0018"
-   ],
-   "after": [],
-   "characters": [
-    "muscle",
-    "david",
-    "female",
-    "gym_girl"
-   ],
-   "request": "",
-   "tests": [],
-   "next": "",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:36-05:00",
-   "number": 19
-  },
-  {
-   "id": "INST-0020",
-   "subject": "lateral-raise",
-   "step": "install",
-   "workspace": "animations",
-   "stage": "05",
-   "title": "Lateral raise: videos for the app",
-   "goal": "The approved videos of this exercise play in the app, one for each character.",
-   "inputs": [
-    "animations/stages/05_add-to-app/CONTEXT.md"
-   ],
-   "support": [],
-   "outputs": [
-    "app/public/clips/muscle/lateral-raise.mp4",
-    "app/public/clips/muscle/lateral-raise.webp",
-    "app/public/clips/david/lateral-raise.mp4",
-    "app/public/clips/david/lateral-raise.webp",
-    "app/public/clips/female/lateral-raise.mp4",
-    "app/public/clips/female/lateral-raise.webp",
-    "app/public/clips/gym_girl/lateral-raise.mp4",
-    "app/public/clips/gym_girl/lateral-raise.webp",
-    "app/public/clips/clips.json"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "The status of the animations shows this exercise in the app for each character, and point 3 of the stage page is tested.",
-   "stop_when": "Ben has not said yes to a video, or add_to_app.py refuses one.",
-   "start": "write",
-   "needs": [
-    "ANIM-0019"
-   ],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "Ask Ben if it may go online.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:36-05:00",
-   "number": 20
-  },
-  {
-   "id": "PAGE-0021",
-   "subject": "save-the-four-poses",
-   "step": "page",
-   "workspace": "project",
-   "stage": "pages",
-   "title": "Save the four poses in Git",
-   "goal": "The pictures, checks and answers of the four poses are saved in Git, together with the tracker and progress.html. Until Ben has answered they stay out of every commit.",
-   "inputs": [
-    "CONTEXT.md"
-   ],
-   "support": [],
-   "outputs": [
-    "HISTORY.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "git status shows no unsaved file of these poses, of exercise-cards/tracker.json or of progress.html, and all tests pass. workout-app-claude-code-plan.md stays out, because it is Ben's own file. The branch poses-waiting-for-ben is never pushed.",
-   "stop_when": "A file that is not from these poses has unsaved work of another chat.",
-   "start": "write",
-   "needs": [
-    "ANIM-0009",
-    "ANIM-0012",
-    "ANIM-0015",
-    "ANIM-0018"
-   ],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "Ask Ben for the push.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:36-05:00",
-   "number": 21
   },
   {
    "id": "MOVE-0024",
@@ -1231,10 +814,8 @@
    "start": "write",
    "needs": [],
    "after": [
-    "ANIM-0010",
     "ANIM-0013",
-    "ANIM-0016",
-    "ANIM-0019"
+    "ANIM-0016"
    ],
    "characters": [],
    "request": "",
@@ -1419,130 +1000,6 @@
    "attempt": 0,
    "updated": "2026-12-31T17:01:39-05:00",
    "number": 34
-  },
-  {
-   "id": "ANIM-0037",
-   "subject": "incline-curl",
-   "step": "brief",
-   "workspace": "animations",
-   "stage": "02",
-   "title": "Incline curl: brief with the checked form",
-   "goal": "Make the brief for this exercise: Incline dumbbell curl.",
-   "inputs": [
-    "animations/stages/02_brief/CONTEXT.md",
-    "animations/stages/02_brief/ai-check.md",
-    "exercise-cards/stages/05-animations/output/incline-curl.md",
-    "exercise-cards/stages/03-cards/output/incline-curl.md",
-    "exercise-cards/shared/form-details.md",
-    "animations/_templates/brief.md",
-    "animations/_shared/look.md",
-    "animations/_shared/motion-format.md",
-    "app/public/pictures/incline-curl-start.webp",
-    "app/public/pictures/incline-curl-end.webp"
-   ],
-   "support": [
-    "_tools/records.py",
-    "exercise-cards/tools/check_briefs.py",
-    "exercise-cards/tools/check_forms.py",
-    "exercise-cards/tools/common.py",
-    "animations/_tools/brief.py",
-    "animations/stages/01_character/moves/moves.json",
-    "_shared/data/exercises.json",
-    "_shared/data/form-tips.json",
-    "_shared/data/muscles.json"
-   ],
-   "outputs": [
-    "animations/stages/02_brief/output/incline-curl.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
-   "stop_when": "You need a missing source or an answer from Ben.",
-   "start": "fix",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "Its pose waits for the body move \"Lying or leaning on a pad\".",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "to_fix",
-   "reason": "",
-   "rounds": 0,
-   "findings": [
-    "The part \"Form from the books\" says \"Not checked against the books yet\". Fill it in from the new form sheet.",
-    "The steps are the old ones of the app. Write the steps that the app teaches today.",
-    "Its body moves in moves.json have to fit the brief. If they do not, say it in the report."
-   ],
-   "answers": [],
-   "delivered": {
-    "animations/stages/02_brief/output/incline-curl.md": "aa8e3dc3df2a"
-   },
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:40-05:00",
-   "number": 37
-  },
-  {
-   "id": "ANIM-0040",
-   "subject": "barbell-row",
-   "step": "brief",
-   "workspace": "animations",
-   "stage": "02",
-   "title": "",
-   "goal": "Make the brief for this exercise: Barbell row.",
-   "inputs": [
-    "animations/stages/02_brief/CONTEXT.md",
-    "animations/stages/02_brief/ai-check.md",
-    "exercise-cards/stages/05-animations/output/barbell-row.md",
-    "exercise-cards/stages/03-cards/output/barbell-row.md",
-    "exercise-cards/shared/form-details.md",
-    "animations/_templates/brief.md",
-    "animations/_shared/look.md",
-    "animations/_shared/motion-format.md",
-    "app/public/pictures/barbell-row-start.webp",
-    "app/public/pictures/barbell-row-end.webp"
-   ],
-   "support": [
-    "_tools/records.py",
-    "exercise-cards/tools/check_briefs.py",
-    "exercise-cards/tools/check_forms.py",
-    "exercise-cards/tools/common.py",
-    "animations/_tools/brief.py",
-    "animations/stages/01_character/moves/moves.json",
-    "_shared/data/exercises.json",
-    "_shared/data/form-tips.json",
-    "_shared/data/muscles.json"
-   ],
-   "outputs": [
-    "animations/stages/02_brief/output/barbell-row.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
-   "stop_when": "You need a missing source or an answer from Ben.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:41-05:00",
-   "number": 40
   },
   {
    "id": "ANIM-0041",
@@ -2962,62 +2419,6 @@
    "number": 64
   },
   {
-   "id": "APP-0065",
-   "subject": "app-03",
-   "step": "app",
-   "workspace": "app",
-   "stage": "app",
-   "title": "App 03: scoring and saving",
-   "goal": "The scores, the plan rules and the saving work, with tests and no screens. Do not touch the files of App 02.",
-   "inputs": [
-    "stages/03_scoring-and-storage/CONTEXT.md",
-    "_shared/characters.md",
-    "_shared/scoring.md",
-    "_shared/percentages.md",
-    "_shared/tech.md",
-    "_shared/contract.ts",
-    "_shared/data/settings.json"
-   ],
-   "support": [
-    "_shared/data/exercises.json",
-    "_shared/data/plans.json",
-    "_shared/data/muscles.json",
-    "_shared/data/expected-scores.json",
-    "stages/01_body-tab/output/check.md"
-   ],
-   "outputs": [
-    "app/src/lib/scoring.ts",
-    "app/src/lib/planRules.ts",
-    "app/src/lib/storage.ts",
-    "app/tests/",
-    "stages/03_scoring-and-storage/output/check.md"
-   ],
-   "writer": "codex",
-   "reviewer": "claude",
-   "done_when": "The Check of the stage is true. The tests run on GitHub, so ask Ben for a push first.",
-   "stop_when": "An earlier stage has not passed.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "App 04.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:46-05:00",
-   "number": 65
-  },
-  {
    "id": "ANIM-0076",
    "subject": "overhead-extension",
    "step": "pose",
@@ -3210,48 +2611,6 @@
    "number": 78
   },
   {
-   "id": "MAN-0089",
-   "subject": "exam-results",
-   "step": "manager",
-   "workspace": "manager",
-   "stage": "manager",
-   "title": "Both AIs take both exams",
-   "goal": "Both AIs take both exams, and results.md says how it went.",
-   "inputs": [
-    "_manager/AGENTS.md",
-    "_manager/exam/CONTEXT.md",
-    "_manager/workers.md"
-   ],
-   "support": [],
-   "outputs": [
-    "_manager/exam/results.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "Both AIs passed both exams. A page that misled an AI is corrected. Each missed fault has a number in measure.py or its own question.",
-   "stop_when": "Ben has not said yes to starting both AIs. He said yes for the night of January 1, 2027.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "The run through the whole line.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2027-01-01T03:35:20-05:00",
-   "number": 89
-  },
-  {
    "id": "MAN-0090",
    "subject": "whole-line",
    "step": "manager",
@@ -3285,15 +2644,32 @@
    "look": "",
    "question": "",
    "rank": 0,
-   "state": "queued",
+   "state": "to_check",
    "reason": "",
    "rounds": 0,
    "findings": [],
    "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2027-01-01T03:35:23-05:00",
+   "delivered": {
+    "_manager/exam/whole-line.md": "004f897da0d5"
+   },
+   "report": {
+    "done": [
+     "The Hammer curl went through the whole line in a private copy, with real AIs and the real film room. First half: from the brief to a checked pose in 15 minutes. Second half: from the approved pose to four checked videos in 20 minutes. whole-line.md has the times, the two movement texts and the comparison with the live videos"
+    ],
+    "checks": [
+     "The four new videos are 99.8 % alike to the live ones and have the same length. I compared the new pose with the approved one, and they look the same. The script compared the real bodies, videos and approvals before and after: nothing changed"
+    ],
+    "findings": [
+     "The first try of the first half stopped after one minute, because a check of the Claude program had only 20 seconds on a busy computer. MAN-0105 repaired it"
+    ],
+    "also": {
+     "_manager/settings.json": "Ben said yes to both AIs for this night"
+    }
+   },
+   "writer_model": "claude-opus-5-6",
+   "worker_role": "write",
+   "attempt": 1,
+   "updated": "2027-01-01T05:29:41-05:00",
    "number": 90
   },
   {
@@ -4045,6 +3421,627 @@
    "attempt": 0,
    "updated": "2027-01-01T03:37:36-05:00",
    "number": 103
+  },
+  {
+   "id": "APP-0106",
+   "subject": "app-03",
+   "step": "app",
+   "workspace": "app",
+   "stage": "app",
+   "title": "App 03: scoring and saving",
+   "goal": "The scores, the plan rules and the saving work, with tests and no screens. Do not touch the files of App 02.",
+   "inputs": [
+    "stages/03_scoring-and-storage/CONTEXT.md",
+    "_shared/characters.md",
+    "_shared/scoring.md",
+    "_shared/percentages.md",
+    "_shared/tech.md",
+    "_shared/contract.ts",
+    "_shared/data/settings.json"
+   ],
+   "support": [
+    "_shared/data/exercises.json",
+    "_shared/data/plans.json",
+    "_shared/data/muscles.json",
+    "_shared/data/expected-scores.json",
+    "stages/01_body-tab/output/check.md"
+   ],
+   "outputs": [
+    "app/src/lib/scoring.ts",
+    "app/src/lib/planRules.ts",
+    "app/src/lib/storage.ts",
+    "app/tests/",
+    "stages/03_scoring-and-storage/output/check.md"
+   ],
+   "writer": "codex",
+   "reviewer": "claude",
+   "done_when": "The Check of the stage is true. The tests run on GitHub, so ask Ben for a push first.",
+   "stop_when": "An earlier stage has not passed.",
+   "start": "write",
+   "needs": [],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [],
+   "next": "App 04.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T04:59:08-05:00",
+   "number": 106
+  },
+  {
+   "id": "ANIM-0107",
+   "subject": "barbell-curl",
+   "step": "pose",
+   "workspace": "animations",
+   "stage": "03",
+   "title": "",
+   "goal": "Write the movement text for this exercise: Barbell curl. The film room makes the pictures and measures them.",
+   "inputs": [
+    "animations/stages/03_animate/CONTEXT.md",
+    "exercise-cards/stages/04-check/ai-check.md",
+    "exercise-cards/stages/05-animations/output/barbell-curl.md",
+    "animations/stages/02_brief/output/barbell-curl.md",
+    "animations/_shared/settings.json",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/hands-and-grip.md",
+    "animations/stages/03_animate/notes/barbell-curl.md",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json"
+   ],
+   "support": [
+    "_tools/records.py",
+    "exercise-cards/stages/04-check/earlier-records.json",
+    "animations/_shared/methods/",
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
+   ],
+   "outputs": [
+    "animations/stages/03_animate/output/barbell-curl/"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "Every number is inside its limit, and the other company answers yes to each question of the form check.",
+   "stop_when": "A number or a form rule needs something that a movement text cannot do. Say what is missing.",
+   "start": "write",
+   "needs": [],
+   "after": [],
+   "characters": [
+    "muscle",
+    "david",
+    "female",
+    "gym_girl"
+   ],
+   "request": "",
+   "tests": [],
+   "next": "",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "to_check",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {
+    "animations/stages/03_animate/output/barbell-curl/form-check.md": "f34d2c1ea276",
+    "animations/stages/03_animate/output/barbell-curl/made.json": "13004ac87e25",
+    "animations/stages/03_animate/output/barbell-curl/motion.json": "dcdcfac88708",
+    "animations/stages/03_animate/output/barbell-curl/moving-david.mp4": "b42d749a2b7e",
+    "animations/stages/03_animate/output/barbell-curl/moving-female.mp4": "91ce08aabe94",
+    "animations/stages/03_animate/output/barbell-curl/moving-gym_girl.mp4": "88e2c69c8850",
+    "animations/stages/03_animate/output/barbell-curl/moving-muscle.mp4": "c46531487794",
+    "animations/stages/03_animate/output/barbell-curl/numbers.md": "d5686c8837f6",
+    "animations/stages/03_animate/output/barbell-curl/preview-david.webp": "c516b0839980",
+    "animations/stages/03_animate/output/barbell-curl/preview-female.webp": "cf6d6c3cdf4a",
+    "animations/stages/03_animate/output/barbell-curl/preview-gym_girl.webp": "0f477dffe392",
+    "animations/stages/03_animate/output/barbell-curl/preview.webp": "5211dc992182"
+   },
+   "report": {
+    "done": [
+     "The movement text of the new Barbell curl from examples/, and the previews of all four characters on the repaired bodies. The gap goal keeps the bar just in front of the legs of each character, and the wrist goal keeps the wrists straight"
+    ],
+    "checks": [
+     "All numbers are inside the limits. I looked at the eight views of all four characters: the bar stays in front of the legs, the armpits are clean, the elbows stay by the sides, and the bar ends in front of the shoulders"
+    ],
+    "findings": [
+     "The upper arms point about 10 degrees forward, so that the bar stays in front of the thighs. They do not move during the curl"
+    ],
+    "also": {}
+   },
+   "writer_model": "claude-opus-5-6",
+   "worker_role": "write",
+   "attempt": 1,
+   "updated": "2027-01-01T05:29:46-05:00",
+   "number": 107
+  },
+  {
+   "id": "ANIM-0108",
+   "subject": "barbell-curl",
+   "step": "film",
+   "workspace": "animations",
+   "stage": "04",
+   "title": "",
+   "goal": "Make the videos for this exercise: Barbell curl.",
+   "inputs": [
+    "animations/stages/04_render/CONTEXT.md",
+    "exercise-cards/stages/04-check/ai-check.md",
+    "exercise-cards/stages/05-animations/output/barbell-curl.md",
+    "animations/stages/02_brief/output/barbell-curl.md",
+    "animations/_shared/settings.json",
+    "animations/stages/03_animate/output/barbell-curl/motion.json"
+   ],
+   "support": [
+    "_tools/records.py",
+    "exercise-cards/stages/04-check/earlier-records.json",
+    "animations/stages/03_animate/output/barbell-curl/form-check.md"
+   ],
+   "outputs": [
+    "animations/stages/04_render/output/barbell-curl/muscle.mp4",
+    "animations/stages/04_render/output/barbell-curl/muscle.webp",
+    "animations/stages/04_render/output/barbell-curl/check-muscle.md",
+    "animations/stages/04_render/output/barbell-curl/david.mp4",
+    "animations/stages/04_render/output/barbell-curl/david.webp",
+    "animations/stages/04_render/output/barbell-curl/check-david.md",
+    "animations/stages/04_render/output/barbell-curl/female.mp4",
+    "animations/stages/04_render/output/barbell-curl/female.webp",
+    "animations/stages/04_render/output/barbell-curl/check-female.md",
+    "animations/stages/04_render/output/barbell-curl/gym_girl.mp4",
+    "animations/stages/04_render/output/barbell-curl/gym_girl.webp",
+    "animations/stages/04_render/output/barbell-curl/check-gym_girl.md"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
+   "stop_when": "You need a missing source or an answer from Ben.",
+   "start": "write",
+   "needs": [
+    "ANIM-0107"
+   ],
+   "after": [],
+   "characters": [
+    "muscle",
+    "david",
+    "female",
+    "gym_girl"
+   ],
+   "request": "",
+   "tests": [],
+   "next": "",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T05:00:20-05:00",
+   "number": 108
+  },
+  {
+   "id": "INST-0109",
+   "subject": "barbell-curl",
+   "step": "install",
+   "workspace": "animations",
+   "stage": "05",
+   "title": "Barbell curl: videos for the app",
+   "goal": "The approved videos of this exercise play in the app, one for each character.",
+   "inputs": [
+    "animations/stages/05_add-to-app/CONTEXT.md"
+   ],
+   "support": [],
+   "outputs": [
+    "app/public/clips/muscle/barbell-curl.mp4",
+    "app/public/clips/muscle/barbell-curl.webp",
+    "app/public/clips/david/barbell-curl.mp4",
+    "app/public/clips/david/barbell-curl.webp",
+    "app/public/clips/female/barbell-curl.mp4",
+    "app/public/clips/female/barbell-curl.webp",
+    "app/public/clips/gym_girl/barbell-curl.mp4",
+    "app/public/clips/gym_girl/barbell-curl.webp",
+    "app/public/clips/clips.json"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "The status of the animations shows this exercise in the app for each character, and point 3 of the stage page is tested.",
+   "stop_when": "Ben has not said yes to a video, or add_to_app.py refuses one.",
+   "start": "write",
+   "needs": [
+    "ANIM-0108"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [],
+   "next": "Ask Ben if it may go online.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T05:00:20-05:00",
+   "number": 109
+  },
+  {
+   "id": "ANIM-0110",
+   "subject": "lateral-raise",
+   "step": "pose",
+   "workspace": "animations",
+   "stage": "03",
+   "title": "",
+   "goal": "Write the movement text for this exercise: Lateral raise. The film room makes the pictures and measures them.",
+   "inputs": [
+    "animations/stages/03_animate/CONTEXT.md",
+    "exercise-cards/stages/04-check/ai-check.md",
+    "exercise-cards/stages/05-animations/output/lateral-raise.md",
+    "animations/stages/02_brief/output/lateral-raise.md",
+    "animations/_shared/settings.json",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/hands-and-grip.md",
+    "animations/stages/03_animate/notes/lateral-raise.md",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json"
+   ],
+   "support": [
+    "_tools/records.py",
+    "exercise-cards/stages/04-check/earlier-records.json",
+    "animations/_shared/methods/",
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
+   ],
+   "outputs": [
+    "animations/stages/03_animate/output/lateral-raise/"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "Every number is inside its limit, and the other company answers yes to each question of the form check.",
+   "stop_when": "A number or a form rule needs something that a movement text cannot do. Say what is missing.",
+   "start": "write",
+   "needs": [],
+   "after": [],
+   "characters": [
+    "muscle",
+    "david",
+    "female",
+    "gym_girl"
+   ],
+   "request": "",
+   "tests": [],
+   "next": "",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "to_check",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {
+    "animations/stages/03_animate/output/lateral-raise/form-check.md": "3e1865e56d1e",
+    "animations/stages/03_animate/output/lateral-raise/made.json": "5512ce491de6",
+    "animations/stages/03_animate/output/lateral-raise/motion.json": "de10b015c20f",
+    "animations/stages/03_animate/output/lateral-raise/moving-david.mp4": "44024f68f046",
+    "animations/stages/03_animate/output/lateral-raise/moving-female.mp4": "88e6dde84eee",
+    "animations/stages/03_animate/output/lateral-raise/moving-gym_girl.mp4": "299d6ebc8ab0",
+    "animations/stages/03_animate/output/lateral-raise/moving-muscle.mp4": "6590484c2856",
+    "animations/stages/03_animate/output/lateral-raise/numbers.md": "67da92ea4633",
+    "animations/stages/03_animate/output/lateral-raise/preview-david.webp": "af1d82246537",
+    "animations/stages/03_animate/output/lateral-raise/preview-female.webp": "9e483ed20316",
+    "animations/stages/03_animate/output/lateral-raise/preview-gym_girl.webp": "dc24459ef3ca",
+    "animations/stages/03_animate/output/lateral-raise/preview.webp": "f7a91143b209"
+   },
+   "report": {
+    "done": [
+     "The movement text of the new Lateral raise from examples/, and the previews of all four characters on the repaired bodies"
+    ],
+    "checks": [
+     "All numbers are inside the limits. I looked at the eight views of all four characters: the arms end level with the shoulders, the elbows keep one small bend, the palms face the floor at the top, and the armpits are clean"
+    ],
+    "findings": [
+     "The arms go a little in front of the body, about as far as at the start"
+    ],
+    "also": {
+     "_manager/settings.json": "Both AIs are switched off again, as Ben asked"
+    }
+   },
+   "writer_model": "claude-opus-5-6",
+   "worker_role": "write",
+   "attempt": 1,
+   "updated": "2027-01-01T05:31:13-05:00",
+   "number": 110
+  },
+  {
+   "id": "ANIM-0111",
+   "subject": "lateral-raise",
+   "step": "film",
+   "workspace": "animations",
+   "stage": "04",
+   "title": "",
+   "goal": "Make the videos for this exercise: Lateral raise.",
+   "inputs": [
+    "animations/stages/04_render/CONTEXT.md",
+    "exercise-cards/stages/04-check/ai-check.md",
+    "exercise-cards/stages/05-animations/output/lateral-raise.md",
+    "animations/stages/02_brief/output/lateral-raise.md",
+    "animations/_shared/settings.json",
+    "animations/stages/03_animate/output/lateral-raise/motion.json"
+   ],
+   "support": [
+    "_tools/records.py",
+    "exercise-cards/stages/04-check/earlier-records.json",
+    "animations/stages/03_animate/output/lateral-raise/form-check.md"
+   ],
+   "outputs": [
+    "animations/stages/04_render/output/lateral-raise/muscle.mp4",
+    "animations/stages/04_render/output/lateral-raise/muscle.webp",
+    "animations/stages/04_render/output/lateral-raise/check-muscle.md",
+    "animations/stages/04_render/output/lateral-raise/david.mp4",
+    "animations/stages/04_render/output/lateral-raise/david.webp",
+    "animations/stages/04_render/output/lateral-raise/check-david.md",
+    "animations/stages/04_render/output/lateral-raise/female.mp4",
+    "animations/stages/04_render/output/lateral-raise/female.webp",
+    "animations/stages/04_render/output/lateral-raise/check-female.md",
+    "animations/stages/04_render/output/lateral-raise/gym_girl.mp4",
+    "animations/stages/04_render/output/lateral-raise/gym_girl.webp",
+    "animations/stages/04_render/output/lateral-raise/check-gym_girl.md"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
+   "stop_when": "You need a missing source or an answer from Ben.",
+   "start": "write",
+   "needs": [
+    "ANIM-0110"
+   ],
+   "after": [],
+   "characters": [
+    "muscle",
+    "david",
+    "female",
+    "gym_girl"
+   ],
+   "request": "",
+   "tests": [],
+   "next": "",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T05:00:23-05:00",
+   "number": 111
+  },
+  {
+   "id": "INST-0112",
+   "subject": "lateral-raise",
+   "step": "install",
+   "workspace": "animations",
+   "stage": "05",
+   "title": "Lateral raise: videos for the app",
+   "goal": "The approved videos of this exercise play in the app, one for each character.",
+   "inputs": [
+    "animations/stages/05_add-to-app/CONTEXT.md"
+   ],
+   "support": [],
+   "outputs": [
+    "app/public/clips/muscle/lateral-raise.mp4",
+    "app/public/clips/muscle/lateral-raise.webp",
+    "app/public/clips/david/lateral-raise.mp4",
+    "app/public/clips/david/lateral-raise.webp",
+    "app/public/clips/female/lateral-raise.mp4",
+    "app/public/clips/female/lateral-raise.webp",
+    "app/public/clips/gym_girl/lateral-raise.mp4",
+    "app/public/clips/gym_girl/lateral-raise.webp",
+    "app/public/clips/clips.json"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "The status of the animations shows this exercise in the app for each character, and point 3 of the stage page is tested.",
+   "stop_when": "Ben has not said yes to a video, or add_to_app.py refuses one.",
+   "start": "write",
+   "needs": [
+    "ANIM-0111"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [],
+   "next": "Ask Ben if it may go online.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T05:00:23-05:00",
+   "number": 112
+  },
+  {
+   "id": "PAGE-0113",
+   "subject": "save-the-four-poses",
+   "step": "page",
+   "workspace": "project",
+   "stage": "pages",
+   "title": "Save the four poses in Git",
+   "goal": "The pictures, checks and answers of the four poses are saved in Git, together with the tracker and progress.html. Until Ben has answered they stay out of every commit.",
+   "inputs": [
+    "CONTEXT.md"
+   ],
+   "support": [],
+   "outputs": [
+    "HISTORY.md"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "git status shows no unsaved file of these poses, of exercise-cards/tracker.json or of progress.html, and all tests pass. workout-app-claude-code-plan.md stays out, because it is Ben's own file. The branch poses-waiting-for-ben is never pushed.",
+   "stop_when": "A file that is not from these poses has unsaved work of another chat.",
+   "start": "write",
+   "needs": [
+    "ANIM-0107",
+    "ANIM-0012",
+    "ANIM-0015",
+    "ANIM-0110"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [],
+   "next": "Ask Ben for the push.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T05:00:24-05:00",
+   "number": 113
+  },
+  {
+   "id": "MAN-0123",
+   "subject": "exam-practice-brief",
+   "step": "manager",
+   "workspace": "manager",
+   "stage": "manager",
+   "title": "The exam picks a practice job that can be solved",
+   "goal": "The practice job of the exam uses only a brief that passes today's script when it is correct. The report of the whole line says what the writer did.",
+   "inputs": [
+    "_manager/AGENTS.md",
+    "_manager/exam/CONTEXT.md"
+   ],
+   "support": [
+    "_manager/exam/new_chat.py",
+    "_manager/exam/whole_line.py",
+    "_manager/exam/test_exam.py",
+    "exercise-cards/tools/check_briefs.py"
+   ],
+   "outputs": [
+    "_manager/exam/new_chat.py",
+    "_manager/exam/whole_line.py",
+    "_manager/exam/test_exam.py"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "An old brief that Ben approved himself, and that does not pass check_briefs.py, can never become the practice job. All tests of the exam pass.",
+   "stop_when": "A fix would change the questions or the pass mark.",
+   "start": "write",
+   "needs": [],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [],
+   "next": "Nothing. The exams of January 1, 2027 used a brief that passes the script.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "to_check",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {
+    "_manager/exam/new_chat.py": "f8c85c501d68",
+    "_manager/exam/test_exam.py": "0313cc177397",
+    "_manager/exam/whole_line.py": "703b77f34de4"
+   },
+   "report": {
+    "done": [
+     "The practice job uses only briefs that pass check_briefs.py. A new test holds this. The report of the whole line shows what the writer did, not only its doubts"
+    ],
+    "checks": [
+     "test_exam.py: 30 tests, 0 failed. Before the fix, 10 failed by chance, because the pick was a brief that Ben approved before the script existed"
+    ],
+    "findings": [
+     "Nothing"
+    ],
+    "also": {}
+   },
+   "writer_model": "claude-opus-5-6",
+   "worker_role": "write",
+   "attempt": 1,
+   "updated": "2027-01-01T05:29:23-05:00",
+   "number": 123
+  },
+  {
+   "id": "PAGE-0124",
+   "subject": "three-clear-rules",
+   "step": "page",
+   "workspace": "project",
+   "stage": "pages",
+   "title": "Three clear rules for form sheets and briefs",
+   "goal": "Two AIs read the same rule in the same way. Rule 1: “slow” and “stops for a moment” may stand on a form sheet and may be missing, because a video shows them. Rule 2: when no book shows the wrists, the sheet says “Wrists straight. Our choice, because no book shows them”, and a brief may use that. Rule 3: a cable exercise shows the pulley, the cable and the handle, without a frame and a weight stack.",
+   "inputs": [
+    "CONTEXT.md",
+    "exercise-cards/stages/04-check/ai-check.md",
+    "exercise-cards/stages/05-animations/CONTEXT.md",
+    "animations/stages/02_brief/ai-check.md"
+   ],
+   "support": [
+    "animations/_shared/look.md"
+   ],
+   "outputs": [
+    "exercise-cards/stages/04-check/ai-check.md",
+    "exercise-cards/stages/05-animations/CONTEXT.md",
+    "animations/stages/02_brief/ai-check.md"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "The three rules stand on the pages where a writer and a checker read them. The same sheet gets the same answer in every check.",
+   "stop_when": "Ben wants to see the machine and its weights in the videos. Then rule 3 changes.",
+   "start": "write",
+   "needs": [],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [],
+   "next": "Correct the form sheet of the Cable lateral raise and the brief of the Cable curl, then let Codex check them.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T05:31:01-05:00",
+   "number": 124
   }
  ]
 }

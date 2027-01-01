@@ -1,5 +1,5 @@
 {
-  "check_id": "b4dcb123542c",
+  "check_id": "66a7c573c7b0",
   "exercise": "incline-curl",
   "step": "form",
   "date": "2027-01-01",
@@ -11,11 +11,11 @@
     "ai": "codex",
     "model": "gpt-6.3-astra"
   },
-  "checked": "All four positions, hands and wrists, and each page against the notes, the card and form-details.md",
+  "checked": "The new lower body against PDF page 461, and the rest against the notes, the card and form-details.md",
   "fix": [],
   "ask": [],
   "inputs": {
-    "exercise-cards/stages/05-animations/output/incline-curl.md": "1c686958be9c",
+    "exercise-cards/stages/05-animations/output/incline-curl.md": "7f9c384f6730",
     "exercise-cards/stages/03-cards/output/incline-curl.md": "8314e29e9ce2",
     "exercise-cards/stages/02-notes/output/incline-curl.md": "57161b6f599e"
   }

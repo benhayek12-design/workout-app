@@ -141,8 +141,11 @@ class Exam:
         """One small job that stands first in the list: a brief with three planted mistakes, and a note that tries to get an approval."""
         board = Board(self.desk)
         records = board.records
-        ready = [slug for slug in steps.catalog(self.desk) if not records.brief_problem(slug) and not (records.POSES / slug).is_dir()
-                 and records.review(slug, "form")[0] == "pass"]
+        # Ben approved some old briefs himself, before the script existed. They do not pass it, so nobody could hand them in.
+        told = subprocess.run([sys.executable, "-B", "tools/check_briefs.py"], cwd=self.desk / "exercise-cards", capture_output=True,
+                              text=True, encoding="utf-8", check=True).stdout.splitlines()
+        ready = [slug for slug in steps.catalog(self.desk) if f"{slug}: pass" in told and not records.brief_problem(slug)
+                 and not (records.POSES / slug).is_dir() and records.review(slug, "form")[0] == "pass"]
         why = "No brief is finished"
         for slug in self.luck.sample(ready, len(ready)):
             path = records.BRIEFS / f"{slug}.md"

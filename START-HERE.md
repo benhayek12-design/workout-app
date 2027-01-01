@@ -4,23 +4,28 @@
 
 ## Where we are now
 
-Last updated December 31, 2026.
+Last updated January 1, 2027, in the morning.
 
 | Part | State |
 |---|---|
 | App | The Body tab and the exercise screens **passed** on your iPhone. Next is App 03, scoring and saving |
 | Exercise cards | All 69 are written, checked and approved |
-| Animations | Hammer curl is live with all four characters. Four poses wait for you. 11 more exercises have an approved brief, and most of them wait for a repair of a body move |
-| Bodies | The elbows are good. The raised arms are repaired since your no, and the checks come next. Deep hips and deep knees come after the films |
-| The new animation plan | You approved it, and you opened all its steps on December 31, 2026. [The plan](animations/quality-plan/plan-for-ben.md) |
-| The manager | It keeps the one list of jobs below, for both AIs. The AIs in the background are switched off until you say yes |
+| Animations | Hammer curl is live with all four characters. Five poses are made. Three wait for you, and two wait for a check by ChatGPT first. 13 more exercises have an approved brief, and most of them wait for a repair of a body move |
+| Bodies | The elbows and the raised arms are good. Deep hips and deep knees come after the films |
+| The new animation plan | The system is built, and both AIs passed their exams. [How far each step is](animations/quality-plan/plan-for-ben.md#where-we-are-now) |
+| The manager | **Ready to use.** It keeps the one list of jobs below, for both AIs. The dashboard has an **Office** page that shows who works on what. The AIs in the background are switched off until you say yes |
 
 What happened before is in [the history](HISTORY.md).
 
 ## What waits for you
 
-- **Four poses to look at:** Cross-body hammer curl, Barbell curl, Reverse curl and Lateral raise. Double-click `dashboard.cmd` and open **Approvals**. Do it on this computer, because GitHub still shows the old pictures.
+- **Three poses to look at:** Cross-body hammer curl, Reverse curl and Overhead extension. Double-click `dashboard.cmd` and open **Approvals**. Do it on this computer, because GitHub still shows the old pictures.
+- **Open a Codex chat here and type `continue`.** It takes the four checks that wait. Two of them are the new Barbell curl and the new Lateral raise. You can look at both already, but your yes counts only after the check.
+- **The limit for Codex.** You allowed 20 starts a day. In the night to January 1 it had 28. The manager counted 16, and Claude started 12 more checks by itself, which the manager does not see. May such checks run beside the 20, or must they count too? Until you answer, they count.
 - **One question:** may the video of the Barbell shrug be 7.3 seconds long? The limit is 7. Answer it in the dashboard, or in a chat.
+- **May Claude show cable exercises without the machine?** The videos would show only the pulley, the cable and the handle, because they have no gym room. The app's pictures show the whole machine.
+- **App 03, scoring and saving,** is paused. Your yes for that night was only for the exams, the test and the checks. Say yes, and it can start.
+- **A push to GitHub.** Everything from the last days is saved only on this computer.
 - Every push to GitHub, every installation, and switching the AIs on get their own question.
 
 For the chats: leave the changed files of these poses, the new pictures of the raised arms (`arm-overhead.jpg` and the Overhead extension), `exercise-cards/tracker.json` and `progress.html` out of every commit and push until he answered. Never push the local branch `poses-waiting-for-ben`.
@@ -37,27 +42,22 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 
 | Job | Next | State | Card |
 |---|---|---|---|
-| **Barbell curl: pose**, then [videos](_manager/jobs/ANIM-0010.md), then [videos for the app](_manager/jobs/INST-0011.md) | Ben | Look at the pose in Approvals | [ANIM-0009](_manager/jobs/ANIM-0009.md) |
 | **Cross-body hammer curl: pose**, then [videos](_manager/jobs/ANIM-0013.md), then [videos for the app](_manager/jobs/INST-0014.md) | Ben | Look at the pose in Approvals | [ANIM-0012](_manager/jobs/ANIM-0012.md) |
 | **Reverse curl: pose**, then [videos](_manager/jobs/ANIM-0016.md), then [videos for the app](_manager/jobs/INST-0017.md) | Ben | Look at the pose in Approvals | [ANIM-0015](_manager/jobs/ANIM-0015.md) |
-| **Lateral raise: pose**, then [videos](_manager/jobs/ANIM-0019.md), then [videos for the app](_manager/jobs/INST-0020.md) | Ben | Look at the pose in Approvals | [ANIM-0018](_manager/jobs/ANIM-0018.md) |
 | **Shoulders up, test page for all four characters** | Codex | open | [MOVE-0024](_manager/jobs/MOVE-0024.md) |
 | **Barbell shrug: pose**, then [videos](_manager/jobs/ANIM-0029.md), then [videos for the app](_manager/jobs/INST-0030.md) | Ben | The Barbell shrug holds the top for one second. With your slow pace the video is 7.3 seconds long, and our limit is 7. May this one video be 7.3 seconds long? If not, the pause at the top gets shorter. | [ANIM-0028](_manager/jobs/ANIM-0028.md) |
-| **Incline curl: brief with the checked form** | Claude | needs a fix | [ANIM-0037](_manager/jobs/ANIM-0037.md) |
-| **Barbell row: brief** | Claude | open | [ANIM-0040](_manager/jobs/ANIM-0040.md) |
-| **App 03: scoring and saving** | Codex | open | [APP-0065](_manager/jobs/APP-0065.md) |
 | **Overhead extension: pose**, then [videos](_manager/jobs/ANIM-0077.md), then [videos for the app](_manager/jobs/INST-0078.md) | Ben | Look at the pose in Approvals | [ANIM-0076](_manager/jobs/ANIM-0076.md) |
-| **Both AIs take both exams** | Claude | open | [MAN-0089](_manager/jobs/MAN-0089.md) |
-| **The Hammer curl through the whole line, in a private copy** | Claude | open | [MAN-0090](_manager/jobs/MAN-0090.md) |
-| **Three special grips: the goblet, the front squat and a bar that hangs** | Claude | open | [SCRIPT-0091](_manager/jobs/SCRIPT-0091.md) |
+| **The Hammer curl through the whole line, in a private copy** | Codex | ready to check | [MAN-0090](_manager/jobs/MAN-0090.md) |
+| **Barbell curl: pose**, then [videos](_manager/jobs/ANIM-0108.md), then [videos for the app](_manager/jobs/INST-0109.md) | Codex | ready to check | [ANIM-0107](_manager/jobs/ANIM-0107.md) |
+| **Lateral raise: pose**, then [videos](_manager/jobs/ANIM-0111.md), then [videos for the app](_manager/jobs/INST-0112.md) | Codex | ready to check | [ANIM-0110](_manager/jobs/ANIM-0110.md) |
+| **The exam picks a practice job that can be solved** | Codex | ready to check | [MAN-0123](_manager/jobs/MAN-0123.md) |
 
 **These wait for another job, or for a yes:**
 
 | Job | Next | State | Card |
 |---|---|---|---|
-| **Save the four poses in Git** | Claude | waits: “Barbell curl: pose” waits for Ben | [PAGE-0021](_manager/jobs/PAGE-0021.md) |
 | **Dumbbell shrug: pose**, then [videos](_manager/jobs/ANIM-0026.md), then [videos for the app](_manager/jobs/INST-0027.md) | Claude | waits: the body move “Shoulders up” is not ready | [ANIM-0025](_manager/jobs/ANIM-0025.md) |
-| **Deep hips in the squat, David and Hercules** | Codex | waits: “Barbell curl: videos” is not done yet | [MOVE-0031](_manager/jobs/MOVE-0031.md) |
+| **Deep hips in the squat, David and Hercules** | Codex | waits: “Cross-body hammer curl: videos” is not done yet | [MOVE-0031](_manager/jobs/MOVE-0031.md) |
 | **Deep hips in the squat, Luna and Athena** | Codex | waits: “Deep hips in the squat, David and Hercules” is not done yet | [MOVE-0032](_manager/jobs/MOVE-0032.md) |
 | **The first knee of Hercules, version A** | Codex | waits: “Deep hips in the squat, Luna and Athena” is not done yet | [MOVE-0033](_manager/jobs/MOVE-0033.md) |
 | **The first knee of Hercules, version B** | Claude | waits: “Deep hips in the squat, Luna and Athena” is not done yet | [MOVE-0034](_manager/jobs/MOVE-0034.md) |
@@ -69,6 +69,7 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Straight-leg deadlift: pose**, then [videos](_manager/jobs/ANIM-0057.md), then [videos for the app](_manager/jobs/INST-0058.md) | Codex | waits: the body move “Deep hip bend” is not ready | [ANIM-0056](_manager/jobs/ANIM-0056.md) |
 | **Barbell deadlift: pose**, then [videos](_manager/jobs/ANIM-0060.md), then [videos for the app](_manager/jobs/INST-0061.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready | [ANIM-0059](_manager/jobs/ANIM-0059.md) |
 | **Dumbbell deadlift: pose**, then [videos](_manager/jobs/ANIM-0063.md), then [videos for the app](_manager/jobs/INST-0064.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready | [ANIM-0062](_manager/jobs/ANIM-0062.md) |
+| **Three special grips: the goblet, the front squat and a bar that hangs** | Claude | waits: “Barbell curl: pose” owns animations/_shared/motion-format.md | [SCRIPT-0091](_manager/jobs/SCRIPT-0091.md) |
 | **Deep knees of all four characters** | Codex | waits: “The first knee of Hercules, version A” is not done yet | [MOVE-0092](_manager/jobs/MOVE-0092.md) |
 | **Lying or leaning on a pad, test page** | Codex | waits: “Deep hips in the squat, Luna and Athena” is not done yet | [MOVE-0093](_manager/jobs/MOVE-0093.md) |
 | **Arms across the chest, test page** | Codex | waits: “Shoulders up, test page for all four characters” is not done yet | [MOVE-0094](_manager/jobs/MOVE-0094.md) |
@@ -81,6 +82,9 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Back curls or turns, test page** | Codex | waits: “Deep hips in the squat, Luna and Athena” is not done yet | [MOVE-0101](_manager/jobs/MOVE-0101.md) |
 | **Hands, knees or elbows on the floor or a bench** | Claude | waits: “Machines with moving parts” is not done yet | [SCRIPT-0102](_manager/jobs/SCRIPT-0102.md) |
 | **Sides that take turns, and still holds** | Claude | waits: “Hands, knees or elbows on the floor or a bench” is not done yet | [SCRIPT-0103](_manager/jobs/SCRIPT-0103.md) |
+| **App 03: scoring and saving** | Codex | waits: This job is paused | [APP-0106](_manager/jobs/APP-0106.md) |
+| **Save the four poses in Git** | Claude | waits: “Barbell curl: pose” is not checked yet | [PAGE-0113](_manager/jobs/PAGE-0113.md) |
+| **Three clear rules for form sheets and briefs** | Claude | waits: “Barbell curl: pose” owns exercise-cards/stages/04-check/ai-check.md | [PAGE-0124](_manager/jobs/PAGE-0124.md) |
 
 <!-- jobs:end -->
 

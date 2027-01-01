@@ -24,6 +24,7 @@ CONFIG = ['windows.sandbox="elevated"', 'approval_policy="never"', 'web_search="
           'allow_login_shell=false', 'features.skip_host_skill_discovery=true']
 OPTIONS = ["--strict-config", *[a for name in DISABLED for a in ("--disable", name)],
            *[a for setting in CONFIG for a in ("-c", setting)]]
+PATIENCE = 120   # seconds for one check of a program. While the film room works, one signature alone takes about 25
 PROBLEMS = {"sandbox": "Codex could not use the required Windows sandbox",
             "timeout": "The worker ran out of time",
             "failed": "Codex failed or did not complete the turn",
@@ -70,6 +71,11 @@ def pinned(path):
         kernel.CloseHandle(w.HANDLE(handle))
 
 
+def busy(name):
+    """A check that got no answer in time. It is not a no, so the manager looks again soon. Nothing starts before a yes."""
+    return {"reason": f"The computer was too busy to check the {name} program", "until": time.time() + PATIENCE}
+
+
 @lru_cache(maxsize=8)
 def signed(path, version, signers=("OpenAI OpCo, LLC", "OpenAI, L.L.C.", "OpenAI, Inc.")):
     script = r"""
@@ -85,7 +91,7 @@ exit 0
                             env=dict(environment(), VERIFY_FILE=str(path), VERIFY_SIGNERS="|".join(signers)),
                             cwd=system32(),
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            timeout=20, creationflags=subprocess.CREATE_NO_WINDOW)
+                            timeout=PATIENCE, creationflags=subprocess.CREATE_NO_WINDOW)
     return result.returncode == 0
 
 
@@ -132,7 +138,7 @@ try {
         system = system32()
         user = subprocess.check_output([system / "whoami.exe", "/user", "/fo", "csv", "/nh"],
                                        cwd=system, env=environment(), stderr=subprocess.DEVNULL,
-                                       timeout=5, creationflags=subprocess.CREATE_NO_WINDOW)
+                                       timeout=PATIENCE, creationflags=subprocess.CREATE_NO_WINDOW)
         sid = re.search(rb'"(S-1-[0-9-]+)"\s*$', user)
         if not sid:
             return False
@@ -145,7 +151,7 @@ try {
                     "--", str(ps), "-NoProfile", "-NonInteractive", "-Command", script]
             with launch(args, version, folder) as process:
                 try:
-                    output, _ = process.communicate(timeout=20)
+                    output, _ = process.communicate(timeout=PATIENCE)
                 except subprocess.TimeoutExpired:
                     process.kill()
                     return False
@@ -159,7 +165,7 @@ try {
 def read_plan(program):
     prefix, version = program
     process = launch([*prefix, "app-server", "--stdio", *OPTIONS], version, system32())
-    timer = threading.Timer(12, process.kill)
+    timer = threading.Timer(PATIENCE, process.kill)
     timer.start()
     try:
         def send(method, params, number=None):
@@ -192,6 +198,8 @@ def plan(limit):
         binary = program()
     except ValueError as exc:
         return None, {"reason": str(exc)}
+    except subprocess.TimeoutExpired:
+        return None, busy("Codex")
     except (OSError, KeyError, subprocess.SubprocessError):
         return None, {"reason": "Could not verify the installed Codex program"}
     try:

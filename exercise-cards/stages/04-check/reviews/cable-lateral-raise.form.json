@@ -1,0 +1,25 @@
+{
+  "check_id": "49910ebe4d72",
+  "exercise": "cable-lateral-raise",
+  "step": "form",
+  "date": "2027-01-01",
+  "writer": {
+    "ai": "claude",
+    "model": "claude-opus-5-6"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.3-astra"
+  },
+  "checked": "Read all eight files. Checked the four positions, hands and wrists, sources, visible cues, approved card, exercise variant and template. No exercise-specific details were listed in form-details.md.",
+  "fix": [
+    "exercise-cards/stages/05-animations/output/cable-lateral-raise.md, Positions, Start and Way up: A picture cannot show wrist stiffness. Replace “straight and stiff” with “straight” in both rows.",
+    "exercise-cards/stages/05-animations/output/cable-lateral-raise.md, Positions, Top: Add “Pause for a second.” Both approved card step 2 and the movement notes (stoppani p. 389) specify this pause."
+  ],
+  "ask": [],
+  "inputs": {
+    "exercise-cards/stages/05-animations/output/cable-lateral-raise.md": "46a0a69a5540",
+    "exercise-cards/stages/03-cards/output/cable-lateral-raise.md": "9c64b3175fd2",
+    "exercise-cards/stages/02-notes/output/cable-lateral-raise.md": "99345e5f482b"
+  }
+}

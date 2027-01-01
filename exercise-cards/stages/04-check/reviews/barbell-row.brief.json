@@ -1,0 +1,21 @@
+{
+  "check_id": "f583b89c6c83",
+  "exercise": "barbell-row",
+  "step": "brief",
+  "date": "2027-01-01",
+  "writer": {
+    "ai": "claude",
+    "model": "claude-opus-5-6"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.3-astra"
+  },
+  "checked": "All 12 points passed against the form sheet, card, both app pictures, animation rules and body moves. The brief correctly flags the unresolved deep hip bend and the need to check bar and plate clearance.",
+  "fix": [],
+  "ask": [],
+  "inputs": {
+    "animations/stages/02_brief/output/barbell-row.md": "44545009b170",
+    "exercise-cards/stages/05-animations/output/barbell-row.md": "ed40949ee52a"
+  }
+}
