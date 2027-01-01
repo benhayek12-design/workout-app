@@ -17,116 +17,6 @@
  },
  "jobs": [
   {
-   "id": "MAN-0131",
-   "subject": "open-chats",
-   "step": "manager",
-   "workspace": "manager",
-   "stage": "manager",
-   "title": "The manager opens the chats that Ben chooses",
-   "goal": "Ben sees a numbered list of open items and says which ones to start. The manager opens a Codex chat for each one with his ChatGPT plan, waits for it, and hands its work in.",
-   "inputs": [
-    "_manager/AGENTS.md",
-    "_manager/open-chats.md",
-    "_manager/delegate.py"
-   ],
-   "support": [
-    "_manager/manager.py",
-    "_manager/chats.py",
-    "_manager/core.py",
-    "_manager/codex_worker.py",
-    "_manager/usage.py",
-    "_manager/worker.md"
-   ],
-   "outputs": [
-    "_manager/open-chats.md",
-    "_manager/delegate.py",
-    "_manager/usage.py",
-    "_manager/test_delegate.py",
-    "_manager/AGENTS.md",
-    "_manager/worker.md",
-    "_manager/workers.md",
-    "_manager/job-card.md",
-    "_manager/manager.py",
-    "_manager/chats.py",
-    "_manager/core.py",
-    "_manager/settings.json",
-    "_manager/test_chats.py",
-    "_manager/manager-chat.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "One real small job went from the list to a Codex chat and back, and Ben did nothing for it. No folder is locked: the instructions stand in the files. A chat that stops gives its job back. Each of this has a test.",
-   "stop_when": "It needs a paid service, or a right that Ben did not give.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [
-    "_manager/test_delegate.py",
-    "_manager/test_manager.py",
-    "_manager/test_chats.py",
-    "_manager/test_codex.py",
-    "_manager/test_claude.py"
-   ],
-   "next": "The usage page.",
-   "look": "",
-   "question": "",
-   "rank": -1,
-   "state": "stuck",
-   "reason": "still wrong after 3 checks",
-   "rounds": 3,
-   "findings": [
-    "_manager/core.py:659–680. After Ben says no, a repair can start while another writer uses its extra file. Check the incoming repair’s declared extra files against active writers too.",
-    "_manager/chats.py:596. A chat that repairs a file and crashes before hand-in must edit it again after resuming. Compare against the version before the repair began. Add regression tests for both cases."
-   ],
-   "answers": [],
-   "delivered": {
-    "_manager/AGENTS.md": "b73156b79a0d",
-    "_manager/chats.py": "94d6fb811599",
-    "_manager/core.py": "217225b26c7f",
-    "_manager/delegate.py": "04dc239b818d",
-    "_manager/job-card.md": "6e30ed6d3605",
-    "_manager/manager-chat.md": "18a8e4fb72ab",
-    "_manager/manager.py": "3b4af4195497",
-    "_manager/open-chats.md": "f81c378f64d5",
-    "_manager/settings.json": "6e1da195077e",
-    "_manager/test_chats.py": "e511d5a9a967",
-    "_manager/test_delegate.py": "ae2f8dfe6e67",
-    "_manager/usage.py": "adf1105ecbe9",
-    "_manager/worker.md": "8acbb8b2589f",
-    "_manager/workers.md": "92967b71f4d3"
-   },
-   "report": {
-    "done": [
-     "Repaired four faults. Other writers cannot read a declared extra file before its check is done. Two checks still run together. A repair only in an extra file counts. The card says why the last chat stopped, also after taking. A job that only waits for Ben's look no longer holds its extra files; after his no it does again. Updated the old row about Claude chats in open-chats.md."
-    ],
-    "checks": [
-     "Each repair has a new test that fails without it. All seven test files passed.",
-     "The manager ran _manager/test_delegate.py: pass",
-     "The manager ran _manager/test_manager.py: pass",
-     "The manager ran _manager/test_chats.py: pass",
-     "The manager ran _manager/test_codex.py: pass",
-     "The manager ran _manager/test_claude.py: pass"
-    ],
-    "findings": [
-     "My last repair made ANIM-0110 block this job. Ben said: A fix the lock. So one take went past that one lock, with a script outside the project. Every other check counted. Not tested: two whole real Codex chats at once. Rare cases stand in open-chats.md."
-    ],
-    "also": {
-     "_manager/decisions.jsonl": "The manager saved Ben's answer there",
-     "_manager/codex_worker.py": "The sandbox test is in this file, so the waiting belongs here. Workers in the background use it too"
-    }
-   },
-   "writer_model": "claude-opus-5-6",
-   "worker_role": "check",
-   "attempt": 12,
-   "starts": 6,
-   "stops": 1,
-   "return_state": "to_fix",
-   "updated": "2027-01-01T16:52:45-05:00",
-   "number": 131
-  },
-  {
    "id": "MAN-0132",
    "subject": "usage-page",
    "step": "manager",
@@ -165,9 +55,7 @@
    "done_when": "The counts are the ones that the programs wrote. No text of a chat is saved, and no title of a chat is in the saved report. Each of this has a test, and somebody looked at the page.",
    "stop_when": "It needs a paid service, or a right that Ben did not give.",
    "start": "write",
-   "needs": [
-    "MAN-0131"
-   ],
+   "needs": [],
    "after": [],
    "characters": [],
    "request": "",

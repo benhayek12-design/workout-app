@@ -13,7 +13,7 @@ Last updated January 1, 2027, in the evening.
 | Animations | Hammer curl is live with all four characters. Five poses are made and checked, and all five wait for your look. 13 more exercises have an approved brief, and most of them wait for a repair of a body move |
 | Bodies | The elbows are good. The raised arms are repaired and checked, and your look at the Overhead extension is still missing. Deep hips and deep knees come after the films |
 | The new animation plan | The system is built, and both AIs passed their exams. [How far each step is](animations/quality-plan/plan-for-ben.md#where-we-are-now) |
-| The manager | **It opens Claude chats and ChatGPT chats for the jobs that you choose.** Two small jobs went the whole way without a copied text. Two faults are still open, so ChatGPT did not say pass yet. [What is tested and what is open](_manager/open-chats.md). It keeps the one list of jobs below, for both AIs. The dashboard has an **Office** page that shows who works on what. Each AI may start 50 times a day. Work that fails again and again stops and waits for you. The AIs in the background are switched off until you say yes |
+| The manager | **It opens Claude chats and ChatGPT chats for the jobs that you choose.** ChatGPT said pass, and two rare faults are left that you accepted. [What is tested and what is open](_manager/open-chats.md). It keeps the one list of jobs below, for both AIs. The dashboard has an **Office** page that shows who works on what. Each AI may start 50 times a day. Work that fails again and again stops and waits for you. The AIs in the background are switched off until you say yes |
 
 What happened before is in [the history](HISTORY.md).
 
@@ -26,7 +26,6 @@ What happened before is in [the history](HISTORY.md).
 - **Five poses to look at:** Cross-body hammer curl, Reverse curl, Overhead extension, and the new Barbell curl and Lateral raise. Double-click `dashboard.cmd` and open **Approvals**. Do it on this computer, because GitHub still shows the old pictures. The hips and knees wait for the Cross-body hammer curl.
 - **One question:** may the video of the Barbell shrug be 7.3 seconds long? The limit is 7. Answer it in the dashboard, or in a chat.
 - **App 03, scoring and saving,** is paused. Your yes for that night was only for the exams, the test and the checks. Say yes, and it can start.
-- **The manager that opens the chats (MAN-0131)** stopped after three more checks. Two faults are left, and they stand on [its card](_manager/jobs/MAN-0131.md). You decide if it goes on.
 - **Signs of life,** light breathing and a fuller biceps, is not in the job list yet. You asked for it on December 31, 2026. [The plan](animations/quality-plan/movement.md#job-11--signs-of-life).
 - Every push to GitHub, every installation, and switching the AIs on get their own question.
 
@@ -47,7 +46,7 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 
 | Job | Next | State | Card |
 |---|---|---|---|
-| **The manager opens the chats that Ben chooses** | Ben | stopped: still wrong after 3 checks | [MAN-0131](_manager/jobs/MAN-0131.md) |
+| **The usage of each chat and each job, over time** | Claude | open | [MAN-0132](_manager/jobs/MAN-0132.md) |
 | **Cross-body hammer curl: pose**, then [videos](_manager/jobs/ANIM-0013.md), then [videos for the app](_manager/jobs/INST-0014.md) | Ben | Look at the pose in Approvals | [ANIM-0012](_manager/jobs/ANIM-0012.md) |
 | **Reverse curl: pose**, then [videos](_manager/jobs/ANIM-0016.md), then [videos for the app](_manager/jobs/INST-0017.md) | Ben | Look at the pose in Approvals | [ANIM-0015](_manager/jobs/ANIM-0015.md) |
 | **Shoulders up, test page for all four characters** | Codex | open | [MOVE-0024](_manager/jobs/MOVE-0024.md) |
@@ -56,12 +55,12 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Three special grips: the goblet, the front squat and a bar that hangs** | Claude | open | [SCRIPT-0091](_manager/jobs/SCRIPT-0091.md) |
 | **Barbell curl: pose**, then [videos](_manager/jobs/ANIM-0108.md), then [videos for the app](_manager/jobs/INST-0109.md) | Ben | Look at the pose in Approvals | [ANIM-0107](_manager/jobs/ANIM-0107.md) |
 | **Lateral raise: pose**, then [videos](_manager/jobs/ANIM-0111.md), then [videos for the app](_manager/jobs/INST-0112.md) | Ben | Look at the pose in Approvals | [ANIM-0110](_manager/jobs/ANIM-0110.md) |
+| **The office also shows the jobs that only a chat can take** | Claude | open | [MAN-0125](_manager/jobs/MAN-0125.md) |
 
 **These wait for another job, or for a yes:**
 
 | Job | Next | State | Card |
 |---|---|---|---|
-| **The usage of each chat and each job, over time** | Claude | waits: “The manager opens the chats that Ben chooses” is stopped | [MAN-0132](_manager/jobs/MAN-0132.md) |
 | **Tidy the ICM: one home for each rule, and one place for the status** | Claude | waits: “The usage of each chat and each job, over time” is not done yet | [PAGE-0133](_manager/jobs/PAGE-0133.md) |
 | **Dumbbell shrug: pose**, then [videos](_manager/jobs/ANIM-0026.md), then [videos for the app](_manager/jobs/INST-0027.md) | Claude | waits: the body move “Shoulders up” is not ready | [ANIM-0025](_manager/jobs/ANIM-0025.md) |
 | **Deep hips in the squat, David and Hercules** | Codex | waits: “Cross-body hammer curl: videos” is not done yet | [MOVE-0031](_manager/jobs/MOVE-0031.md) |
@@ -90,7 +89,6 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Sides that take turns, and still holds** | Claude | waits: “Hands, knees or elbows on the floor or a bench” is not done yet | [SCRIPT-0103](_manager/jobs/SCRIPT-0103.md) |
 | **App 03: scoring and saving** | Codex | waits: This job is paused | [APP-0106](_manager/jobs/APP-0106.md) |
 | **Save the four poses in Git** | Claude | waits: “Barbell curl: pose” waits for Ben | [PAGE-0113](_manager/jobs/PAGE-0113.md) |
-| **The office also shows the jobs that only a chat can take** | Claude | waits: “The manager opens the chats that Ben chooses” owns _manager/core.py | [MAN-0125](_manager/jobs/MAN-0125.md) |
 
 <!-- jobs:end -->
 

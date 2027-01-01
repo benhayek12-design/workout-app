@@ -2,7 +2,7 @@
 
 One job: what was tested for real, and what is still open. How it works stands in [the manager chat](manager-chat.md#when-he-chose) and in [the workers](workers.md#the-chats-that-the-manager-opens). Delete this page when the last table is empty.
 
-**For the last check:** Ben chose when it is a pass. His rule stands in [the plan](next-plan.md#how-to-work-on-it), at “The last check of MAN-0131”.
+**For the last check:** Ben chose when it is a pass, and he accepted two rare faults for now. They are still in the code, and they are no reason for a fix. They stand first under [Rare cases that are left](#rare-cases-that-are-left). His rule and his words stand in [the plan](next-plan.md#how-to-work-on-it), at “The last check of MAN-0131”. Read that before you start.
 
 ## Tested on this computer, January 1, 2027
 
@@ -30,6 +30,10 @@ One job: what was tested for real, and what is still open. How it works stands i
 
 ## Rare cases that are left
 
+Ben accepted the first two on January 1, 2027. The others were found while this was built.
+
+- **Accepted by Ben.** After Ben's no, a repair can start while another writer works on a file that the repair's job also changed outside its own files. Both can then change that file, and one change could overwrite the other. So look at “Working now” in `items` first, and start the repair when that writer is finished. Did both work already? Then compare the file with its last save in Git, and put back what is missing.
+- **Accepted by Ben.** A chat repairs a file and crashes before its hand-in. The repair is still there, but the next chat's hand-in says that nothing changed. Then check the repair, and make one more small, useful change in a file of the job, or in an extra file that you name with `--also`.
 - While an official check is saved, other commands wait. After 10 seconds they stop with an error, and nothing is lost. Then try again.
 - The sandbox test could still meet the first sandbox command of another chat in the same second. Then `open` is refused. Try again.
 - After a crash, a file that another chat or Ben changed at the same time can be on the list of unexplained changes. The checker only has to read it.
