@@ -1,0 +1,22 @@
+{
+  "check_id": "f79e5f94b332",
+  "exercise": "barbell-row",
+  "step": "form",
+  "date": "2027-01-01",
+  "writer": {
+    "ai": "claude",
+    "model": "claude-opus-5-6"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.3-astra"
+  },
+  "checked": "All positions, the grip, the wrists, and the face in place of the eyes",
+  "fix": [],
+  "ask": [],
+  "inputs": {
+    "exercise-cards/stages/05-animations/output/barbell-row.md": "ed40949ee52a",
+    "exercise-cards/stages/03-cards/output/barbell-row.md": "38096a85af12",
+    "exercise-cards/stages/02-notes/output/barbell-row.md": "87d368f41c3d"
+  }
+}

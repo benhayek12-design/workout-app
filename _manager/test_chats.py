@@ -154,11 +154,30 @@ class HandInTests(TakenTest):
         write(self.root / INPUT, "Changed input.\n")
         self.made(self.id, also={INPUT: "The old input had a wrong word."}, checks=["I read it twice."], findings=["The last line."])
         said = ("Changed the example.", "I read it twice.", "The last line.", "The old input had a wrong word.")
+        card = self.manager.card(self.id)
         for text in said:
-            self.assertIn(text, self.manager.card(self.id))
+            self.assertIn(text, card)
+        line = next(line for line in card.splitlines() if line.startswith("git diff HEAD -- "))
+        self.assertIn(INPUT, line, "a file outside the job is part of what the checker looks at")
+        self.assertIn("**You may change** nothing. You only report.", card)
         self.checked(self.id, "fix", fix=["The word is still wrong."])
         for text in said:
             self.assertNotIn(text, self.manager.card(self.id))
+
+    def test_the_checker_sees_a_file_that_is_gone(self):
+        gone = ["fixture/other.txt", "fixture/second.txt"]
+        for name in gone:
+            write(self.root / name, "Nobody needs this.\n")
+        run(self.root, "git", "add", *gone)
+        run(self.root, "git", "-c", "user.name=Pretend", "-c", "user.email=pretend@example.invalid", "commit", "-qm", "Two more files")
+        self.manager.give_back(self.id, "A new photo of the folder.")
+        self.manager.take("claude", self.id)
+        (self.root / gone[0]).unlink()
+        run(self.root, "git", "rm", "-q", gone[1])   # Git does not list this one any more
+        self.made(self.id, also={name: "Nobody needs it." for name in gone})
+        line = next(line for line in self.manager.card(self.id).splitlines() if line.startswith("git diff HEAD -- "))
+        for name in gone:
+            self.assertIn(f" {name}", line)
 
     def test_a_committed_change_outside_the_job_is_seen_too(self):
         write(self.root / INPUT, "Changed input.\n")
@@ -278,7 +297,7 @@ class RoundTests(TakenTest):
         self.assertIn(f"{gone} is unfinished work of {owner}", self.refused("unfinished work", self.job, "another-one", outputs=["fixture/folder/"], start="fix"))
 
     def test_a_failed_test_shows_its_fault_also_when_it_prints_more_after_it(self):
-        write(self.root / "fixture/bad_test.py", "import sys\nprint('FAIL: test_of_the_arm')\nprint('The arm is too long')\nprint('fine\\n' * 40)\nsys.exit(1)\n")
+        write(self.root / "fixture/bad_test.py", "import sys\nprint('FAIL: test_of_the_arm')\nprint('-----')\nprint('a long way\\n' * 40 + 'The arm is too long\\n')\nprint('fine\\n' * 40)\nsys.exit(1)\n")
         self.manager.give_back(self.id, "Another day.")
         id = self.job("tested", outputs=["fixture/tested.md"], tests=["fixture/bad_test.py"])
         self.manager.take("claude", id)
@@ -387,6 +406,9 @@ class StepTests(ChatTest):
         id, = self.manager.plan([slug], "pose")["added"]
         self.manager.take("codex", id)
         self.assertIn(f"room.py {slug}\n", self.manager.card(id))
+        note = f"animations/stages/03_animate/notes/{slug}.md"  # who poses may write down what he learned, without a reason
+        self.assertIn(note, self.manager.card(id))
+        write(self.root / note, "# What I learned\n")
         produce(self.root, self.manager.show(id), False)
         self.refused("so run room.py", self.manager.hand_in, id, "done", "pretend", done=["Wrote the movement."])
         room_pose(self.root, self.root, slug)
@@ -565,6 +587,7 @@ class CommandTests(ChatTest):
         done = self.cli("hand-in", id, "--model", "pretend", "--result", "pass", "--checked", "Read it.")
         self.assertIn("done", done.stdout)
         self.assertIn("There is no other free job for Codex", done.stdout)
+        self.assertIn("**Nobody** is next: done", self.cli("card", id).stdout)
         nothing = self.cli("take", "--ai", "claude")
         self.assertEqual((nothing.returncode, nothing.stdout), (1, ""))
         self.assertIn("There is no free job for Claude", nothing.stderr)

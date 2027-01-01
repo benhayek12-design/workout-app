@@ -28,7 +28,7 @@ def bar(parts, mat, bevel=0.004):
         b.width, b.segments = min(bevel, radius / 3), 3
         o.data.shade_smooth()
         o.data.materials.append(mat)
-        o["long"] = length > 0.5
+        o["long"] = radius if length > 0.5 else 0.0  # measure.py adds points along its middle, this far under its surface
         o.parent = root
     return root
 
@@ -135,6 +135,7 @@ def add_equipment(items, rig):
             continue
         else:
             sys.exit(f"Unknown equipment '{kind}'. See _shared/motion-format.md, or add it in equipment.py.")
+        obj["hand"] = item.get("hand", "Both")
         moving.append((obj, place))
 
     def update():

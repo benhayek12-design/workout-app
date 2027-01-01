@@ -51,6 +51,8 @@ def together(jobs, most):
         return done.returncode, lines
     with ThreadPoolExecutor(most) as pool:
         for code, lines in pool.map(run, jobs):
+            if missed := [x.removeprefix("Goal missed: ") for x in lines if x.startswith("Goal missed: ")]:  # not the script, but the text
+                raise Stopped("wrong", *missed)
             if code:
                 raise Stopped("broken", *(lines[-12:] or [f"Blender stopped with the code {code}"]))
             yield lines

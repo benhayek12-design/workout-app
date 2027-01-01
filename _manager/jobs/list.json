@@ -1,6 +1,6 @@
 {
  "about": "The open jobs. The manager writes this file. Never edit it by hand.",
- "next_number": 88,
+ "next_number": 105,
  "jobs": [
   {
    "id": "ANIM-0009",
@@ -791,131 +791,6 @@
    "number": 21
   },
   {
-   "id": "SCRIPT-0023",
-   "subject": "goals",
-   "step": "script",
-   "workspace": "animations",
-   "stage": "tools",
-   "title": "Goals in place of angles",
-   "goal": "A movement text can say where something has to be, such as \"the bar is 7 mm in front of the thighs\", and the script finds the angles for each body. It can also have more than two key moments. Old movements keep working and look the same.",
-   "inputs": [
-    "animations/_tools/CONTEXT.md",
-    "animations/_shared/methods/goals.md",
-    "animations/_shared/motion-format.md",
-    "animations/_tools/goals.py"
-   ],
-   "support": [
-    "animations/_tools/film.py",
-    "animations/_tools/motion.py",
-    "animations/_tools/measure.py",
-    "animations/quality-plan/plan-for-ben.md",
-    "animations/stages/03_animate/output/barbell-curl/motion.json",
-    "animations/stages/03_animate/output/cross-body-hammer-curl/motion.json",
-    "animations/stages/03_animate/output/reverse-curl/motion.json",
-    "animations/stages/03_animate/output/lateral-raise/motion.json",
-    "animations/stages/03_animate/output/hammer-curl/motion.json",
-    "animations/stages/03_animate/output/overhead-extension/motion.json"
-   ],
-   "outputs": [
-    "animations/_tools/goals.py",
-    "animations/_tools/film.py",
-    "animations/_tools/motion.py",
-    "animations/_tools/test_film.py",
-    "animations/_tools/test_clip.py",
-    "animations/_shared/motion-format.md",
-    "animations/_shared/methods/goals.md",
-    "animations/stages/01_character/moves/moves.json"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "For the six posed exercises and each body, the numbers with goals stand beside the numbers of today, and none is worse. Every angle that is still extra has a written reason. compare.py shows no change in the stored pictures.",
-   "stop_when": "A goal needs a longer arm or leg.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [
-    "animations/_tools/test_film.py",
-    "animations/_tools/test_clip.py"
-   ],
-   "next": "The test page for Shoulders up.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "to_fix",
-   "reason": "",
-   "rounds": 2,
-   "findings": [
-    "goals.py 55: a hand that should be closer to the shoulder than it can be is not measured. film.py 189: lining up a bar replaces the wanted place by the reached one, so the miss disappears. Measure the last grip against the first wanted place",
-    "motion.py 239: with turns about several axes one direction can still go a little past a key moment. Test each direction alone, and correct the curve or promise less",
-    "numbers.txt: the Hammer curl is missing. Put its four unchanged columns beside the others",
-    "raised.py 538: only 17 places of the movement are looked at, so a short high moment between them can pass the 115 degrees and is not learned. Look at each key moment too"
-   ],
-   "answers": [],
-   "delivered": {
-    "animations/_shared/methods/goals.md": "04e986cb2150",
-    "animations/_shared/motion-format.md": "76271fdd7c5f",
-    "animations/_tools/film.py": "c8a74606bd7e",
-    "animations/_tools/goals.py": "ff261ec994e2",
-    "animations/_tools/motion.py": "c5203d3c40eb",
-    "animations/_tools/test_clip.py": "5231148b0d2f",
-    "animations/_tools/test_film.py": "ea73aff5c517",
-    "animations/stages/01_character/moves/moves.json": "12d2a87772da"
-   },
-   "report": {
-    "done": [
-     "The ten faults of round 1 are corrected: file and poses together are refused, a reason has to be a sentence, a hand that does not get to its place has a limit, the gap counts from the outside of the bar, each direction has its own speed limit, every goal is measured again at the very end, small local faults in pictures and short jumps are found, and the page has a whole example",
-     "New: the script looks on which side of the body a weight comes out, and stops with Goal unclear when it went through the body",
-     "New: soft shoulders for arms that stop at the height of the shoulders, raised half. They repair the scars in the armpits of the Lateral raise"
-    ],
-    "checks": [
-     "compare.py filmed all 24 stored pictures again with exactly these scripts: 24 of 24 are the same. test_clip.py 19 of 19, test_records.py 58 of 58, test_film.py 14 of 14. Each new rule has a fault that its test finds",
-     "The manager ran animations/_tools/test_film.py: pass",
-     "The manager ran animations/_tools/test_clip.py: pass"
-    ],
-    "findings": [
-     "The share of skin that goes through itself jumps by 0.1 to 0.2 by itself when an arm turns a tiny bit, so None is worse is true only up to that noise. The new texts are examples, until Ben has answered on the old poses"
-    ],
-    "also": {
-     "_manager/AGENTS.md": "One line about the new command score. It belongs to the job MAN-0086 of the same chat",
-     "_tools/records.py": "motion.py belongs to what makes a picture now, and a hair bone is found by the start of its name",
-     "animations/_tools/body.py": "An angle may have a fourth number. It turns an arm about its own length, or a hand around the handle that it holds",
-     "animations/_tools/equipment.py": "Each weight knows which hand holds it, because a goal asks for it",
-     "animations/_tools/measure.py": "The page of numbers says what each body needed for its goals. New rows for a hand that does not get to its place and for short jumps",
-     "animations/_tools/raised.py": "The soft shoulders for arms up to the height of the shoulders",
-     "animations/_tools/room.py": "A goal that a body cannot reach goes back as a fault of the text, not of the script",
-     "animations/_tools/check_clip.py": "It asks motion.py where the movement is, because a text can have more than two key moments",
-     "animations/_tools/compare.py": "It looks at small squares too, and reports a new row that is over its limit",
-     "animations/_tools/CONTEXT.md": "What each script does now",
-     "animations/_shared/motion-sources.md": "The sources of the smooth way through several moments",
-     "animations/_shared/methods/numbers.md": "The new limits, and why",
-     "animations/_shared/methods/hands-and-grip.md": "How to hold a bar with goals",
-     "animations/_shared/methods/compare-pictures.md": "What counts as noise now, and how long it takes",
-     "animations/_shared/methods/loose-arms.md": "When to use soft shoulders, and half of them",
-     "animations/stages/01_character/moves/arm-side.md": "What the armpit looks like with soft shoulders",
-     "animations/stages/03_animate/CONTEXT.md": "Write goals first, and angles only with a reason",
-     "animations/quality-plan/plan-for-ben.md": "Ben asked for the state of the plan in simple words",
-     "animations/stages/03_animate/examples/barbell-curl/motion.json": "The checked movement, written with goals. The old text stays, because its pose waits for Ben",
-     "animations/stages/03_animate/examples/reverse-curl/motion.json": "The checked movement, written with goals. The old text stays, because its pose waits for Ben",
-     "animations/stages/03_animate/examples/cross-body-hammer-curl/motion.json": "The checked movement, written with goals. The old text stays, because its pose waits for Ben",
-     "animations/stages/03_animate/examples/overhead-extension/motion.json": "The checked movement, written with goals. The old text stays, because its pose waits for Ben",
-     "animations/stages/03_animate/examples/lateral-raise/motion.json": "The checked movement, written with goals. The old text stays, because its pose waits for Ben",
-     "animations/stages/03_animate/output/barbell-curl/made.json": "compare.py --save proved that the pictures are the same with the new scripts, and wrote that down",
-     "animations/stages/03_animate/output/cross-body-hammer-curl/made.json": "compare.py --save proved that the pictures are the same with the new scripts, and wrote that down",
-     "animations/stages/03_animate/output/hammer-curl/made.json": "compare.py --save proved that the pictures are the same with the new scripts, and wrote that down",
-     "animations/stages/03_animate/output/lateral-raise/made.json": "compare.py --save proved that the pictures are the same with the new scripts, and wrote that down",
-     "animations/stages/03_animate/output/reverse-curl/made.json": "compare.py --save proved that the pictures are the same with the new scripts, and wrote that down",
-     "animations/stages/03_animate/output/overhead-extension/made.json": "compare.py --save proved that the pictures are the same with the new scripts, and wrote that down"
-    }
-   },
-   "writer_model": "claude-opus-5-6",
-   "worker_role": "write",
-   "attempt": 6,
-   "updated": "2027-01-01T02:22:38-05:00",
-   "number": 23
-  },
-  {
    "id": "MOVE-0024",
    "subject": "shoulders-up",
    "step": "move",
@@ -947,9 +822,7 @@
    "done_when": "The page says \"It is good when\", and all of it is true on the picture. The numbers are inside their limits. A new or changed script is named with --also.",
    "stop_when": "It would change a rig, or a pose that Ben approved.",
    "start": "write",
-   "needs": [
-    "SCRIPT-0023"
-   ],
+   "needs": [],
    "after": [],
    "characters": [],
    "request": "",
@@ -993,7 +866,10 @@
     "_tools/records.py",
     "exercise-cards/stages/04-check/earlier-records.json",
     "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
    ],
    "outputs": [
     "animations/stages/03_animate/output/dumbbell-shrug/"
@@ -1025,7 +901,7 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:37-05:00",
+   "updated": "2027-01-01T03:54:03-05:00",
    "number": 25
   },
   {
@@ -1545,118 +1421,6 @@
    "number": 34
   },
   {
-   "id": "SCRIPT-0035",
-   "subject": "special-grips",
-   "step": "script",
-   "workspace": "animations",
-   "stage": "tools",
-   "title": "Two special grips: the goblet and the front squat",
-   "goal": "The hands can hold one dumbbell in front of the chest, and a bar on the front of the shoulders, on all four characters.",
-   "inputs": [
-    "animations/_tools/CONTEXT.md",
-    "animations/_shared/methods/hands-and-grip.md",
-    "animations/_tools/goals.py",
-    "animations/_tools/equipment.py"
-   ],
-   "support": [
-    "animations/_tools/film.py",
-    "animations/_tools/body.py",
-    "animations/_tools/motion.py",
-    "animations/stages/02_brief/output/goblet-squat.md",
-    "animations/stages/02_brief/output/front-squat.md",
-    "animations/_shared/motion-format.md"
-   ],
-   "outputs": [
-    "animations/_tools/goals.py",
-    "animations/_tools/equipment.py",
-    "animations/_tools/film.py",
-    "animations/_tools/motion.py",
-    "animations/_tools/test_film.py",
-    "animations/_shared/motion-format.md",
-    "animations/_shared/methods/hands-and-grip.md",
-    "animations/stages/01_character/moves/moves.json"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "Each grip has a test picture with all four characters. No finger goes through the weight, and both hands stay on it. compare.py shows no change in the stored pictures. \"special grip\" says ready in moves.json.",
-   "stop_when": "A grip needs fingers that the bodies do not have.",
-   "start": "write",
-   "needs": [
-    "SCRIPT-0023"
-   ],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [
-    "animations/_tools/test_film.py"
-   ],
-   "next": "The Goblet squat and the Front squat, after the hips and the knees.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:40-05:00",
-   "number": 35
-  },
-  {
-   "id": "CARDS-0036",
-   "subject": "incline-curl",
-   "step": "form",
-   "workspace": "cards",
-   "stage": "05",
-   "title": "",
-   "goal": "Make the form sheet for this exercise: Incline dumbbell curl.",
-   "inputs": [
-    "exercise-cards/stages/05-animations/CONTEXT.md",
-    "exercise-cards/stages/04-check/ai-check.md",
-    "exercise-cards/stages/02-notes/output/incline-curl.md",
-    "exercise-cards/stages/03-cards/output/incline-curl.md",
-    "exercise-cards/shared/exercises.csv",
-    "exercise-cards/shared/form-details.md",
-    "exercise-cards/shared/form-sheet-template.md"
-   ],
-   "support": [
-    "_tools/records.py",
-    "exercise-cards/tools/check_forms.py",
-    "exercise-cards/tools/common.py",
-    "exercise-cards/shared/books.csv"
-   ],
-   "outputs": [
-    "exercise-cards/stages/05-animations/output/incline-curl.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
-   "stop_when": "You need a missing source or an answer from Ben.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:40-05:00",
-   "number": 36
-  },
-  {
    "id": "ANIM-0037",
    "subject": "incline-curl",
    "step": "brief",
@@ -1695,9 +1459,7 @@
    "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
    "stop_when": "You need a missing source or an answer from Ben.",
    "start": "fix",
-   "needs": [
-    "CARDS-0036"
-   ],
+   "needs": [],
    "after": [],
    "characters": [],
    "request": "",
@@ -1722,57 +1484,6 @@
    "attempt": 0,
    "updated": "2026-12-31T17:01:40-05:00",
    "number": 37
-  },
-  {
-   "id": "CARDS-0039",
-   "subject": "barbell-row",
-   "step": "form",
-   "workspace": "cards",
-   "stage": "05",
-   "title": "",
-   "goal": "Make the form sheet for this exercise: Barbell row.",
-   "inputs": [
-    "exercise-cards/stages/05-animations/CONTEXT.md",
-    "exercise-cards/stages/04-check/ai-check.md",
-    "exercise-cards/stages/02-notes/output/barbell-row.md",
-    "exercise-cards/stages/03-cards/output/barbell-row.md",
-    "exercise-cards/shared/exercises.csv",
-    "exercise-cards/shared/form-details.md",
-    "exercise-cards/shared/form-sheet-template.md"
-   ],
-   "support": [
-    "_tools/records.py",
-    "exercise-cards/tools/check_forms.py",
-    "exercise-cards/tools/common.py",
-    "exercise-cards/shared/books.csv"
-   ],
-   "outputs": [
-    "exercise-cards/stages/05-animations/output/barbell-row.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
-   "stop_when": "You need a missing source or an answer from Ben.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:41-05:00",
-   "number": 39
   },
   {
    "id": "ANIM-0040",
@@ -1813,9 +1524,7 @@
    "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
    "stop_when": "You need a missing source or an answer from Ben.",
    "start": "write",
-   "needs": [
-    "CARDS-0039"
-   ],
+   "needs": [],
    "after": [],
    "characters": [],
    "request": "",
@@ -1851,13 +1560,17 @@
     "animations/_shared/settings.json",
     "animations/_shared/motion-format.md",
     "animations/_shared/methods/hands-and-grip.md",
-    "animations/stages/03_animate/notes/barbell-squat.md"
+    "animations/stages/03_animate/notes/barbell-squat.md",
+    "animations/stages/03_animate/examples/barbell-squat/motion.json"
    ],
    "support": [
     "_tools/records.py",
     "exercise-cards/stages/04-check/earlier-records.json",
     "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
    ],
    "outputs": [
     "animations/stages/03_animate/output/barbell-squat/"
@@ -1889,7 +1602,7 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:42-05:00",
+   "updated": "2027-01-01T03:54:03-05:00",
    "number": 41
   },
   {
@@ -2031,7 +1744,10 @@
     "_tools/records.py",
     "exercise-cards/stages/04-check/earlier-records.json",
     "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
    ],
    "outputs": [
     "animations/stages/03_animate/output/goblet-squat/"
@@ -2063,7 +1779,7 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:42-05:00",
+   "updated": "2027-01-01T03:54:03-05:00",
    "number": 44
   },
   {
@@ -2205,7 +1921,10 @@
     "_tools/records.py",
     "exercise-cards/stages/04-check/earlier-records.json",
     "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
    ],
    "outputs": [
     "animations/stages/03_animate/output/front-squat/"
@@ -2237,7 +1956,7 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:42-05:00",
+   "updated": "2027-01-01T03:54:03-05:00",
    "number": 47
   },
   {
@@ -2379,7 +2098,10 @@
     "_tools/records.py",
     "exercise-cards/stages/04-check/earlier-records.json",
     "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
    ],
    "outputs": [
     "animations/stages/03_animate/output/romanian-deadlift/"
@@ -2411,7 +2133,7 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:43-05:00",
+   "updated": "2027-01-01T03:54:03-05:00",
    "number": 50
   },
   {
@@ -2553,7 +2275,10 @@
     "_tools/records.py",
     "exercise-cards/stages/04-check/earlier-records.json",
     "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
    ],
    "outputs": [
     "animations/stages/03_animate/output/barbell-romanian-deadlift/"
@@ -2585,7 +2310,7 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:44-05:00",
+   "updated": "2027-01-01T03:54:03-05:00",
    "number": 53
   },
   {
@@ -2727,7 +2452,10 @@
     "_tools/records.py",
     "exercise-cards/stages/04-check/earlier-records.json",
     "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
    ],
    "outputs": [
     "animations/stages/03_animate/output/straight-leg-deadlift/"
@@ -2759,7 +2487,7 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:44-05:00",
+   "updated": "2027-01-01T03:54:03-05:00",
    "number": 56
   },
   {
@@ -2901,7 +2629,10 @@
     "_tools/records.py",
     "exercise-cards/stages/04-check/earlier-records.json",
     "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
    ],
    "outputs": [
     "animations/stages/03_animate/output/barbell-deadlift/"
@@ -2933,7 +2664,7 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:45-05:00",
+   "updated": "2027-01-01T03:54:03-05:00",
    "number": 59
   },
   {
@@ -3075,7 +2806,10 @@
     "_tools/records.py",
     "exercise-cards/stages/04-check/earlier-records.json",
     "animations/_shared/methods/",
-    "animations/stages/01_character/moves/moves.json"
+    "animations/stages/01_character/moves/moves.json",
+    "animations/stages/03_animate/examples/barbell-curl/motion.json",
+    "animations/stages/03_animate/examples/lateral-raise/motion.json",
+    "animations/stages/03_animate/examples/overhead-extension/motion.json"
    ],
    "outputs": [
     "animations/stages/03_animate/output/dumbbell-deadlift/"
@@ -3107,7 +2841,7 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:45-05:00",
+   "updated": "2027-01-01T03:54:03-05:00",
    "number": 62
   },
   {
@@ -3476,69 +3210,7 @@
    "number": 78
   },
   {
-   "id": "MAN-0083",
-   "subject": "exams",
-   "step": "manager",
-   "workspace": "manager",
-   "stage": "manager",
-   "title": "Write both exams, and the test of the whole line",
-   "goal": "Three scripts: the exam for new chats, the exam for checkers, and one that sends the Hammer curl through the whole line in a private copy.",
-   "inputs": [
-    "_manager/AGENTS.md",
-    "_manager/exam/CONTEXT.md",
-    "_manager/job-card.md"
-   ],
-   "support": [
-    "_manager/rescue.md",
-    "_manager/core.py",
-    "_manager/chats.py",
-    "_manager/film_room.py",
-    "_manager/claude_worker.py",
-    "_manager/codex_worker.py",
-    "_tools/records.py",
-    "animations/_tools/film.py",
-    "animations/_tools/measure.py",
-    "animations/_tools/test_film.py",
-    "animations/stages/01_character/moves/history.md"
-   ],
-   "outputs": [
-    "_manager/exam/CONTEXT.md",
-    "_manager/exam/ask.py",
-    "_manager/exam/new_chat.py",
-    "_manager/exam/checkers.py",
-    "_manager/exam/checkers.json",
-    "_manager/exam/pictures/",
-    "_manager/exam/whole_line.py",
-    "_manager/exam/test_exam.py"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "The table on the page of the exams is true for both exams. The scripts find the right answers by themselves, also after a change in the list. No right answer goes to the AI that takes an exam.",
-   "stop_when": "A question has no clear answer in the files, or a known fault cannot be made again.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "Both AIs take the exams.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "worker_role": "write",
-   "attempt": 1,
-   "updated": "2027-01-01T02:03:14-05:00",
-   "number": 83
-  },
-  {
-   "id": "MAN-0084",
+   "id": "MAN-0089",
    "subject": "exam-results",
    "step": "manager",
    "workspace": "manager",
@@ -3550,9 +3222,7 @@
     "_manager/exam/CONTEXT.md",
     "_manager/workers.md"
    ],
-   "support": [
-    "_manager/exam/ask.py"
-   ],
+   "support": [],
    "outputs": [
     "_manager/exam/results.md"
    ],
@@ -3561,9 +3231,7 @@
    "done_when": "Both AIs passed both exams. A page that misled an AI is corrected. Each missed fault has a number in measure.py or its own question.",
    "stop_when": "Ben has not said yes to starting both AIs. He said yes for the night of January 1, 2027.",
    "start": "write",
-   "needs": [
-    "MAN-0083"
-   ],
+   "needs": [],
    "after": [],
    "characters": [],
    "request": "",
@@ -3580,11 +3248,11 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2027-01-01T02:03:10-05:00",
-   "number": 84
+   "updated": "2027-01-01T03:35:20-05:00",
+   "number": 89
   },
   {
-   "id": "MAN-0085",
+   "id": "MAN-0090",
    "subject": "whole-line",
    "step": "manager",
    "workspace": "manager",
@@ -3608,9 +3276,7 @@
    "done_when": "The new videos match the live ones in numbers and pictures. The copy only reads the real bodies. Nothing is published, and nobody writes an approval in Ben's name.",
    "stop_when": "Ben has not said yes to starting both AIs. He said yes for the night of January 1, 2027.",
    "start": "write",
-   "needs": [
-    "MAN-0083"
-   ],
+   "needs": [],
    "after": [],
    "characters": [],
    "request": "",
@@ -3627,48 +3293,55 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2027-01-01T02:03:11-05:00",
-   "number": 85
+   "updated": "2027-01-01T03:35:23-05:00",
+   "number": 90
   },
   {
-   "id": "MAN-0087",
-   "subject": "office",
-   "step": "manager",
-   "workspace": "manager",
-   "stage": "manager",
-   "title": "The digital office in the dashboard",
-   "goal": "Ben opens the dashboard and sees at one look who works on what: Claude, ChatGPT and the film room at their desks, and the papers on his own desk.",
+   "id": "SCRIPT-0091",
+   "subject": "special-grips",
+   "step": "script",
+   "workspace": "animations",
+   "stage": "tools",
+   "title": "Three special grips: the goblet, the front squat and a bar that hangs",
+   "goal": "The hands can hold one dumbbell in front of the chest, a bar on the front of the shoulders, and a bar that hangs in the hands while the shoulders go up. On all four characters.",
    "inputs": [
-    "_manager/AGENTS.md",
-    "_manager/dashboard.md",
-    "_manager/job-card.md"
+    "animations/_tools/CONTEXT.md",
+    "animations/_shared/methods/hands-and-grip.md",
+    "animations/_tools/goals.py",
+    "animations/_tools/equipment.py"
    ],
    "support": [
-    "_manager/dashboard.py",
-    "_manager/test_dashboard.py",
-    "_manager/chats.py"
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/motion.py",
+    "animations/stages/02_brief/output/goblet-squat.md",
+    "animations/stages/02_brief/output/front-squat.md",
+    "animations/_shared/motion-format.md",
+    "animations/stages/01_character/moves/shoulders-up.md"
    ],
    "outputs": [
-    "_manager/dashboard.py",
-    "_manager/dashboard.md",
-    "_manager/test_dashboard.py",
-    "_manager/chats.py",
-    "_manager/test_chats.py"
+    "animations/_tools/goals.py",
+    "animations/_tools/equipment.py",
+    "animations/_tools/film.py",
+    "animations/_tools/motion.py",
+    "animations/_tools/test_film.py",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/hands-and-grip.md",
+    "animations/stages/01_character/moves/moves.json"
    ],
    "writer": "claude",
    "reviewer": "codex",
-   "done_when": "The office shows only real jobs, in the live dashboard and in the saved report, on a computer and on a phone. An empty desk is shown as empty. Nothing in it can give an answer in Ben's name.",
-   "stop_when": "It needs data that must stay private.",
+   "done_when": "Each grip has a test picture with all four characters. No finger goes through the weight, and both hands stay on it. In a Barbell shrug the hands slide at most 3 mm on the bar. Today it is 12 to 15 mm. compare.py shows no change in the stored pictures. “special grip” says ready in moves.json.",
+   "stop_when": "A grip needs fingers that the bodies do not have.",
    "start": "write",
    "needs": [],
    "after": [],
    "characters": [],
    "request": "",
    "tests": [
-    "_manager/test_dashboard.py",
-    "_manager/test_chats.py"
+    "animations/_tools/test_film.py"
    ],
-   "next": "",
+   "next": "The Barbell shrug. Then the Goblet squat and the Front squat, after the hips and the knees.",
    "look": "",
    "question": "",
    "rank": 0,
@@ -3680,8 +3353,698 @@
    "delivered": {},
    "writer_model": "",
    "attempt": 0,
-   "updated": "2027-01-01T03:25:19-05:00",
-   "number": 87
+   "updated": "2027-01-01T03:37:11-05:00",
+   "number": 91
+  },
+  {
+   "id": "MOVE-0092",
+   "subject": "deep-knee-all",
+   "step": "move",
+   "workspace": "animations",
+   "stage": "01",
+   "title": "Deep knees of all four characters",
+   "goal": "The knee that Ben picked goes into the film script and fits both knees of all four characters.",
+   "inputs": [
+    "animations/stages/01_character/moves/CONTEXT.md",
+    "animations/stages/01_character/moves/deep-knee.md",
+    "animations/_shared/methods/correct-the-skin.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/measure.py",
+    "animations/stages/03_animate/examples/barbell-squat/motion.json",
+    "animations/_tools/hips.py"
+   ],
+   "outputs": [
+    "animations/_tools/knees.py",
+    "animations/stages/01_character/moves/deep-knee.md",
+    "animations/stages/01_character/moves/deep-knee.jpg",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "codex",
+   "reviewer": "claude",
+   "done_when": "Ben picked version A or B, and the losing files are gone. When he picked B, cancel this job and add it again with Claude as the writer. The limit for the knee in measure.py and numbers.md goes down from 5 to 2. Everything under “It is good when” on the page of the move is true for all four characters, on both sides, going out and coming back. The numbers are inside their limits. A new or changed script is named with --also.",
+   "stop_when": "Three rounds with the same fault, or it would change a rig or a pose that Ben approved.",
+   "start": "write",
+   "needs": [
+    "MOVE-0033",
+    "MOVE-0034"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "The Barbell squat, and every exercise with a deep knee.",
+   "look": "The test page moves/deep-knee.jpg: do all eight knees look like real knees in a squat?",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:16-05:00",
+   "number": 92
+  },
+  {
+   "id": "MOVE-0093",
+   "subject": "pad",
+   "step": "move",
+   "workspace": "animations",
+   "stage": "01",
+   "title": "Lying or leaning on a pad, test page",
+   "goal": "The body rests on a flat, a tilted and an upright pad without a gap, and no part goes into it.",
+   "inputs": [
+    "animations/stages/01_character/moves/CONTEXT.md",
+    "animations/stages/01_character/moves/pad.md",
+    "animations/_shared/methods/correct-the-skin.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/measure.py",
+    "animations/stages/03_animate/examples/dumbbell-bench-press/motion.json",
+    "animations/stages/03_animate/examples/incline-curl/motion.json",
+    "animations/stages/01_character/moves/sitting.md",
+    "animations/_shared/methods/hanging-hair.md"
+   ],
+   "outputs": [
+    "animations/_tools/hips.py",
+    "animations/stages/01_character/moves/pad.md",
+    "animations/stages/01_character/moves/pad.jpg",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "codex",
+   "reviewer": "claude",
+   "done_when": "The seated Overhead extension stays as good as before. Everything under “It is good when” on the page of the move is true for all four characters, on both sides, going out and coming back. The numbers are inside their limits. A new or changed script is named with --also.",
+   "stop_when": "Three rounds with the same fault, or it would change a rig or a pose that Ben approved.",
+   "start": "write",
+   "needs": [
+    "MOVE-0032"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "The bench exercises of group 4.",
+   "look": "The test page moves/pad.jpg: does the body really lie on the bench, and lean on the pad?",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:18-05:00",
+   "number": 93
+  },
+  {
+   "id": "MOVE-0094",
+   "subject": "arms-across",
+   "step": "move",
+   "workspace": "animations",
+   "stage": "01",
+   "title": "Arms across the chest, test page",
+   "goal": "Both arms come together in front of the chest, and the chest gets fuller and does not fold.",
+   "inputs": [
+    "animations/stages/01_character/moves/CONTEXT.md",
+    "animations/stages/01_character/moves/arms-across.md",
+    "animations/_shared/methods/correct-the-skin.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/measure.py",
+    "animations/_tools/armpits.py",
+    "animations/_tools/raised.py",
+    "animations/_shared/methods/loose-arms.md"
+   ],
+   "outputs": [
+    "animations/stages/01_character/moves/arms-across.md",
+    "animations/stages/01_character/moves/arms-across.jpg",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "codex",
+   "reviewer": "claude",
+   "done_when": "The tops of Luna and Athena are looked at too. Everything under “It is good when” on the page of the move is true for all four characters, on both sides, going out and coming back. The numbers are inside their limits. A new or changed script is named with --also.",
+   "stop_when": "Three rounds with the same fault, or it would change a rig or a pose that Ben approved.",
+   "start": "write",
+   "needs": [
+    "MOVE-0024"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "The Cable fly and the bench presses.",
+   "look": "The test page moves/arms-across.jpg: do the chest and the armpits look real when the hands meet?",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:20-05:00",
+   "number": 94
+  },
+  {
+   "id": "MOVE-0095",
+   "subject": "one-hip",
+   "step": "move",
+   "workspace": "animations",
+   "stage": "01",
+   "title": "One hip bent and the other straight, test page",
+   "goal": "Each hip gets the correction of its own bend, so a lunge looks as good as a squat.",
+   "inputs": [
+    "animations/stages/01_character/moves/CONTEXT.md",
+    "animations/stages/01_character/moves/one-hip.md",
+    "animations/_shared/methods/correct-the-skin.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/measure.py",
+    "animations/stages/03_animate/examples/barbell-squat/motion.json",
+    "animations/stages/01_character/moves/deep-hip.md"
+   ],
+   "outputs": [
+    "animations/_tools/hips.py",
+    "animations/stages/01_character/moves/one-hip.md",
+    "animations/stages/01_character/moves/one-hip.jpg",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "codex",
+   "reviewer": "claude",
+   "done_when": "Both ways round are shown: the left leg in front, and the right leg in front. The squat and the seated exercise stay as good as before. Everything under “It is good when” on the page of the move is true for all four characters, on both sides, going out and coming back. The numbers are inside their limits. A new or changed script is named with --also.",
+   "stop_when": "Three rounds with the same fault, or it would change a rig or a pose that Ben approved.",
+   "start": "write",
+   "needs": [
+    "MOVE-0092",
+    "MOVE-0093"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "The Split squat, the Dumbbell lunge and the Step-up, when the film script can move one foot.",
+   "look": "The test page moves/one-hip.jpg: do both hips look real in a lunge?",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:23-05:00",
+   "number": 95
+  },
+  {
+   "id": "MOVE-0096",
+   "subject": "heel-toe",
+   "step": "move",
+   "workspace": "animations",
+   "stage": "01",
+   "title": "Heels or toes up, test page",
+   "goal": "The body stands on its toes, and on its heels, on both feet and on one.",
+   "inputs": [
+    "animations/stages/01_character/moves/CONTEXT.md",
+    "animations/stages/01_character/moves/heel-toe.md",
+    "animations/_shared/methods/correct-the-skin.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/measure.py"
+   ],
+   "outputs": [
+    "animations/_tools/feet.py",
+    "animations/stages/01_character/moves/heel-toe.md",
+    "animations/stages/01_character/moves/heel-toe.jpg",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "codex",
+   "reviewer": "claude",
+   "done_when": "The heel rises by as much as on a real person, and the page names the source. Everything under “It is good when” on the page of the move is true for all four characters, on both sides, going out and coming back. The numbers are inside their limits. A new or changed script is named with --also.",
+   "stop_when": "Three rounds with the same fault, or it would change a rig or a pose that Ben approved.",
+   "start": "write",
+   "needs": [
+    "MOVE-0024"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "The Tibialis raise.",
+   "look": "The test page moves/heel-toe.jpg: do the feet bend where real feet bend?",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:25-05:00",
+   "number": 96
+  },
+  {
+   "id": "MOVE-0097",
+   "subject": "leg-out",
+   "step": "move",
+   "workspace": "animations",
+   "stage": "01",
+   "title": "Leg out to the side or back, test page",
+   "goal": "One leg moves out to the side, and one goes back, while the pelvis stays level.",
+   "inputs": [
+    "animations/stages/01_character/moves/CONTEXT.md",
+    "animations/stages/01_character/moves/leg-out.md",
+    "animations/_shared/methods/correct-the-skin.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/measure.py",
+    "animations/stages/01_character/moves/one-hip.md"
+   ],
+   "outputs": [
+    "animations/_tools/hips.py",
+    "animations/stages/01_character/moves/leg-out.md",
+    "animations/stages/01_character/moves/leg-out.jpg",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "codex",
+   "reviewer": "claude",
+   "done_when": "The squat, the lunge and the seated exercise stay as good as before. Everything under “It is good when” on the page of the move is true for all four characters, on both sides, going out and coming back. The numbers are inside their limits. A new or changed script is named with --also.",
+   "stop_when": "Three rounds with the same fault, or it would change a rig or a pose that Ben approved.",
+   "start": "write",
+   "needs": [
+    "MOVE-0095"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "The hip machines, the Standing hip abduction and the Cable glute kickback.",
+   "look": "The test page moves/leg-out.jpg: do the hip and the shorts look real when one leg moves away?",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:27-05:00",
+   "number": 97
+  },
+  {
+   "id": "SCRIPT-0098",
+   "subject": "one-foot",
+   "step": "script",
+   "workspace": "animations",
+   "stage": "tools",
+   "title": "One leg, or a foot that moves",
+   "goal": "The film script can put the weight on one foot, lift the other one, and let a foot step to a new place.",
+   "inputs": [
+    "animations/_tools/CONTEXT.md",
+    "animations/_shared/methods/goals.md",
+    "animations/_tools/goals.py"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/motion.py",
+    "animations/_tools/equipment.py",
+    "animations/_tools/measure.py",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "outputs": [
+    "animations/_tools/goals.py",
+    "animations/_tools/film.py",
+    "animations/_tools/motion.py",
+    "animations/_tools/test_film.py",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/goals.md",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "Test movements with all four characters: standing on one foot, a lunge with a step, and a step up on a box. The foot on the floor moves less than 3 mm, and the middle of the body stays over the foot that carries it. A wrong text is refused in plain words, and the number sheet finds the new kind of fault. compare.py shows no change in the stored pictures. “one leg or a moving foot” says ready in moves.json.",
+   "stop_when": "The text would need more than one new word for each foot.",
+   "start": "write",
+   "needs": [
+    "SCRIPT-0091"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "Group 5: lunges, Split squat, Step-up, Single-leg calf raise.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:30-05:00",
+   "number": 98
+  },
+  {
+   "id": "SCRIPT-0099",
+   "subject": "machine",
+   "step": "script",
+   "workspace": "animations",
+   "stage": "tools",
+   "title": "Machines with moving parts",
+   "goal": "A machine has parts that turn or slide, and the hands or feet lead them or follow them.",
+   "inputs": [
+    "animations/_tools/CONTEXT.md",
+    "animations/_shared/methods/goals.md",
+    "animations/_tools/goals.py"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/motion.py",
+    "animations/_tools/equipment.py",
+    "animations/_tools/measure.py",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/look.md"
+   ],
+   "outputs": [
+    "animations/_tools/goals.py",
+    "animations/_tools/film.py",
+    "animations/_tools/motion.py",
+    "animations/_tools/test_film.py",
+    "animations/_tools/equipment.py",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/goals.md",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "One test machine with a part that turns and one with a part that slides, each with all four characters. The body touches the handle or the pad in every picture, by at most 4 mm too deep and with no gap. A wrong text is refused in plain words, and the number sheet finds the new kind of fault. compare.py shows no change in the stored pictures. “moving machine” says ready in moves.json.",
+   "stop_when": "A real machine would have to be copied from a maker, with its name or its exact shape.",
+   "start": "write",
+   "needs": [
+    "SCRIPT-0098"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "The 12 machine exercises of group 6.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:31-05:00",
+   "number": 99
+  },
+  {
+   "id": "MOVE-0100",
+   "subject": "bent-wrist",
+   "step": "move",
+   "workspace": "animations",
+   "stage": "01",
+   "title": "Bent wrists, test page",
+   "goal": "The wrist bends both ways without a sharp fold.",
+   "inputs": [
+    "animations/stages/01_character/moves/CONTEXT.md",
+    "animations/stages/01_character/moves/bent-wrist.md",
+    "animations/_shared/methods/correct-the-skin.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/measure.py",
+    "animations/_shared/methods/hands-and-grip.md",
+    "animations/_shared/methods/forearm-turn.md"
+   ],
+   "outputs": [
+    "animations/_tools/wrists.py",
+    "animations/stages/01_character/moves/bent-wrist.md",
+    "animations/stages/01_character/moves/bent-wrist.jpg",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "codex",
+   "reviewer": "claude",
+   "done_when": "The hands of the Overhead extension stay as they are, or get better and are looked at again. Everything under “It is good when” on the page of the move is true for all four characters, on both sides, going out and coming back. The numbers are inside their limits. A new or changed script is named with --also.",
+   "stop_when": "Three rounds with the same fault, or it would change a rig or a pose that Ben approved.",
+   "start": "write",
+   "needs": [
+    "MOVE-0024"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "Both wrist curls.",
+   "look": "The test page moves/bent-wrist.jpg: do the wrists look real when they bend?",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:32-05:00",
+   "number": 100
+  },
+  {
+   "id": "MOVE-0101",
+   "subject": "back-curl",
+   "step": "move",
+   "workspace": "animations",
+   "stage": "01",
+   "title": "Back curls or turns, test page",
+   "goal": "The whole back shares a curl and a turn, and the belly gets soft folds.",
+   "inputs": [
+    "animations/stages/01_character/moves/CONTEXT.md",
+    "animations/stages/01_character/moves/back-curl.md",
+    "animations/_shared/methods/correct-the-skin.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/measure.py",
+    "animations/_tools/hips.py",
+    "animations/stages/01_character/moves/deep-hip.md"
+   ],
+   "outputs": [
+    "animations/_tools/back.py",
+    "animations/stages/01_character/moves/back-curl.md",
+    "animations/stages/01_character/moves/back-curl.jpg",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "codex",
+   "reviewer": "claude",
+   "done_when": "A curl forward, a bend backward and a turn to each side are shown. Everything under “It is good when” on the page of the move is true for all four characters, on both sides, going out and coming back. The numbers are inside their limits. A new or changed script is named with --also.",
+   "stop_when": "Three rounds with the same fault, or it would change a rig or a pose that Ben approved.",
+   "start": "write",
+   "needs": [
+    "MOVE-0032"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "Cable crunch, Back extension, Hanging leg raise, Russian twist and Bicycle crunch.",
+   "look": "The test page moves/back-curl.jpg: do the back and the belly look real?",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:33-05:00",
+   "number": 101
+  },
+  {
+   "id": "SCRIPT-0102",
+   "subject": "hands-on-floor",
+   "step": "script",
+   "workspace": "animations",
+   "stage": "tools",
+   "title": "Hands, knees or elbows on the floor or a bench",
+   "goal": "Any two or more contact points can carry the body, not only the feet.",
+   "inputs": [
+    "animations/_tools/CONTEXT.md",
+    "animations/_shared/methods/goals.md",
+    "animations/_tools/goals.py"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/motion.py",
+    "animations/_tools/equipment.py",
+    "animations/_tools/measure.py",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "outputs": [
+    "animations/_tools/goals.py",
+    "animations/_tools/film.py",
+    "animations/_tools/motion.py",
+    "animations/_tools/test_film.py",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/goals.md",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "Test movements with all four characters: a push-up, a plank on the elbows, and one knee and one hand on a bench. Every contact point moves less than 3 mm and does not sink in. A wrong text is refused in plain words, and the number sheet finds the new kind of fault. compare.py shows no change in the stored pictures. “hands, knees or elbows on the floor or a bench” says ready in moves.json.",
+   "stop_when": "A contact point needs a body part that the bones cannot place.",
+   "start": "write",
+   "needs": [
+    "SCRIPT-0099"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "Push-up, Plank, Single-arm dumbbell row and Cable crunch.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:34-05:00",
+   "number": 102
+  },
+  {
+   "id": "SCRIPT-0103",
+   "subject": "turns-and-holds",
+   "step": "script",
+   "workspace": "animations",
+   "stage": "tools",
+   "title": "Sides that take turns, and still holds",
+   "goal": "A movement can do the left side and then the right side in one loop, and an exercise can be a still hold that breathes.",
+   "inputs": [
+    "animations/_tools/CONTEXT.md",
+    "animations/_shared/methods/goals.md",
+    "animations/_tools/goals.py"
+   ],
+   "support": [
+    "animations/_tools/film.py",
+    "animations/_tools/body.py",
+    "animations/_tools/motion.py",
+    "animations/_tools/equipment.py",
+    "animations/_tools/measure.py",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/numbers.md"
+   ],
+   "outputs": [
+    "animations/_tools/goals.py",
+    "animations/_tools/film.py",
+    "animations/_tools/motion.py",
+    "animations/_tools/test_film.py",
+    "animations/_shared/motion-format.md",
+    "animations/_shared/methods/goals.md",
+    "animations/stages/01_character/moves/moves.json"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "Test movements with all four characters: a walk on the spot, and a neck hold. The loop has no jump, and a still hold moves a little, so that it does not look like a photo. “held still” says ready too. A wrong text is refused in plain words, and the number sheet finds the new kind of fault. compare.py shows no change in the stored pictures. “sides take turns” says ready in moves.json.",
+   "stop_when": "A video gets longer than 7 seconds.",
+   "start": "write",
+   "needs": [
+    "SCRIPT-0102"
+   ],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "animations/_tools/test_film.py"
+   ],
+   "next": "Farmer's walk, Heel-to-toe walk, Bicycle crunch, Plank and Neck hold.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T03:37:36-05:00",
+   "number": 103
   }
  ]
 }

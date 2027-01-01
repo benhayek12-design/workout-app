@@ -10,6 +10,7 @@ from the last picture to the first. The name of a sheet holds the code of the ex
 does not fit any more, and it gets deleted here. Sheets stay on this computer: anybody can make them again in seconds.
 How fast it moves cannot be seen in pictures. check_clip.py measures that in the same video.
 """
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -51,8 +52,9 @@ def make(kind, slug, body):
         raise FileNotFoundError(f"There is no video of {body}")
     folder = wanted[0].parent
     folder.mkdir(parents=True, exist_ok=True)
+    ours = re.compile(rf"{re.escape(body)}-[0-9a-f]{{12}}-\d+\.png")
     for old in folder.glob(f"{body}-*.png"):
-        if old not in wanted:
+        if old not in wanted and ours.fullmatch(old.name):  # a picture that somebody else put here stays
             old.unlink()
     clip = video(kind, slug, body)
     info = check_clip.facts(clip)

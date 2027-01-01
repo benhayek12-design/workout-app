@@ -501,6 +501,17 @@ class DashboardTests(unittest.TestCase):
         self.assertTrue(visible.isdisjoint(closed[:3]))
         self.assertTrue(set(closed[3:]) <= visible)
         self.assertGreaterEqual(snapshot["counts"]["cancelled"], 23)
+        self.assertEqual(set(snapshot["connected"]), set(self.manager.settings["workers"]))
+        self.assertTrue(all(type(on) is bool for on in snapshot["connected"].values()))
+
+    def test_the_office_only_shows(self):
+        page = self.request("/progress.html")[1].decode("utf-8")
+        self.assertIn('<a href="#office">Office</a>', page)
+        start, end = page.index("const officeWorkers="), page.index("const jobById=")
+        office = page[start:end]
+        self.assertIn("function renderOffice(data)", office)
+        for word in ("action(", "api(", "fetch(", "run(", "'POST'"):
+            self.assertNotIn(word, office, "the office shows the work. Only the other pages have buttons that save")
 
 
 class LocalTests(unittest.TestCase):

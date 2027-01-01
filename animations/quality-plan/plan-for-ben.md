@@ -6,6 +6,41 @@ Written by Claude (Opus 5.6) on December 31, 2026, after checking ChatGPT's plan
 
 Part 1 is for Ben. Part 2 has the details for the AIs that will build it.
 
+## Where we are now
+
+Updated on January 1, 2027. The [job list](../../START-HERE.md#open-work) is always newer than this page.
+
+**The order that you chose:** first the system, so the folders, the tools and the manager. Then the animations. Until the system is finished, nobody makes new poses or videos.
+
+| Step | What it is, in simple words | Done | Still open |
+|---|---|---|---|
+| **A. Tidy up** | Keep the old work safe before something new gets built | ChatGPT checked this plan. The old work is saved in Git. The four 3D bodies have a private copy. The manager never loses a check any more | Your look at the poses. After a yes they get filmed |
+| **B. Folders and job list** | Any AI opens the folder, finds its job and knows what to do | Short pages with one job each. One job list for both AIs. One card for each job. One page for each body move, and a shelf with the methods of professionals | The exam for new chats, and ChatGPT's check of the whole build |
+| **C. Film room and numbers** | The computer makes the pictures, measures them and notices mistakes | The film room runs Blender without an AI. It measures every picture of all four bodies. Another script makes old pictures again and finds each change. Both AIs can write, and both can check | The exam for checkers, one test of the whole line, and ChatGPT's check |
+| **D. Describe once, fit four** | You describe a movement once. The computer fits it to all four bodies | It works for the exercises that were posed already. It also found two old mistakes: in the Barbell curl the bar was inside the legs of David, Luna and Athena, and in the Lateral raise the skin under the arms was torn | ChatGPT's last check. Then both shrugs, which are animations |
+| **E. Repair the bodies** | Joints that bend like real ones | The elbows, the arms above the head, and the arms at the height of the shoulders | Deep hips and knees |
+| **F. The other exercises** | Every exercise gets its videos | Each of the 69 has its group and its list of body moves. The first jobs are on the list | The long part: about 50 form sheets and briefs, then the poses and videos |
+| **G. Exercise 70** | A new exercise fits in, and nobody has to build a new folder | The checklist. And a test: in a private copy, a pretend exercise 70 went from the catalog to a checked brief, and the manager planned its pose, its film and its place in the app. No folder had to change | Nothing. Only the number 69 in the app tests changes with a real exercise, and GitHub runs those tests |
+
+## The parts, in simple words
+
+| Part | What it does |
+|---|---|
+| **Office** | A page in your dashboard. You see Claude, ChatGPT and the film room at their desks, what each one works on, and what lies on your desk. Open it with a double click on `dashboard.cmd` |
+| **Job list** | Everything that is open, in one table. It stands in START-HERE, and the manager writes it |
+| **Job card** | One small page for each job. It says what to do, what to read, what may change, and when it is good |
+| **Take and hand in** | An AI takes a job like a ticket. While it has the ticket, no other AI can change the same files. Then it hands the work in |
+| **Manager** | A program. It gives out the jobs in the right order and sends finished work to the other AI. When the same thing is wrong three times, it stops and asks you |
+| **Movement text** | A short description of an exercise, such as "the bar stays close in front of the thighs". The computer finds the angles for each body |
+| **Film room** | Blender on your computer. It turns the movement text into pictures and videos. That needs no AI, so it costs nothing |
+| **Numbers** | The computer measures every picture. Does a foot slip? Does a weight go into the body? Does the skin tear? |
+| **Picture comparison** | After a change in a script, the computer makes the old pictures again and shows if one of them looks different |
+| **Body moves** | 14 things that a body can do, such as a deep hip bend. Each one gets repaired once. Then every exercise can use it |
+| **Methods shelf** | Short pages about how professionals solve a problem, with the source |
+| **Rescue page** | What to do when something goes wrong |
+| **Two exams** | Tests for the AIs, not for you. One shows if an AI understands the folder. The other shows if it sees mistakes in pictures |
+| **The other AI, then you** | ChatGPT checks what Claude makes, and Claude checks what ChatGPT makes. Only you approve poses and videos |
+
 ## What changed after Codex checked it
 
 Codex checked it three times and found [25 points](check.md#result), then smaller gaps. The direction stayed the same. Claude corrected all of them, and the [last short check](check.md#last-short-check) passed. For you, these are the ones that matter:
@@ -46,6 +81,8 @@ Five changes make this possible:
 The squat test was about bones and balance only. The skin of the deep hips and knees still folds badly. That is step E below.
 
 ## 3. What exists, what needs work, what must be built
+
+This was the state on December 31, 2026, before the work started. [Where we are now](#where-we-are-now) stands at the top.
 
 | Part | What you have | What needs work | What must be built |
 |---|---|---|---|
@@ -212,6 +249,8 @@ Each card also names the version of the project it started from, a time limit an
 **How the reading is counted:** a script adds up the letters of every file under point 2, plus the card, and divides by four. That is close enough to tokens. The most is about 8,000.
 
 ## 11. The manager: what stops it today, and the repair
+
+"Today" is December 31, 2026, before the repair.
 
 | It cannot do this today | Repair |
 |---|---|

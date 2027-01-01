@@ -1,0 +1,14 @@
+{
+  "camera": { "azimuth": 35, "height": 0.1 },
+  "plant": "feet",
+  "palms": "front",
+  "timing": { "move": 48, "back": 96 },
+  "equipment": [
+    { "type": "barbell" }
+  ],
+  "poses": {
+    "always": { "LeftArm": [-14, 0, 0], "LeftHand": [0, 0, 0] },
+    "start": { "goals": { "gap": [0.002, "LeftArm x"], "wrist": [0, "LeftHand turn"] } },
+    "end": { "LeftForeArm": [-128, 0, 0] }
+  }
+}

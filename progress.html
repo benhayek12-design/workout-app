@@ -202,6 +202,28 @@ body{overflow-anchor:none}
   #moreMenu summary{width:100%;gap:3px}
   .nowGrid a{font-size:13px}
 }
+#officePage .room{padding:0;background:linear-gradient(#f3f0ea,#ebe6dc)}
+.roomWall{display:flex;align-items:center;gap:22px;padding:22px 26px 6px;flex-wrap:wrap}
+.roomWall svg{width:auto;height:84px;fill:none;stroke:none;flex:none}
+.roomBoard{flex:1 1 260px;min-width:0;background:#2f4a3f;color:#f2f6f0;border:6px solid #b98d5c;border-radius:8px;padding:11px 16px;box-shadow:0 2px 5px #0002}
+.roomBoard h2{font-size:17px;letter-spacing:-.02em}.roomBoard p{color:#d5e2d8;font-size:14px;margin-top:3px}
+.desks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:linear-gradient(transparent 0 155px,#c9b596 155px 158px,#dccbb0 158px 230px,#fff 230px)}
+.desk{padding:0 16px 20px;min-width:0;display:flex;flex-direction:column}
+.desk>svg{display:block;width:100%;max-width:280px;height:230px;margin:0 auto 14px;fill:none;stroke:none;overflow:visible}
+.desk h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:18px}.desk p{font-size:14px;margin:6px 0 0;overflow-wrap:anywhere}
+.desk .link{display:inline;text-align:left;font-size:14px;font-weight:600;margin:0;padding:0;min-height:0;color:#1d4f91;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.desk .link:hover{color:var(--red)}
+.desk+.desk{border-left:1px solid #0000000a}
+.officeFeed{list-style:none;margin:0;padding:0}.officeFeed li{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.officeFeed li:first-child{border:0}
+.officeFeed time{color:var(--muted)}
+.typing{animation:typing .5s ease-in-out infinite alternate}.typing.b{animation-delay:.25s}
+.codeLine{animation:codeLine 2.6s ease-in-out infinite}.codeLine.b{animation-delay:.5s}.codeLine.c{animation-delay:1s}
+.breathe{animation:breathe 3.4s ease-in-out infinite alternate}.steam{animation:steam 2.8s ease-out infinite}.rec{animation:rec 1.2s steps(2,jump-none) infinite}
+.turning{animation:turning 5s ease-in-out infinite alternate;transform-origin:center;transform-box:fill-box}
+#officePage[data-still] *{animation:none!important}@media(prefers-reduced-motion:reduce){#officePage *{animation:none!important}}
+@keyframes typing{to{transform:translateY(-4px)}}@keyframes codeLine{0%{transform:scaleX(.15)}60%,100%{transform:scaleX(1)}}@keyframes breathe{to{transform:translateY(-2.5px)}}
+@keyframes steam{0%{opacity:0;transform:translateY(4px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-9px)}}@keyframes rec{to{opacity:.15}}@keyframes turning{from{transform:scaleX(1)}to{transform:scaleX(.72)}}
+@media(max-width:1020px){.desks{grid-template-columns:1fr 1fr;background:none}.desk{background:linear-gradient(transparent 0 155px,#c9b596 155px 158px,#dccbb0 158px 230px,#fff 230px)}}
+@media(max-width:560px){.desks{grid-template-columns:1fr}.desk{padding-inline:18px}.roomWall{padding:16px 16px 4px;gap:14px;justify-content:space-between}.roomWall svg{height:66px}.roomBoard{order:3;flex-basis:100%}.officeFeed li{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -210,7 +232,7 @@ body{overflow-anchor:none}
 <a class="brand" href="#overview"><span class="logo" data-icon="dumbbell"></span>Workout App</a>
 <nav class="nav" aria-label="Project">
   <a href="#overview">Overview</a><a href="#approvals">Approvals<b id="exerciseCount"></b></a>
-  <a href="#manager">Manager</a><a href="#exercises">Exercises</a><a href="#animations">Animations</a>
+  <a href="#office">Office</a><a href="#manager">Manager</a><a href="#exercises">Exercises</a><a href="#animations">Animations</a>
   <details id="moreMenu"><summary>More</summary><div class="moreLinks"><a href="#roadmap">Roadmap</a><a href="#log">History</a><a href="#cheat-sheet">Cheat Sheet</a></div></details>
 </nav>
 <a class="btn repo" aria-label="GitHub repository" href="https://github.com/benhayek12-design/workout-app" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub<span data-icon="out"></span></a>
@@ -277,6 +299,14 @@ body{overflow-anchor:none}
 <p class="minor more">An app stage passes when its check starts with “pass”. Card and form checks validate the files submitted so far. The dashboard follows the working branch while it exists, then uses main.</p>
 </section>
 <section id="exercisesPage" class="page" hidden><div id="exercises"></div></section>
+<section id="officePage" class="page" hidden>
+  <p class="sub">Who works on what right now. Claude and ChatGPT make things and check each other. The film room makes the pictures and videos. Only you say yes.</p>
+  <section class="panel room" aria-label="The office">
+    <div class="roomWall"><span id="officeWindow"></span><div class="roomBoard"><h2 id="officeState" role="status"></h2><p id="officeCounts"></p></div><span id="officeClock"></span></div>
+    <div class="desks" id="officeDesks"></div>
+  </section>
+  <section class="panel pad"><h2>What happened last</h2><ul class="officeFeed" id="officeFeed"></ul></section>
+</section>
 <section id="managerPage" class="page" hidden>
   <section class="panel pad">
     <div class="row between managerHead"><div><h2 id="managerState"></h2><p id="managerToday"></p></div><button type="button" class="btn requires-live" id="managerPause" hidden></button></div>
@@ -1493,8 +1523,8 @@ function render(){
 function route(){
  const [anchor,item]=location.hash.slice(1).split('/');
  const shared=['exercises','approvals','animations'];
- const page=[...shared,'manager','roadmap','log','cheat-sheet'].includes(anchor)?anchor:'overview';
- const titles={overview:'Project progress',exercises:'Exercises',approvals:'Approvals',animations:'Animations',manager:'Manager',roadmap:'Roadmap',log:'History','cheat-sheet':'Cheat Sheet'};
+ const page=[...shared,'office','manager','roadmap','log','cheat-sheet'].includes(anchor)?anchor:'overview';
+ const titles={overview:'Project progress',exercises:'Exercises',approvals:'Approvals',animations:'Animations',office:'Office',manager:'Manager',roadmap:'Roadmap',log:'History','cheat-sheet':'Cheat Sheet'};
  document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!==(shared.includes(page)?'exercises':page)+'Page');
  document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('moreMenu').open=false;$('moreMenu').toggleAttribute('data-current',['roadmap','log','cheat-sheet'].includes(page));
@@ -1750,6 +1780,88 @@ function renderManager(data){
   '</a> · '+esc(stepName(x.step))+' · '+stateBadge(x.state)+'</li>').join('')+'</ul>':'<p>No next steps in this report.</p>');
  if(openedJob)updateJob();
 }
+// The office: the same jobs as on the Manager page, drawn as desks. It invents nothing. An empty desk is an empty desk.
+const officeWorkers=[['claude','Claude','#d97757','#fbe9df'],['codex','ChatGPT','#2f6f62','#dff3ec']];
+function officeJobs(m){
+ const open=list(m?.jobs).filter(j=>!['done','cancelled'].includes(j.state)), busy={claude:[],codex:[],room:[]}, next={claude:[],codex:[],room:[]};
+ for(const j of open){
+  const video=j.step==='film', maker=video?'room':j.writer;
+  if(j.state==='working')(busy[video?'room':j.ai||j.writer]||[]).push(j);
+  else if(j.state==='checking')(busy[j.ai||j.reviewer]||[]).push(j);
+  else if(j.state==='filming')busy.room.push(j);
+  else if(j.state==='to_film')next.room.push(j);
+  // “not connected” only says that nobody works in the background. A chat can still take the job.
+  else if(['queued','to_check','to_fix'].includes(j.state)&&(!j.why||j.why.includes('is not connected yet')))(next[j.state==='to_check'?j.reviewer:maker]||[]).push(j);
+ }
+ const order={to_check:0,to_fix:1};
+ for(const who in next)next[who].sort((a,b)=>(order[a.state]??2)-(order[b.state]??2));
+ return {busy,next,ben:open.filter(j=>j.state==='ben'),stuck:open.filter(j=>j.state==='stuck')};
+}
+const svg=(label,inside)=>'<svg viewBox="0 0 260 230" role="img" aria-label="'+esc(label)+'">'+inside+'</svg>';
+const table='<ellipse cx="130" cy="221" rx="112" ry="7" fill="#0000001c"/><path d="M32 150h10v70H32zM218 150h10v70h-10z" fill="#8f6a44"/><rect x="16" y="140" width="228" height="13" rx="4" fill="#b98d5c"/><rect x="16" y="140" width="228" height="4" rx="2" fill="#cfa678"/>';
+const plate=name=>'<rect x="52" y="160" width="106" height="24" rx="5" fill="#fff" stroke="#0000001f"/><text x="105" y="177" text-anchor="middle" font-size="14" font-weight="700" fill="#17191e" stroke="none">'+esc(name)+'</text>';
+function workerDesk(name,color,skin,state){
+ const works=state==='busy', away=state==='away', eyes=away?'<path d="M86 79q4 4 8 0M108 79q4 4 8 0" stroke="#2b2f36" stroke-width="2.4" stroke-linecap="round"/>':'<circle cx="'+(works?92:90)+'" cy="78" r="3.2" fill="#2b2f36"/><circle cx="'+(works?114:112)+'" cy="78" r="3.2" fill="#2b2f36"/>';
+ const person='<g class="breathe"><path d="M61 141v-15c0-15 13-23 40-23s40 8 40 23v15z" fill="'+color+'"/><rect x="92" y="94" width="18" height="14" rx="7" fill="'+skin+'"/><rect x="71" y="48" width="60" height="52" rx="24" fill="'+skin+'"/><path d="M71 72c0-16 12-27 30-27s30 11 30 27c-9-10-20-13-31-13s-21 4-29 13z" fill="'+color+'"/>'+eyes+
+  '<path d="'+(away?'M97 90h8':'M95 88q6 6 12 0')+'" stroke="#2b2f36" stroke-width="2.4" stroke-linecap="round"/></g>';
+ const hands=works?'<rect class="typing" x="112" y="130" width="20" height="11" rx="5.5" fill="'+skin+'"/><rect class="typing b" x="136" y="130" width="20" height="11" rx="5.5" fill="'+skin+'"/><rect x="108" y="137" width="52" height="5" rx="2" fill="#3b424d"/>':'';
+ const screen=works?'<rect class="codeLine" style="transform-origin:177px 0" x="177" y="91" width="42" height="4" rx="2" fill="#7fd1a8"/><rect class="codeLine b" style="transform-origin:177px 0" x="177" y="100" width="30" height="4" rx="2" fill="#8fb7f2"/><rect class="codeLine c" style="transform-origin:177px 0" x="177" y="109" width="37" height="4" rx="2" fill="#f0c987"/>':away?'':'<circle cx="198" cy="103" r="5" fill="#59616d"/>';
+ const monitor='<path d="M194 124h8v12h-8z" fill="#59616d"/><rect x="182" y="134" width="32" height="6" rx="3" fill="#59616d"/><rect x="166" y="78" width="64" height="48" rx="6" fill="#20242c"/><rect x="171" y="83" width="54" height="38" rx="3" fill="'+(works?'#101826':'#2c323c')+'"/>'+screen;
+ const mug='<path d="M36 126h15v14H36z" fill="#fff" stroke="#0002"/><path d="M36 129h-4v7h4" stroke="#b7bcc4" stroke-width="2.4"/>'+(works||away?'':'<path class="steam" d="M40 121q3-4 0-8M46 121q3-4 0-8" stroke="#9aa2ad" stroke-width="2" stroke-linecap="round"/>');
+ const sleep=away?'<text x="137" y="50" font-size="17" font-weight="700" fill="#7b828d" stroke="none">z</text><text x="149" y="36" font-size="23" font-weight="700" fill="#7b828d" stroke="none">z</text>':'';
+ return svg(name+(works?' is typing at the desk':away?' sleeps at the desk':' has a free moment at the desk'),person+table+hands+monitor+mug+sleep+plate(name));
+}
+function filmDesk(works){
+ const light=works?'<path d="M62 70 168 92v62L62 92z" fill="#ffe9a8" opacity=".55"/>':'';
+ const statue='<g'+(works?' class="turning"':'')+'><path d="M146 168c0-22 7-28 21-31-9-7-12-16-12-26 0-15 9-25 21-25s21 10 21 25c0 10-3 19-12 26 14 3 21 9 21 31z" fill="#e6e9ec" stroke="#b9c0c8" stroke-width="1.5"/><path d="M155 105c2-16 12-22 22-22s20 6 20 22c-6-8-13-10-21-10s-16 2-21 10z" fill="#d1d6dc"/><path d="M168 109h5M180 109h5M176 112v8M171 126q5 3 10 0" stroke="#98a1ac" stroke-width="2" stroke-linecap="round"/></g>';
+ return svg(works?'The film room is filming a statue':'The film room is dark and waits','<ellipse cx="130" cy="221" rx="112" ry="7" fill="#0000001c"/>'+light+'<rect x="140" y="168" width="72" height="50" rx="3" fill="#c8ced5"/><rect x="134" y="164" width="84" height="8" rx="3" fill="#dce1e6"/>'+statue+
+  '<path d="M62 92v126M62 150l-26 68M62 150l26 68" stroke="#3b424d" stroke-width="5" stroke-linecap="round"/><rect x="28" y="64" width="62" height="40" rx="7" fill="#20242c"/><path d="M90 76l17-6v28l-17-6z" fill="#3b424d"/><circle cx="48" cy="58" r="11" fill="#3b424d"/><circle cx="71" cy="56" r="13" fill="#3b424d"/><circle cx="48" cy="58" r="3.5" fill="#8a929e"/><circle cx="71" cy="56" r="4" fill="#8a929e"/>'+
+  (works?'<circle class="rec" cx="40" cy="75" r="4.5" fill="#e42b31"/><text x="50" y="80" font-size="11" font-weight="700" fill="#fff" stroke="none">REC</text>':'<circle cx="40" cy="75" r="4.5" fill="#59616d"/>'));
+}
+function benDesk(count){
+ const n=Math.min(count,6), papers=Array.from({length:n},(_,i)=>'<rect x="'+(94+(i%2)*3)+'" y="'+(124-i*6)+'" width="62" height="5" rx="1.5" fill="#fff" stroke="#c6ccd4"/>').join('');
+ const chair='<path d="M92 60h76a8 8 0 0 1 8 8v66H84V68a8 8 0 0 1 8-8z" fill="#59616d"/><path d="M100 70h60v60h-60z" fill="#6d7683"/>';
+ const tray='<path d="M84 124v12h88v-12" stroke="#3b424d" stroke-width="4" stroke-linejoin="round"/>'+papers;
+ const flag=count?'<circle cx="172" cy="'+(112-Math.max(0,n-1)*6)+'" r="14" fill="#d72930"/><text x="172" y="'+(117-Math.max(0,n-1)*6)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" stroke="none">'+count+'</text>':'';
+ return svg(count?count+(count===1?' paper waits':' papers wait')+' on your desk':'Your desk is empty',chair+table+tray+flag+plate('Ben')+'<path d="M200 140v-16h20v16z" fill="#7aa874"/><path d="M210 126c-12-4-16-14-14-24 9 2 14 9 14 24zm0 0c12-4 17-13 15-26-10 3-15 11-15 26z" fill="#4f8a58"/>');
+}
+const jobButton=j=>'<button type="button" class="link" data-office-job="'+esc(j.id)+'">'+esc(jobTitle(j))+(j.title?'':': '+esc(stepName(j.step).toLowerCase()))+'</button>';
+function renderOffice(data){
+ const m=data.manager, {busy,next,ben,stuck}=officeJobs(m), on=m?.connected;
+ const busyNow=Object.values(busy).reduce((n,x)=>n+x.length,0);
+ const say=live&&!lastLive?'Opening the office…':!m?'The office is closed. '+(live?'Open dashboard.cmd again':'This report has no jobs'):!live?busyNow+(busyNow===1?' job was':' jobs were')+' being worked on, '+shortDate(data.made):m.paused?'Break. You paused everything':busyNow?busyNow+(busyNow===1?' job is':' jobs are')+' being worked on':'Quiet. Nobody works right now';
+ if($('officeState').textContent!==say)$('officeState').textContent=say;
+ $('officeCounts').textContent=m?[(m.done_today??0)+' done today',stateCounts(m,'queued')+' waiting',ben.length+' for you',stuck.length?stuck.length+' stuck':''].filter(Boolean).join(' · '):'';
+ const more=rows=>rows.length>1?'<p>And '+(rows.length-1)+' more</p>':'';
+ const text=(who,idle)=>{
+  const now=busy[who][0], then=next[who][0];
+  if(now)return '<h3>'+stateBadge(now.state)+'</h3><p>'+jobButton(now)+'</p><p>'+(now.state==='checking'?'Checks the work of '+esc(aiName(now.writer)):'Works on it')+(Number.isFinite(Date.parse(now.started))?' since '+esc(clock(now.started,false)):'')+'.</p>'+more(busy[who]);
+  return '<h3>'+idle+'</h3>'+(then?'<p>Next in line:</p><p>'+jobButton(then)+'</p>'+(next[who].length>1?'<p>And '+(next[who].length-1)+' more</p>':''):'<p>'+(who==='room'?'Nothing to film. It waits for a pose or for your yes.':'No job is free for this desk.')+'</p>');
+ };
+ const desks=officeWorkers.map(([id,name,color,skin])=>{
+  const works=busy[id].length>0, off=!m||m.paused||on&&!on[id];
+  const idle='<span class="jobState">'+(m?.paused?'On a break':off?'Asleep. A new chat wakes it':'Free')+'</span>';
+  return '<div class="desk">'+workerDesk(name,color,skin,works?'busy':off?'away':'free')+text(id,idle)+'</div>';
+ });
+ desks.push('<div class="desk">'+filmDesk(busy.room.length>0)+(busy.room.length?text('room',''):text('room','<span class="jobState">Lights off</span>'))+'</div>');
+ desks.push('<div class="desk">'+benDesk(ben.length)+'<h3>'+(ben.length?stateBadge('ben'):'<span class="jobState done">Nothing waits for you</span>')+'</h3>'+ben.slice(0,3).map(j=>'<p>'+jobButton(j)+'</p>').join('')+(ben.length>3?'<p>And '+(ben.length-3)+' more</p>':'')+(ben.length?'<p><a class="link" href="#approvals">Open Approvals</a></p>':'')+'</div>');
+ const held=document.activeElement?.closest('#officeDesks')?document.activeElement.dataset.officeJob:'';
+ markup('officeDesks',desks.join(''));
+ if(held&&!document.activeElement?.closest('#officeDesks'))[...$('officeDesks').querySelectorAll('[data-office-job]')].find(b=>b.dataset.officeJob===held)?.focus({preventScroll:true});
+ const feed=list(m?.jobs).flatMap(j=>list(j.log).map(x=>({...x,job:j}))).filter(x=>Number.isFinite(Date.parse(x.time))).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)).slice(0,6);
+ markup('officeFeed',feed.length?feed.map(x=>'<li><time datetime="'+esc(x.time)+'">'+esc(shortDate(x.time))+'</time><span><b>'+esc(x.role==='film'?'The film room':({claude:'Claude',codex:'ChatGPT'})[x.ai]||aiName(x.ai))+'</b> '+
+  (x.role==='check'?(list(x.findings).length?'checked and found '+list(x.findings).length+(list(x.findings).length===1?' fault in ':' faults in '):'checked '):x.role==='film'?'filmed ':'handed in ')+jobButton(x.job)+'</span></li>').join(''):'<li style="display:block">Nothing yet in this report.</li>');
+ officeTime();
+}
+function officeTime(){
+ const now=new Date(), h=now.getHours()+now.getMinutes()/60, night=h<6.5||h>=19.5;
+ const hand=(angle,long,wide)=>'<path d="M45 45 L'+(45+long*Math.sin(angle)).toFixed(1)+' '+(45-long*Math.cos(angle)).toFixed(1)+'" stroke="#20242c" stroke-width="'+wide+'" stroke-linecap="round"/>';
+ markup('officeClock','<svg viewBox="0 0 90 90" role="img" aria-label="'+esc(clock(now.toISOString(),false))+'"><circle cx="45" cy="45" r="40" fill="#fff" stroke="#3b424d" stroke-width="5"/>'+[0,1,2,3].map(n=>'<circle cx="'+(45+31*Math.sin(n*Math.PI/2)).toFixed(0)+'" cy="'+(45-31*Math.cos(n*Math.PI/2)).toFixed(0)+'" r="2.3" fill="#98a1ac"/>').join('')+hand(h/12*2*Math.PI,18,5)+hand(now.getMinutes()/60*2*Math.PI,27,3.4)+'</svg>');
+ markup('officeWindow','<svg viewBox="0 0 130 90" role="img" aria-label="'+(night?'It is night outside':'It is day outside')+'"><rect x="3" y="3" width="124" height="84" rx="5" fill="'+(night?'#1d2b4a':'#bfe0f5')+'" stroke="#b98d5c" stroke-width="6"/>'+
+  (night?'<circle cx="96" cy="27" r="10" fill="#f4edcf"/><circle cx="92" cy="24" r="9" fill="#1d2b4a"/><g fill="#fff"><circle cx="24" cy="22" r="1.6"/><circle cx="45" cy="36" r="1.3"/><circle cx="36" cy="58" r="1.5"/><circle cx="78" cy="55" r="1.4"/><circle cx="104" cy="62" r="1.5"/></g>':'<circle cx="97" cy="26" r="11" fill="#ffd66b"/><path d="M17 47c2-9 14-10 17-3 7-4 14 1 13 8H16c-4-1-3-5 1-5z" fill="#fff"/>')+'<path d="M65 6v78M6 46h118" stroke="#b98d5c" stroke-width="4"/></svg>');
+}
+setInterval(()=>{if(!document.hidden&&!$('officePage').hidden)officeTime()},20000);
+$('officePage').addEventListener('click',e=>{const b=e.target.closest('[data-office-job]');if(b)location.hash='#manager/'+encodeURIComponent(b.dataset.officeJob)});
 const jobById=id=>list(window.exercisePage.data.manager?.jobs).find(j=>String(j.id)===String(id));
 function dependency(ref){
  const job=typeof ref==='string'?jobById(ref):ref;
@@ -1949,6 +2061,7 @@ function availability(){
  window.exercisePage?.availability();
 }
 function connection(data){
+ $('officePage').toggleAttribute('data-still',!live||!lastLive||failures>=3);
  const line=$('connectionText'), panel=$('connection');
  let text,state='';
  if(live){
@@ -1972,7 +2085,7 @@ function connection(data){
  }
 }
 function showData(data){
- rightNow(data);renderExerciseSummary(data);renderManager(data);connection(data);
+ rightNow(data);renderExerciseSummary(data);renderManager(data);renderOffice(data);connection(data);
  if(!$('historyView').hidden&&!$('logPage').hidden)renderHistory(data);
 }
 function loadPage(tracker,manager){

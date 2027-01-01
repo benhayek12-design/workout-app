@@ -7,6 +7,7 @@
 render_clip.py is the command for it. The bones are in body.py, the equipment in equipment.py, the marble, the light and
 the camera in look.py, and the numbers in measure.py.
 """
+import copy
 import shutil
 import sys
 import tempfile
@@ -16,20 +17,22 @@ from color_clip import CLEAR, color, ffmpeg
 from common import *  # noqa: F403
 from body import Rig, read_pose, stand
 from equipment import add_equipment
+from goals import goals_hold, reach_goals
 from look import aim, marble, sharp, stage  # noqa: F401
-from measure import LIMITS, Sheet, gap_above, overlap, points_now, write_page  # noqa: F401
-from motion import places, timing
+from measure import LIMITS, Sheet, Touch, gap_above, overlap, points_now, write_page  # noqa: F401
+from motion import Way, merge, moments, places, timing, whole
 from mathutils import Quaternion
 
 SIDES = (("Left", 1), ("Right", -1))
 
 
-def merge(base, change):
-    """change wins. Used for the small fixes one character needs."""
-    out = dict(base)
-    for k, v in change.items():
-        out[k] = merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
-    return out
+def turn_from(a, b):
+    """The turn from a to b, the short way: its direction is the axis, and its length is the angle."""
+    q = b @ a.inverted()
+    return (-q if q.w < 0 else q).to_exponential_map()
+
+
+TURNS = {"step": turn_from, "add": lambda q, v: Quaternion(v) @ q, "mix": lambda a, b, t: a.slerp(b, t)}  # how Way goes on with a turn
 
 
 class Take:
@@ -55,11 +58,15 @@ class Take:
             self.read_poses()
         self.put, self.solids = add_equipment([{"folder": str(self.folder)} | x for x in self.items], self.rig)
         self.watch = [x for x in self.solids if x.parent and "cable" not in x]  # what must not go into the body
+        self.reached = {}  # the goals of the text, and what this body needed for them. It goes into numbers.md
         if not self.source:
+            reach_goals(self)
             self.lie_on_the_pad()
-            self.clear_the_legs()
+            if self.clear_the_body():
+                reach_goals(self)
             if self.raised:
                 self.raised.learn(self)
+            goals_hold(self)
 
     def build(self):
         """The body with its marble, its bones and hands that close on what they hold."""
@@ -67,13 +74,13 @@ class Take:
             stand(self.arm, self.meshes)
         joints = ROOT / "_shared/joints" / f"{self.body}.json"
         joints = read_json(joints) if joints.exists() else {}
-        soft = self.motion.get("raised") and not self.source  # arms that go above the shoulders
+        soft = self.motion.get("raised") and not self.source  # arms that go up
         if soft:
             import raised
         for m in self.meshes:
             if soft:
                 raised.join(m)
-        if any("Hair" in pose for pose in self.motion.get("poses", {}).values()):
+        if any(name.startswith("Hair") for pose in self.motion.get("poses", {}).values() for name in pose):
             import hair
             hair.add_bone(self.arm, self.meshes, joints)
         for m in self.meshes:
@@ -86,7 +93,7 @@ class Take:
             rig.stand_on_floor(self.meshes)
             from elbows import Elbows
             self.skin = Elbows(rig, self.meshes)
-        self.raised = raised.Raised(rig, self.meshes, self.skin) if soft else None
+        self.raised = raised.Raised(rig, self.meshes, self.skin, self.motion["raised"] == "half") if soft else None
         holding, self.under_plate = set(), False
         for x in self.items:
             if x["type"] == "dumbbell" and x["hand"] == "Both":
@@ -110,31 +117,41 @@ class Take:
         self.order = list(range(count - 1)) if self.motion.get("loops", True) else list(range(count))
 
     def read_poses(self):
-        """The movement goes from the pose "start" to the pose "end" and back."""
-        motion, rig, ends = self.motion, self.rig, [self.motion["poses"][k] for k in ("start", "end")]
+        """The movement goes from the pose "start" to the pose "end" and back, through every moment between them."""
+        motion, rig = self.motion, self.rig
         t = timing(motion)  # there, hold, back, hold. The same pictures are used again
-        self.count = count = t["move"] + 1
-        self.a, self.b = (read_pose(pose, rig) for pose in ends)
-        self.names = set(self.a) | set(self.b)
+        self.count = t["move"] + 1
+        self.text = {"always": {}} | copy.deepcopy(motion["poses"])  # a goal changes numbers in it
+        self.moments, self.way = moments(motion), Way(moments(motion))
+        self.away = [0.0] * len(self.moments)  # how far the arms move out so the weights clear the legs
+        self.hands_at = to_blender(motion.get("hands_at", [0, 0, 0]))
+        self.read_text()
+        self.names = {name for turns in self.turns for name in turns}
         self.hips = None
         if self.body in ("david", "muscle") and self.names.intersection({"LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"}):
             from hips import Hips
             self.hips = Hips(rig, self.meshes, self.items)
-        self.moves = [to_blender(pose.get("move", [0, 0, 0])) for pose in ends]
-        self.hands = [to_blender(pose["hands"]) for pose in ends if "hands" in pose]
-        if len(self.hands) == 1:
-            sys.exit("Give 'hands' in both poses, or in neither.")
         self.held = next((x for x in self.items if x.get("on") and x.get("grip")), None)
-        self.hands_at = to_blender(motion.get("hands_at", [0, 0, 0]))
-        self.twists = [rig.palms(pose.get("palms", motion.get("palms", 0))) for pose in ends]
-        for twist, pose in zip(self.twists, ends):  # past "front", the little finger side goes up
+        self.across = any(x["type"] in ("barbell", "bar") for x in self.items)
+        self.time = t
+        self.order = [round(t["move"] * k, 4) for k in places(t)]
+
+    def read_text(self):
+        """From the numbers of the text to the turns of the bones, for each key moment. What a pose does not say comes from "always"."""
+        rig, motion, always = self.rig, self.motion, self.text["always"]
+        self.turns = [read_pose(whole(always, self.text[name]), rig) for name, *_ in self.moments]
+        poses = [always | self.text[name] for name, *_ in self.moments]
+        self.moves = [to_blender(pose.get("move", [0, 0, 0])) for pose in poses]
+        self.hands = [to_blender(pose["hands"]) for pose in poses if "hands" in pose]
+        self.twists = [rig.palms(pose.get("palms", motion.get("palms", 0))) for pose in poses]
+        for twist, pose in zip(self.twists, poses):  # past "front", the little finger side goes up
             more = pose.get("turn_out", motion.get("turn_out", 0))
             for side in twist:
                 twist[side] += -more if side == "Left" else more
-        self.across = any(x["type"] in ("barbell", "bar") for x in self.items)
-        self.away = [0.0, 0.0]  # how far the arms move out so the weights clear the legs
-        self.time = t
-        self.order = [round(t["move"] * k, 4) for k in places(t)]
+
+    def goals(self, name):
+        """What has to be true at this key moment."""
+        return self.text["always"].get("goals", {}) | self.text[name].get("goals", {})
 
     def show(self, i):
         if self.source:
@@ -153,23 +170,22 @@ class Take:
             self.raised.follow(k)
 
     def bones(self, k):
-        """The movement begins and stops softly."""
-        rig, a, b = self.rig, self.a, self.b
-        k = k * k * (3 - 2 * k)
-        turns = {n: a.get(n, Quaternion()).slerp(b.get(n, Quaternion()), k) for n in self.names}
+        rig, way = self.rig, self.way
+        turns = {n: way([turns.get(n, Quaternion()) for turns in self.turns], k, **TURNS) for n in self.names}
         for side, sign in SIDES:
-            out = rotation([0, 0, sign * (self.away[0] + (self.away[1] - self.away[0]) * k)]).to_quaternion()
-            turns[side + "Arm"] = out @ turns.get(side + "Arm", Quaternion())
-        first, last = self.twists
-        twist = {n: first.get(n, 0) + (last.get(n, 0) - first.get(n, 0)) * k for n in first}
-        rig.pose(turns, self.motion.get("plant", "feet"), self.moves[0].lerp(self.moves[1], k), self.hands_at, twist)
+            turns[side + "Arm"] = rotation([0, 0, sign * way(self.away, k)]).to_quaternion() @ turns.get(side + "Arm", Quaternion())
+        twist = {side: way([twist.get(side, 0) for twist in self.twists], k) for side in self.twists[0]}
+        rig.pose(turns, self.motion.get("plant", "feet"), way(self.moves, k), self.hands_at, twist)
+        wanted = {}  # where each hand has to be
         for side, sign in SIDES:
             if self.held:  # hands go to a bar that rests on the body
                 at = to_blender(self.held.get("offset", [0, 0, 0])) + Vector((sign * self.held["grip"], 0, 0))
-                rig.reach(side, rig.carried(self.held["on"], at)[0])
+                wanted[side] = rig.carried(self.held["on"], at)[0]
             elif self.hands:
-                p = self.hands[0].lerp(self.hands[1], k)
-                rig.reach(side, Vector((sign * p.x, p.y, p.z)))
+                p = way(self.hands, k)
+                wanted[side] = Vector((sign * p.x, p.y, p.z))
+            if side in wanted:
+                rig.reach(side, wanted[side])
         if self.under_plate:
             rig.hold_plate()
         if self.across and rig.hands:
@@ -180,29 +196,49 @@ class Take:
                 for side, spot in spots.items():
                     rig.line_up(side, way)
                     rig.reach(side, spot)
+            wanted = spots | wanted
+        for side, at in wanted.items():  # measured at the very end, and from the place that the text asked for
+            rig.missing[side + "Arm"] = (rig.grip(side)[0] - at).length
 
     def lie_on_the_pad(self):
-        """Every body has a different thickness, so lower or raise it until it lies on the pad."""
+        """Every body has a different thickness, so lower or raise it until it lies on the pad. The goal "seat" does this too."""
         seat = next((x for x in self.solids if x.get("rest")), None)
-        for end, i in ((0, 0), (1, self.count - 1)) if seat else ():
-            self.show(i)
-            gap = gap_above(self.meshes, seat)
+        if any("seat" in pose.get("goals", {}) for pose in self.text.values()):
+            return
+        for n, (_, at, _) in enumerate(self.moments) if seat else ():
+            self.show(at * (self.count - 1))
+            gap = gap_above(self, seat)
             if gap < 1:
                 up = seat.matrix_world.to_3x3() @ Vector((0, 0, 1))
-                self.moves[end] = self.moves[end] - up.normalized() * (gap + 0.006)
+                self.moves[n] = self.moves[n] - up.normalized() * (gap + 0.006)
 
-    def clear_the_legs(self):
-        """Move the arms out just enough to keep the dumbbells off the body."""
+    def clear_the_body(self):
+        """Move the arms out just enough to keep the dumbbells and the hands off the body, also on the way. Did they move?
+        Where a goal keeps the distance already, nothing may touch, and that is enough."""
         if not any(x["type"] == "dumbbell" and x["hand"] != "Both" for x in self.items) or not self.motion.get("clear", True):
-            return
-        for end, i in ((0, 0), (1, self.count - 1)):
-            while self.away[end] < 30:
-                self.show(i)
-                if overlap(self.meshes, self.watch)[0] < -0.006:
-                    break
-                self.away[end] += 1.5
-        print(f"{self.body}: arms moved out {self.away[0]:.0f} degrees at the start and {self.away[1]:.0f} at the end, "
-              "to keep the weights off the body")
+            return False
+        touch, last = Touch(self), self.count - 1
+
+        def clear(k, moments, room=None):
+            while True:
+                self.show(k * last)
+                if (room is None or overlap(self.meshes, self.watch)[0] < -room) and not touch.inside():
+                    return True
+                if max(self.away[n] for n in moments) >= 30:
+                    print(f"LOOK: {self.body}, moving the arms out does not keep the weights off the body at {k:.0%} of the way")
+                    return False
+                for n in moments:
+                    self.away[n] += 1.5
+
+        steps = [(at, [n], None if {"gap", "space"} & self.goals(name).keys() else .006) for n, (name, at, _) in enumerate(self.moments)]
+        for n, ((_, a, _), (_, b, _)) in enumerate(zip(self.moments, self.moments[1:])):
+            steps += [(a + (b - a) * part, [n, n + 1]) for part in (.2, .4, .6, .8)]
+        if not all(clear(*step) for step in steps):
+            self.away = [0.0] * len(self.moments)  # then it is a fault of the movement, and the arms stay as they are written
+            return False
+        print(f"{self.body}: arms moved out " + ", ".join(f"{out:.1f} degrees at the {name}" for (name, *_), out in zip(self.moments, self.away))
+              + ", to keep the weights off the body")
+        return any(self.away)
 
     def look_over(self):
         """Five moments: every point that the camera has to see, and a line for equipment that goes into the body."""

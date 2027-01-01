@@ -66,9 +66,46 @@ class Lines:
         return np.degrees(np.arccos(np.clip((out[self.one] * out[self.other]).sum(1), -1, 1)))
 
 
+def shell(solids, graph=None):
+    """The points of the equipment, and how far its surface is from each of them. A long bar has points only at its ends, so
+    some along its middle are added. graph: with the rounded edges that the picture shows, which takes longer."""
+    points, thick = [np.empty((0, 3), np.float32)], [np.empty(0)]
+    for o in solids:
+        seen = o.evaluated_get(graph) if graph else o
+        mesh = seen.to_mesh() if graph else o.data
+        v = np.empty((len(mesh.vertices), 3), np.float32)
+        mesh.vertices.foreach_get("co", v.ravel())
+        if graph:
+            seen.to_mesh_clear()
+        far = np.zeros(len(v))
+        if o.get("long"):
+            along = np.linspace(v[:, 2].min(), v[:, 2].max(), 81)
+            v, far = np.concatenate([v, np.outer(along, (0, 0, 1))]), np.concatenate([far, np.full(81, o["long"])])
+        w = np.array(o.matrix_world)
+        points.append(v @ w[:3, :3].T + w[:3, 3])
+        thick.append(far)
+    return np.concatenate(points).astype(np.float32), np.concatenate(thick)
+
+
+def deepest(points, tree, thick=0, least=0.0, far=.08):
+    """How deep the deepest of these points is under this closed skin, and under which face. Below zero is a gap, in meters.
+    thick: how far the surface is from each point. Only what is deeper than least counts."""
+    face = None
+    for p, more in zip(points.tolist(), np.broadcast_to(thick, len(points)).tolist()):
+        p = Vector(p)
+        hit, normal, index, near = tree.find_nearest(p, far)
+        if hit is None or near + more <= least:
+            continue
+        deep = near if (p - hit).dot(normal) < 0 and near < .08 and inside(tree, p) else -near
+        if deep + more > least:
+            least, face = deep + more, index
+    return least, face
+
+
 def overlap(meshes, solids):
     """How deep the equipment goes into the body and where, leaving out the hands. Below zero is a gap, in meters."""
     graph = bpy.context.evaluated_depsgraph_get()
+    points, thick = shell(solids, graph)
     worst, where = -1.0, None
     for m in meshes:
         hand = {g.index for g in m.vertex_groups if any(p in g.name for p in ("Hand", "Finger", "Thumb", "ForeArm"))}
@@ -79,42 +116,38 @@ def overlap(meshes, solids):
         faces = [tuple(p.vertices) for p in me.polygons if not skip.intersection(p.vertices)]
         tree = BVHTree.FromPolygons(spots, faces)
         e.to_mesh_clear()
-        for o in solids:
-            s = o.evaluated_get(graph)
-            sm = s.to_mesh()
-            points = [v.co for v in sm.vertices]
-            if o.get("long"):  # a long bar has points only at its ends, so add some along it
-                z = [p.z for p in points]
-                points = [Vector((0, 0, min(z) + (max(z) - min(z)) * i / 80)) for i in range(81)]
-            for p in points:
-                p = s.matrix_world @ p
-                hit, normal, face, far = tree.find_nearest(p)
-                if hit is None:
-                    continue
-                deep = far if (p - hit).dot(normal) < 0 and far < 0.08 and inside(tree, p) else -far
-                if deep > worst:
-                    worst = deep
-                    g = max(m.data.vertices[faces[face][0]].groups, key=lambda g: g.weight)
-                    where = short(m.vertex_groups[g.group].name)
-            s.to_mesh_clear()
+        worst, face = deepest(points, tree, thick, worst, 9.0)
+        if face is not None:
+            g = max(m.data.vertices[faces[face][0]].groups, key=lambda g: g.weight)
+            where = short(m.vertex_groups[g.group].name)
     return worst, where
 
 
-def gap_above(meshes, box):
-    """How far the back or hips are above a bench or seat. Hair, arms and legs do not count."""
-    graph = bpy.context.evaluated_depsgraph_get()
-    half, into, low = box.dimensions / 2, box.matrix_world.inverted(), 9.0
-    for m in meshes:
-        body = {g.index for g in m.vertex_groups if short(g.name) in ("Hips", "Spine", "Spine1", "Spine2")}
-        mine = [v.index for v in m.data.vertices if sum(g.weight for g in v.groups if g.group in body) > 0.6]
-        e = m.evaluated_get(graph)
-        me = e.to_mesh()
-        for i in mine:
-            p = into @ (e.matrix_world @ me.vertices[i].co)
-            if abs(p.x) < half.x * .9 and abs(p.y) < half.y * .98:
-                low = min(low, p.z - half.z)
-        e.to_mesh_clear()
-    return low
+def gap_above(take, box):
+    """How far the body is above the bench or the seat that carries it. Below zero it presses in. Of somebody who lies, the back
+    and the hips count. Of somebody who sits, the thighs count too. Soft shorts flatten on a seat, so they do not count."""
+    half, into = np.array(box.dimensions) / 2, np.array(box.matrix_world.inverted())
+    spine = (take.rig.head("Neck") - take.rig.head("Hips")).normalized()
+    sits = abs(spine.dot(box.matrix_world.to_3x3() @ Vector((0, 0, 1)))) > .5
+    names = {"Hips", "Spine", "Spine1", "Spine2"} | ({"LeftUpLeg", "RightUpLeg"} if sits else set())
+    mine = []
+    for m in take.meshes:
+        body = {g.index for g in m.vertex_groups if short(g.name) in names}
+        mine += [sum(g.weight for g in v.groups if g.group in body) > .6 for v in m.data.vertices]
+    soft = [x for m in take.meshes for x in m.modifiers if x.name == "Hip skin"]
+    for x in soft:
+        x.show_viewport = False
+    p = skin_now(take.meshes)[mine] @ into[:3, :3].T + into[:3, 3]
+    for x in soft:
+        x.show_viewport = True
+    over = (np.abs(p[:, :2]) < half[:2] * (.9, .98)).all(1)
+    return float(p[over, 2].min() - half[2]) if over.any() else 9.0
+
+
+def tilt(rig, side):
+    """How many degrees the toes are higher than the heel. 0 stands flat."""
+    up = rig.turned(side + "Foot") @ Vector((0, 0, 1))
+    return math.degrees(math.atan2(up.y, up.z))
 
 
 # ---------- every picture of the video ----------
@@ -136,6 +169,7 @@ LIMITS = [
     ("lift", "A sole leaves the floor or sinks in", "mm", 3, True),
     ("slip", "The hands slide on the bar", "mm", 3, True),
     ("tilt", "The bar is not level", "°", 1.5, True),
+    ("reach", "A hand does not get to its place", "mm", 5, True),
     ("equipment", "Equipment goes into the body", "mm", 4, True),
     ("hair", "An arm goes into the head or the hair", "mm", 4, True),
     ("arm", "A hand or a forearm goes into the body", "mm", 5, True),
@@ -146,7 +180,8 @@ LIMITS = [
     ("crease", "Sharp creases on top of a raised shoulder", "cm", 3, True),
     ("stretch", "Skin gets pulled longer", "times", 2.5, True),
     ("jump", "A sudden jump from one picture to the next", "mm", 3, True),
-    ("kick", "The skin jumps over its bone", "mm", 1, True),
+    ("kick", "The skin jumps over its bone", "mm", 1.5, True),
+    ("snap", "The same, from one picture to the next", "mm", 0.8, True),
     ("back", "An elbow or a knee bends to the wrong side", "°", 3, True),
     ("loop", "The end does not fit the start", "mm", 0.5, True),
     ("edge", "Space to the edge of the picture", "%", 2, False),
@@ -187,6 +222,10 @@ class Sheet:
         self.own, self.head, self.faces, self.edges = np.array(own), np.array(head), faces, np.concatenate(edges)
         self.corner = np.array([f[:3] for f in faces])
         self.face_own = self.own[self.corner[:, 0]]
+        free = ~self.part("ForeArm", *HAND)[self.corner].any(1)
+        self.free, self.free_own = [f for f, k in zip(faces, free) if k], self.face_own[free]
+        self.other = {key: np.isin(self.face_own, [s + n for s in ("Left", "Right", "") for n in names])
+                      for key, names in (("hair", HEAD), ("arm", TRUNK + LEG))}
 
     def part(self, *names, side=""):
         sides = (side,) if side else ("Left", "Right", "")
@@ -249,16 +288,15 @@ class Sheet:
             self.tops[side] = flat & (np.linalg.norm(away, axis=1) < .16) & (away[:, 2] > -.02)
         self.take.show(self.shots[0])
         now = skin_now(self.take.meshes)
-        self.soles = {}
+        self.soles, self.in_the_air = {}, {}
+        stands = self.take.motion.get("plant", "feet") == "feet"
         for side in ("Left", "Right"):
             foot = np.flatnonzero(self.part(*FOOT, side=side))
             low = now[foot, 2].min()
-            if low < .02:  # a foot in the air is not planted
+            if stands or low < .02:  # without feet that stand, such as on a pull-up bar, a foot may be in the air
                 self.soles[side] = (foot, foot[now[foot, 2] < low + .006])
-        free = ~self.part("ForeArm", *HAND)[self.corner].any(1)
-        self.free, self.free_own = [f for f, k in zip(self.faces, free) if k], self.face_own[free]
-        self.other = {key: np.isin(self.face_own, [s + n for s in ("Left", "Right", "") for n in names])
-                      for key, names in (("hair", HEAD), ("arm", TRUNK + LEG))}
+            else:
+                self.in_the_air[side] = foot
         self.hands_apart, self.values = None, []
 
     def angles(self, n):
@@ -274,6 +312,7 @@ class Sheet:
             out["knee", side] = math.degrees(thigh.angle(shin))
             out["arm", side] = math.degrees(upper.angle(-spine))
             out["hip", side] = math.degrees(thigh.angle(-spine))
+            out["foot", side] = 0 if self.take.source else tilt(self.rig, side)
             # The forearm may only go to the front of the upper arm, and the shin only behind the thigh.
             for joint, bone, way, low in (("elbow", "Arm", (0, -1, 0), lower), ("knee", "UpLeg", (0, 1, 0), shin)):
                 wrong = -math.degrees(math.asin(max(-1, min(1, low.normalized().dot(turn(side + bone, way))))))
@@ -283,8 +322,11 @@ class Sheet:
         self.values.append(out)
 
     def handles(self, n):
-        """Two hands on one bar: they keep their distance, and the bar stays level."""
+        """A hand that has a place gets there. Two hands on one bar keep their distance, and the bar stays level."""
         take, rig = self.take, self.rig
+        for side in ("Left", "Right"):
+            if side + "Arm" in rig.missing:
+                self.note("reach", rig.missing[side + "Arm"] * 1000, n, side.lower())
         both = [x for x in take.items if x["type"] in ("barbell", "bar") and (not x.get("on") or x.get("grip"))]
         if not both or not {"Left", "Right"} <= set(rig.hands):
             return
@@ -306,41 +348,21 @@ class Sheet:
             inside_ = (half - np.abs(p)).min(1)
             self.note("bench", max(inside_.max(), 0) * 1000, n)
             if o.get("rest"):
-                self.note("pad", max(gap_above(self.take.meshes, o), 0) * 1000, n)
+                self.note("pad", max(gap_above(self.take, o), 0) * 1000, n)
 
     def frame(self, n, now):
         """The space between the body and the edge of the picture, in the camera of the video."""
-        p = np.concatenate([now[::7], self.gear()]) @ self.view[:3, :3].T + self.view[:3, 3]
+        p = np.concatenate([now[::7], shell(self.take.solids)[0]]) @ self.view[:3, :3].T + self.view[:3, 3]
         x = p[:, :2] / -p[:, 2:3] * self.wide
         self.note("edge", (.5 - np.abs(x).max()) * 100, n)
-
-    def gear(self, solids=None):
-        """The points of the equipment, with some along each long bar."""
-        out = []
-        for o in solids if solids is not None else self.take.solids:
-            v = np.empty((len(o.data.vertices), 3), np.float32)
-            o.data.vertices.foreach_get("co", v.ravel())
-            if o.get("long"):
-                v = np.concatenate([v, np.stack([np.zeros(81), np.zeros(81), np.linspace(v[:, 2].min(), v[:, 2].max(), 81)], 1)])
-            w = np.array(o.matrix_world)
-            out.append(v @ w[:3, :3].T + w[:3, 3])
-        return np.concatenate(out).astype(np.float32) if out else np.empty((0, 3), np.float32)
-
-    def deepest(self, points, tree, far=.08):
-        """(how deep the deepest of these points is inside this closed skin, which face it is under)"""
-        worst, face = 0.0, None
-        for p in points:
-            hit, normal, index, near = tree.find_nearest(Vector(p.tolist()), far)
-            if hit is not None and near > worst and (Vector(p.tolist()) - hit).dot(normal) < 0 and inside(tree, Vector(p.tolist())):
-                worst, face = near, index
-        return worst, face
 
     def equipment(self, n, now):
         """Everything that moves with the hands, against the whole body without the hands that hold it."""
         if not self.take.watch:
             return
         tree = BVHTree.FromPolygons(now.tolist(), self.free)
-        deep, face = self.deepest(self.gear(self.take.watch), tree)
+        points, thick = shell(self.take.watch)
+        deep, face = deepest(points, tree, thick)
         limit = 26 if any(x.get("on") for x in self.take.items) else 0  # a bar on the back presses in up to 3 cm
         self.note("equipment", max(deep * 1000 - limit, 0), n, plain(self.free_own[face]) if deep else "")
 
@@ -360,7 +382,7 @@ class Sheet:
                 p = p[((p > low) & (p < high)).all(1)]
                 if len(p):
                     tree = tree or BVHTree.FromPolygons(now.tolist(), [f for f, k in zip(self.faces, keep) if k])
-                    deep, face = self.deepest(p[::2], tree)
+                    deep, face = deepest(p[::2], tree)
                     if deep:
                         part = self.face_own[np.flatnonzero(keep)[face]]
                         self.note(key, deep * 1000, n, f"{side.lower()} {'arm' if key == 'hair' else 'hand or forearm'} in the {plain(part)}")
@@ -395,6 +417,8 @@ class Sheet:
             self.note("feet", slide.max(), int(slide.argmax()), side.lower())
             low = np.abs(path[:, foot, 2].min(1)) * 1000
             self.note("lift", low.max(), int(low.argmax()), side.lower())
+        for side, foot in self.in_the_air.items():  # no limit, but the checker sees it
+            self.facts[f"Foot above the floor, {side.lower()}, cm"] = [path[n][foot, 2].min() * 100 for n in (0, self.half(), self.last())]
         for n in range(0, len(self.shots), max(1, len(self.shots) // 16)):
             pull = np.linalg.norm(path[n][self.edges[:, 0]] - path[n][self.edges[:, 1]], axis=1) / self.long
             k = int(np.argsort(pull)[-max(len(pull) // 5000, 2)])  # not the single worst line, but the worst 30
@@ -407,6 +431,11 @@ class Sheet:
                 change = np.linalg.norm(p[c] - 2 * p[b] + p[a], axis=1) * 1000
                 k = int(np.argsort(change)[-30])
                 self.note(key, change[k], b, plain(self.own[k]))
+            # the part of it that the pictures beside it do not share. A skin that swells up softly has almost none
+            before, after, p = video[t - 2], video[(t + 2) % len(video)], self.on_bone
+            change = np.linalg.norm(p[before] - 4 * p[a] + 6 * p[b] - 4 * p[c] + p[after], axis=1) * 1000 / 3
+            k = int(np.argsort(change)[-30])
+            self.note("snap", change[k], b, plain(self.own[k]))
         self.note("loop", np.linalg.norm(path[video[-1]] - path[video[0]], axis=1).max() * 1000)
         self.weight()
         self.tell()
@@ -435,7 +464,7 @@ class Sheet:
         three = [0, self.half(), self.last()]
         for (joint, side), _ in self.values[0].items():
             row = [self.values[n][joint, side] for n in three]
-            name = {"elbow": "Elbow bend", "knee": "Knee bend", "arm": "Upper arm away from the trunk", "hip": "Hip bend",
+            name = {"elbow": "Elbow bend", "knee": "Knee bend", "arm": "Upper arm away from the trunk", "hip": "Hip bend", "foot": "Foot tilted, toes up",
                     "lean": "Trunk leans forward"}[joint]
             self.facts[f"{name}{', ' + side.lower() if side else ''}, degrees"] = row
         for o in self.take.watch[:1]:
@@ -473,12 +502,27 @@ class Sheet:
         """{row: "start, middle, end"}. Left and right share a row when they do the same."""
         out = {}
         for name, values in self.facts.items():
-            text, other = ", ".join(f"{v:.0f}" if "Seconds" not in name else f"{v:.2g}" for v in values), name.replace(", left,", ", right,")
+            text, other = ", ".join(f"{round(float(v))}" if "Seconds" not in name else f"{v:.2g}" for v in values), name.replace(", left,", ", right,")
             if other != name and all(abs(a - b) < .5 for a, b in zip(values, self.facts[other])):
                 out[name.replace(", left,", ",")] = text
             elif name.replace(", right,", ",") not in out:
                 out[name] = text
-        return out
+        return out | self.take.reached
+
+
+class Touch(Sheet):
+    """Only one question about the picture that is shown now: does a weight, a hand or a forearm go into the body?"""
+
+    def __init__(self, take):
+        self.take, self.rig = take, take.rig
+        self.read_bodies()
+
+    def inside(self):
+        self.found, now = {}, skin_now(self.take.meshes)
+        self.bones = [{k: self.rig.head(k).copy() for k in self.rig.bones}]
+        self.equipment(0, now)
+        self.arms(0, now)
+        return self.found["equipment"][0] > 0 or self.found["arm"][0] > 3  # a hand may press in a little
 
 
 def row(what, unit, limit, worse):

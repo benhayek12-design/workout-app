@@ -121,6 +121,8 @@ class Board(Manager):
             return "Ben", job["question"] or job["reason"]
         if state == "stuck":
             return "Ben" if job["rounds"] >= self.settings["max_rounds"] else "the manager", f"stopped: {job['reason']}"
+        if state in CLOSED:
+            return "Nobody", "done" if state == "done" else "cancelled"
         words = {"queued": "open", "to_check": "ready to check", "to_fix": "needs a fix"}[state]
         return ai, f"waits: {why}" if why else words
 
@@ -191,6 +193,19 @@ class Board(Manager):
                       "A no belongs into `--fix` too.", "", *(f"{n}. {text}" for n, text in enumerate(asked, 1)), ""]
         return lines
 
+    def _note(self, job):
+        """Who poses an exercise may also write in its note. Nobody checks that page, so it is no output."""
+        return [steps.NOTE.format(slug=job["subject"])] if job["step"] == "pose" and role(job) == "write" else []
+
+    def _changes(self, job, texts):
+        """How a checker sees only what changed. The files of the job can be long, and most of it was checked before."""
+        also = list((job.get("report") or {}).get("also", {}))
+        listed = [self._git(*ask, "-z", "--", *job["outputs"], *also) for ask in (["ls-files"], ["ls-tree", "-r", "--name-only", "HEAD"])]
+        known = [name for name in "\0".join(listed).split("\0") if name]   # a deleted file is still in the last save
+        old = [rule for rule in dict.fromkeys([*job["outputs"], *also]) if any(includes(rule, name) for name in known)]
+        return ["   See first what changed. A file that is not in this list is new, so read all of it:", "", "```",
+                "git diff HEAD -- " + " ".join(f'"{name}"' if " " in name else name for name in old), "```", ""] if old else []
+
     def _outputs(self, job):
         return self._files(job["outputs"], outputs=True, chat=job["step"] in steps.KINDS)
 
@@ -217,9 +232,11 @@ class Board(Manager):
             lines += ["   Look at these pictures:", shown(pictures)]
         if job["support"]:
             lines += ["   Open these only when you need them:", shown(job["support"])]
-        lines += ["3. **You may change** only this:", shown(job["outputs"]),
+        if current == "check" and job["step"] not in steps.NEEDS:
+            lines += self._changes(job, texts)
+        lines += ["3. **You may change** " + ("nothing. You only report." if current == "check" else "only this:\n" + shown([*job["outputs"], *self._note(job)])),
                   f"4. **Waits for:** {'; '.join(needs) or why or 'nothing'}.",
-                  f"5. **What comes out:** {'the files of point 3'}{', for ' + ', '.join(self.records.NAMES.get(b, b) for b in job['characters']) if job['characters'] else ''}.",
+                  f"5. **What comes out:** {'your report' if current == 'check' else 'the files of point 3'}{', for ' + ', '.join(self.records.NAMES.get(b, b) for b in job['characters']) if job['characters'] else ''}.",
                   f"6. **How it is checked:** {other} reads the files and answers point by point."
                   + (f" The manager runs these tests when you hand it in:\n{tests}" if tests else ""),
                   f"7. **Who checks:** {other}. {AIS[job['writer']]} makes it. Nobody swaps.",
@@ -228,6 +245,8 @@ class Board(Manager):
                   f"10. **What comes next:** {job['next'] or ('Ben looks at it.' if job['look'] or job['step'] in {'pose', 'film'} else 'the next free job in the list.')}", ""]
         if job["stop_when"]:
             lines += [f"**Stop and ask when:** {job['stop_when']}", ""]
+        if job["state"] not in CLOSED:
+            lines += [f"**Time.** A worker in the background stops after {self.settings['max_minutes'][current]} minutes. A chat that cannot finish today gives the job back and says how far it got.", ""]
         if job["step"] in {"pose", "film"} and job["state"] in READY | ACTIVE and not why:
             lines += self._film_lines(job, current)
         if job["findings"] and job["state"] in {"to_fix", "working", "stuck"}:
@@ -401,7 +420,7 @@ class Board(Manager):
     def _strangers(self, job, others, also):
         """Changed files that belong to no job. {name: why} in also is what the chat says about them."""
         changed = self._changed_since(job["chat"]["photo"])
-        mine = job["outputs"] if job["worker_role"] == "write" else []
+        mine = [*job["outputs"], *self._note(job)] if job["worker_role"] == "write" else []
         taken = [rule for other in others if other["worker_role"] == "write" for rule in other["outputs"]]
         with self.reader() as db:
             known = [name for name in changed if self._written(db, name, self.records.version(self.root / name) or GONE)]
@@ -496,7 +515,8 @@ class Board(Manager):
                 return f"{test} could not run: {type(exc).__name__}"
             lines = (done.stdout + done.stderr).strip().splitlines()
             bad = [n for n, line in enumerate(lines) if line.startswith(("FAIL:", "ERROR:"))]  # a test may print more after its faults
-            tail = "\n    ".join(line for n in bad[:3] for line in lines[n:n + 25]) if bad else "\n    ".join(lines[-12:])
+            ends = [next((m for m in range(n + 3, len(lines)) if not lines[m].strip() or lines[m].startswith("=====")), len(lines)) for n in bad[:3]]
+            tail = "\n    ".join(line for n, end in zip(bad, ends) for line in lines[n:n + 2] + lines[max(n + 2, end - 20):end]) if bad else "\n    ".join(lines[-12:])
             return f"{test} failed.\n    {tail}" if done.returncode else ""
         with ThreadPoolExecutor(4) as pool:
             return [text for text in pool.map(one, job["tests"]) if text]

@@ -4,7 +4,7 @@ Use the first one that works.
 
 | Source | Cost | Good for |
 |---|---|---|
-| **1. Pose file** (`motion.json`) | free | most exercises. You set the start and the end. The script fills in the rest. |
+| **1. Pose file** (`motion.json`) | free | most exercises. You write a few key moments and what has to be true there. The script finds the rest. |
 | **2. Mixamo** | free with an Adobe account | full-body moves with a natural rhythm, such as walking |
 | **3. Meshy** | most motions need a paid plan | push-up, air squat, bicycle crunch, jumping jacks, kettlebell swing |
 | **4. By hand in Blender** | free, but slow | what the first three cannot do |
@@ -14,7 +14,7 @@ Use the first one that works.
 1. Upload `stages/01_character/output/<body>/body.glb` to Meshy. Mixamo needs an FBX, so export one from Blender first.
 2. Add bones, pick the motion and download it with the body included. From Meshy choose GLB. From Mixamo choose FBX with skin.
 3. Save it in `stages/03_animate/output/<exercise-id>/`.
-4. Put its name in `motion.json` as `file`. Leave out `poses`. See [motion-format.md](motion-format.md).
+4. Put its name in `motion.json` as `file`. Leave out `poses`. `"frames": [10, 58]` keeps one clean repetition. Add `"loops": false` when the last picture is not the same as the first. The other fields are in [motion-format.md](motion-format.md).
 
 The marble, lights, angle and equipment still come from the script, so it matches the other clips.
 

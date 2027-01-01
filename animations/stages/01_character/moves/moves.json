@@ -8,7 +8,7 @@
  },
  "moves": {
   "bent-elbow": {"name": "Bent elbow", "muscle": "pass", "david": "pass", "female": "pass", "gym_girl": "pass", "proof": "The live Hammer curl. Ben approved the videos on December 30, 2026"},
-  "arm-side": {"name": "Arm to the side", "muscle": "ben", "david": "ben", "female": "ben", "gym_girl": "ben", "proof": "Lateral raise. The checks passed on December 30, 2026"},
+  "arm-side": {"name": "Arm to the side", "muscle": "ben", "david": "ben", "female": "ben", "gym_girl": "ben", "proof": "Lateral raise. The checks passed on December 30, 2026. The armpits got better after that, so its pose is made again"},
   "arm-overhead": {"name": "Arm above the head", "muscle": "ben", "david": "ben", "female": "ben", "gym_girl": "ben", "proof": "Overhead extension, made again after Ben's no. The checks passed on December 31, 2026"},
   "sitting": {"name": "Sitting", "muscle": "ben", "david": "ben", "female": "ben", "gym_girl": "ben", "proof": "Overhead extension. The checks of the seat passed on December 30, 2026"},
   "deep-hip": {"name": "Deep hip bend", "muscle": "fix", "david": "fix", "female": "fix", "gym_girl": "fix", "proof": "Squat example, checked on December 30, 2026"},
@@ -27,7 +27,7 @@
   "sides take turns": "missing",
   "moving machine": "missing",
   "hands, knees or elbows on the floor or a bench": "missing",
-  "more than two key moments": "missing",
+  "more than two key moments": "ready",
   "held still": "missing",
   "special grip": "missing"
  },
@@ -61,7 +61,7 @@
   "face-pull": {"group": 0, "moves": ["bent-elbow", "arm-side"], "also": []},
   "dumbbell-reverse-fly": {"group": 2, "moves": ["arm-side", "deep-hip"], "also": []},
   "dumbbell-shrug": {"group": 1, "moves": ["shoulders-up"], "also": []},
-  "barbell-shrug": {"group": 1, "moves": ["shoulders-up"], "also": []},
+  "barbell-shrug": {"group": 1, "moves": ["shoulders-up"], "also": ["special grip"]},
   "cable-row": {"group": 0, "moves": ["bent-elbow", "sitting"], "also": []},
   "barbell-row": {"group": 2, "moves": ["bent-elbow", "deep-hip"], "also": []},
   "pull-up": {"group": 0, "moves": ["bent-elbow", "arm-overhead"], "also": []},

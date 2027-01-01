@@ -108,6 +108,7 @@ def manager_snapshot(root, manager=None):
                                for entry in histories[subject] if entry.get("job") == job["id"]])
             jobs.append(result)
         return safe({**{key: status[key] for key in ("made", "paused", "running", "done_today", "counts")},
+                     "connected": {ai: bool(worker["connected"]) for ai, worker in manager.settings["workers"].items()},
                      "jobs": jobs, "next": status["exercises"]["next"]}, root, 4000)
     except (sqlite3.Error, Refused, OSError, ValueError, TypeError, KeyError, AttributeError):
         return None

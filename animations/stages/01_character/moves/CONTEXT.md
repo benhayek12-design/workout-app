@@ -32,7 +32,7 @@ Do NOT load: `history.md`, the books, the other moves or the `mesh` files. A tes
 2. Save pictures of the fault first, with the same light, camera and moments that you use afterwards. Look at the movement with the correction and without it, so you know if the bones or the skin are wrong. When the fault shows in one exercise only, look at its `motion.json` before you change a shared script.
 3. Change one script. Only one job at a time may write to a shared script. A correction grows slowly with the bend, and it is zero when the body stands still.
 4. Test all four bodies from the camera side and one check side, both arms or legs, at 0, 25, 50, 75 and 100%, on the way out and on the way back. Look at the pictures in between too. Compare with a photo of a real person.
-5. **Numbers that count for every move.** No skin goes through itself. The repair moves the skin by at most 1.6 mm more from one picture to the next. The marble stays on the skin. A body part that does not move looks the same as before.
+5. **Numbers that count for every move.** The skin goes through itself no more than [the limit](../../../_shared/methods/numbers.md) says, or than the page of the move, when that one is lower. The repair moves the skin by at most 1.6 mm more from one picture to the next. The marble stays on the skin. A body part that does not move looks the same as before.
 6. Test the earlier moves again: the Hammer curl for the elbow point, the inside of the elbow, the forearm and the marble. The Overhead extension for the seat and the raised arms. One standing exercise without a change. When a stored picture changes, explain each difference or bring the old look back.
 7. Write what you tried on the page of the move, also what did not work.
 

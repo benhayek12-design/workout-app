@@ -1,0 +1,22 @@
+{
+  "check_id": "b4dcb123542c",
+  "exercise": "incline-curl",
+  "step": "form",
+  "date": "2027-01-01",
+  "writer": {
+    "ai": "claude",
+    "model": "claude-opus-5-6"
+  },
+  "reviewer": {
+    "ai": "codex",
+    "model": "gpt-6.3-astra"
+  },
+  "checked": "All four positions, hands and wrists, and each page against the notes, the card and form-details.md",
+  "fix": [],
+  "ask": [],
+  "inputs": {
+    "exercise-cards/stages/05-animations/output/incline-curl.md": "1c686958be9c",
+    "exercise-cards/stages/03-cards/output/incline-curl.md": "8314e29e9ce2",
+    "exercise-cards/stages/02-notes/output/incline-curl.md": "57161b6f599e"
+  }
+}

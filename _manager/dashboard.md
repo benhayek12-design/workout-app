@@ -12,6 +12,7 @@ Ben opens it with a double click on [dashboard.cmd](../dashboard.cmd), or you ru
 
 - **Only this computer can open the live version.** It listens on `127.0.0.1`, needs a new key at each start and refuses requests from other websites. Keep it like that. Never make it public.
 - **A yes counts only for the version on his screen.** The dashboard compares the code again and then runs [approve.py](../_tools/approve.py). It saves which button he pressed, and his own words for a no.
+- **The office shows, and saves nothing.** It draws the jobs of the Manager page as desks: Claude, ChatGPT, the film room and Ben. An AI sleeps when it is switched off and no chat works for it. In a saved report they all stand still, and the board says from when it is.
 - **A no starts a correction.** When each character has an answer, the job goes back to the writer with his reasons. A no to a video first makes a job for its pose.
 - **A pose moves.** The review plays the small moving preview of each character, with the large still picture below it. A yes belongs to both.
 - After a change to the rules, start the dashboard again. An old one that still runs refuses every answer. So the new one opens beside it, on the next free port.

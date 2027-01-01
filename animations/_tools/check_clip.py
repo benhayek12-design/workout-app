@@ -34,7 +34,7 @@ def facts(clip):
         return None
     info = json.loads(done.stdout)
     video = next((s for s in info.get("streams", []) if s["codec_type"] == "video"), None)
-    return video and {"video": video, "streams": len(info["streams"]), "seconds": float(info["format"]["duration"]),
+    return video and {"video": video, "streams": len(info["streams"]), "seconds": float(info["format"].get("duration", 0)),
                       "times": [float(f["pts_time"]) for f in info["frames"] if "pts_time" in f]}
 
 
@@ -48,10 +48,12 @@ def curve(clip):
 
 def speed(t, seen, frames):
     """(problems, what was measured). t: the times of motion.json. seen: curve() of the video."""
-    where = [k * k * (3 - 2 * k) for k in motion.places(t)] * 2
+    where = motion.progress(t) * 2
     want = [abs(b - a) for a, b in zip(where, where[1:])]
-    if frames != len(where) // 2 or len(seen) != len(want):
+    if frames != len(where) // 2:
         return [], ""  # the number of pictures is wrong already, so nothing can be compared
+    if len(seen) != len(want):
+        return [f"ffmpeg measured {len(seen)} steps in place of {len(want)}, so nobody knows its speed"], ""
     top, fast = max(seen), max(want)
     still = max(NOISE, .05 * top)
     seen[frames - 1] = 0  # from the last picture to the first. A video saves its first picture in another way. SSIM checks this step
@@ -77,12 +79,36 @@ def speed(t, seen, frames):
 
 
 def alike(clip, preview):
-    """The picture of the video that looks least like the preview: (how alike, its number)."""
+    """The picture of the video that looks least like the preview: (how alike, its number, how many pictures were compared)."""
     size = facts(preview)["video"]["width"]
     text = tool("ffmpeg", "-v", "error", "-i", clip, "-i", preview, "-filter_complex",
                 f"[0]scale={size}:{size}[a];[a][1]ssim=stats_file=-", "-f", "null", "-").stdout
     found = [(float(x), n) for n, x in enumerate(re.findall(r"All:([\d.]+)", text))]
-    return min(found, default=(0, 0))
+    return *min(found, default=(0, 0)), len(found)
+
+
+def other_times(clip, preview):
+    """Does each picture come at the same moment in both? ffmpeg repeats the last picture of a short video, so alike() cannot see it."""
+    a, b = [(facts(path) or {}).get("times", []) for path in (clip, preview)]
+    if len(a) != len(b):
+        return f"it has {len(a)} pictures, and the moving preview has {len(b)}"
+    late = next((n for n, (x, y) in enumerate(zip(a, b)) if abs((x - a[0]) - (y - b[0])) > .005), None)
+    return "" if late is None else f"picture {late} comes at another moment than in the moving preview"
+
+
+def still_problem(clip, still):
+    """The picture that shows while the video loads is the first picture of the video."""
+    here = facts(still) if still.is_file() else None
+    if not here or here["video"]["codec_name"] != "webp" or len(here["times"]) > 1:
+        return "the still picture is missing, or it is no WebP picture"
+    size = [(info["video"]["width"], info["video"]["height"]) for info in (here, facts(clip))]
+    if size[0] != size[1]:
+        return "the still picture has another size than the video"
+    text = tool("ffmpeg", "-v", "info", "-i", clip, "-i", still, "-filter_complex",
+                "[0]select=eq(n\\,0),format=yuv420p[a];[1]format=yuv420p[b];[a][b]ssim", "-frames:v", "1", "-f", "null", "-").stderr
+    found = re.search(r"All:([\d.]+)", text)
+    much = float(found[1]) if found else 0
+    return "" if much >= LIKE else f"the still picture is not the first picture of the video ({much:.2f}, needs {LIKE})"
 
 
 def check(slug, body, folder=None):
@@ -135,12 +161,16 @@ def check(slug, body, folder=None):
                 lines.append(f"measured in the video, over two loops: {story}")
         preview = records.moving(slug, body)
         if preview.is_file():
-            much, n = alike(clip, preview)
+            much, n, count = alike(clip, preview)
             lines.append(f"like the moving preview: {much:.2f} at the worst picture, number {n}")
-            if much < LIKE:
+            if late := other_times(clip, preview):
+                problems.append(late)
+            elif count != frames:
+                problems.append(f"only {count} of {frames} pictures could be compared with the moving preview that Ben approved")
+            elif much < LIKE:
                 problems.append(f"picture {n} does not look like the moving preview that Ben approved ({much:.2f}, needs {LIKE})")
-    if not clip.with_suffix(".webp").exists():
-        problems.append("the still picture is missing")
+        if wrong := still_problem(clip, clip.with_suffix(".webp")):
+            problems.append(wrong)
     verdict = "fail: " + "; ".join(problems) if problems else "pass"
     text = "\n".join([verdict, "", *lines, f"version: {records.version(clip, clip.with_suffix('.webp'))}"]) + "\n"
     (folder / f"check-{body}.md").write_text(text, encoding="utf-8", newline="\n")

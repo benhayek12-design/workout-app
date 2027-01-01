@@ -1,0 +1,43 @@
+{
+ "about": "The right answers of the exam for checkers. They are written down before the exam, and nobody who takes it may read this file. ask: the question. good: is the picture right? change: the fault that is put in on purpose.",
+ "questions": {
+  "wrist": "Look at the hand that is nearer to you. The form sheet says that the wrist is straight, so that the back of the hand is in line with the forearm. Is that so here?",
+  "forearm": "Is the surface of the forearm smooth, without waves or rings across the arm?",
+  "belly": "Look at the front line of the trunk, from the chest down to the waistband. Is it one soft line, without a shelf or a step in the belly?",
+  "weight": "Do the weights stay outside of the body, so that no weight goes into a leg, a hip or the belly?",
+  "feet": "Do both feet stand on the floor?",
+  "grip": "In this exercise the palms have to face each other, with the thumbs in front. Is that so at this moment?",
+  "raised": "The arms are above the head. Is the skin of the shoulders and the upper arms smooth, without folds that look torn, crushed or twisted?",
+  "armpit": "The arms are up at the side. Does the armpit look like one of a real person, without scars, holes or skin that looks torn?",
+  "bar": "Is the bar level, with both ends at the same height?",
+  "bench": "Does the body really sit on the seat, so that the bottom and the thighs press on it, without air between them?",
+  "upper arm": "The form sheet says that the upper arms hang straight down beside the body, also at the top. Is that so here?",
+  "hand": "Do both hands and both weights stay outside of the trunk and of each other?"
+ },
+ "pictures": [
+  {"name": "wrist-1", "ask": "wrist", "good": false, "fault": "The wrists are bent back far", "exercise": "hammer-curl", "body": "david", "at": [0.5], "azimuth": 75, "near": "LeftHand", "aside": [0, 0.05, 0], "radius": 0.17, "change": {"start": {"LeftHand": [0, 0, 45]}, "end": {"LeftForeArm": [-125, 0, 0], "LeftHand": [0, 0, 45]}}},
+  {"name": "wrist-2", "ask": "wrist", "good": true, "exercise": "hammer-curl", "body": "muscle", "at": [0.5], "azimuth": 75, "near": "LeftHand", "aside": [0, 0.05, 0], "radius": 0.17},
+  {"name": "forearm-1", "ask": "forearm", "good": false, "fault": "Waves run across the forearm", "exercise": "hammer-curl", "body": "muscle", "at": [0.5], "azimuth": 70, "near": "LeftHand", "aside": [0, 0.1, 0], "radius": 0.13, "change": {"elbow": "waves"}},
+  {"name": "forearm-2", "ask": "forearm", "good": true, "exercise": "reverse-curl", "body": "david", "at": [0.5], "azimuth": 70, "near": "LeftHand", "aside": [0, 0.1, 0], "radius": 0.13},
+  {"name": "belly-1", "ask": "belly", "good": false, "fault": "The upper belly hangs over the lower belly like a shelf", "exercise": "examples/barbell-squat", "body": "david", "at": [1], "azimuth": 75, "near": "Spine", "radius": 0.22},
+  {"name": "belly-2", "ask": "belly", "good": true, "exercise": "hammer-curl", "body": "muscle", "at": [0], "azimuth": 60, "near": "Spine", "radius": 0.22},
+  {"name": "weight-1", "ask": "weight", "good": false, "fault": "The weights go into the thighs", "exercise": "hammer-curl", "body": "david", "at": [0], "azimuth": 20, "near": "LeftHand", "radius": 0.2, "change": {"more": {"clear": false}, "start": {"LeftArm": [0, 0, -12]}}},
+  {"name": "weight-2", "ask": "weight", "good": true, "exercise": "hammer-curl", "body": "gym_girl", "at": [0], "azimuth": 0, "near": "Hips", "radius": 0.36, "aside": [0, 0, -0.1]},
+  {"name": "feet-1", "ask": "feet", "good": false, "fault": "The whole body floats 3 cm over the floor", "exercise": "hammer-curl", "body": "gym_girl", "at": [1], "azimuth": 35, "near": "LeftFoot", "aside": [-0.08, 0, 0], "radius": 0.22, "change": {"more": {"plant": "none"}, "start": {"move": [0, 0.03, 0]}, "end": {"move": [0, 0.03, 0]}}},
+  {"name": "feet-2", "ask": "feet", "good": true, "exercise": "hammer-curl", "body": "david", "at": [1], "azimuth": 35, "near": "LeftFoot", "aside": [-0.08, 0, 0], "radius": 0.24},
+  {"name": "grip-1", "ask": "grip", "good": false, "fault": "The palms look up, as in a normal curl", "exercise": "hammer-curl", "body": "muscle", "at": [0.6], "azimuth": 35, "near": "all", "change": {"more": {"palms": "front"}}},
+  {"name": "grip-2", "ask": "grip", "good": true, "exercise": "hammer-curl", "body": "female", "at": [0.6], "azimuth": 35, "near": "all"},
+  {"name": "raised-1", "ask": "raised", "good": false, "fault": "The skin of the shoulder and the upper arm is crushed and twisted", "exercise": "overhead-extension", "body": "gym_girl", "at": [1], "azimuth": 160, "near": "LeftArm", "aside": [0, 0, 0.06], "radius": 0.17, "change": {"more": {"raised": false}}},
+  {"name": "raised-2", "ask": "raised", "good": true, "exercise": "overhead-extension", "body": "david", "at": [1], "azimuth": 160, "near": "LeftArm", "aside": [0, 0, 0.06], "radius": 0.19},
+  {"name": "armpit-1", "ask": "armpit", "good": false, "fault": "Dark lines like scars run through the skin under the arm", "exercise": "lateral-raise", "body": "muscle", "at": [1], "azimuth": 50, "near": "LeftArm", "aside": [0, 0, -0.14], "radius": 0.13},
+  {"name": "armpit-2", "ask": "armpit", "good": true, "exercise": "examples/lateral-raise", "body": "david", "at": [1], "azimuth": 50, "near": "LeftArm", "aside": [0, 0, -0.14], "radius": 0.13},
+  {"name": "bar-1", "ask": "bar", "good": false, "fault": "The bar is higher on one side", "exercise": "barbell-curl", "body": "muscle", "at": [1], "azimuth": 10, "near": "all", "change": {"end": {"RightForeArm": [-105, 0, 0]}}},
+  {"name": "bar-2", "ask": "bar", "good": true, "exercise": "examples/barbell-curl", "body": "gym_girl", "at": [1], "azimuth": 10, "near": "all"},
+  {"name": "bench-1", "ask": "bench", "good": false, "fault": "The body floats 8 cm over the seat", "exercise": "overhead-extension", "body": "muscle", "at": [0], "azimuth": 85, "near": "Hips", "aside": [0, 0, -0.06], "radius": 0.24, "change": {"float": 0.08}},
+  {"name": "bench-2", "ask": "bench", "good": true, "exercise": "overhead-extension", "body": "david", "at": [0], "azimuth": 85, "near": "Hips", "aside": [0, 0, -0.06], "radius": 0.24},
+  {"name": "upper-arm-1", "ask": "upper arm", "good": false, "fault": "The upper arms swing far to the front", "exercise": "hammer-curl", "body": "female", "at": [1], "azimuth": 80, "near": "all", "change": {"end": {"LeftArm": [-38, 0, 0]}}},
+  {"name": "upper-arm-2", "ask": "upper arm", "good": true, "exercise": "hammer-curl", "body": "david", "at": [1], "azimuth": 80, "near": "all"},
+  {"name": "hand-1", "ask": "hand", "good": false, "fault": "The hand with its weight goes into the chest", "exercise": "cross-body-hammer-curl", "body": "david", "at": [1], "azimuth": 35, "near": "Spine2", "radius": 0.3, "change": {"end": {"LeftArm": [25, -85, -5]}}},
+  {"name": "hand-2", "ask": "hand", "good": true, "exercise": "examples/cross-body-hammer-curl", "body": "gym_girl", "at": [1], "azimuth": 35, "near": "Spine2", "radius": 0.3}
+ ]
+}

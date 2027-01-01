@@ -1,0 +1,43 @@
+{
+  "camera": { "azimuth": 70, "height": 0.1 },
+  "plant": "none",
+  "raised": true,
+  "timing": { "move": 96, "back": 48 },
+  "equipment": [
+    { "type": "box", "size": [0.34, 0.08, 0.42], "center": [0, 0.38, 0.0], "rest": true },
+    { "type": "box", "size": [0.3, 0.24, 0.06], "center": [0, 0.62, -0.14] },
+    { "type": "box", "size": [0.08, 0.3, 0.035], "center": [0, 0.53, -0.18] },
+    { "type": "box", "size": [0.1, 0.34, 0.3], "center": [0, 0.17, 0.0] },
+    { "type": "dumbbell", "hand": "Both", "plate": 0.06 }
+  ],
+  "poses": {
+    "always": {
+      "move": [0, -0.35, 0], "LeftUpLeg": [-85, 10, 0], "LeftLeg": [85, 0, 0],
+      "LeftShoulder": [0, 0, 12], "LeftArm": [-174, 0, 9, 20]
+    },
+    "start": {
+      "LeftForeArm": [0, 0, 0],
+      "goals": { "seat": [0.02, "move y"], "sole": [0, "LeftUpLeg x"], "flat": [0, "LeftLeg x"] }
+    },
+    "end": {
+      "LeftForeArm": [-87, 0, 0],
+      "goals": { "hinge": [0, "LeftArm turn"] }
+    }
+  },
+  "only": {
+    "female": {
+      "why": "Her head is smaller and her ponytail hangs behind it. So her arms go further back and out, and the ponytail turns to the middle",
+      "poses": {
+        "always": { "LeftShoulder z": 36, "LeftArm": [-185, 0, -11, 30], "Hair y": 54 },
+        "start": { "LeftForeArm x": 5 }
+      }
+    },
+    "gym_girl": {
+      "why": "Her ponytail hangs behind her head. So her arms go further back and out",
+      "poses": {
+        "always": { "LeftShoulder z": 36, "LeftArm": [-185, 0, -11, 30] },
+        "start": { "LeftForeArm x": 2 }
+      }
+    }
+  }
+}

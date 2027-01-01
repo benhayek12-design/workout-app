@@ -7,6 +7,7 @@ import sys
 from common import *  # noqa: F403
 from goals import PLATE, Goals
 from mathutils import Quaternion
+from motion import LONG
 
 
 class Rig(Goals):
@@ -194,9 +195,9 @@ class Rig(Goals):
                 "middle": s @ (knuckle + palm * data["thick"] * 1.25 - head("Hand")), "axis": s @ across,
                 "ahead": s @ ahead, "palm": s @ palm, "half": wide / 2 + data["thick"]}
 
-    def forearm(self, side):
-        return (self.stance[side + "ForeArm"] @ (self.rest_head[side + "Hand"] - self.rest_head[side + "ForeArm"])
-                ).normalized()
+    def along(self, name):
+        """Which way an arm or a leg points in the standard stance, from this joint to the next one."""
+        return (self.stance[name] @ (self.rest_head[LONG[name]] - self.rest_head[name])).normalized()
 
     def palms(self, way):
         """Degrees to turn each forearm so the palms face in, front or back when the arms hang down."""
@@ -206,7 +207,7 @@ class Rig(Goals):
         for side, hand in self.hands.items():
             flip = 1 if side == "Left" else -1
             want = to_blender({"in": (0, 0, 1), "front": (flip, 0, 0), "back": (-flip, 0, 0)}[way])
-            u, axis = self.forearm(side), hand["axis"]
+            u, axis = self.along(side + "ForeArm"), hand["axis"]
             a, b = axis - u * axis.dot(u), want - u * want.dot(u)
             out[side] = math.degrees(math.atan2(a.cross(b).dot(u), a.dot(b)))
         return out
@@ -246,12 +247,12 @@ class Rig(Goals):
     def pose(self, turns, plant, move, hands_at=None, twist=None):
         """turns: {bone: Quaternion about the world axes}. move: how far the hips travel.
         plant='feet' keeps both feet flat and still. plant='hands' keeps the hands at hands_at."""
-        added = {}
+        added, self.missing = {}, {}  # missing: for each arm and leg that has to get to a place, the meters that it is too short
         turns = dict(turns)
         for hand in self.hands.values():
             turns.update(hand["turns"])
         for side, degrees in (twist or {}).items():
-            q = Quaternion(self.forearm(side), math.radians(degrees) / 2)
+            q = Quaternion(self.along(side + "ForeArm"), math.radians(degrees) / 2)
             turns[side + "ForeArm"] = turns.get(side + "ForeArm", Quaternion()) @ q
             turns[side + "Hand"] = q @ turns.get(side + "Hand", Quaternion())
         for b in self.order:
@@ -279,20 +280,20 @@ class Rig(Goals):
             self.feet_flat()
 
 
-def read_pose(pose, rig):
-    turns = {}
-    for name, deg in pose.items():
-        if name in ("move", "hands", "palms", "turn_out"):  # not bones
-            continue
-        turns[name] = rotation(deg).to_quaternion()
-    for name in [n for n in turns if n.startswith("Left")]:
-        other = "Right" + name[4:]
-        if other not in turns:
-            x, y, z = pose[name]
-            turns[other] = rotation([x, -y, -z]).to_quaternion()
-    unknown = [n for n in turns if n not in rig.bones and not n.endswith("Fingers")]
+def read_pose(bones, rig):
+    """{bone: how far it turns}. A fourth number comes first: it turns an arm or a leg around its own length, and a hand around
+    the handle that it holds, which bends the wrist."""
+    unknown = [n for n in bones if n not in rig.bones and not n.endswith("Fingers")]
     if unknown:
         sys.exit(f"motion.json names bones this rig does not have: {unknown}. It has: {sorted(rig.bones)}")
+    turns = {}
+    for name, (x, y, z, *own) in bones.items():
+        turns[name] = rotation([x, y, z]).to_quaternion()
+        if own:
+            holds = rig.hands.get(name.removesuffix("Hand"))
+            if name not in LONG and not holds:
+                sys.exit(f"{name} holds nothing, so it cannot turn around a handle. Use its first three numbers.")
+            turns[name] = turns[name] @ Quaternion(rig.along(name) if name in LONG else holds["axis"], math.radians(own[0]))
     return turns
 
 

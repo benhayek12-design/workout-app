@@ -41,26 +41,26 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Cross-body hammer curl: pose**, then [videos](_manager/jobs/ANIM-0013.md), then [videos for the app](_manager/jobs/INST-0014.md) | Ben | Look at the pose in Approvals | [ANIM-0012](_manager/jobs/ANIM-0012.md) |
 | **Reverse curl: pose**, then [videos](_manager/jobs/ANIM-0016.md), then [videos for the app](_manager/jobs/INST-0017.md) | Ben | Look at the pose in Approvals | [ANIM-0015](_manager/jobs/ANIM-0015.md) |
 | **Lateral raise: pose**, then [videos](_manager/jobs/ANIM-0019.md), then [videos for the app](_manager/jobs/INST-0020.md) | Ben | Look at the pose in Approvals | [ANIM-0018](_manager/jobs/ANIM-0018.md) |
-| **Goals in place of angles** | Claude | working: a chat since January 01, 02:22 | [SCRIPT-0023](_manager/jobs/SCRIPT-0023.md) |
+| **Shoulders up, test page for all four characters** | Codex | open | [MOVE-0024](_manager/jobs/MOVE-0024.md) |
 | **Barbell shrug: pose**, then [videos](_manager/jobs/ANIM-0029.md), then [videos for the app](_manager/jobs/INST-0030.md) | Ben | The Barbell shrug holds the top for one second. With your slow pace the video is 7.3 seconds long, and our limit is 7. May this one video be 7.3 seconds long? If not, the pause at the top gets shorter. | [ANIM-0028](_manager/jobs/ANIM-0028.md) |
-| **Incline dumbbell curl: form sheet**, then [brief](_manager/jobs/ANIM-0037.md) | Claude | open | [CARDS-0036](_manager/jobs/CARDS-0036.md) |
-| **Barbell row: form sheet**, then [brief](_manager/jobs/ANIM-0040.md) | Claude | open | [CARDS-0039](_manager/jobs/CARDS-0039.md) |
+| **Incline curl: brief with the checked form** | Claude | needs a fix | [ANIM-0037](_manager/jobs/ANIM-0037.md) |
+| **Barbell row: brief** | Claude | open | [ANIM-0040](_manager/jobs/ANIM-0040.md) |
 | **App 03: scoring and saving** | Codex | open | [APP-0065](_manager/jobs/APP-0065.md) |
 | **Overhead extension: pose**, then [videos](_manager/jobs/ANIM-0077.md), then [videos for the app](_manager/jobs/INST-0078.md) | Ben | Look at the pose in Approvals | [ANIM-0076](_manager/jobs/ANIM-0076.md) |
-| **Write both exams, and the test of the whole line** | Claude | working: a chat since January 01, 02:03 | [MAN-0083](_manager/jobs/MAN-0083.md) |
+| **Both AIs take both exams** | Claude | open | [MAN-0089](_manager/jobs/MAN-0089.md) |
+| **The Hammer curl through the whole line, in a private copy** | Claude | open | [MAN-0090](_manager/jobs/MAN-0090.md) |
+| **Three special grips: the goblet, the front squat and a bar that hangs** | Claude | open | [SCRIPT-0091](_manager/jobs/SCRIPT-0091.md) |
 
 **These wait for another job, or for a yes:**
 
 | Job | Next | State | Card |
 |---|---|---|---|
 | **Save the four poses in Git** | Claude | waits: “Barbell curl: pose” waits for Ben | [PAGE-0021](_manager/jobs/PAGE-0021.md) |
-| **Shoulders up, test page for all four characters** | Codex | waits: “Goals in place of angles” is not done yet | [MOVE-0024](_manager/jobs/MOVE-0024.md) |
 | **Dumbbell shrug: pose**, then [videos](_manager/jobs/ANIM-0026.md), then [videos for the app](_manager/jobs/INST-0027.md) | Claude | waits: the body move “Shoulders up” is not ready | [ANIM-0025](_manager/jobs/ANIM-0025.md) |
 | **Deep hips in the squat, David and Hercules** | Codex | waits: “Barbell curl: videos” is not done yet | [MOVE-0031](_manager/jobs/MOVE-0031.md) |
 | **Deep hips in the squat, Luna and Athena** | Codex | waits: “Deep hips in the squat, David and Hercules” is not done yet | [MOVE-0032](_manager/jobs/MOVE-0032.md) |
 | **The first knee of Hercules, version A** | Codex | waits: “Deep hips in the squat, Luna and Athena” is not done yet | [MOVE-0033](_manager/jobs/MOVE-0033.md) |
 | **The first knee of Hercules, version B** | Claude | waits: “Deep hips in the squat, Luna and Athena” is not done yet | [MOVE-0034](_manager/jobs/MOVE-0034.md) |
-| **Two special grips: the goblet and the front squat** | Claude | waits: “Goals in place of angles” is not done yet | [SCRIPT-0035](_manager/jobs/SCRIPT-0035.md) |
 | **Barbell squat: pose**, then [videos](_manager/jobs/ANIM-0042.md), then [videos for the app](_manager/jobs/INST-0043.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready | [ANIM-0041](_manager/jobs/ANIM-0041.md) |
 | **Goblet squat: pose**, then [videos](_manager/jobs/ANIM-0045.md), then [videos for the app](_manager/jobs/INST-0046.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready, the film script cannot do “special grip” yet | [ANIM-0044](_manager/jobs/ANIM-0044.md) |
 | **Front squat: pose**, then [videos](_manager/jobs/ANIM-0048.md), then [videos for the app](_manager/jobs/INST-0049.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready, the film script cannot do “special grip” yet | [ANIM-0047](_manager/jobs/ANIM-0047.md) |
@@ -69,9 +69,18 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Straight-leg deadlift: pose**, then [videos](_manager/jobs/ANIM-0057.md), then [videos for the app](_manager/jobs/INST-0058.md) | Codex | waits: the body move “Deep hip bend” is not ready | [ANIM-0056](_manager/jobs/ANIM-0056.md) |
 | **Barbell deadlift: pose**, then [videos](_manager/jobs/ANIM-0060.md), then [videos for the app](_manager/jobs/INST-0061.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready | [ANIM-0059](_manager/jobs/ANIM-0059.md) |
 | **Dumbbell deadlift: pose**, then [videos](_manager/jobs/ANIM-0063.md), then [videos for the app](_manager/jobs/INST-0064.md) | Codex | waits: the body move “Deep hip bend” is not ready, the body move “Deep knee bend” is not ready | [ANIM-0062](_manager/jobs/ANIM-0062.md) |
-| **Both AIs take both exams** | Claude | waits: “Write both exams, and the test of the whole line” is not done yet | [MAN-0084](_manager/jobs/MAN-0084.md) |
-| **The Hammer curl through the whole line, in a private copy** | Claude | waits: “Write both exams, and the test of the whole line” is not done yet | [MAN-0085](_manager/jobs/MAN-0085.md) |
-| **The digital office in the dashboard** | Claude | waits: Another chat has unsaved work in _manager/dashboard.py | [MAN-0087](_manager/jobs/MAN-0087.md) |
+| **Deep knees of all four characters** | Codex | waits: “The first knee of Hercules, version A” is not done yet | [MOVE-0092](_manager/jobs/MOVE-0092.md) |
+| **Lying or leaning on a pad, test page** | Codex | waits: “Deep hips in the squat, Luna and Athena” is not done yet | [MOVE-0093](_manager/jobs/MOVE-0093.md) |
+| **Arms across the chest, test page** | Codex | waits: “Shoulders up, test page for all four characters” is not done yet | [MOVE-0094](_manager/jobs/MOVE-0094.md) |
+| **One hip bent and the other straight, test page** | Codex | waits: “Deep knees of all four characters” is not done yet | [MOVE-0095](_manager/jobs/MOVE-0095.md) |
+| **Heels or toes up, test page** | Codex | waits: “Shoulders up, test page for all four characters” is not done yet | [MOVE-0096](_manager/jobs/MOVE-0096.md) |
+| **Leg out to the side or back, test page** | Codex | waits: “One hip bent and the other straight, test page” is not done yet | [MOVE-0097](_manager/jobs/MOVE-0097.md) |
+| **One leg, or a foot that moves** | Claude | waits: “Three special grips: the goblet, the front squat and a bar that hangs” is not done yet | [SCRIPT-0098](_manager/jobs/SCRIPT-0098.md) |
+| **Machines with moving parts** | Claude | waits: “One leg, or a foot that moves” is not done yet | [SCRIPT-0099](_manager/jobs/SCRIPT-0099.md) |
+| **Bent wrists, test page** | Codex | waits: “Shoulders up, test page for all four characters” is not done yet | [MOVE-0100](_manager/jobs/MOVE-0100.md) |
+| **Back curls or turns, test page** | Codex | waits: “Deep hips in the squat, Luna and Athena” is not done yet | [MOVE-0101](_manager/jobs/MOVE-0101.md) |
+| **Hands, knees or elbows on the floor or a bench** | Claude | waits: “Machines with moving parts” is not done yet | [SCRIPT-0102](_manager/jobs/SCRIPT-0102.md) |
+| **Sides that take turns, and still holds** | Claude | waits: “Hands, knees or elbows on the floor or a bench” is not done yet | [SCRIPT-0103](_manager/jobs/SCRIPT-0103.md) |
 
 <!-- jobs:end -->
 

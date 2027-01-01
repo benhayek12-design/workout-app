@@ -17,6 +17,7 @@ CATALOG = f"{SHARED}/exercises.csv"
 BATCHES = f"{ASHARED}/batches.json"
 MOVES = f"{ASTAGES}/01_character/moves/moves.json"
 NOTE = f"{ASTAGES}/03_animate/notes/{{slug}}.md"
+EXAMPLES = ("barbell-curl", "lateral-raise", "overhead-extension")  # texts with goals. The stage page says which one fits
 AI_CHECK = f"{STAGES}/04-check/ai-check.md"
 BRIEF_CHECK = f"{ASTAGES}/02_brief/ai-check.md"
 NEEDS = {
@@ -181,8 +182,10 @@ def make(records, root, slug, step):
         support += [f"{STAGES}/04-check/earlier-records.json"]
     if step == "pose":
         inputs += [f"{ASHARED}/motion-format.md", f"{ASHARED}/methods/hands-and-grip.md"]
-        inputs += [name for name in (NOTE.format(slug=slug),) if (root / name).is_file()]
-        support += [f"{ASHARED}/methods/", MOVES]
+        own = f"{ASTAGES}/03_animate/examples/{slug}/motion.json"  # an older draft of this exercise
+        inputs += [name for name in (NOTE.format(slug=slug), own) if (root / name).is_file()]
+        support += [f"{ASHARED}/methods/", MOVES, *(f"{ASTAGES}/03_animate/examples/{name}/motion.json" for name in EXAMPLES
+                                                    if (root / f"{ASTAGES}/03_animate/examples/{name}/motion.json").is_file() and name != slug)]
     if step == "film":
         inputs += [pose + "motion.json", *(path.relative_to(root).as_posix() for kind in ("png", "webp")
                    for path in sorted((root / pose).glob(f"preview*.{kind}")))]

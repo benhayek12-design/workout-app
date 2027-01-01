@@ -1,0 +1,24 @@
+{
+  "camera": { "azimuth": 30, "height": 0.1 },
+  "plant": "feet",
+  "palms": "in",
+  "timing": { "move": 48, "back": 96 },
+  "equipment": [
+    { "type": "dumbbell", "hand": "Left" },
+    { "type": "dumbbell", "hand": "Right" }
+  ],
+  "poses": {
+    "always": { "LeftArm": [-6, 0, 0] },
+    "start": {},
+    "end": {
+      "LeftArm turn": 50, "RightArm turn": 0, "LeftForeArm x": -117, "RightForeArm x": 0,
+      "goals": { "space": [0.006, "LeftArm turn"] }
+    }
+  },
+  "only": {
+    "gym_girl": {
+      "why": "Her chest is fuller. So her upper arm hangs a little further forward and her elbow bends less. Then the weight still gets to the middle of the chest",
+      "poses": { "always": { "LeftArm x": -12 }, "end": { "LeftForeArm x": -106 } }
+    }
+  }
+}

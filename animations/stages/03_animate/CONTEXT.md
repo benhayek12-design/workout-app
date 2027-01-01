@@ -14,7 +14,12 @@ Do NOT load: other exercises' output, the scripts, or `motion-sources.md` unless
 | Start from | When the exercise is |
 |---|---|
 | `output/hammer-curl/` | standing, weights in the hands |
-| `examples/barbell-squat/` | standing, bar on the body, knees bend |
+| `examples/barbell-curl/` | standing, a bar in the hands |
+| `examples/reverse-curl/` | standing, two weights in front of the thighs |
+| `examples/cross-body-hammer-curl/` | one arm at a time, or an arm across the body |
+| `examples/lateral-raise/` | standing, the arms up to the shoulders |
+| `examples/overhead-extension/` | sitting, or the arms above the head |
+| `examples/barbell-squat/` | standing, bar on the body, knees bend. An old draft: the bar presses too deep into the back of Hercules and Athena |
 | `examples/rope-pushdown/` | on a cable |
 | `examples/dumbbell-bench-press/` | lying or on a bench |
 | `examples/incline-curl/` | leaning back on a bench, or the hands turn during the movement |
@@ -22,7 +27,7 @@ Do NOT load: other exercises' output, the scripts, or `motion-sources.md` unless
 
 ## Process
 1. If the brief does not say `status: approved`, stop and say so. Then run `python -I _tools/moves.py <exercise-id>`. When it waits for a [body move](../01_character/moves/CONTEXT.md) or a skill of the film script, stop too.
-2. Copy the closest `motion.json` to `output/<exercise-id>/`. Change it to match the brief.
+2. Copy the closest `motion.json` to `output/<exercise-id>/`. Change it to match the brief. What has to fit each body, such as the bar in front of the thighs, is a [goal](../../_shared/motion-format.md#goals-one-text-for-four-bodies) and not an angle.
 3. Run `python -I _tools/motion.py <exercise-id>`. It finds a wrong name, a missing part and an impossible angle in a second.
 4. Run the film room: `python -B _tools/room.py <exercise-id>`, about 6 minutes. It measures every picture of all four characters first. A number over its limit stops it before it makes a picture, and `numbers.md` says which one. [What each number means](../../_shared/methods/numbers.md). While you try things, `python _tools/render_clip.py <exercise-id> --check` and `--preview` are faster, for one character.
 5. Look at the large pictures and the moving previews yourself. `python -B _tools/sheets.py <exercise-id> --pose` puts the movement on one sheet for each character. Numbers do not see everything. Look for:
@@ -32,16 +37,13 @@ Do NOT load: other exercises' output, the scripts, or `motion-sources.md` unless
    - a body that floats over a bench or seat. Add `"rest": true` to the pad
    - hair that goes through a bench
    - dents in the chest or shoulders when the arms go overhead
-6. If one character needs a small change, add it under `only`. Do not make a second `motion.json`. Then run the film room again. It ends with the questions of `form-check.md`. The checker of the other company answers them, not you. When a picture changes, the answers of that character go back to `?`.
+6. If one character needs something else, try a goal first. What is left goes under `only`, with `why`. Do not make a second `motion.json`. Then run the film room again. It ends with the questions of `form-check.md`. The checker of the other company answers them, not you. When a picture changes, the answers of that character go back to `?`.
 7. After five tries without a good result, stop. Tell Ben what fails and suggest another route from [motion-sources.md](../../_shared/motion-sources.md).
 8. Write what you learned about this exercise in [its note](notes/CONTEXT.md).
 
 ## Fit it to four bodies
 
-- Keep one movement for all four. Fit the shoulder width, the length of the arms, the grip and the space beside the body for each.
-- With a bar, check both hands on the same rigid bar. With dumbbells, check each hand for itself.
-- When a hand or a foot cannot reach its place, look at the stance and the equipment first. Never stretch an arm or a leg. See [goals](../../_shared/methods/goals.md).
-- An elbow or a knee bends to the same side the whole time.
+- Keep one movement for all four. The goals fit it to the arms, the legs and the width of each body.
 - Look at the start, half way, the end, half way back and the start of the next loop. Look at the side that the camera does not see too.
 - Watch for a wrist that snaps, feet that move, a weight in the thigh and a bounce that nobody asked for.
 - On a bench the body stays on the pad. A cable pulls from one point. When the sides take turns, the loop shows both sides. Only where the form sheet says so.
