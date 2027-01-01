@@ -34,6 +34,13 @@ Answer each point with yes or no. Each no is a `fix`.
 
 For point 12, these heights help. On Hercules (`muscle`): the hands hang at 75 cm with straight arms, the knee is at 51 cm, and the middle of the shin is at 29 cm.
 
+## Pace and wrists
+
+These two rules belong to points 3, 5 and 9. The form sheet follows [the same rules](../../../exercise-cards/stages/05-animations/CONTEXT.md#rules-for-slow-stops-wrists-and-cables).
+
+1. **Slow, and short stops.** They may stand on the form sheet, and they may be missing. Both are right. The brief always uses the pace of point 9, with a short hold at each end. That is not invented, also when the form sheet does not name it.
+2. **Wrists that no book shows.** The form sheet then says "Wrists straight. Our choice, because no book shows them". The brief may use that: straight wrists in Start and End are then not invented. When the form sheet says only `not shown`, the answer to point 5 is no. The form sheet is corrected first, and then the brief.
+
 ## Angle rules
 
 0 is the front, 90 is his left side, 180 is the back.
@@ -51,6 +58,7 @@ Use these again. Do not ask him.
 
 - The clip follows the books and the card, not the app's pictures.
 - No rack, no helpers and no straps, unless the form needs them.
+- **Cable exercises, all with `cable` as equipment in `exercises.csv`:** the clip shows the pulley, the cable and the handle, without the machine frame and the weight stack. The pulley may hang on a short holder. A seat, a bench or a pad that the body needs stays. The tight cable shows that the weight is lifted. So for points 5, 7 and 10, a brief without the frame and the stack is right, also when the form sheet, the card or the app's pictures name them. A brief that shows them is a `fix`. Ben chose this on January 1, 2027.
 - When the arms take turns, the clip shows one arm, the left one.
 - Sitting or standing: do what the card says.
 - When the working muscle is on the back, film from behind if you can still see the movement.

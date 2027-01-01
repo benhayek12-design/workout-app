@@ -10,12 +10,31 @@ One job: the AI of the other company looks for mistakes in work that it did not 
 |---|---|---|---|
 | `notes` | `stages/02-notes/output/{slug}.md` | the pages in `stages/02-notes/pages/{slug}.pdf` | a fact that is not on its page, a wrong page number, a wrong muscle, an important mistake or safety point that is missing, a wrong count in a `Most sources:` line |
 | `card` | `stages/03-cards/output/{slug}.md` | the notes and `shared/writing-rules.md` | a step that the notes do not support, a step for a different version, hard words, steps that a beginner could not follow, unsafe advice |
-| `form` | `stages/05-animations/output/{slug}.md` | the notes, the card and `shared/form-details.md` | a position that does not match, missing hands or wrists, something that a picture cannot show |
+| `form` | `stages/05-animations/output/{slug}.md` | the notes, the card and `shared/form-details.md` | a position that does not match, missing hands or wrists, something that a picture cannot show. For slow, stops, wrists and cables, use [the three rules below](#three-rules-for-a-form-sheet) |
 | `brief` | `../animations/stages/02_brief/output/{slug}.md` | its own checklist: `../animations/stages/02_brief/ai-check.md` | the 12 points there |
 | `pose` | in `../animations/stages/03_animate/output/{slug}/`: the large pictures and `numbers.md`. The sheets of the movement | the form sheet | each `Must see` and `Must not see`, for all 4 characters. Answer from the pictures only. In the second table of `numbers.md`: joints that bend further or less than the form sheet says. If you cannot open the pictures, do not save a result |
 | `film` | the sheets of the videos in `../animations/stages/04_render/output/{slug}/`, and each `check-<body>.md` | the form sheet, the brief and the approved previews | the whole movement, not one moment. Look for a jump in the loop, a joint or weight that slips, body parts that go through each other, bad light and wrong background. The script measured the speed |
 
 **Sheets.** You cannot play a video. From `animations/`, `python -B _tools/sheets.py {slug} --pose` puts the moving previews on sheets, with the time beside each picture. Without `--pose` it takes the finished videos, over two loops. Five older poses have no moving preview, so check their pictures only.
+
+## Three rules for a form sheet
+
+The writer has the same rules, in [the stage page](../05-animations/CONTEXT.md#rules-for-slow-stops-wrists-and-cables).
+
+| On the sheet | Answer |
+|---|---|
+| "Slow", "stops for a moment" or "pause for a second" is there | right. The video shows it |
+| One of these is missing, also when the notes or the card have it | right |
+| It says the opposite of the notes, such as "fast" where the notes say "slow" | `--fix` |
+| The notes give no wrist position from a book, and the sheet says "Wrists straight. Our choice, because no book shows them" | right. It needs no page |
+| The notes give no wrist position from a book, and the sheet says `not shown`, or "wrists straight" as if a book shows it | `--fix`: use the sentence above |
+| The notes give the wrists from a book, also from a close version, and the sheet says "our choice" or something different | `--fix`: use the book |
+| A cable exercise (`cable` as equipment in `shared/exercises.csv`): `Must see` names the machine, the frame, the weight stack or a lifted weight | `--fix`: the video shows the pulley, the cable and the handle, and a seat, a bench or a pad that the body needs. It never shows the machine frame or the weight stack. Write "the pulley" and "The cable is tight" |
+| A cable exercise: `Positions` says where the machine is, or that the weight is lifted off the stack | right. It explains where he stands |
+
+In a pose or a video of a cable exercise, a missing frame or weight stack is right. A short holder for the pulley is right too, and so is a seat, a bench or a pad that the body needs. A frame or a stack in the picture is a `--fix`. Ben chose this on January 1, 2027.
+
+Ben's details in `shared/form-details.md` come before the wrist rule. A saved pass stays valid while its files stay the same, also when the sheet uses older words for this. A sheet that is checked again follows the table.
 
 ## Process
 
@@ -42,6 +61,7 @@ python tools/record_review.py incline-curl card ... --ask "The books disagree ab
 ## Do not report
 
 - Small matters of taste.
+- "Slow" or a short stop that is on a form sheet, or missing there, unless it says the opposite of the notes.
 - Something that Ben has already decided. It is in the notes, or in `shared/form-details.md`.
 - Muscle differences that are already under `Different from our list`, if the `Most sources:` line is right. The boss chat handles those.
 - Advice to use less weight. The writing rules ask for a correction, and the books often do not give one.

@@ -2,7 +2,7 @@ pass
 
 # Form check
 
-Form sheets ready: 16 of 69. Validation covers existing sheets only.
+Form sheets ready: 21 of 69. Validation covers existing sheets only.
 
 No problems found.
 
@@ -10,10 +10,10 @@ No problems found.
 
 | No. | Exercise | Form sheet | Animation |
 |---|---|---|---|
-| 1 | Incline dumbbell curl | to do | the brief does not have the book form yet |
-| 2 | Cable curl | to do | no brief yet |
+| 1 | Incline dumbbell curl | ready | ready to pose |
+| 2 | Cable curl | ready | the brief waits for its AI check |
 | 3 | Barbell curl | ready | matches the book form, and waits for Ben |
-| 4 | Rope pushdown | to do | no brief yet |
+| 4 | Rope pushdown | ready | ready to pose |
 | 5 | Overhead extension | ready | matches the book form, and waits for Ben |
 | 6 | Close-grip bench press | to do | no brief yet |
 | 7 | Lying triceps extension | to do | no brief yet |
@@ -34,14 +34,14 @@ No problems found.
 | 22 | Seated shoulder press | to do | no brief yet |
 | 23 | Dumbbell clean and press | to do | no brief yet |
 | 24 | Lateral raise | ready | matches the book form, and waits for Ben |
-| 25 | Cable lateral raise | to do | no brief yet |
+| 25 | Cable lateral raise | ready | no brief yet |
 | 26 | Reverse pec deck | to do | no brief yet |
 | 27 | Face pull | to do | no brief yet |
 | 28 | Dumbbell reverse fly | to do | no brief yet |
 | 29 | Dumbbell shrug | ready | ready to pose |
 | 30 | Barbell shrug | ready | ready to pose |
 | 31 | Seated cable row | to do | no brief yet |
-| 32 | Barbell row | to do | no brief yet |
+| 32 | Barbell row | ready | ready to pose |
 | 33 | Pull-up | to do | no brief yet |
 | 34 | Lat pulldown | to do | no brief yet |
 | 35 | Chin-up | to do | no brief yet |

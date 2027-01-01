@@ -364,7 +364,7 @@ Both AIs take the exams after a change to the instructions, a new AI version or 
 | An AI stops, or a plan limit is reached | Nothing half-done is copied. The job starts again after the reset. After three crashes it stops |
 | The computer restarts | Open jobs go back to the list |
 | A changed script changes old pictures | The change waits. Each difference gets explained, or the old look comes back |
-| Three rounds with the same fault | Stop and tell you, with the three results side by side. Nothing starts again by itself |
+| Three failed checks, even if the faults differ | Stop and tell you, with the three results side by side. Nothing starts again by itself |
 | You say no | Your reason goes on the card, and the job starts again |
 | A fault is already live | You decide. The last good video is in Git |
 
