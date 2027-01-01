@@ -9,11 +9,12 @@
 1. `_tools/armpits.py` cuts the arms loose from the body and shares out the skin at the shoulders. `rig_body.py` calls it. All four characters were rigged again with it. The rigs from before are only on Ben's computer, as `rigged-before-armpits.glb`.
 2. `_tools/raised.py`, switched on with `"raised": true`, makes the shoulders soft:
    - The resting shape has the arms half open, because the arms of a statue lie on the chest.
-   - Small soft cubes fill each shoulder. The arm bone, the shoulder blade and the ribs hold the cubes that they touch. The others look for their shape and keep their size.
-   - The turn of the arm grows evenly from the shoulder down to three quarters of the upper arm. So the skin does not turn like a wet towel.
+   - Small soft cubes fill each shoulder. The arm bone, the shoulder blade and the ribs hold the cubes that they touch. The others look for the shape in which they are stretched the least, and they try to keep their size.
+   - The turn of the arm grows evenly from the shoulder down to three quarters of the upper arm. So the skin twists less.
    - One smooth piece of skin closes the crease between the arm and the body. A thick arm gets a larger piece.
    - Skin that is pulled to more than twice its length slides, and takes the skin beside it along.
-   - The shape is worked out every 8 degrees of the movement and mixed in between.
+   - Then it looks for folds on top of the shoulder that the statue does not have: a hollow deeper than 1 mm, or an edge sharper than 60 degrees. A smooth piece of skin lies over each of them, 7 cm wide to each side. It looks a second time for sharp edges at the rim of the new skin.
+   - The shape is worked out about every 8 degrees of the movement. Where the arm goes further between two of them, it takes extra steps on the way. The pictures in between are mixed.
 3. The pose has to help: the upper arm turns about itself until the elbow bends like a hinge. See [how to write it](../motion-format.md#arms-above-the-head).
 
 **What we learned.**
@@ -21,9 +22,14 @@
 - Never use `remove_doubles` there. It glues the cut in the armpit shut and makes flaps. `join()` only joins points that follow the same bones.
 - Flesh that does not want to get shorter folds suddenly on top of a moving shoulder, by more than 1 cm. `SHORT` lets it get shorter easily, and the jump is gone.
 - The soft part has to reach the middle of the back. Otherwise the skin tears between the shoulder blades.
+- The fold on top of the shoulder lies 3 to 8 cm beside the line where the arm ends and the body begins. So a smooth piece of skin along that line does not close it. The script has to look for the fold itself.
 - Two things looked like torn skin, but were not: the light directions saved in the GLB (now removed), and the picture with fine detail on skin that is smooth now (`Level` fades it out).
 
-**Limits.** The ribs move as one piece, so the back may bend only a little while the arms are up. It takes 20 to 45 seconds more for each character. Leave it out when the arms stay below the shoulders.
+**Limits.**
+
+- The ribs move as one piece, so the back may bend only a little while the arms are up.
+- The body is put on its bench before the shoulders get soft. Nobody has tested that on the back yet, as for a pullover. Look at "The body floats over its pad" in the numbers there.
+- It takes 20 to 45 seconds more for each character. Leave it out when the arms stay below the shoulders.
 
 **Sources**
 
@@ -32,6 +38,7 @@
 - Muscles that shorten and keep their size: [Teran, Sifakis and others, 2005](https://pages.cs.wisc.edu/~sifakis/papers/muscles_tvcg_2005.pdf), 30 muscles of the arm and the shoulder
 - The turn along the arm: [Epic, swing and twist](https://dev.epicgames.com/documentation/en-us/metahuman/authoring-swing-and-twist-in-maya), [Cascadeur, twist bones](https://cascadeur.com/help/rig/advanced_rigging/advanced_rigging_techniques/twist_bones)
 - The smooth piece of skin: [Botsch and Kobbelt, 2004](https://graphics.rwth-aachen.de/media/papers/modeling1.pdf). Skin that slides: [Provot, 1995](https://graphicsinterface.org/wp-content/uploads/gi1995-17.pdf), made for cloth
+- Smooth the skin after the bones bent it, and keep the detail of the statue: Delta Mush, in [Maya](https://help.autodesk.com/cloudhelp/ENU/MayaCRE-CharacterAnimation/files/GUID-139B703C-28E7-4787-8FD4-C2991BD6C990.htm) and [Cinema 4D](https://help.maxon.net/c4d/en-us/Content/html/ODELTAMUSHDEFORMER.html). Ours does it only where the statue has no fold
 - What it should look like: [Proko, shoulder muscles](https://www.proko.com/course-lesson/inventing-the-shoulder-muscles/notes)
 
 Of the papers by Teran, Botsch and Provot I read only the parts that we use.

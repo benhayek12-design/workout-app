@@ -46,5 +46,6 @@ The other company's AI reads the change and the comparison. A stored picture tha
 ## Good to know
 - Never name a script like a part of Python, such as `numbers.py`. Then numpy loads ours by mistake.
 - A helper bone must be there before `Rig(...)` is made. A bone that comes later breaks the pose.
+- Blender makes new bones when it goes into or out of edit mode. Read what you need from a bone before that. Afterwards the old one may give the name of another bone. In one test this left Luna's ponytail in its old swing, in about 1 of 20 runs.
 - The graphics card adds a little noise, so two pictures of the same script are never fully equal. `compare.py` knows how much is normal.
 - At most two Blender programs at a time.

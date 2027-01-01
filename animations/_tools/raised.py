@@ -6,7 +6,8 @@ the way up, and the flesh between them gives. This script copies that in three s
 1. The skin with the arms half open is the resting shape, because a statue has its arms against the chest.
 2. A grid of small soft cubes fills each shoulder. The bones hold the cubes that they touch. All other cubes look for
    the shape in which they are stretched the least and keep their size. The skin rides on the cubes.
-3. One smooth piece of skin closes the crease between the arm and the body.
+3. One smooth piece of skin closes the crease between the arm and the body. Another one lies over each fold that is left
+   on top of the shoulder. The script finds these folds by itself.
 
 Where this comes from, and what we tried before: _shared/methods/loose-arms.md
 """
@@ -18,7 +19,7 @@ import numpy as np
 from mathutils import Quaternion, Vector
 from mathutils.bvhtree import BVHTree
 
-from measure import inside, skin_now
+from measure import SHARP, Lines, inside, skin_now
 
 CELL = 0.014             # one cube, in meters. Every body is 1.71 m tall
 OPEN, AHEAD = 50, 33     # the resting shape, in degrees: this far away from hanging down, and in front of straight sideways
@@ -31,6 +32,8 @@ STIFF, EASY = 4.0, 1.25  # what is pulled longer than this gets stiffer, so the 
 ARMPIT, TOP = 1.9, 0.62  # how far the smooth skin goes from the crease, in parts of the thickness of the arm
 SOLID = 0.5              # this part of it is all new. Then it slowly becomes the skin around it
 LONGEST, SLIDES, SPREAD = 2.0, 200, 2  # skin that is pulled longer than this slides, and takes the skin beside it along
+WIDE, FOLD, REACH = 40, 0.001, 0.07    # a hollow this deep that the statue does not have is a fold. This far around it the skin is new
+TOPS = 2.1               # folds are looked for on top of the shoulder, this far from the joint, in parts of the thickness of the arm
 STEP = 9                 # degrees that the arm moves between two looks at the cubes
 ROUNDS, LAST = 10, 40    # how often the cubes look for their shape on the way, and at the end of it
 MOMENTS = 8              # degrees between two moments of the movement. The pictures between them are mixed
@@ -281,6 +284,16 @@ class Shoulder:
         keep = (ends >= 0).all(1)
         self.a, self.b = ends[keep].T
         self.most = LONGEST * np.maximum(self.body.long[keep], .002)
+        faces = spot[self.body.faces]
+        self.faces = faces[(faces >= 0).all(1)]
+        many = np.bincount(self.b, minlength=len(self.skin)) + np.bincount(self.a, minlength=len(self.skin))
+        whole = np.bincount(self.body.edges.ravel(), minlength=len(skin))[self.skin]
+        self.edge = (many < whole)[:, None]  # here the soft skin ends
+        stands = self.body.stands[self.skin]
+        self.lines = Lines(self.faces)
+        self.was, self.flat = self.hollow(stands), self.lines.bend(stands) < SHARP[1]
+        away = stands - np.array(self.body.rig.rest_head[self.side + "Arm"])
+        self.top = (np.linalg.norm(away, axis=1) < TOPS * self.body.thick[self.side]) & (away[:, 2] > -.015)
 
     def carry(self, x):
         """Where the skin is when the corners are at x."""
@@ -289,9 +302,45 @@ class Shoulder:
         bent = np.stack([np.bincount(g.flat, np.repeat(f[:, i, j], 8), len(x)) / g.many for i, j in np.ndindex(3, 3)], 1).reshape(-1, 3, 3)
         return sum(w[:, None] * (x[i] + np.einsum("nij,nj->ni", bent[i], self.points - g.rest[i])) for i, w in zip(self.near, self.near_w))
 
-    def slide(self, p):
+    def hollow(self, p):
+        """How deep each point lies under the smooth skin around it."""
+        n = len(p)
+        add = lambda to, v: np.stack([np.bincount(to, v[:, k], n) for k in range(3)], 1)
+        beside = np.maximum(np.bincount(self.a, minlength=n) + np.bincount(self.b, minlength=n), 1)[:, None]
+        s = p
+        for _ in range(WIDE):
+            s = np.where(self.edge, p, .5 * s + .5 * (add(self.a, s[self.b]) + add(self.b, s[self.a])) / beside)
+        x, y, z = (s[self.faces[:, k]] for k in range(3))
+        flat = np.cross(y - x, z - x)
+        out = sum(add(self.faces[:, k], flat) for k in range(3))
+        out /= np.maximum(np.linalg.norm(out, axis=1), 1e-12)[:, None]
+        return ((s - p) * out).sum(1)
+
+    def close_folds(self, skins):
+        """Where the skin folds together on top of the shoulder, one smooth piece of skin lies over the fold."""
+        body, lines = self.body, self.lines
+        for deepest in (FOLD, 1):  # the second time it looks only for sharp edges that are left at the rim of the new skin
+            deep = np.where(self.top, [self.hollow(p) - np.maximum(self.was, 0) for p in skins], 0)
+            sharp = np.where(self.top[lines.ends].any(1) & self.flat, [lines.bend(p) for p in skins], 0)
+            fold = (deep > deepest).any(0)
+            fold[lines.ends[(sharp > SHARP[0]).any(0)]] = True
+            print(f"{self.side} shoulder: {fold.sum()} points in a fold, {deep.max() * 1000:.1f} mm deep, {sharp.max():.0f} degrees sharp")
+            if not fold.any():
+                break
+            patch = Patch(body.stands, body.edges, self.skin[fold], np.full(len(body.stands), REACH))
+            strong = np.maximum(ease(deep.max(1) / deepest - 1), ease((sharp.max(1) - SHARP[1]) / (SHARP[0] - SHARP[1])))
+            body.level[patch.free] = np.maximum(body.level[patch.free], patch.part * strong.max())
+            whole, out, only = body.rest.copy(), [], np.zeros(len(body.rest))
+            only[patch.free] = ease(patch.part * 4)
+            for p, k in zip(skins, strong):
+                whole[self.skin] = p
+                out.append(self.slide(patch.smooth(whole, k)[self.skin], only[self.skin]))
+            skins = np.array(out)
+        return skins
+
+    def slide(self, p, only=1):
         """Skin that is pulled too long slides together, and takes the skin around it along. So no spot has to give alone."""
-        n, moved, part = len(p), np.zeros_like(p), self.part[:, None]
+        n, moved, part = len(p), np.zeros_like(p), (self.part * only)[:, None]
         add = lambda to, v: np.stack([np.bincount(to, v[:, k], n) for k in range(3)], 1)
         beside = np.maximum(np.bincount(self.a, minlength=n) + np.bincount(self.b, minlength=n), 1)[:, None]
         for _ in range(SLIDES):
@@ -344,7 +393,7 @@ class Shoulder:
             whole = self.body.rest.copy()
             whole[self.skin] = self.carry(x)
             out.append(self.slide(self.body.patches[self.side].smooth(whole)[self.skin]))
-        return np.array(out)
+        return self.close_folds(np.array(out))
 
 
 # ---------- the whole body ----------
@@ -369,6 +418,7 @@ class Raised:
             self.parts.append((m, first, first + len(table), np.linalg.inv(np.array(m.matrix_world))))
             first += len(table)
         stands, self.edges, self.weights, self.corner = np.array(stands), np.array(edges), np.concatenate(weights), [f[0] for f in faces]
+        self.stands, self.faces = stands, np.array([(f[0], f[i], f[i + 1]) for f in faces for i in range(1, len(f) - 1)])
         self.long = np.linalg.norm(stands[self.edges[:, 0]] - stands[self.edges[:, 1]], axis=1)
         # the arms half open
         out = {side: Quaternion((0, 0, 1), -sign * math.radians(AHEAD)) @ Vector((0, -sign, 0)) for side, sign in (("Left", 1), ("Right", -1))}
@@ -377,16 +427,15 @@ class Raised:
         self.rest = skin_now(meshes).astype(float)
         self.spots = {n: np.array(rig.head(n)) for n in self.names}
         self.turns = {n: rig.turned(n).to_quaternion() for n in self.names}
-        level, self.patches = np.zeros(first), {}
+        self.level, self.patches, self.thick = np.zeros(first), {}, {}
         for side in out:
             self.patches[side] = self.patch(side, stands)
-            level[self.patches[side].free] = self.patches[side].part
+            self.level[self.patches[side].free] = self.patches[side].part
         self.tree = BVHTree.FromPolygons(self.rest.tolist(), faces)
         self.sides = [Shoulder(self, side, self.rest) for side in out]
         self.learned = None
-        for m, a, b, _ in self.parts:
-            # The skin is smooth here now, so the picture with fine detail does not fit it any more. marble() fades it out.
-            m.data.attributes.new("Level", "FLOAT", "POINT").data.foreach_set("value", level[a:b].astype(np.float32))
+        for m, *_ in self.parts:
+            m.data.attributes.new("Level", "FLOAT", "POINT")
             modifier(m)
 
     def share(self, *names):
@@ -401,6 +450,7 @@ class Raised:
         way, off = elbow - joint, stands - joint
         t = off @ way / (way @ way)
         thick = np.median(np.linalg.norm(off - t[:, None] * way, axis=1)[(arm > .9) & (np.abs(t - .5) < .12)])
+        self.thick[side] = thick
         line = np.unique(self.edges[(arm[self.edges] - .5).prod(1) < 0])  # here the arm ends and the body begins
         line = line[np.linalg.norm(off[line], axis=1) < .3]
         patch = Patch(stands, self.edges, line, thick * (ARMPIT + (TOP - ARMPIT) * ease((off[:, 2] - .005) / .05)))
@@ -418,13 +468,17 @@ class Raised:
             for n in range(count):
                 take.bones(n / max(count - 1, 1))
                 found.append([side.now(*self.chest()) for side in self.sides])
-            return list(zip(*found))
+            turns = np.unwrap([[about for _, about, _ in row] for row in found], axis=0)  # past half a circle it goes on, it does not jump back
+            return [[(swing, turn, joint) for (swing, _, joint), turn in zip(way, turns[:, n])] for n, way in enumerate(zip(*found))]
 
         ways = look(17)
         far = max(math.degrees(max(a[0].rotation_difference(b[0]).angle, abs(a[1] - b[1]), np.linalg.norm(a[2] - b[2]) * 10))
                   for way in ways for a, b in zip(way, way[1:]))
         count = 1 if far < .05 else max(4, math.ceil(far * 16 / MOMENTS) + 1)
         self.learned = [side.shapes(way) for side, way in zip(self.sides, look(count))]
+        for m, a, b, _ in self.parts:
+            # The skin is smooth here now, so the picture with fine detail does not fit it any more. marble() fades it out.
+            m.data.attributes["Level"].data.foreach_set("value", self.level[a:b].astype(np.float32))
         print(f"Raised arms: {count} moments")
 
     def follow(self, k=None):

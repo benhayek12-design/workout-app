@@ -16,6 +16,7 @@
 | The body in the bench, 25 mm | the deepest skin in each cushion | Luna sits 21 mm deep, and it looks right |
 | The body over its pad, 10 mm | the lowest skin of the back or the hips | the script aims at 6 mm |
 | Skin through itself, 2%. At the knee 5% | the share of the skin near a joint that goes through skin of the same joint, more than when he just stands | Luna's elbow in the approved Hammer curl: 1.5. Seated knees: 4.4. After the repair of the knees the limit there goes down to 2 |
+| Sharp creases on a raised shoulder, 3 cm | the length of all lines on top of the shoulder where the skin turns more than 60 degrees, and less than 45 when he just stands. Only with raised arms | the first soft shoulders: 12 on Hercules, 16 on Luna, 17 on Athena. Codex sent these three back. David had 0, and he passed. Now: 0 on all four |
 | Skin gets pulled longer, 2.5 times | the length of the lines in the skin, against standing. The worst 30 lines count, not one | Hammer curl: 1.9. The twisted shoulders that Ben sent back: 7.2 |
 | A sudden jump, 3 mm | how much the speed of a point changes at one picture | Hammer curl: 2.3, at the fingers |
 | The skin jumps over its bone, 1 mm | the same, seen from the bone below it | Hammer curl: 0.5. The kick of the squat: 2.6 |

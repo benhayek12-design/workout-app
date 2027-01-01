@@ -19,14 +19,16 @@ def add_bone(arm, meshes, joints):
     if "HairEnd" not in joints:
         sys.exit("This character has no hair that can turn. Take \"Hair\" out of its poses in motion.json.")
     bone = next(b for b in arm.data.bones if short(b.name) == "Head")
-    head = arm.matrix_world @ bone.head_local
+    head, its_name = arm.matrix_world @ bone.head_local, bone.name  # Blender makes new bones below, so bone is gone after that
     tie, tip = (head + to_blender([a - b for a, b in zip(joints[k], joints["Head"])]) for k in ("Hair", "HairEnd"))
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="EDIT")
     new, into = arm.data.edit_bones.new("Hair"), arm.matrix_world.inverted()
-    new.head, new.tail, new.parent = into @ tie, into @ tip, arm.data.edit_bones[bone.name]
+    new.head, new.tail, new.parent = into @ tie, into @ tip, arm.data.edit_bones[its_name]
     bpy.ops.object.mode_set(mode="OBJECT")
     for m in meshes:
+        if its_name not in m.vertex_groups:
+            continue  # this piece has no head, so it has no hair
         spots = np.array([m.matrix_world @ v.co for v in m.data.vertices])
         _, same = np.unique(spots.round(5), axis=0, return_inverse=True)  # the texture cuts the skin. Two points on one spot are one
         same = same.ravel()

@@ -9,7 +9,7 @@
 - `"Hair": [0, 54, 0]` lets Luna's ponytail hang straight down behind her head.
 - Write it in both poses with the same numbers. It does not swing by itself.
 
-**Limits.** Only Luna has it. Athena's ponytail grows into her back, so it cannot turn. A ponytail does not give way on a bench yet.
+**Limits.** Only Luna has it. Athena's ponytail grows into her back, so it cannot turn. A ponytail does not give way on a bench yet. The script expects the character in one piece, as all four are.
 
 **Sources**
 

@@ -1,6 +1,6 @@
 {
  "about": "The open jobs. The manager writes this file. Never edit it by hand.",
- "next_number": 71,
+ "next_number": 72,
  "jobs": [
   {
    "id": "ANIM-0009",
@@ -64,7 +64,7 @@
    },
    "writer_model": "unknown",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:35-05:00",
+   "updated": "2026-12-31T20:26:40-05:00",
    "number": 9
   },
   {
@@ -250,7 +250,7 @@
    },
    "writer_model": "unknown",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:35-05:00",
+   "updated": "2026-12-31T20:26:42-05:00",
    "number": 12
   },
   {
@@ -435,7 +435,7 @@
    },
    "writer_model": "unknown",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:36-05:00",
+   "updated": "2026-12-31T20:26:43-05:00",
    "number": 15
   },
   {
@@ -621,7 +621,7 @@
    },
    "writer_model": "unknown",
    "attempt": 0,
-   "updated": "2026-12-31T17:01:36-05:00",
+   "updated": "2026-12-31T20:26:44-05:00",
    "number": 18
   },
   {
@@ -789,79 +789,6 @@
    "attempt": 0,
    "updated": "2026-12-31T17:01:36-05:00",
    "number": 21
-  },
-  {
-   "id": "MOVE-0022",
-   "subject": "arm-overhead",
-   "step": "move",
-   "workspace": "animations",
-   "stage": "01",
-   "title": "Raised arms, all four characters",
-   "goal": "The arms look like real arms when they are above the head, from behind and from the side, on all four characters. Ben said no on December 31, 2026: \"skin looks twisted and back shots reveal the arm that looks mangles\".",
-   "inputs": [
-    "animations/stages/01_character/moves/CONTEXT.md",
-    "animations/stages/01_character/moves/arm-overhead.md",
-    "animations/_shared/methods/loose-arms.md",
-    "animations/_shared/methods/numbers.md",
-    "animations/_tools/raised.py"
-   ],
-   "support": [
-    "animations/_tools/armpits.py",
-    "animations/_tools/elbows.py",
-    "animations/_tools/body.py",
-    "animations/_tools/film.py",
-    "animations/_tools/measure.py",
-    "animations/stages/03_animate/output/overhead-extension/motion.json",
-    "animations/stages/03_animate/notes/overhead-extension.md"
-   ],
-   "outputs": [
-    "animations/_tools/raised.py",
-    "animations/_tools/film.py",
-    "animations/_tools/test_film.py",
-    "animations/stages/03_animate/output/overhead-extension/motion.json",
-    "animations/stages/03_animate/notes/overhead-extension.md",
-    "animations/stages/01_character/moves/arm-overhead.md",
-    "animations/stages/01_character/moves/arm-overhead.jpg",
-    "animations/stages/01_character/moves/moves.json",
-    "animations/_shared/methods/loose-arms.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "The list \"It is good when\" on the page of the move is true, the skin gets at most 2.5 times longer, and compare.py shows no change in the four poses that wait for Ben. moves.json says ben for this move after the other company's pass.",
-   "stop_when": "It would change a rig, or a pose that Ben approved.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [
-    "animations/_tools/test_film.py"
-   ],
-   "next": "Then run: python -B _manager/manager.py plan --until install --exercises overhead-extension. It gets new pictures, and Ben looks at them.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "to_check",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {
-    "animations/_shared/methods/loose-arms.md": "104b3eaf7dbe",
-    "animations/_tools/film.py": "7a913697ccf5",
-    "animations/_tools/raised.py": "444a8508462f",
-    "animations/_tools/test_film.py": "7d105a8fb477",
-    "animations/stages/01_character/moves/arm-overhead.jpg": "50afcd443984",
-    "animations/stages/01_character/moves/arm-overhead.md": "5fa35f789cdf",
-    "animations/stages/01_character/moves/moves.json": "023005fe02ff",
-    "animations/stages/03_animate/notes/overhead-extension.md": "915c217a7e2c",
-    "animations/stages/03_animate/output/overhead-extension/motion.json": "f7a09432c36f"
-   },
-   "writer_model": "claude-opus-5-6",
-   "worker_role": "write",
-   "attempt": 1,
-   "updated": "2026-12-31T18:58:17-05:00",
-   "number": 22
   },
   {
    "id": "SCRIPT-0023",
@@ -1734,69 +1661,6 @@
    "attempt": 0,
    "updated": "2026-12-31T17:01:40-05:00",
    "number": 37
-  },
-  {
-   "id": "ANIM-0038",
-   "subject": "romanian-deadlift",
-   "step": "brief",
-   "workspace": "animations",
-   "stage": "02",
-   "title": "Romanian deadlift: brief with the new steps of the app",
-   "goal": "Make the brief for this exercise: Romanian deadlift.",
-   "inputs": [
-    "animations/stages/02_brief/CONTEXT.md",
-    "animations/stages/02_brief/ai-check.md",
-    "exercise-cards/stages/05-animations/output/romanian-deadlift.md",
-    "exercise-cards/stages/03-cards/output/romanian-deadlift.md",
-    "exercise-cards/shared/form-details.md",
-    "animations/_templates/brief.md",
-    "animations/_shared/look.md",
-    "animations/_shared/motion-format.md",
-    "app/public/pictures/romanian-deadlift-start.webp",
-    "app/public/pictures/romanian-deadlift-end.webp"
-   ],
-   "support": [
-    "_tools/records.py",
-    "exercise-cards/tools/check_briefs.py",
-    "exercise-cards/tools/check_forms.py",
-    "exercise-cards/tools/common.py",
-    "animations/_tools/brief.py",
-    "animations/stages/01_character/moves/moves.json",
-    "_shared/data/exercises.json",
-    "_shared/data/form-tips.json",
-    "_shared/data/muscles.json"
-   ],
-   "outputs": [
-    "animations/stages/02_brief/output/romanian-deadlift.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "Everything in the stage guide is true, and the other company found no mistake.",
-   "stop_when": "You need a missing source or an answer from Ben.",
-   "start": "fix",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "Its pose waits for the hips.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "to_fix",
-   "reason": "",
-   "rounds": 0,
-   "findings": [
-    "The steps are the old ones of the app. Write the steps that the app teaches today, and correct what the brief says about the app's first step."
-   ],
-   "answers": [],
-   "delivered": {
-    "animations/stages/02_brief/output/romanian-deadlift.md": "b02c14f34c8b"
-   },
-   "writer_model": "Claude Opus 5.6, from the commit",
-   "attempt": 0,
-   "updated": "2026-12-31T17:01:41-05:00",
-   "number": 38
   },
   {
    "id": "CARDS-0039",
@@ -3601,6 +3465,79 @@
    "attempt": 0,
    "updated": "2026-12-31T17:01:49-05:00",
    "number": 70
+  },
+  {
+   "id": "MAN-0071",
+   "subject": "new-codes",
+   "step": "manager",
+   "workspace": "manager",
+   "stage": "manager",
+   "title": "A waiting pose goes on after new codes",
+   "goal": "A pose that waits for Ben stays in his list when a comparison only renewed its codes. A stopped job goes on when its file is right again. The checker reads on the card what the writer said about the work.",
+   "inputs": [
+    "_manager/AGENTS.md",
+    "_manager/rescue.md"
+   ],
+   "support": [
+    "animations/_shared/methods/compare-pictures.md"
+   ],
+   "outputs": [
+    "_manager/core.py",
+    "_manager/chats.py",
+    "_manager/test_manager.py",
+    "_manager/test_chats.py",
+    "_manager/rescue.md"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "The three new tests pass, and the four poses that wait for Ben are back in his list. A changed picture still stops its job.",
+   "stop_when": "An old check or an old yes would count for a changed picture.",
+   "start": "write",
+   "needs": [],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [
+    "_manager/test_manager.py",
+    "_manager/test_chats.py"
+   ],
+   "next": "Ben looks at the four poses.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "to_check",
+   "reason": "",
+   "rounds": 1,
+   "findings": [
+    "_manager/core.py, retry: it compares every conflict with the delivered files. A conflict can also happen while a job is being written, before it delivered anything. When somebody changes a file then and puts it back, retry still refuses. For that kind it must compare with the files that were saved when the writing began, and a test must cover it."
+   ],
+   "answers": [],
+   "delivered": {
+    "_manager/chats.py": "f0cdb6ebe6f5",
+    "_manager/core.py": "228253c06e9e",
+    "_manager/rescue.md": "f10e2293775e",
+    "_manager/test_chats.py": "c2182c960f33",
+    "_manager/test_manager.py": "059cb88dc565"
+   },
+   "report": {
+    "done": [
+     "retry now knows both kinds of stop. A job that stopped after it delivered is compared with the delivered files. A job that stopped while it was written is compared with the files from the moment when the writing began."
+    ],
+    "checks": [
+     "A new test: a file changes while the AI writes, retry refuses, the old file comes back, retry goes on and the job ends. It fails with the old line and passes with the new one.",
+     "The manager ran _manager/test_manager.py: pass",
+     "The manager ran _manager/test_chats.py: pass"
+    ],
+    "findings": [
+     "Nothing new."
+    ],
+    "also": {}
+   },
+   "writer_model": "claude-opus-5-6",
+   "worker_role": "write",
+   "attempt": 3,
+   "updated": "2026-12-31T20:34:43-05:00",
+   "number": 71
   }
  ]
 }

@@ -9,7 +9,7 @@
  "moves": {
   "bent-elbow": {"name": "Bent elbow", "muscle": "pass", "david": "pass", "female": "pass", "gym_girl": "pass", "proof": "The live Hammer curl. Ben approved the videos on December 30, 2026"},
   "arm-side": {"name": "Arm to the side", "muscle": "ben", "david": "ben", "female": "ben", "gym_girl": "ben", "proof": "Lateral raise. The checks passed on December 30, 2026"},
-  "arm-overhead": {"name": "Arm above the head", "muscle": "fix", "david": "fix", "female": "fix", "gym_girl": "fix", "proof": "Ben said no to the Overhead extension on December 31, 2026"},
+  "arm-overhead": {"name": "Arm above the head", "muscle": "ben", "david": "ben", "female": "ben", "gym_girl": "ben", "proof": "Overhead extension, made again after Ben's no. The checks passed on December 31, 2026"},
   "sitting": {"name": "Sitting", "muscle": "ben", "david": "ben", "female": "ben", "gym_girl": "ben", "proof": "Overhead extension. The checks of the seat passed on December 30, 2026"},
   "deep-hip": {"name": "Deep hip bend", "muscle": "fix", "david": "fix", "female": "fix", "gym_girl": "fix", "proof": "Squat example, checked on December 30, 2026"},
   "deep-knee": {"name": "Deep knee bend", "muscle": "fix", "david": "fix", "female": "fix", "gym_girl": "fix", "proof": "Squat example, checked on December 29 and 30, 2026"},

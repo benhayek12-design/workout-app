@@ -48,6 +48,24 @@ def inside(tree, p):
     return back > 1
 
 
+class Lines:
+    """The lines between two neighboring faces of the skin. bend(p) says how sharp the skin turns at each one, in degrees."""
+
+    def __init__(self, faces):
+        self.three = np.array([(f[0], f[i], f[i + 1]) for f in faces for i in range(1, len(f) - 1)])
+        ends, face = np.sort(np.concatenate([self.three[:, [0, 1]], self.three[:, [1, 2]], self.three[:, [2, 0]]]), 1), np.tile(np.arange(len(self.three)), 3)
+        order = np.lexsort(ends.T)
+        ends, face = ends[order], face[order]
+        two = np.flatnonzero((ends[1:] == ends[:-1]).all(1))
+        self.ends, self.one, self.other = ends[two], face[two], face[two + 1]
+
+    def bend(self, p):
+        a, b, c = (p[self.three[:, k]] for k in range(3))
+        out = np.cross(b - a, c - a)
+        out /= np.maximum(np.linalg.norm(out, axis=1), 1e-12)[:, None]
+        return np.degrees(np.arccos(np.clip((out[self.one] * out[self.other]).sum(1), -1, 1)))
+
+
 def overlap(meshes, solids):
     """How deep the equipment goes into the body and where, leaving out the hands. Below zero is a gap, in meters."""
     graph = bpy.context.evaluated_depsgraph_get()
@@ -109,6 +127,7 @@ WEIGHTS = [("Hips", "Neck", .497, .5), ("Neck", "Head", .081, 1.4)] + [
         ("Arm", "ForeArm", .028, .436), ("ForeArm", "Hand", .016, .43), ("Hand", "Hand", .006, 0),
         ("UpLeg", "Leg", .10, .433), ("Leg", "Foot", .0465, .433), ("Foot", "ToeBase", .0145, .5))]
 JOINTS = {"elbow": ("ForeArm", .10), "armpit": ("Arm", .13), "knee": ("Leg", .13), "hip": ("UpLeg", .16)}
+SHARP = (60, 45)  # a crease is a line where the skin turns more than this, in degrees, and less than this when he just stands
 
 # (key, what must not happen, unit, limit, more is worse). numbers.md in _shared/methods says where each limit comes from.
 # A change here needs the other company's check, like any other script.
@@ -124,6 +143,7 @@ LIMITS = [
     ("pad", "The body floats over its pad", "mm", 10, True),
     ("fold", "Skin goes through itself at an elbow, an armpit or a hip", "%", 2, True),
     ("knee", "Skin goes through itself at a knee", "%", 5, True),  # 2 after the repair of the knees
+    ("crease", "Sharp creases on top of a raised shoulder", "cm", 3, True),
     ("stretch", "Skin gets pulled longer", "times", 2.5, True),
     ("jump", "A sudden jump from one picture to the next", "mm", 3, True),
     ("kick", "The skin jumps over its bone", "mm", 1, True),
@@ -152,18 +172,19 @@ class Sheet:
 
     def read_bodies(self):
         """Which bone each point of the skin belongs to. All meshes of a character count as one."""
-        own, faces, edges, first = [], [], [], 0
+        own, head, faces, edges, first = [], [], [], [], 0
         for m in self.take.meshes:
             bones = {g.index: short(g.name) for g in m.vertex_groups if short(g.name) in self.rig.bones}
             for v in m.data.vertices:
                 best = max(((g.weight, bones[g.group]) for g in v.groups if g.group in bones), default=(0, "none"))
                 own.append(best[1])
+                head.append(sum(g.weight for g in v.groups if bones.get(g.group) in HEAD) > .01)
             faces += [tuple(first + i for i in p.vertices) for p in m.data.polygons]
             pairs = np.empty((len(m.data.edges), 2), np.int32)
             m.data.edges.foreach_get("vertices", pairs.ravel())
             edges.append(pairs + first)
             first += len(m.data.vertices)
-        self.own, self.faces, self.edges = np.array(own), faces, np.concatenate(edges)
+        self.own, self.head, self.faces, self.edges = np.array(own), np.array(head), faces, np.concatenate(edges)
         self.corner = np.array([f[:3] for f in faces])
         self.face_own = self.own[self.corner[:, 0]]
 
@@ -202,6 +223,7 @@ class Sheet:
                 self.equipment(n, now)
                 self.arms(n, now)
                 self.folds(n, BVHTree.FromPolygons(now.tolist(), self.faces))
+                self.creases(n, now)
 
     def at_start(self):
         """What has to stay the same: the soles on the floor, and the length and the folds of the skin when he just stands."""
@@ -220,6 +242,11 @@ class Sheet:
         self.before = self.crossed(BVHTree.FromPolygons(now.tolist(), self.faces))
         long = np.linalg.norm(now[self.edges[:, 0]] - now[self.edges[:, 1]], axis=1)
         self.edges, self.long = self.edges[long > .002], long[long > .002]
+        self.lines, self.tops = Lines(self.faces), {}
+        flat = (self.lines.bend(now) < SHARP[1]) & ~self.head[self.lines.ends].any(1)
+        for side in ("Left", "Right") if self.take.raised else ():
+            away = now[self.lines.ends[:, 0]] - np.array(rig.head(side + "Arm"))
+            self.tops[side] = flat & (np.linalg.norm(away, axis=1) < .16) & (away[:, 2] > -.02)
         self.take.show(self.shots[0])
         now = skin_now(self.take.meshes)
         self.soles = {}
@@ -352,6 +379,13 @@ class Sheet:
         for (joint, side), part in self.crossed(tree).items():
             self.note("knee" if joint == "knee" else "fold", max(part - self.before[joint, side], 0) * 100, n, f"{side.lower()} {joint}")
 
+    def creases(self, n, now):
+        """How long the sharp creases on top of each raised shoulder are together."""
+        sharp = self.lines.bend(now) > SHARP[0] if self.tops else None
+        for side, top in self.tops.items():
+            a, b = now[self.lines.ends[top & sharp]].transpose(1, 0, 2)
+            self.note("crease", np.linalg.norm(a - b, axis=1).sum() * 100, n, f"{side.lower()} shoulder")
+
     # ---------- the whole video ----------
 
     def finish(self):
@@ -457,7 +491,7 @@ def write_page(exercise, sheets, place, names, bodies):
     if place.is_file():
         for line in place.read_text(encoding="utf-8").splitlines():
             cell = [c.strip() for c in line.strip().strip("|").split(" | ")]
-            if line.startswith("| ") and len(cell) in (len(bodies) + 1, len(bodies) + 2):
+            if line.startswith("| ") and cell[0] and len(cell) in (len(bodies) + 1, len(bodies) + 2):  # the head of a table has no name
                 old[" | ".join(cell[:-len(bodies)])] = dict(zip(bodies, cell[-len(bodies):]))
     first, second = {row(*x[1:]): {} for x in LIMITS}, {}
     for body in bodies:

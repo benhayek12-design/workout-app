@@ -9,7 +9,9 @@ import json
 import sys
 import tempfile
 import unittest
+from contextlib import nullcontext
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 FAST = {"move": 12, "back": 12, "hold_end": 2, "hold_start": 2}
@@ -34,6 +36,7 @@ FAULTS = {
     "an elbow that folds in, without its correction": ("hammer-curl", "female", {"late": 99, "end": {"LeftForeArm": [-150, 0, 0]}}, "fold"),
     "a correction that switches on at once": ("hammer-curl", "david", {"late": 6}, "kick"),
     "raised arms without the soft shoulders": ("overhead-extension", "gym_girl", {"more": {"raised": False}}, "stretch"),
+    "a raised shoulder with its folds left open": ("overhead-extension", "gym_girl", {"open": True}, "crease"),
     "a knee that is bent too far": ("hammer-curl", "gym_girl", {"more": {"plant": "none"}, "end": {"LeftLeg": [150, 0, 0]}}, "knee"),
 }
 
@@ -61,7 +64,8 @@ def measure_all(names, out):
                 motion["poses"][pose]["move"] = [x, y - lower, z]
         if change.get("rest"):
             motion["equipment"][0]["rest"] = True
-        with tempfile.TemporaryDirectory() as folder:
+        folds = patch("raised.Shoulder.close_folds", lambda _, skins: skins) if change.get("open") else nullcontext()
+        with tempfile.TemporaryDirectory() as folder, folds:
             (Path(folder) / "motion.json").write_text(json.dumps(motion), encoding="utf-8")
             take = film.Take(exercise, body, settings, "numbers", folder)
         if change.get("float"):
@@ -125,7 +129,7 @@ class NumberSheet(unittest.TestCase):
                 self.assertTrue(over, f"{key} is only {value:.2f} {where}")
 
     def test_the_soft_shoulders_hold(self):
-        for key in ("stretch", "fold"):  # this test moves too fast on purpose, so its jumps say nothing
+        for key in ("stretch", "fold", "crease"):  # this test moves too fast on purpose, so its jumps say nothing
             with self.subTest(key):
                 value, over, where = self.found["a ponytail that stays in its swing"][key]
                 self.assertFalse(over, f"{key} is {value:.2f} {where}")

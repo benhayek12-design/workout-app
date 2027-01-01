@@ -1,20 +1,21 @@
 {
+  "check_id": "fcb680053bb9",
   "exercise": "romanian-deadlift",
   "step": "brief",
-  "date": "2026-12-29",
+  "date": "2026-12-31",
   "writer": {
     "ai": "claude",
-    "model": "Claude Opus 5.6, from the commit"
+    "model": "claude-opus-5-6"
   },
   "reviewer": {
     "ai": "codex",
-    "model": "gpt-6.2-sol"
+    "model": "gpt-6.3-astra"
   },
-  "checked": "I checked all 12 points against the brief, form sheet, card, Ben’s form details, shared rules, and both attached pictures.",
+  "checked": "All 12 points, against the form sheet, the card and 2 pictures. The brief passes. The move deep hip still needs its repair before the pose.",
   "fix": [],
   "ask": [],
   "inputs": {
-    "animations/stages/02_brief/output/romanian-deadlift.md": "b02c14f34c8b",
+    "animations/stages/02_brief/output/romanian-deadlift.md": "9d5cea623d7a",
     "exercise-cards/stages/05-animations/output/romanian-deadlift.md": "69bfd9a05eee"
   }
 }

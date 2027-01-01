@@ -10,7 +10,7 @@ approved_by: AI check
 **The app's pictures:** `../app/public/pictures/romanian-deadlift-start.webp`, `../app/public/pictures/romanian-deadlift-end.webp`
 
 **Steps the app teaches**
-1. Stand tall, feet shoulder width apart, knees slightly bent. Hold the dumbbells in front of your thighs, palms facing your legs, arms straight.
+1. Stand tall, feet hip width apart, knees slightly bent. Hold the dumbbells in front of your thighs, palms facing your legs, arms straight.
 2. Push your hips back and lower the dumbbells close to your legs. Keep your back flat. Stop just below your knees, or sooner if you feel a stretch.
 3. Push your hips forward to stand up slowly. Keep your arms straight and the dumbbells close to your legs. Stand tall without leaning back.
 
@@ -57,4 +57,4 @@ His hips are pushed back and his upper body leans forward from the hips. His kne
 Two dumbbells, one in each hand. The bar of each one points from side to side, at the start and at the bottom. They do not touch each other and do not go into his legs.
 
 ## Motion from
-Pose file. He goes down first: four seconds down, two seconds up. The dumbbells follow the front of his legs, so check the middle of the movement too. They must stay close to his legs and in front of them, and must not go into his thighs or knees. The tool can move the arms out to the sides to keep the weights off the legs. Do not let it. In both of the app's pictures the dumbbells point mostly front to back and the palms face each other. In the first picture they are also at his sides, and his knees are straighter than in the second. Do not copy that. The app's first step still says feet shoulder width apart. Most sources say hip width, so use hip width.
+Pose file. He goes down first: four seconds down, two seconds up. The dumbbells follow the front of his legs, so check the middle of the movement too. They must stay close to his legs and in front of them, and must not go into his thighs or knees. The tool can move the arms out to the sides to keep the weights off the legs. Do not let it. In both of the app's pictures the dumbbells point mostly front to back and the palms face each other. In the first picture they are also at his sides, and his knees are straighter than in the second. Do not copy that. The app's steps say the same as the form sheet.
