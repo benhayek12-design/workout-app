@@ -11,7 +11,7 @@ Last updated January 1, 2027, in the morning.
 | App | The Body tab and the exercise screens **passed** on your iPhone. Next is App 03, scoring and saving |
 | Exercise cards | All 69 are written, checked and approved |
 | Animations | Hammer curl is live with all four characters. Five poses are made. Three wait for you, and two wait for a check by ChatGPT first. 13 more exercises have an approved brief, and most of them wait for a repair of a body move |
-| Bodies | The elbows and the raised arms are good. Deep hips and deep knees come after the films |
+| Bodies | The elbows are good. The raised arms are repaired and checked, and your look at the Overhead extension is still missing. Deep hips and deep knees come after the films |
 | The new animation plan | The system is built, and both AIs passed their exams. [How far each step is](animations/quality-plan/plan-for-ben.md#where-we-are-now) |
 | The manager | **Ready to use.** It keeps the one list of jobs below, for both AIs. The dashboard has an **Office** page that shows who works on what. The AIs in the background are switched off until you say yes |
 
@@ -20,7 +20,7 @@ What happened before is in [the history](HISTORY.md).
 ## What waits for you
 
 - **Three poses to look at:** Cross-body hammer curl, Reverse curl and Overhead extension. Double-click `dashboard.cmd` and open **Approvals**. Do it on this computer, because GitHub still shows the old pictures.
-- **Open a Codex chat here and type `continue`.** It takes the four checks that wait. Two of them are the new Barbell curl and the new Lateral raise. You can look at both already, but your yes counts only after the check.
+- **Open a Codex chat here and type `continue, and do all the checks that wait`.** Four checks wait. Two of them are the new Barbell curl and the new Lateral raise. You can look at both already, but your yes counts only after the check.
 - **The limit for Codex.** You allowed 20 starts a day. In the night to January 1 it had 28. The manager counted 16, and Claude started 12 more checks by itself, which the manager does not see. May such checks run beside the 20, or must they count too? Until you answer, they count.
 - **One question:** may the video of the Barbell shrug be 7.3 seconds long? The limit is 7. Answer it in the dashboard, or in a chat.
 - **May Claude show cable exercises without the machine?** The videos would show only the pulley, the cable and the handle, because they have no gym room. The app's pictures show the whole machine.
@@ -51,6 +51,7 @@ The manager writes this table. Never edit it by hand. To take a job or to add on
 | **Barbell curl: pose**, then [videos](_manager/jobs/ANIM-0108.md), then [videos for the app](_manager/jobs/INST-0109.md) | Codex | ready to check | [ANIM-0107](_manager/jobs/ANIM-0107.md) |
 | **Lateral raise: pose**, then [videos](_manager/jobs/ANIM-0111.md), then [videos for the app](_manager/jobs/INST-0112.md) | Codex | ready to check | [ANIM-0110](_manager/jobs/ANIM-0110.md) |
 | **The exam picks a practice job that can be solved** | Codex | ready to check | [MAN-0123](_manager/jobs/MAN-0123.md) |
+| **The office also shows the jobs that only a chat can take** | Claude | open | [MAN-0125](_manager/jobs/MAN-0125.md) |
 
 **These wait for another job, or for a yes:**
 

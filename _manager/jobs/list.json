@@ -1,6 +1,6 @@
 {
  "about": "The open jobs. The manager writes this file. Never edit it by hand.",
- "next_number": 125,
+ "next_number": 126,
  "jobs": [
   {
    "id": "ANIM-0012",
@@ -4042,6 +4042,53 @@
    "attempt": 0,
    "updated": "2027-01-01T05:31:01-05:00",
    "number": 124
+  },
+  {
+   "id": "MAN-0125",
+   "subject": "office-chat-jobs",
+   "step": "manager",
+   "workspace": "manager",
+   "stage": "manager",
+   "title": "The office also shows the jobs that only a chat can take",
+   "goal": "The desks in the office count every job that a chat can take now. Today _why in core.py answers “A Codex chat takes this job” before it looks for other blocks, and officeJobs in progress.html leaves those jobs out.",
+   "inputs": [
+    "_manager/AGENTS.md",
+    "_manager/dashboard.md"
+   ],
+   "support": [
+    "_manager/core.py",
+    "_manager/dashboard.py",
+    "progress.html"
+   ],
+   "outputs": [
+    "_manager/core.py",
+    "_manager/dashboard.py",
+    "_manager/test_dashboard.py"
+   ],
+   "writer": "claude",
+   "reviewer": "codex",
+   "done_when": "For each AI, the number in the office fits the open jobs in START-HERE.md. A job whose files another job owns does not count. A test holds this. The change in officeJobs is named with --also, because progress.html is protected.",
+   "stop_when": "The data part of progress.html would have to change.",
+   "start": "write",
+   "needs": [],
+   "after": [],
+   "characters": [],
+   "request": "",
+   "tests": [],
+   "next": "Nothing.",
+   "look": "",
+   "question": "",
+   "rank": 0,
+   "state": "queued",
+   "reason": "",
+   "rounds": 0,
+   "findings": [],
+   "answers": [],
+   "delivered": {},
+   "writer_model": "",
+   "attempt": 0,
+   "updated": "2027-01-01T05:36:55-05:00",
+   "number": 125
   }
  ]
 }
