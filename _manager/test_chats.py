@@ -689,7 +689,8 @@ class CommandTests(ChatTest):
         self.assertIn("There is no free job for Claude", nothing.stderr)
 
 
-def main():
+def main(cases=(TakeTests, HandInTests, RoundTests, LookTests, StepTests, ListTests, CommandTests), together=7):
+    """together: how many groups run at the same time. One for tests that change something that all groups share."""
     with tempfile.TemporaryDirectory() as folder:
         test_manager.FIXTURE = fixture = build(Path(folder) / "template")
         write(fixture / INPUT, "Read this pretend input.\n")
@@ -698,8 +699,7 @@ def main():
         run(fixture, "git", "add", "fixture", GUIDE)
         run(fixture, "git", "-c", "user.name=Pretend Test", "-c", "user.email=pretend@example.invalid",
             "commit", "-q", "--no-gpg-sign", "-m", "Add test inputs")
-        cases = (TakeTests, HandInTests, RoundTests, LookTests, StepTests, ListTests, CommandTests)
-        with ThreadPoolExecutor(len(cases)) as pool:
+        with ThreadPoolExecutor(together) as pool:
             results = list(pool.map(test_manager.run_suite, cases))
     for _, text in results:
         print(text, end="")

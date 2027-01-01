@@ -2,7 +2,7 @@
 
 One job: what the manager has to know before it gives a job to Claude or Codex, or switches one on.
 
-**Both are switched off as workers in the background.** Ben decides when real work starts. A chat that he opens can always [take a job](job-card.md#take-and-hand-in).
+**Both are switched off as workers in the background.** Ben decides when real work starts. That does not stop the chats: the manager chat [opens one](manager-chat.md#when-he-chose) for each job that he chose.
 
 ## Who does what
 
@@ -52,6 +52,15 @@ Only after Ben's yes: set `"connected": true` for that AI in [settings.json](set
 - A plan limit does not count as a mistake. The job waits for the reset. `run` then ends. `run --keep-going` stays, looks again, and goes on by itself, also after Ben's answer. It ends when only a person can help. If Claude gives no clear reset time, the manager can check again after 30 minutes.
 - Codex must pass its Windows sandbox check. Claude must use Ben's claude.ai subscription. If Claude reports extra usage outside the plan, the check stops.
 - Claude Code has no Windows sandbox. It starts with tools to read and search the job copy. It has no tool to write, run commands or browse the web. When it writes, it returns the text of each file, and the manager's own program saves only text files that the job allows. In a check only files count that Claude opened with Read, and pictures sent as PNG.
+
+## The chats that the manager opens
+
+- **ChatGPT:** [delegate.py](delegate.py) uses `codex app-server`, [the official way](https://developers.openai.com/codex/app-server) for other programs. The chat runs in the main folder with the normal mode of Codex. A checker can only read.
+- **Claude:** only the Claude app can open a Claude Code chat, with its tool `start_session`. So the manager chat does that.
+- **Nobody writes into a free job:** before the manager looks at the files and before a job is free again, it ends the Codex chat with all its commands. `give-back` and `cancel` do the same. **It cannot do that with a chat in the Claude app, or with a chat that Ben opened himself.** `give-back` and `cancel` only free the job there, and that chat can still change files. So stop it in its app first. Its late hand-in is refused.
+- **It stops in the middle:** the job is free again with the reason on its card, and the half-done files stay. The next `open` lets the same Codex chat go on. After three crashes in a row the job stops, like a job in the background. A full plan or a chat that says why it cannot go on is no crash. Files that changed without a reason go on the card, and the next check reads them.
+- **Limits:** 90 minutes for writing and 30 for checking, at most three Codex chats at once, and the same 70% and 50 starts a day as above.
+- **Inside Codex,** Git and Python work because the manager gives it their places. It is another Windows user, so without that it finds neither. The film scripts did not run there yet.
 
 ## After an update
 

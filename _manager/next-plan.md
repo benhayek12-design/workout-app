@@ -31,6 +31,7 @@ Only then: body repairs, poses and videos. Ben can look at [the poses that wait]
 - Try each part with something small and real before you call it done. Write "not tested" when it is not tested.
 - Keep it simple. The safety rules are enough now. Do not add new ones in these steps.
 - A check fails only for a mistake in the code, or for a sentence that would make an AI do something wrong. Ben chose this on January 1, 2027. Small wording points go on the list below, and the check can still pass.
+- **The last check of MAN-0131.** Ben chose this on January 1, 2027, after four checks that each found new rare cases. It is no pass when something goes wrong in normal use, when work can get lost, or when something counts as checked or approved and is not. When only rare cases are left, it is a pass, and the checker names them in its report. They go on a list for later.
 - Count each start of ChatGPT with `book`. At most 50 a day.
 - Tell Ben after each step in two or three sentences what he can do now that he could not do before.
 
@@ -39,3 +40,5 @@ Only then: body repairs, poses and videos. Ben can look at [the poses that wait]
 - [manager-chat.md](manager-chat.md), “When he chose”, point 5: `book` is only for a start that the chat makes itself. Workers in the background count their own starts.
 - [manager-chat.md](manager-chat.md), the last table: `retry` without Ben's words works only when the job reached none of its limits. Three crashes are the exception: after the repair of the computer it works without his words.
 - [The rules](../AGENTS.md#checks-and-approvals), point 4, and [the animation plan](../animations/quality-plan/plan-for-ben.md), part 17: they say “three rounds with the same problem”. The manager stops after three failed checks, also when the faults differ.
+- [The animation plan](../animations/quality-plan/plan-for-ben.md), the row “Manager” near the top: it still says “When the same thing is wrong three times”. The manager stops after three failed checks, also when the faults differ. Part 17 is right already.
+- The template of the form sheet still says to write only what a picture can show. It needs a short link to [the rule for slow and short stops](../exercise-cards/stages/05-animations/CONTEXT.md#rules-for-slow-stops-wrists-and-cables).

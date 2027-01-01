@@ -9,6 +9,7 @@
   "poll_seconds": 0.5,
   "look_again_seconds": 30,
   "max_minutes": {"write": 45, "check": 15, "film": 40},
+  "chat_minutes": {"write": 90, "check": 30},
   "limits": {
     "codex": {"stop_at_percent": 70, "jobs_per_day": 50},
     "claude": {"stop_at_percent": 85, "jobs_per_day": 50}

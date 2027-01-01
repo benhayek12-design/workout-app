@@ -5,12 +5,13 @@ import json
 import math
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -120,6 +121,17 @@ def launch(command, version, cwd, stderr=subprocess.DEVNULL, extra_env=None):
 
 
 def sandbox_ok(binary):
+    """Two tests at the same moment disturb each other, and one of them fails. So the second waits, and then runs its own test.
+    The lock ends by itself after a crash."""
+    try:
+        with closing(sqlite3.connect(Path(tempfile.gettempdir()) / "codex-sandbox-test.lock", timeout=4 * PATIENCE)) as lock:
+            lock.execute("BEGIN EXCLUSIVE")
+            return _sandbox_ok(binary)
+    except sqlite3.Error:
+        return False
+
+
+def _sandbox_ok(binary):
     """No model. Require a different Windows SID and an actual access denial in our test folder."""
     prefix, version = binary
     script = r"""

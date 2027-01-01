@@ -13,11 +13,13 @@ from datetime import datetime
 from pathlib import Path
 
 if __package__:
-    from . import steps
+    from . import delegate, steps, usage
     from .chats import Board
     from .core import AIS, OUTCOMES, READY, Manager, Refused, role, worker_ai
 else:
+    import delegate
     import steps
+    import usage
     from chats import Board
     from core import AIS, OUTCOMES, READY, Manager, Refused, role, worker_ai
 
@@ -92,7 +94,47 @@ def print_score(score):
           lambda row: [row["jobs"], row["at_once"], f"{row['checks'] / row['jobs']:.1f}" if row["jobs"] else "-", row["ben_no"], tokens(row)])
     table("What each AI found as the checker", score["checked"], ["AI", "kind", "jobs", "faults found", "Ben said no after its pass", "tokens for each job"],
           lambda row: [row["jobs"], row["faults"], row["ben_no"], tokens(row)])
-    print("With fewer than ten jobs of one kind, the difference can be chance. Only workers in the background know their tokens.")
+    print("With fewer than ten jobs of one kind, the difference can be chance. Chats before January 1, 2027 did not write down their tokens.")
+
+
+def print_items(items):
+    """The list for Ben, in simple English. He says the numbers."""
+    name = {"claude": "Claude", "codex": "ChatGPT"}
+    if items["paused"]:
+        print("Everything is paused.")
+    print("You can start now" if items["ready"] else "Nothing can start right now.")
+    for row in items["ready"]:
+        then = f" Then this can go on: {', '.join(row['opens'])}." if row["opens"] else ""
+        print(f"  {row['number']}. {row['title']}. {name[row['ai']]} {row['next']}.{then} [{row['id']}]")
+    if items["working"]:
+        print("Working now")
+        for row in items["working"]:
+            print(f"  {row['title']}. {name[row['ai']]}. [{row['id']}]")
+    if items["ben"]:
+        print("Only you can do this")
+        for row in items["ben"]:
+            print(f"  {row['title']}. {row['what'].rstrip('.')}. [{row['id']}]")
+    if items["waiting"]:
+        print(f"{sum(items['waiting'].values())} more jobs wait. Most often: {next(iter(items['waiting']))}.")
+    if items["more"]:
+        print(f"The texts of {len(items['more'])} or more exercises can be added: plan --until brief --next 3")
+
+
+def print_usage(report, most=10):
+    """The newest days, jobs and chats. One unit is one new word part that the AI reads. What it writes counts five times."""
+    def line(title, row):
+        print(f"  {title}: " + ", ".join(f"{AIS[ai]} {row[ai]['units']:,}" for ai in AIS if ai in row))
+
+    print("By day, in units")
+    for row in report["days"][-most:][::-1]:
+        line(row["day"], row)
+    print("By job")
+    for row in report["jobs"][:most]:
+        if row["ais"]:
+            line(f"{row['job']} {row['subject']}", row["ais"])
+    print("By chat")
+    for row in report["chats"][:most]:
+        print(f"  {row['title']}: {AIS[row['ai']]} {row['units']:,}")
 
 
 def remove_readonly(function, path, error):
@@ -150,6 +192,14 @@ def after_that(manager, ai):
     return f"There is no other free job for {AIS[ai]} right now."
 
 
+def outside(items):
+    """["FILE=why"] -> {"FILE": "why"}"""
+    also = dict(item.split("=", 1) if "=" in item else (item, "") for item in items)
+    if any(not why.strip() for why in also.values()):
+        raise Refused("Write --also as FILE=why")
+    return also
+
+
 def form_answers(lines, bodies):
     """["1: yes yes no yes"] -> [{"question": 1, "muscle": "yes", ...}]"""
     found = []
@@ -203,6 +253,10 @@ def parser():
     word = answer.add_mutually_exclusive_group()
     word.add_argument("--yes", action="store_true")
     word.add_argument("--no", action="store_true")
+    commands.add_parser("items", help="the numbered list for Ben: what he can start, and what only he can do").add_argument("--json", action="store_true")
+    commands.add_parser("open", help="open a fresh chat for this job. ChatGPT: it waits until the chat is finished. Claude: "
+                                     "it says what the session tool of the app needs").add_argument("id")
+    commands.add_parser("usage", help="how much each day, job and chat used").add_argument("--json", action="store_true")
     take = commands.add_parser("take", help="for a chat: take the next free job, or this one")
     take.add_argument("id", nargs="?")
     take.add_argument("--ai", required=True, choices=list(AIS))
@@ -221,6 +275,7 @@ def parser():
     back = commands.add_parser("give-back", help="for a chat: give a job back that it cannot finish")
     back.add_argument("id")
     back.add_argument("--why", required=True)
+    back.add_argument("--also", action="append", default=[], help="FILE=why, for a change outside the job")
     commands.add_parser("score", help="how well each AI does each kind of job").add_argument("--json", action="store_true")
     commands.add_parser("publish", help="write the table and the cards again")
     commands.add_parser("demo").add_argument("--keep", action="store_true")
@@ -242,9 +297,7 @@ def main():
         elif args.command == "card":
             print(manager.card(args.id))
         elif args.command == "hand-in":
-            also = dict(item.split("=", 1) if "=" in item else (item, "") for item in args.also)
-            if any(not why.strip() for why in also.values()):
-                raise Refused("Write --also as FILE=why")
+            also = outside(args.also)
             job = manager.show(args.id)
             report = ({"checked": args.checked, "fix": args.fix, "ask": args.ask, "answers": form_answers(args.answer, manager.records.bodies())}
                       if role(job) == "check" else
@@ -253,9 +306,21 @@ def main():
             state = manager.hand_in(args.id, args.result, args.model, also, **report)
             print(f"{args.id}: {STATE_WORDS[state]}")
             print(after_that(manager, worker_ai(job)))
+        elif args.command == "items":
+            items = delegate.open_items(manager)
+            show_json(items) if args.json else print_items(items)
+        elif args.command == "usage":
+            report = usage.report(manager)
+            show_json(report) if args.json else print_usage(report)
+        elif args.command == "open":
+            if about := delegate.for_claude(manager, args.id):
+                print("Claude is next. Open the chat with the tool start_session of ccd_session, with exactly this:")
+                show_json(about)
+            else:
+                state = delegate.open_chat(manager, args.id, say=lambda text: print(text, flush=True))
+                print(f"{args.id}: {STATE_WORDS[state]}")
         elif args.command == "give-back":
-            manager.give_back(args.id, args.why)
-            state = manager.show(args.id)["state"]
+            state = manager.give_back(args.id, args.why, also=outside(args.also))
             print(f"{args.id} is free again." if state in READY else f"{args.id}: {STATE_WORDS[state]}")
         elif args.command == "score":
             score = manager.score()

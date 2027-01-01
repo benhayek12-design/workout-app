@@ -1,6 +1,6 @@
 {
  "about": "The open jobs. The manager writes this file. Never edit it by hand.",
- "next_number": 134,
+ "next_number": 136,
  "failed": {
   "cable-curl brief": {
    "id": "ANIM-0119",
@@ -73,17 +73,57 @@
    "look": "",
    "question": "",
    "rank": -1,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
+   "state": "stuck",
+   "reason": "still wrong after 3 checks",
+   "rounds": 3,
+   "findings": [
+    "_manager/core.py:659–680. After Ben says no, a repair can start while another writer uses its extra file. Check the incoming repair’s declared extra files against active writers too.",
+    "_manager/chats.py:596. A chat that repairs a file and crashes before hand-in must edit it again after resuming. Compare against the version before the repair began. Add regression tests for both cases."
+   ],
    "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "starts": 0,
-   "stops": 0,
-   "updated": "2027-01-01T14:06:09-05:00",
+   "delivered": {
+    "_manager/AGENTS.md": "b73156b79a0d",
+    "_manager/chats.py": "94d6fb811599",
+    "_manager/core.py": "217225b26c7f",
+    "_manager/delegate.py": "04dc239b818d",
+    "_manager/job-card.md": "6e30ed6d3605",
+    "_manager/manager-chat.md": "18a8e4fb72ab",
+    "_manager/manager.py": "3b4af4195497",
+    "_manager/open-chats.md": "f81c378f64d5",
+    "_manager/settings.json": "6e1da195077e",
+    "_manager/test_chats.py": "e511d5a9a967",
+    "_manager/test_delegate.py": "ae2f8dfe6e67",
+    "_manager/usage.py": "adf1105ecbe9",
+    "_manager/worker.md": "8acbb8b2589f",
+    "_manager/workers.md": "92967b71f4d3"
+   },
+   "report": {
+    "done": [
+     "Repaired four faults. Other writers cannot read a declared extra file before its check is done. Two checks still run together. A repair only in an extra file counts. The card says why the last chat stopped, also after taking. A job that only waits for Ben's look no longer holds its extra files; after his no it does again. Updated the old row about Claude chats in open-chats.md."
+    ],
+    "checks": [
+     "Each repair has a new test that fails without it. All seven test files passed.",
+     "The manager ran _manager/test_delegate.py: pass",
+     "The manager ran _manager/test_manager.py: pass",
+     "The manager ran _manager/test_chats.py: pass",
+     "The manager ran _manager/test_codex.py: pass",
+     "The manager ran _manager/test_claude.py: pass"
+    ],
+    "findings": [
+     "My last repair made ANIM-0110 block this job. Ben said: A fix the lock. So one take went past that one lock, with a script outside the project. Every other check counted. Not tested: two whole real Codex chats at once. Rare cases stand in open-chats.md."
+    ],
+    "also": {
+     "_manager/decisions.jsonl": "The manager saved Ben's answer there",
+     "_manager/codex_worker.py": "The sandbox test is in this file, so the waiting belongs here. Workers in the background use it too"
+    }
+   },
+   "writer_model": "claude-opus-5-6",
+   "worker_role": "check",
+   "attempt": 12,
+   "starts": 6,
+   "stops": 1,
+   "return_state": "to_fix",
+   "updated": "2027-01-01T16:52:45-05:00",
    "number": 131
   },
   {
@@ -4087,53 +4127,6 @@
    "attempt": 0,
    "updated": "2027-01-01T05:00:24-05:00",
    "number": 113
-  },
-  {
-   "id": "PAGE-0124",
-   "subject": "three-clear-rules",
-   "step": "page",
-   "workspace": "project",
-   "stage": "pages",
-   "title": "Three clear rules for form sheets and briefs",
-   "goal": "Two AIs read the same rule in the same way. Rule 1: “slow” and “stops for a moment” may stand on a form sheet and may be missing, because a video shows them. Rule 2: when no book shows the wrists, the sheet says “Wrists straight. Our choice, because no book shows them”, and a brief may use that. Rule 3: a cable exercise shows the pulley, the cable and the handle, without a frame and a weight stack.",
-   "inputs": [
-    "CONTEXT.md",
-    "exercise-cards/stages/04-check/ai-check.md",
-    "exercise-cards/stages/05-animations/CONTEXT.md",
-    "animations/stages/02_brief/ai-check.md"
-   ],
-   "support": [
-    "animations/_shared/look.md"
-   ],
-   "outputs": [
-    "exercise-cards/stages/04-check/ai-check.md",
-    "exercise-cards/stages/05-animations/CONTEXT.md",
-    "animations/stages/02_brief/ai-check.md"
-   ],
-   "writer": "claude",
-   "reviewer": "codex",
-   "done_when": "The three rules stand on the pages where a writer and a checker read them. The same sheet gets the same answer in every check.",
-   "stop_when": "Ben wants to see the machine and its weights in the videos. Then rule 3 changes.",
-   "start": "write",
-   "needs": [],
-   "after": [],
-   "characters": [],
-   "request": "",
-   "tests": [],
-   "next": "Correct the form sheet of the Cable lateral raise and the brief of the Cable curl, then let Codex check them.",
-   "look": "",
-   "question": "",
-   "rank": 0,
-   "state": "queued",
-   "reason": "",
-   "rounds": 0,
-   "findings": [],
-   "answers": [],
-   "delivered": {},
-   "writer_model": "",
-   "attempt": 0,
-   "updated": "2027-01-01T05:31:01-05:00",
-   "number": 124
   },
   {
    "id": "MAN-0125",

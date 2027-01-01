@@ -4,8 +4,8 @@ One job: how the chat works that Ben starts with the word **manager**. It shows 
 
 ## At the start
 
-1. Read [what waits for Ben](../START-HERE.md#what-waits-for-you). Then run `python -B _manager/manager.py status` and `git status` from the main folder. Both change nothing. You need nothing from an older chat.
-2. Show Ben the list below. Say which job you would start first, and why in one sentence.
+1. Read [what waits for Ben](../START-HERE.md#what-waits-for-you). Then run `python -B _manager/manager.py items` and `git status` from the main folder. Both change none of the work. You need nothing from an older chat.
+2. Show Ben the list below. `items` gives you the numbers and the facts. Say which job you would start first, and why in one sentence.
 3. Wait. Start only the numbers that he names.
 
 ## The list for Ben
@@ -23,11 +23,12 @@ Nothing can start? Then offer the texts of the next exercises: `plan --until bri
 ## When he chose
 
 1. **One job, one fresh chat.** [The table](workers.md#who-does-what) says who makes what.
-2. **Claude:** open a new Claude chat with the session tool of the app, in this folder. Its whole text is: `Take JOB-ID. Follow _manager/job-card.md.`
-3. **ChatGPT:** open a new Codex chat on his ChatGPT subscription. Never ask him to open it. [This part is not finished yet](open-chats.md), and [the next plan](next-plan.md) comes first. Until then, ChatGPT can only do texts, poses and checks [in the background](workers.md#switch-one-on), and that needs his yes.
-4. **The check** goes to a fresh chat of the other company, in the same way.
-5. Count each start of ChatGPT first: `book --ai codex --why "..."`. [The limits](workers.md#switch-one-on).
-6. Two chats never change the same file at the same time. Start the second one after the first.
+2. **Both the same way:** `python -B _manager/manager.py open JOB-ID`. Never ask him to open a chat.
+3. **ChatGPT is next:** the command opens a Codex chat in this folder on his subscription, waits for it and hands its work in. Run it in the background of your chat, because it can take an hour. It counts the start itself. Ben can watch it with the link `codex://threads/...` that it prints.
+4. **Claude is next:** the command prints what the tool `start_session` of `ccd_session` needs. Call the tool with exactly that. The new chat takes the job and hands it in itself, and the app tells you when it is finished.
+5. **The check** comes next, for the same number: `open JOB-ID` once more. It opens a fresh chat of the other company. Did the check find a fault in the work of a Claude chat that is still there? Then send that chat: `The check found faults. Take JOB-ID again. Follow _manager/job-card.md.`
+6. `book` is only for a start of ChatGPT that you make without `open`. [The limits](workers.md#switch-one-on).
+7. Two chats never change the same file at the same time. Start the second one after the first.
 
 ## When a job ends
 
@@ -50,14 +51,17 @@ What no AI may do is in [the branch rules](../AGENTS.md), [the checks and approv
 
 | Ben says | Command after `python -B _manager/manager.py` |
 |---|---|
-| what is going on? | `status` |
+| what is open? | `items` |
+| start number 2 | `open JOB-ID` |
+| how much did it use? | `usage` shows the days, the jobs and the chats |
+| what is going on? | `status`. It also shows the plans |
 | do the next 5 briefs | `plan --until brief --next 5`. It also plans the form sheets that are still missing |
 | let the other AI check this finished brief once more | `plan --until brief --exercises barbell-deadlift --writer claude --again` |
 | stop everything | `pause`. Running workers finish their job. `cancel ID` stops one now |
 | go on | `resume` |
 | work as long as you can | `run --keep-going`. This starts [the workers in the background](workers.md#switch-one-on), and it takes every free job. So it needs his yes |
 | what happened with this exercise? | `history romanian-deadlift` |
-| yes, this stopped job may go on | `retry ID --ben-said "his words"`. After a repaired computer fault it works without his words |
+| yes, this stopped job may go on | `retry ID --ben-said "his words"`. Without his words it works only when the job reached none of its limits. Three crashes are the exception: after the repair of the computer it works without them |
 | which AI is better at what? | `score`. It counts the checks, the faults and the tokens of each kind of job |
 | show me how it works | `demo` uses pretend workers. For the page: [the dashboard](dashboard.md) |
 

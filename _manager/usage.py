@@ -94,6 +94,9 @@ class Ledger:
                 self.names[entry["id"]] = entry["thread_name"]
             except (ValueError, KeyError, TypeError):
                 continue
+        for id, chat in self.data["chats"].items():
+            if chat["ai"] == "codex" and not chat["title"]:   # the name can come after the first words
+                chat["title"] = self.names.get(id, "")[:120]
 
     def _read(self, ai, path):
         key = str(path.relative_to(self.home)).replace("\\", "/")
@@ -189,9 +192,6 @@ class Ledger:
         days, day = self.data["week"].setdefault(ai, {}), local_day(stamp)
         if stamp >= days.get(day, {}).get("time", ""):
             days[day] = {"used": used, "time": stamp}
-
-    def name(self, id, ai, title):
-        self._chat(ai, id).update(title=title[:120], named=True)
 
     def total(self, chat):
         """Everything that this chat used until now."""

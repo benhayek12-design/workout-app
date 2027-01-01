@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from contextlib import closing, contextmanager, redirect_stdout, suppress
+from contextlib import closing, contextmanager, nullcontext, redirect_stdout, suppress
 from datetime import date, datetime
 from pathlib import Path, PureWindowsPath
 
@@ -663,12 +663,17 @@ class Manager:
         if (other["id"] == job["id"] or other["state"] in CLOSED
                 or job["id"] in other["needs"]):  # a video waits for the correction of its pose, so it does not hold the pose
             return ""
-        makes, reads = other["outputs"], []
+        makes, reads, extra = other["outputs"], [], list((other.get("report") or {}).get("also", {}))  # extra: changed outside that job
+        if other["state"] == "ben" and other.get("question", "") in ("", other["look"]):
+            extra = []   # checked, and it only waits for Ben's look. After a no it needs a fix, and then they count again
         stopped = other["state"] == "stuck" and not other.get("cancel_pending")
         if other["state"] in ("queued", "to_fix") or stopped and other.get("return_state") not in ("to_check", "ben"):
-            makes = [name for name in changes or () if any(overlap(name, path) for path in makes) and self._from_job(db, name) == other["id"]]
+            unsaved = lambda rules: [name for name in changes or () if any(overlap(name, path) for path in rules) and self._from_job(db, name) == other["id"]]
+            makes, extra = unsaved(makes), unsaved(extra)
         elif not stopped:
             reads = self._still_needs(other)
+        if role(job) != "check":   # a checker changes nothing, so two checks never wait for each other
+            makes = makes + extra
         for name in job["outputs"]:
             if any(overlap(name, path) for path in reads + makes):
                 return name
@@ -998,7 +1003,10 @@ class Manager:
                     findings=result.get("findings", result.get("fix", [])),
                     question=result.get("question") or "\n".join(result.get("ask", [])),
                     remaining=result.get("remaining", []), next=result.get("next", ""), usage=result.get("usage", {}))
-        append_line(self.root / "_manager/handovers" / f"{job['subject']}.jsonl", safe(data, self.root))
+        data = safe(data, self.root)
+        if re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", result.get("chat", "")):
+            data["chat"] = result["chat"]   # after safe, which takes out long codes. The usage page never counts a chat twice
+        append_line(self.root / "_manager/handovers" / f"{job['subject']}.jsonl", data)
 
     def _last_try(self, job):
         return bool(job["findings"]) and job["rounds"] == self.settings["max_rounds"] - 1
@@ -1509,8 +1517,9 @@ class Manager:
             if current is not None:
                 self._finish_check(db, current, result, saved)
 
-    def _answer_form(self, job, result):
-        """Write the answers of the checker into form-check.md. Returns what is wrong with them, or an empty text."""
+    def _answer_form(self, job, result, inside=None):
+        """Write the answers of the checker into form-check.md. Returns what is wrong with them, or an empty text.
+        inside: (db, job) of a transaction that is open already."""
         slug, bodies = job["subject"], self.records.bodies()
         asked, given = steps.questions(self.root, slug), {}
         for entry in result["answers"]:
@@ -1527,7 +1536,7 @@ class Manager:
             tool.fill(slug, [given[n] for n in sorted(given)])
         page = steps.output(slug, "pose") + ANSWERED
         written = {page: self.records.version(self.root / page)}
-        with self._current(job) as (db, current):  # it still belongs to this job, so nobody takes it for the work of a stranger
+        with nullcontext(inside) if inside else self._current(job) as (db, current):  # it still belongs to this job, so nobody takes it for the work of a stranger
             if current is not None:
                 self._save(db, current, delivered=current["delivered"] | written)
                 self._remember(db, current, written)
@@ -1780,17 +1789,24 @@ class Manager:
         """A chat wants to start this AI itself, for a check. That start counts like every other one. (starts today, the most)"""
         if not why.strip():
             raise Refused("Say what this start is for")
-        limits = self.settings["limits"][ai]
-        plan = workers.adapter(ai).plan(limits["stop_at_percent"])[1]
+        self.plan_allows(ai)
+        with self.transaction(create=True) as db:
+            return self._count_start(db, ai), self.settings["limits"][ai]["jobs_per_day"]
+
+    def plan_allows(self, ai):
+        """Refused when the plan of this AI is full, or when nobody can read it. This counts nothing."""
+        plan = workers.adapter(ai).plan(self.settings["limits"][ai]["stop_at_percent"])[1]
         if plan["reason"]:
             raise Refused(f"{plan['reason']}. Do not start {AIS[ai]} now")
-        with self.transaction(create=True) as db:
-            key = ai + "_day_" + str(date.today())
-            started = self._meta(db, key, 0)
-            if started >= limits["jobs_per_day"]:
-                raise Refused(f"{AIS[ai]} had its {started} starts for today. Do not start it. The count begins again at midnight")
-            self._set_meta(db, key, started + 1)
-        return started + 1, limits["jobs_per_day"]
+
+    def _count_start(self, db, ai):
+        """Count one start of today, or Refused when the day is full. Inside a transaction, so two starts never share a place."""
+        key = ai + "_day_" + str(date.today())
+        started = self._meta(db, key, 0)
+        if started >= self.settings["limits"][ai]["jobs_per_day"]:
+            raise Refused(f"{AIS[ai]} had its {started} starts for today. Do not start it. The count begins again at midnight")
+        self._set_meta(db, key, started + 1)
+        return started + 1
 
     def answer(self, id, ben_said, yes=None):
         """Save what Ben said. yes: True or False when he looked at finished work, None for an answer to a question."""

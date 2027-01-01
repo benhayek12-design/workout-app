@@ -31,10 +31,11 @@ The rules are in [checks and approvals](../AGENTS.md#checks-and-approvals). [rec
 | [core.py](core.py), [chats.py](chats.py), [steps.py](steps.py) | jobs and order, the jobs of chats and the public list, what each step needs |
 | [workers.py](workers.py), [film_room.py](film_room.py) | starting and stopping workers, one visit to Blender |
 | [codex_worker.py](codex_worker.py), [claude_worker.py](claude_worker.py), [worker.md](worker.md), [settings.json](settings.json) | how each AI starts, what a worker is told, who writes and how many |
+| [delegate.py](delegate.py), [usage.py](usage.py) | the numbered list and the chats that the manager opens, and how many tokens each chat used |
 | [pretend.py](pretend.py), `test_*.py` | pretend workers and the tests |
 | `jobs/` | the open jobs. `manager.py` writes them |
 | `handovers/`, `decisions.jsonl` | short reports and Ben's answers. They are public, so no private text |
-| `.local/` | the live list, copies and logs. Only on this computer, not in Git |
+| `.local/` | the live list, the token counts of the chats, copies and logs. Only on this computer, not in Git |
 
 ## Before you change it
 
